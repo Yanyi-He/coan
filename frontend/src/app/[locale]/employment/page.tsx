@@ -44,7 +44,6 @@ export default async function EmploymentPage({ params }: { params: Promise<{ loc
             <div><h3>{source.name}</h3><p>{text(source.body, locale)}</p><p className="source-note">{text(source.scope, locale)}</p></div>
             <a className="c-btn c-btn--secondary" href={source.url} target="_blank" rel="noopener noreferrer">{t("visit")}</a>
           </article>)}</div>
-          <p className="source-note" style={{ marginTop: 24 }}>{t("sourcesNote")} <a href="https://settlement.org/ontario/employment/find-a-job/job-listings/where-can-i-find-general-job-listing-websites/" target="_blank" rel="noopener noreferrer">Settlement.Org</a></p>
         </section>
         <section className="community-section" data-scroll-story>
           <div className="section-row"><div><h2 className="t-h2">{t("communityTitle")}</h2><p>{t("communityLead")}</p></div><Link className="text-link" href="/forum/c/careers">{t("forum")}</Link></div>
