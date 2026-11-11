@@ -1,0 +1,128 @@
+/*
+ * COAN design tokens.
+ * Two families that take turns: a muted lacquer red (Chinese red and the maple leaf, kept
+ * below poster-red saturation so large fields stay calm) and cool slate / lake blues that
+ * buffer it. Paper-ice is the page; white is reserved for cards and inputs.
+ */
+:root {
+  /* Brand */
+  --red: #9b3139;
+  --red-deep: #7e262d;
+  --red-ink: #6a2027;
+  --blush: #f6d8d1;
+  --blush-50: #fbefec;
+  --ink: #14262d;
+  --ink-2: #1d343c;
+  --lake: #2f5f6f;
+  --lake-deep: #244c59;
+  --ice: #cfe2e7;
+  --paper: #f2f5f5;
+  --frost-1: #e6ecee;
+
+  /* Legacy names used by the application pages, mapped onto the brand palette */
+  --lake-950: #0d1a1f;
+  --lake-900: var(--ink);
+  --lake-800: var(--ink-2);
+  --lake-700: #2a4650;
+  --lake-500: #4a6670;
+  --lake-100: #dbe5e8;
+  --maple-700: var(--red-deep);
+  --maple-600: var(--red);
+  --maple-50: var(--blush-50);
+  --birch: #ffffff;
+  --frost: #e9eef0;
+  --frost-2: #dfe6e9;
+  --granite-900: var(--ink);
+  --granite-700: #33454c;
+  --granite-600: #4f6067;
+  --granite-400: #7f8d92;
+  --line: #d5dee1;
+  --line-strong: #b7c4c9;
+  --spruce-600: #2e6150;
+  --spruce-50: #e8f2ee;
+  --amber-600: #9a5b12;
+  --amber-50: #fbf3e6;
+  --aurora-300: var(--blush);
+
+  --text: var(--ink);
+  --text-muted: var(--granite-600);
+  --text-on-dark: #f4f6f6;
+  --text-on-dark-muted: #c3cfd3;
+  --surface: var(--paper);
+  --surface-alt: var(--frost);
+  --focus: #1a6f9a;
+
+  /* Type: Albert Sans for Latin, the platform CJK stack for Chinese */
+  --font-sans: var(--font-albert), var(--font-noto-sc), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-xs: 0.8125rem;   /* 13 */
+  --fs-sm: 0.875rem;    /* 14 */
+  --fs-md: 1rem;        /* 16 */
+  --fs-body: 1rem;      /* 16 */
+  --fs-lg: 1.25rem;     /* 20 */
+  --fs-xl: 1.5rem;      /* 24 */
+  --fs-2xl: clamp(1.5rem, 1.2rem + 1vw, 2rem);         /* 32 */
+  --fs-3xl: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);    /* 40 */
+  --fs-4xl: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);      /* 52 */
+  --fs-statement: clamp(1.75rem, 0.95rem + 2.6vw, 3.125rem); /* 50 at 1440 */
+  --fs-display: clamp(2.75rem, 0.5rem + 6.1vw, 6rem);  /* 96 at 1440, 44 at 390 */
+  --lh-tight: 1;
+  --lh-snug: 1.2;
+  --lh-body: 1.55;
+  --lh-body-zh: 1.78;
+  --wide: 100%;
+
+  /* Space (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-15: 60px;
+  --s-16: 64px;
+  --s-20: 80px;
+  --s-24: 96px;
+
+  /* Grid: a full-bleed 12-column grid with 20px edges and gaps (16px on phones) */
+  --edge: 20px;
+  --gap: 20px;
+  --section: 96px;
+  --gutter: var(--gap);
+  --page-pad: var(--edge);
+  --container: 1280px;
+  --measure: 68ch;
+  --header-h: 56px;
+
+  /* Shape: near-square corners; circles only for avatars and role photos */
+  --r-control: 2px;
+  --r-card: 2px;
+  --r-sheet: 4px;
+  --r-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 160ms;
+  --t-med: 280ms;
+  --t-slow: 600ms;
+}
+
+@media (max-width: 680px) {
+  :root {
+    --edge: 16px;
+    --gap: 16px;
+    --section: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+    --t-slow: 0ms;
+  }
+}

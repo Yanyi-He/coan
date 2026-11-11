@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  agent:
+    name: Agent runtime (pure Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy pytest ruff
+      - run: ruff check backend
+      - run: cd backend && python -m pytest agent_runtime apps/forum/tests/test_ranking.py apps/mentorship/tests/test_matching.py apps/points/tests/test_rules.py -q
+
+  backend:
+    name: Django (PostgreSQL + Redis)
+    runs-on: ubuntu-latest
+    needs: agent
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_DB: coan, POSTGRES_USER: coan, POSTGRES_PASSWORD: coan }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U coan" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgres://coan:coan@localhost:5432/coan
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install "./backend[dev]"
+      - name: Migrations are committed and complete
+        run: cd backend && python manage.py makemigrations --check --dry-run --settings=config.settings.test
+      - run: cd backend && pytest --cov --cov-report=term-missing
+
+  frontend:
+    name: Next.js
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run check:i18n
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

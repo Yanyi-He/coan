@@ -1,0 +1,128 @@
+{
+  "$comment": "Photo registry. Files live in public/images/ontario/<id>.jpg and are fetched by scripts/fetch-photos.mjs, from Wikimedia Commons (\"commons\": file name) or a direct image URL (\"download\", used for Unsplash). To use your own photo, put it in public/images/ (any name), set \"src\" to its public path, set \"commons\" and \"download\" to null and update the credit fields. \"position\" is the CSS object-position that keeps the subject in frame; \"tone\" is the top/middle/bottom colour shown while the image loads.",
+  "algonquin-lookout": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1634787803824-259ab2a03740?w=2560&q=82&fm=jpg",
+    "author": "Jaime Dantas",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-forest-filled-with-lots-of-trees-next-to-a-lake-HSHnYeCJ1c4",
+    "position": "50% 45%",
+    "tone": ["#afccdf", "#a28238", "#766c22"],
+    "caption": { "en": "Autumn colours from a lookout in Algonquin Provincial Park", "zh": "阿冈昆省立公园观景台上的秋色" }
+  },
+  "toronto-dusk": {
+    "commons": "Sunset Toronto Skyline Panorama Crop from Snake Island.jpg",
+    "author": "Jchmrt",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Sunset_Toronto_Skyline_Panorama_Crop_from_Snake_Island.jpg",
+    "position": "25% 62%",
+    "tone": ["#4f7aac", "#2b3650", "#2c4d74"],
+    "caption": { "en": "Toronto skyline from Snake Island", "zh": "从斯内克岛眺望多伦多天际线" }
+  },
+  "jasper-spirit-island": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1587381419916-78fc843a36f8?w=2560&q=82&fm=jpg",
+    "author": "Chris Czermak",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/green-trees-near-lake-and-mountains-under-blue-sky-during-daytime-g5WFdL5Cub0",
+    "position": "58% 50%",
+    "tone": ["#81b0d7", "#3b5860", "#50838e"],
+    "caption": { "en": "Spirit Island, Maligne Lake, Jasper National Park, Alberta", "zh": "阿尔伯塔省贾斯珀国家公园玛琳湖精灵岛" }
+  },
+  "michigan-skybridge": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1730356989009-ab2c3ab1b84f?w=2560&q=82&fm=jpg",
+    "author": "Aishwarya MV",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-scenic-view-of-a-forest-with-lots-of-trees-pDP5Pf97whE",
+    "position": "50% 50%",
+    "tone": ["#d4998b", "#8b5c3c", "#72543c"],
+    "caption": { "en": "Autumn colours from the SkyBridge in northern Michigan, USA", "zh": "美国密歇根州北部 SkyBridge 吊桥上的秋色" }
+  },
+  "yoho-river": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1527489377706-5bf97e608852?w=2560&q=82&fm=jpg",
+    "author": "Hendrik Cornelissen",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/time-lapse-photography-of-river--qrcOR33ErA",
+    "position": "45% 50%",
+    "tone": ["#92b2d2", "#4b6050", "#6b7269"],
+    "caption": { "en": "A glacial river in Yoho National Park, British Columbia", "zh": "不列颠哥伦比亚省幽鹤国家公园的冰川河" }
+  },
+  "killarney": {
+    "commons": "Killarney (Chikanishing Trail).jpg",
+    "author": "Roman Boldyrev",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Killarney_(Chikanishing_Trail).jpg",
+    "position": "45% 58%",
+    "tone": ["#3d5088", "#7f93b8", "#8a6a55"],
+    "caption": { "en": "Chikanishing Trail, Killarney Provincial Park", "zh": "基拉尼省立公园奇卡尼辛步道" }
+  },
+  "thousand-islands": {
+    "commons": "Thousand Islands.- Zavikon Island.jpg",
+    "author": "Pierre André Leclercq",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Thousand_Islands.-_Zavikon_Island.jpg",
+    "position": "30% 50%",
+    "tone": ["#3a80d8", "#7dbfee", "#174660"],
+    "caption": { "en": "Zavikon Island, Thousand Islands", "zh": "千岛群岛扎维孔岛" }
+  },
+  "algonquin-sunset": {
+    "commons": "Sunset in Algolquin Provincial Park.jpg",
+    "author": "Maksim Sokolov (maxergon.com)",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Sunset_in_Algolquin_Provincial_Park.jpg",
+    "position": "50% 50%",
+    "tone": ["#0e3048", "#46503f", "#0c0a08"],
+    "caption": { "en": "Sunset, Algonquin Provincial Park", "zh": "阿冈昆省立公园的日落" }
+  },
+  "queens-park": {
+    "commons": "Ontario Legislative Building, Toronto.jpg",
+    "author": "Maksim Sokolov (Maxergon)",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Ontario_Legislative_Building,_Toronto.jpg",
+    "position": "50% 58%",
+    "tone": ["#cfd6e8", "#8a7a72", "#3c4a2c"],
+    "caption": { "en": "Ontario Legislative Building, Queen's Park, Toronto", "zh": "多伦多女王公园安大略省议会大楼" }
+  },
+  "parliament-hill-river": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1599457480385-83984b998663?w=2560&q=82&fm=jpg",
+    "author": "Chris DeSort",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/brown-and-white-concrete-building-near-green-trees-under-blue-sky-during-daytime-U-fJl3lTWJ4",
+    "position": "62% 40%",
+    "tone": ["#8294af", "#6e8288", "#1e2915"],
+    "caption": { "en": "Parliament Hill above the Ottawa River", "zh": "渥太华河畔的国会山" }
+  },
+  "toronto-islands": {
+    "commons": "Toronto Islands Yacht Club and Skyline.jpg",
+    "author": "Jchmrt",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_Islands_Yacht_Club_and_Skyline.jpg",
+    "position": "55% 50%",
+    "tone": ["#9a9caa", "#a39a95", "#2a2a2e"],
+    "caption": { "en": "Toronto Islands with the city skyline", "zh": "多伦多群岛与城市天际线" }
+  },
+  "chikanishing": {
+    "commons": "Chikanishing Trail7.jpg",
+    "author": "Mykola Swarnyk",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Chikanishing_Trail7.jpg",
+    "position": "50% 55%",
+    "tone": ["#b8bac2", "#8a8a88", "#5a4a40"],
+    "caption": { "en": "Granite shoreline on Georgian Bay, Killarney", "zh": "基拉尼的乔治亚湾花岗岩湖岸" }
+  }
+}

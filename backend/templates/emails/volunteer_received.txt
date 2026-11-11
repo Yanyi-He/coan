@@ -1,0 +1,10 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+感谢你申请成为 COAN 志愿者（{{ roles }}）。志愿者管理部会阅读你的申请，并通过这个邮箱与你联系，介绍组织使命、参与方式和下一步安排。
+
+所有岗位均为志愿参与。如需补充作品集或其他信息，直接回复这封邮件即可。{% else %}Hi {{ name }},
+
+Thank you for applying to volunteer with COAN ({{ roles }}). Our Volunteer Management Department will read your application and contact you at this address about our mission, how we work and next steps.
+
+All roles are voluntary. To add a portfolio or anything else, just reply to this email.{% endif %}
+{% endautoescape %}

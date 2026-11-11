@@ -1,0 +1,16 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+你与 {{ partner }} 已成功结伴，双方各获得 50 积分。
+
+对方偏好的联系方式：{{ contact_method }}
+联系方式：{{ contact_value }}
+
+建议在一周内完成第一次联系，约定沟通频率和希望达成的目标。{% else %}Hi {{ name }},
+
+You and {{ partner }} are now matched — you've each earned 50 points.
+
+Preferred contact method: {{ contact_method }}
+Contact: {{ contact_value }}
+
+We suggest reaching out within a week to agree on how often you'll meet and what you'd like to achieve.{% endif %}
+{% endautoescape %}

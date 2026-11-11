@@ -1,0 +1,49 @@
+.PHONY: up down logs migrations migrate seed bootstrap test test-backend test-agent test-frontend lint i18n ope shell
+
+COMPOSE := docker compose
+MANAGE := $(COMPOSE) exec backend python manage.py
+
+up:            ## Start the whole stack
+	$(COMPOSE) up -d --build
+
+down:
+	$(COMPOSE) down
+
+logs:
+	$(COMPOSE) logs -f backend worker frontend
+
+migrations:    ## Generate migrations (first run on a fresh checkout)
+	$(MANAGE) makemigrations accounts points notifications forum messaging events mentorship shop agent volunteers cms
+
+migrate:
+	$(MANAGE) migrate
+
+seed:          ## Demo content: knowledge base, CMS pages, forum, events, shop, mentors
+	$(MANAGE) seed
+
+bootstrap: up migrations migrate seed  ## One-shot local setup
+	@echo "Site: http://localhost:3000  ·  API docs: http://localhost:8000/api/docs/  ·  CMS: http://localhost:8000/cms/  ·  Mail: http://localhost:8025"
+
+test: test-backend test-frontend
+
+test-backend:  ## Django + agent tests against PostgreSQL
+	$(COMPOSE) exec backend pytest
+
+test-agent:    ## Agent runtime only — no database or network needed
+	cd backend && python -m pytest agent_runtime -q
+
+test-frontend:
+	cd frontend && npm test && npm run check:i18n
+
+lint:
+	cd backend && ruff check . && ruff format --check .
+	cd frontend && npm run lint && npm run typecheck
+
+i18n:
+	cd frontend && npm run check:i18n
+
+ope:           ## Off-policy evaluation of candidate strategy policies
+	$(MANAGE) agent_ope_report
+
+shell:
+	$(MANAGE) shell

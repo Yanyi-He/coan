@@ -1,0 +1,397 @@
+[
+  {
+    "key": "lin",
+    "role": "mentor",
+    "nickname": "Leo Z.",
+    "avatar": "peep-02",
+    "lang": "en",
+    "industry": "tech",
+    "city": "Toronto",
+    "province": "ON",
+    "years": 3,
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "topics": [
+      "resume",
+      "interview",
+      "job_search",
+      "networking"
+    ],
+    "capacity": 3,
+    "active": 1,
+    "occupation": {
+      "zh": "软件工程师",
+      "en": "Software engineer"
+    },
+    "headline": {
+      "zh": "软件工程师，帮你准备科技行业求职",
+      "en": "Software engineer helping with tech job searches"
+    },
+    "bio": {
+      "zh": "2023 年落地多伦多，在银行做后端开发。可以帮你改简历、模拟技术面试，也可以聊聊怎么在 LinkedIn 上找到内推。",
+      "en": "Landed in Toronto in 2023 and work on backend systems at a bank. I can review your resume, run mock technical interviews and talk through finding referrals on LinkedIn."
+    }
+  },
+  {
+    "key": "wangjie",
+    "role": "mentor",
+    "nickname": "Jenny",
+    "avatar": "peep-07",
+    "lang": "zh",
+    "industry": "healthcare",
+    "city": "Mississauga",
+    "province": "ON",
+    "years": 7,
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "topics": [
+      "credential_recognition",
+      "career_change",
+      "healthcare"
+    ],
+    "capacity": 2,
+    "active": 0,
+    "occupation": {
+      "zh": "注册护士",
+      "en": "Registered nurse"
+    },
+    "headline": {
+      "zh": "注册护士，走过 NNAS 和 CNO 认证全过程",
+      "en": "Registered nurse who went through NNAS and CNO"
+    },
+    "bio": {
+      "zh": "国内护理本科毕业，用了两年拿到安省注册护士执照。可以分享材料准备、语言考试和医院求职的经验。",
+      "en": "Trained as a nurse in China and spent two years getting my Ontario RN licence. Happy to share what helped with documents, language tests and hospital job applications."
+    }
+  },
+  {
+    "key": "zhanghao",
+    "role": "mentor",
+    "nickname": "浩然",
+    "avatar": "peep-16",
+    "lang": "zh",
+    "industry": "finance",
+    "city": "Vancouver",
+    "province": "BC",
+    "years": 4,
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "topics": [
+      "tax",
+      "banking_credit",
+      "entrepreneurship"
+    ],
+    "capacity": 2,
+    "active": 1,
+    "occupation": {
+      "zh": "会计师",
+      "en": "Accountant"
+    },
+    "headline": {
+      "zh": "会计师，聊报税、信用分和 CPA 之路",
+      "en": "Accountant: taxes, credit history and the CPA path"
+    },
+    "bio": {
+      "zh": "在温哥华一家会计事务所工作，正在考 CPA。可以帮你理解第一年报税、建立信用记录，以及个体经营要注意什么。",
+      "en": "I work at an accounting firm in Vancouver and I'm finishing my CPA. I can explain first-year tax returns, building a credit history and what to watch for if you're self-employed."
+    }
+  },
+  {
+    "key": "grace",
+    "role": "mentor",
+    "nickname": "Grace Chen",
+    "avatar": "peep-17",
+    "lang": "en",
+    "industry": "education",
+    "city": "Markham",
+    "province": "ON",
+    "years": 9,
+    "languages": [
+      "zh",
+      "en",
+      "yue"
+    ],
+    "topics": [
+      "school_for_kids",
+      "education",
+      "language"
+    ],
+    "capacity": 3,
+    "active": 0,
+    "occupation": {
+      "zh": "高中教师",
+      "en": "High school teacher"
+    },
+    "headline": {
+      "zh": "高中老师，帮家长弄懂安省的学校体系",
+      "en": "High school teacher helping parents navigate Ontario schools"
+    },
+    "bio": {
+      "zh": "在约克区教了六年书，也是两个孩子的妈妈。可以聊选校、入学评估、ESL 课程，以及怎么和老师沟通。",
+      "en": "I've taught in York Region for six years and I'm a parent of two. Ask me about choosing schools, placement assessments, ESL support and talking with teachers."
+    }
+  },
+  {
+    "key": "zhou",
+    "role": "mentor",
+    "nickname": "老周",
+    "avatar": "peep-22",
+    "lang": "zh",
+    "industry": "business",
+    "city": "Richmond Hill",
+    "province": "ON",
+    "years": 15,
+    "languages": [
+      "zh",
+      "yue"
+    ],
+    "topics": [
+      "entrepreneurship",
+      "banking_credit",
+      "daily_life"
+    ],
+    "capacity": 2,
+    "active": 2,
+    "occupation": {
+      "zh": "餐厅经营者",
+      "en": "Restaurant owner"
+    },
+    "headline": {
+      "zh": "开了十年餐馆，聊聊在加拿大做小生意",
+      "en": "Ten years running a restaurant: small business in Canada"
+    },
+    "bio": {
+      "zh": "从打工到自己开店，踩过不少坑。注册公司、租铺面、办许可证、请员工，这些都可以问我。",
+      "en": "I went from working in kitchens to running my own place and made plenty of mistakes along the way. Ask me about registering a business, leasing, permits and hiring."
+    }
+  },
+  {
+    "key": "amy",
+    "role": "mentor",
+    "nickname": "Amy L.",
+    "avatar": "peep-11",
+    "lang": "en",
+    "industry": "business",
+    "city": "Ottawa",
+    "province": "ON",
+    "years": 6,
+    "languages": [
+      "en",
+      "zh"
+    ],
+    "topics": [
+      "resume",
+      "interview",
+      "networking",
+      "career_change"
+    ],
+    "capacity": 2,
+    "active": 0,
+    "occupation": {
+      "zh": "人力资源招聘专员",
+      "en": "HR recruiter"
+    },
+    "headline": {
+      "zh": "HR 招聘专员，从招聘方的角度看你的简历",
+      "en": "HR recruiter: your resume from the hiring side"
+    },
+    "bio": {
+      "zh": "在渥太华做技术和政府项目招聘。可以告诉你招聘方最先看什么、加拿大式简历怎么写、面试里常见的行为问题怎么答。",
+      "en": "I recruit for tech and public-sector projects in Ottawa. I can show you what hiring managers look at first, how a Canadian-style resume reads and how to answer common behavioural questions."
+    }
+  },
+  {
+    "key": "lina",
+    "role": "mentee",
+    "nickname": "Nina",
+    "avatar": "peep-19",
+    "lang": "zh",
+    "industry": "tech",
+    "city": "Toronto",
+    "province": "ON",
+    "years": 0,
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "topics": [
+      "resume",
+      "interview",
+      "networking"
+    ],
+    "occupation": {
+      "zh": "数据分析师",
+      "en": "Data analyst"
+    },
+    "headline": {
+      "zh": "刚落地多伦多，想找第一份数据分析工作",
+      "en": "New in Toronto, looking for a first job in data analysis"
+    },
+    "bio": {
+      "zh": "国内做了四年数据分析，今年拿 PR 落地。简历投了不少但回复很少，希望有人帮我看看问题在哪里。",
+      "en": "I worked in data analysis for four years in China and landed as a PR this year. I've sent out many applications with few replies and would love help working out why."
+    }
+  },
+  {
+    "key": "kevin",
+    "role": "mentee",
+    "nickname": "Kevin",
+    "avatar": "peep-12",
+    "lang": "en",
+    "industry": "student",
+    "city": "Waterloo",
+    "province": "ON",
+    "years": 1,
+    "languages": [
+      "en",
+      "zh"
+    ],
+    "topics": [
+      "immigration_pathway",
+      "job_search"
+    ],
+    "occupation": {
+      "zh": "计算机专业学生",
+      "en": "Computer science student"
+    },
+    "headline": {
+      "zh": "国际学生，想了解毕业后的工签和移民路径",
+      "en": "International student planning for after graduation"
+    },
+    "bio": {
+      "zh": "大三，明年毕业。想弄清楚 PGWP、快速通道和省提名的区别，也想找一份暑期实习。",
+      "en": "Third-year student graduating next year. I want to understand PGWP, Express Entry and provincial nomination, and I'm looking for a summer internship."
+    }
+  },
+  {
+    "key": "yumom",
+    "role": "mentee",
+    "nickname": "小雨妈妈",
+    "avatar": "peep-01",
+    "lang": "zh",
+    "industry": "other",
+    "city": "Markham",
+    "province": "ON",
+    "years": 0,
+    "languages": [
+      "zh"
+    ],
+    "topics": [
+      "school_for_kids",
+      "housing",
+      "daily_life"
+    ],
+    "occupation": {
+      "zh": "全职妈妈",
+      "en": "Stay-at-home parent"
+    },
+    "headline": {
+      "zh": "带两个孩子刚到万锦，想弄清楚上学和租房",
+      "en": "Just arrived in Markham with two kids: schools and renting"
+    },
+    "bio": {
+      "zh": "孩子一个 7 岁一个 12 岁，正在找学区附近的房子。不太清楚入学流程和需要准备哪些材料。",
+      "en": "My children are 7 and 12 and we're looking for a rental near a good school. I'm not sure how enrolment works or which documents we need."
+    }
+  },
+  {
+    "key": "haoz",
+    "role": "mentee",
+    "nickname": "Hao Z.",
+    "avatar": "peep-14",
+    "lang": "en",
+    "industry": "engineering",
+    "city": "Calgary",
+    "province": "AB",
+    "years": 1,
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "topics": [
+      "credential_recognition",
+      "career_change"
+    ],
+    "occupation": {
+      "zh": "机械工程师",
+      "en": "Mechanical engineer"
+    },
+    "headline": {
+      "zh": "机械工程师，准备申请 P.Eng 认证",
+      "en": "Mechanical engineer working towards a P.Eng"
+    },
+    "bio": {
+      "zh": "有八年制造业经验，现在在做技术员。想知道 APEGA 认证需要多久，以及转回工程师岗位的现实路径。",
+      "en": "Eight years in manufacturing, currently working as a technician. I'd like to know how long APEGA registration takes and a realistic path back into engineering roles."
+    }
+  },
+  {
+    "key": "mia",
+    "role": "mentee",
+    "nickname": "Mia",
+    "avatar": "peep-13",
+    "lang": "en",
+    "industry": "hospitality",
+    "city": "Vancouver",
+    "province": "BC",
+    "years": 2,
+    "languages": [
+      "en",
+      "zh"
+    ],
+    "topics": [
+      "entrepreneurship",
+      "banking_credit",
+      "tax"
+    ],
+    "occupation": {
+      "zh": "甜品师",
+      "en": "Pastry chef"
+    },
+    "headline": {
+      "zh": "甜品师，想开一家自己的小面包店",
+      "en": "Pastry chef hoping to open a small bakery"
+    },
+    "bio": {
+      "zh": "在酒店做了两年甜品，想开一家自己的店，但对贷款、商业租约和报税都不了解。",
+      "en": "I've been a pastry chef at a hotel for two years and want to open my own shop, but I don't know much about loans, commercial leases or business taxes."
+    }
+  },
+  {
+    "key": "oldchen",
+    "role": "mentee",
+    "nickname": "老陈",
+    "avatar": "peep-05",
+    "lang": "zh",
+    "industry": "other",
+    "city": "Toronto",
+    "province": "ON",
+    "years": 0,
+    "languages": [
+      "zh"
+    ],
+    "topics": [
+      "healthcare",
+      "language",
+      "driving"
+    ],
+    "occupation": {
+      "zh": "退休工程师",
+      "en": "Retired engineer"
+    },
+    "headline": {
+      "zh": "随子女移民的退休老人，想尽快适应生活",
+      "en": "Retired and newly arrived with my family"
+    },
+    "bio": {
+      "zh": "刚和女儿一家团聚。想了解怎么看家庭医生、哪里能学英语，还有换驾照的流程。",
+      "en": "I've just joined my daughter's family here. I'd like to know how to find a family doctor, where to take English classes and how to exchange my driver's licence."
+    }
+  }
+]

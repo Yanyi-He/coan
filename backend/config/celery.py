@@ -1,0 +1,29 @@
+import os
+
+from celery import Celery
+from celery.schedules import crontab
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
+
+app = Celery("coan")
+app.config_from_object("django.conf:settings", namespace="CELERY")
+app.autodiscover_tasks()
+
+app.conf.beat_schedule = {
+    "events-send-reminders": {
+        "task": "apps.events.tasks.send_upcoming_reminders",
+        "schedule": crontab(minute="*/15"),
+    },
+    "events-close-finished": {
+        "task": "apps.events.tasks.complete_finished_events",
+        "schedule": crontab(minute=5),
+    },
+    "agent-refresh-policy-cache": {
+        "task": "agent.flush_policy",
+        "schedule": crontab(minute="*/5"),
+    },
+    "agent-flag-stale-knowledge": {
+        "task": "agent.flag_stale_knowledge",
+        "schedule": crontab(hour=6, minute=0),
+    },
+}

@@ -1,0 +1,10 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+你发起的「{{ title }}」已经由 COAN 团队审核，成为官方活动。参与者将收到报名确认与活动提醒邮件，你也获得了 30 积分的奖励。
+
+活动顺利举办（至少 3 人签到）后，你还将获得 100 积分。{% else %}Hi {{ name }},
+
+The COAN team has reviewed "{{ title }}" and made it an official event. Attendees now receive confirmation and reminder emails, and you've earned 30 points.
+
+Once the event runs with at least 3 people checked in, you'll earn another 100 points.{% endif %}
+{% endautoescape %}

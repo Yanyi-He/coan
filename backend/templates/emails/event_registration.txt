@@ -1,0 +1,22 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+你已成功报名「{{ title }}」。
+
+时间：{{ when }}
+地点：{{ where }}
+{% if contact %}联系人：{{ contact }}
+{% endif %}{% if price %}费用：{{ price }}（支付方式会另行通知）
+{% endif %}
+活动当天请出示“我的活动”中的签到二维码，签到后可获得 20 积分。附件为日历文件，可直接添加到日历。
+如需取消，请在活动页面操作，名额会自动让给候补的朋友。{% else %}Hi {{ name }},
+
+You're registered for "{{ title }}".
+
+When: {{ when }}
+Where: {{ where }}
+{% if contact %}Contact: {{ contact }}
+{% endif %}{% if price %}Fee: {{ price }} (payment instructions will follow)
+{% endif %}
+Show the check-in QR code from "My events" on the day — checking in earns you 20 points. The attached calendar file adds the event to your calendar.
+If you can't make it, cancel from the event page so someone on the waitlist can take your spot.{% endif %}
+{% endautoescape %}

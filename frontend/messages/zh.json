@@ -1,0 +1,1576 @@
+{
+  "meta": {
+    "title": "COAN：加拿大观察者与行动者网络",
+    "description": "COAN 帮助加拿大华人理解公共事务、参与社会：清楚的信息、活动、结伴计划与双语社区。"
+  },
+  "brand": {
+    "tagline": "加拿大观察者与行动者网络"
+  },
+  "nav": {
+    "account": "账户",
+    "assistant": "落地助手",
+    "close": "关闭菜单",
+    "dashboard": "我的主页",
+    "events": "活动",
+    "forum": "社区论坛",
+    "home": "COAN 首页",
+    "join": "免费加入",
+    "language": "语言",
+    "login": "登录",
+    "logout": "退出登录",
+    "mentorship": "结伴计划",
+    "menu": "打开菜单",
+    "messages": "私信",
+    "myEvents": "我的活动",
+    "myMentorship": "我的结伴",
+    "notifications": "通知",
+    "orders": "订单",
+    "points": "我的积分",
+    "primary": "主导航",
+    "profile": "个人主页",
+    "settings": "设置",
+    "shop": "积分商城",
+    "skip": "跳到正文",
+    "about": "关于我们",
+    "volunteer": "志愿招募",
+    "menuShort": "菜单",
+    "closeShort": "关闭"
+  },
+  "common": {
+    "optional": "（选填）",
+    "showOriginal": "查看原文",
+    "translate": "翻译",
+    "translating": "翻译中…",
+    "translationUnavailable": "翻译暂时不可用。"
+  },
+  "errors": {
+    "generic": "出了点问题，请稍后再试。",
+    "validation": "请检查标出的内容后再提交。",
+    "codes": {
+      "invalid_credentials": "用户名或密码不正确。",
+      "account_exists": "该邮箱或用户名已注册，要直接登录吗？",
+      "token_expired": "链接已过期，请重新获取。",
+      "token_invalid": "链接已失效。",
+      "event_full": "活动名额已满。",
+      "already_registered": "你已经报名了这个活动。",
+      "registration_closed": "该活动已停止报名。",
+      "event_started": "活动已经开始。",
+      "not_registered": "你还没有报名这个活动。",
+      "insufficient_points": "积分还不够哦。",
+      "out_of_stock": "库存不足。",
+      "limit_reached": "已达到该商品的兑换上限。",
+      "level_required": "该商品需要更高的会员等级。",
+      "address_required": "请填写收货地址。",
+      "duplicate_order": "该订单已提交。",
+      "duplicate_request": "你已经发送过这个请求。",
+      "already_checked_in": "今天已经签到过了。",
+      "self_vote": "不能给自己的内容投票。",
+      "vote_in_progress": "投票正在保存中。",
+      "post_locked": "该帖子已锁定。",
+      "post_unavailable": "该帖子已不存在。",
+      "already_reported": "你已经举报过了。",
+      "mentee_profile_required": "请先创建 mentee 档案，再申请导师。",
+      "mentor_unavailable": "该导师暂不接收新学员。",
+      "already_matched": "你已经有导师了，结束当前结伴后才能申请新的导师。",
+      "too_many_requests": "进行中的申请已达上限。",
+      "mentor_full": "名额已满，请先调高可带人数或结束一段结伴。",
+      "mentee_taken": "这位学员已经与其他导师结伴。",
+      "too_early": "结伴满 90 天后才能标记完成。",
+      "request_closed": "该申请已处理。",
+      "match_closed": "该结伴已结束。",
+      "offers_required": "请至少选择一个你能帮忙的方向。",
+      "blocked": "无法给该用户发私信。",
+      "self_message": "不能给自己发私信。",
+      "not_authenticated": "请先登录。",
+      "throttled": "操作太频繁了，请稍等片刻再试。",
+      "permission_denied": "你没有权限进行该操作。",
+      "community_archived": "该版块已归档。",
+      "url_required": "链接帖需要填写网址。",
+      "capacity_too_low": "人数上限不能低于已确认的报名人数。",
+      "start_in_past": "请选择一个未来的开始时间。",
+      "invalid_time": "结束时间必须晚于开始时间。",
+      "unavailable": "该商品已下架。",
+      "network": "无法连接服务器，请检查网络后重试。",
+      "already_applied": "这个邮箱已有一份正在处理的申请，我们会尽快与你联系。",
+      "public_consent_required": "请先同意在名录中公开你的卡片。联系方式不会公开。"
+    },
+    "notFound": {
+      "title": "找不到这个页面",
+      "body": "页面可能已移动，或链接不完整。",
+      "home": "返回首页",
+      "ask": "问问落地助手"
+    },
+    "page": {
+      "title": "页面没有加载成功",
+      "body": "是我们这边出了问题，请稍后再试。",
+      "retry": "重试",
+      "reference": "错误编号：{id}"
+    }
+  },
+  "footer": {
+    "organization": "组织",
+    "programs": "项目",
+    "volunteer": "志愿岗位",
+    "stories": "故事",
+    "contact": "联系我们",
+    "donateItems": "捐赠物品",
+    "newsletterTitle": "订阅月报",
+    "newsletterLead": "每月一封：新活动、新指南和社区故事。",
+    "newsletterThanks": "谢谢订阅，我们会保持联系。",
+    "email": "邮箱地址",
+    "subscribe": "订阅",
+    "slogan": "携手同行，共同成长",
+    "about": "由加拿大华人社区成员组成的非营利组织，致力于让华人群体拥有更透明的信息、更便利的参与渠道与更紧密的公共连结。",
+    "acknowledgement": "COAN 位于 Tkaronto（多伦多），这里是包括 Mississaugas of the Credit、Anishnabeg、Chippewa、Haudenosaunee 和 Wendat 在内的众多原住民族的传统领地，如今也是众多第一民族、因纽特人和梅蒂人的家园。",
+    "rights": "© {year} 加拿大观察者与行动者网络",
+    "privacy": "隐私",
+    "terms": "条款",
+    "accessibility": "无障碍",
+    "credits": "图片来源"
+  },
+  "home": {
+    "hero": {
+      "lines": [
+        "携手同行，",
+        "共同成长"
+      ],
+      "lead": "COAN 是由加拿大华人社区成员组成的非营利组织，帮助更多普通人理解身边正在发生的公共事务，并获得参与社会的力量。",
+      "nextEvent": "近期活动",
+      "aboutLabel": "我们是谁",
+      "aboutTitle": "了解 COAN",
+      "photos": "背景照片",
+      "show": "显示第 {n} 张照片：{caption}",
+      "pause": "暂停照片轮播",
+      "photoBy": "摄影："
+    },
+    "statement": {
+      "label": "我们为何存在",
+      "text": "我们相信，知情与参与是公民社会的根本基石；语言与信息的落差，不应成为阻碍任何人发声的理由。",
+      "cta": "了解 COAN"
+    },
+    "pillars": {
+      "title": "我们使命的三个部分",
+      "items": [
+        {
+          "word": "信息",
+          "body": "更透明的信息：把公共信息转化为大家读得懂、用得上的内容。"
+        },
+        {
+          "word": "参与",
+          "body": "更便利的参与渠道：无论是应对地方税制变化、参与环保行动，还是监督民选政府。"
+        },
+        {
+          "word": "连结",
+          "body": "更紧密的公共连结：成为华人社区与公共决策之间的桥梁。"
+        }
+      ]
+    },
+    "work": {
+      "label": "我们做什么",
+      "info": {
+        "title": "理解公共事务",
+        "assistant": "向落地助手提问",
+        "forum": "在论坛阅读与讨论",
+        "stories": "故事与动态",
+        "how": "助手如何工作"
+      },
+      "act": {
+        "title": "参与和行动",
+        "events": "报名参加活动",
+        "propose": "发起社区活动",
+        "mentorship": "寻找导师，或成为导师",
+        "volunteer": "成为 COAN 志愿者",
+        "shop": "积分商城与捐赠"
+      }
+    },
+    "programs": {
+      "label": "项目与服务",
+      "lead": "五个板块，所有内容公开可读；注册会员即可发帖、报名、提问和结伴。",
+      "online": "线上",
+      "all": "查看全部活动",
+      "events": {
+        "tag": "活动",
+        "fallback": "官方讲座与信息说明会，也欢迎会员发起聚会"
+      },
+      "forum": {
+        "tag": "论坛",
+        "fallback": "租房、求职、身份、报税：过来人的真实经验"
+      },
+      "assistant": {
+        "tag": "落地助手",
+        "title": "基于官方资料作答并标注出处，中英文都可以问"
+      },
+      "mentorship": {
+        "tag": "结伴计划",
+        "title": "与走过这条路的人一对一结伴"
+      },
+      "shop": {
+        "tag": "积分商城",
+        "title": "参与社区获得积分，兑换好物，或捐出闲置物品"
+      },
+      "volunteer": {
+        "tag": "志愿招募",
+        "title": "我们正在招募视觉设计、内容翻译、视频制作、平台运营和网站开发志愿者"
+      }
+    },
+    "latest": {
+      "label": "论坛动态",
+      "replies": "{n} 条回复",
+      "all": "进入论坛"
+    },
+    "join": {
+      "titleLight": "加入",
+      "titleBold": "我们",
+      "lead": "无论你想读懂一项政策、参加一次活动，还是一起建设 COAN，这里都有你的位置。",
+      "participate": {
+        "title": "参与活动",
+        "body": "注册免费。报名活动、在论坛发帖，或与导师结伴。",
+        "register": "免费注册",
+        "events": "浏览活动",
+        "mentorship": "了解结伴计划"
+      },
+      "volunteer": {
+        "title": "一起做事",
+        "body": "COAN 由志愿者运营。我们正在招募视觉设计、内容翻译、视频制作、平台运营和网站开发成员。",
+        "cta": "查看招募岗位"
+      },
+      "updates": {
+        "title": "保持联系",
+        "body": "每月一封邮件：新活动、新指南和社区故事。",
+        "cta": "订阅月报"
+      }
+    }
+  },
+  "auth": {
+    "aside": {
+      "title": "一个走过你这段路的社区。",
+      "signup": "注册即得积分",
+      "events": "每参加一场活动可得积分",
+      "mentor": "成为导师可得积分",
+      "privacy": "我们绝不出售你的数据。你为结伴填写的联系方式会加密保存，只对结伴对象可见。"
+    },
+    "login": {
+      "title": "登录",
+      "noAccount": "第一次来？",
+      "register": "创建账户",
+      "username": "邮箱或用户名",
+      "password": "密码",
+      "forgot": "忘记密码？",
+      "pending": "登录中…",
+      "submit": "登录"
+    },
+    "register": {
+      "title": "创建账户",
+      "haveAccount": "已经是会员？",
+      "login": "登录",
+      "email": "邮箱",
+      "username": "用户名",
+      "usernameHelp": "3–30 位字母、数字或下划线，会显示在你的帖子上。",
+      "displayName": "昵称",
+      "password": "密码",
+      "passwordHelp": "至少 10 位，避免常见词。",
+      "language": "常用语言",
+      "referral": "邀请码",
+      "terms": "我同意社区守则和隐私政策。",
+      "pending": "正在创建…",
+      "submit": "创建账户",
+      "errors": {
+        "email": "请输入有效的邮箱地址。",
+        "username": "请使用 3–30 位字母、数字或下划线。",
+        "password": "密码至少 10 位。",
+        "accept_terms": "请同意社区守则。",
+        "display_name": "昵称请少于 60 个字符。",
+        "preferred_language": "请选择语言。",
+        "referral_code": "请检查邀请码。",
+        "avatar_preset": "请从列表中选择头像。"
+      },
+      "avatarHelp": "可跳过，我们会为你分配一个；之后可以在设置里更换或上传照片。"
+    },
+    "verify": {
+      "ok": {
+        "title": "邮箱已验证",
+        "body": "谢谢！账户已验证，10 积分已到账。",
+        "cta": "前往我的主页"
+      },
+      "expired": {
+        "title": "链接已过期",
+        "body": "验证链接有效期为 48 小时，可以在主页重新发送。",
+        "cta": "打开设置"
+      },
+      "invalid": {
+        "title": "链接无效",
+        "body": "链接可能已经使用过，可以在主页重新获取。",
+        "cta": "打开设置"
+      }
+    },
+    "forgot": {
+      "title": "重置密码",
+      "lead": "输入注册时使用的邮箱，我们会发送重置链接。",
+      "email": "邮箱",
+      "sent": "如果该邮箱已注册，重置链接已发出。",
+      "pending": "发送中…",
+      "submit": "发送重置链接"
+    },
+    "reset": {
+      "title": "设置新密码",
+      "password": "新密码",
+      "help": "至少 10 位。",
+      "weak": "请设置更安全的密码。",
+      "pending": "保存中…",
+      "submit": "保存密码",
+      "doneTitle": "密码已修改",
+      "login": "登录"
+    }
+  },
+  "forum": {
+    "title": "社区论坛",
+    "lead": "提出问题、分享经验，也帮帮下一个刚落地的人。",
+    "sortLabel": "排序",
+    "sort": {
+      "hot": "热门",
+      "new": "最新",
+      "top": "最高赞",
+      "active": "最近活跃"
+    },
+    "window": {
+      "day": "今天",
+      "week": "本周",
+      "month": "本月",
+      "year": "今年",
+      "all": "全部"
+    },
+    "search": "搜索论坛",
+    "loadError": "帖子加载失败，请刷新重试。",
+    "empty": {
+      "title": "还没有帖子",
+      "body": "来开个头吧——你的问题也会帮到后来的人。"
+    },
+    "newPost": "发帖",
+    "pagination": "分页",
+    "prev": "上一页",
+    "next": "下一页",
+    "communities": "版块",
+    "allCommunities": "全部版块",
+    "guidelines": {
+      "title": "社区守则",
+      "items": [
+        "友善交流，每个人都曾是新人。",
+        "分享经验，而非法律意见。",
+        "禁止广告、返利刷单和付费服务推广。",
+        "不要发布证件号码、住址或证件照片。"
+      ]
+    },
+    "pinned": "置顶",
+    "solved": "已解决",
+    "question": "提问",
+    "comments": "{n} 条评论",
+    "lang": {
+      "zh": "中文内容",
+      "en": "英文内容"
+    },
+    "edited": "已编辑",
+    "aboutCommunity": "和经历相似的会员一起分享经验、提出问题。",
+    "askAssistant": {
+      "title": "现在就需要答案？",
+      "body": "落地助手基于官方资料作答，并标注出处。",
+      "cta": "问问落地助手"
+    },
+    "sortComments": "排序",
+    "commentSort": {
+      "best": "最佳",
+      "top": "最高赞",
+      "new": "最新",
+      "old": "最早"
+    },
+    "lockedNotice": "该帖子已锁定，仍可阅读。",
+    "loginToComment": "登录后参与讨论",
+    "noComments": "还没有回复，来第一个帮忙吧。",
+    "removed": "[已被版主删除]",
+    "deleted": "[已删除]",
+    "expandThread": "展开讨论",
+    "collapseThread": "收起讨论",
+    "acceptedAnswer": "最佳回答",
+    "reply": "回复",
+    "markSolution": "设为最佳回答",
+    "replyPlaceholder": "写下你的回复",
+    "cancel": "取消",
+    "posting": "发布中…",
+    "postReply": "回复",
+    "save": "收藏",
+    "saved": "已收藏",
+    "vote": {
+      "up": "赞同",
+      "down": "反对",
+      "self": "不能给自己的内容投票。"
+    },
+    "report": {
+      "open": "举报",
+      "reason": "原因",
+      "reasons": {
+        "spam": "垃圾信息或广告",
+        "harassment": "骚扰",
+        "misinformation": "不实信息",
+        "privacy": "泄露隐私",
+        "off_topic": "与版块无关",
+        "other": "其他"
+      },
+      "submit": "提交举报",
+      "cancel": "取消",
+      "thanks": "谢谢，版主会尽快处理。"
+    },
+    "composer": {
+      "pageTitle": "发帖",
+      "lead": "帖子公开可见，会员可以回复、投票和收藏。",
+      "kind": "类型",
+      "kinds": {
+        "question": "提问",
+        "text": "讨论",
+        "link": "链接"
+      },
+      "community": "版块",
+      "title": "标题",
+      "titleHelpQuestion": "标题越具体，回答越有用，例如：“安省工签可以申请 OHIP 吗？”",
+      "url": "链接",
+      "body": "详细内容",
+      "bodyHelp": "支持 Markdown：**加粗**、*斜体*、列表和链接。",
+      "flair": "标签",
+      "flairHelp": "简短标签，例如“多伦多”或“快速通道”。",
+      "pointsNote": "发帖可获得 5 积分（每天最多 10 帖）。",
+      "pending": "发布中…",
+      "submit": "发布",
+      "tipsTitle": "怎样写出好帖子",
+      "tips": [
+        "写明所在省份，各省规定不同。",
+        "如有关系，注明身份（PR、工签、学签）。",
+        "截图前请抹去姓名、证件号和住址。"
+      ],
+      "errors": {
+        "community": "请选择版块。",
+        "title": "标题需要 4–200 个字符。",
+        "url": "请输入以 https:// 开头的完整链接。",
+        "body": "内容请少于 40,000 个字符。",
+        "kind": "请选择类型。",
+        "flair": "标签请简短一些。"
+      }
+    }
+  },
+  "events": {
+    "title": "活动",
+    "lead": "讲座、工作坊和线下聚会——由 COAN 和会员共同组织。",
+    "propose": "发起活动",
+    "tabsLabel": "筛选活动",
+    "tabs": {
+      "upcoming": "即将开始",
+      "official": "官方活动",
+      "community": "会员发起",
+      "past": "往期"
+    },
+    "communityNotice": "会员发起的活动由会员自行组织。经 COAN 审核后会成为官方活动，报名者将收到确认邮件和提醒。",
+    "loadError": "活动加载失败，请刷新重试。",
+    "empty": {
+      "title": "这里还没有活动",
+      "body": "有好点子？发起一场活动，可获得 40 积分。"
+    },
+    "pagination": "分页",
+    "prev": "上一页",
+    "next": "下一页",
+    "categories": "分类",
+    "allCategories": "全部分类",
+    "category": {
+      "workshop": "工作坊",
+      "info_session": "讲座",
+      "career": "职业发展",
+      "networking": "行业交流",
+      "social": "社交聚会",
+      "family": "亲子家庭",
+      "wellness": "身心健康",
+      "volunteering": "志愿服务"
+    },
+    "showAll": "显示全部活动",
+    "onlineOnly": "只看线上活动",
+    "host": {
+      "title": "自己组织一场",
+      "body": "发起聚会、徒步或学习小组。活动当天签到满 3 人，可获得 100 积分。"
+    },
+    "origin": {
+      "official": "官方活动",
+      "community": "会员发起"
+    },
+    "status": {
+      "published": "报名中",
+      "cancelled": "已取消",
+      "completed": "已结束",
+      "removed": "已移除"
+    },
+    "online": "线上",
+    "language": {
+      "zh": "中文",
+      "en": "英文",
+      "bilingual": "中英双语"
+    },
+    "free": "免费",
+    "myStatus": {
+      "confirmed": "已报名",
+      "waitlisted": "候补中",
+      "pending_payment": "待付款",
+      "cancelled": "已取消"
+    },
+    "waitlistOpen": "已满，可排候补",
+    "full": "已满",
+    "spotsLeft": "还剩 {n} 个名额",
+    "details": "查看详情",
+    "createdNotice": "活动已发布！分享链接给朋友吧，我们的团队会审核是否升级为官方活动。",
+    "onlineLink": "线上参会链接：",
+    "when": "时间",
+    "where": "地点",
+    "fee": "费用",
+    "payAtDoor": "现场支付",
+    "capacity": "名额",
+    "capacityValue": "已报名 {taken} / {total}",
+    "contact": "联系人",
+    "languageLabel": "语言",
+    "register": {
+      "signInPrompt": "登录后即可报名，并获取签到码。",
+      "signIn": "登录后报名",
+      "closed": "报名已截止。",
+      "confirmedEmail": "报名成功！确认邮件和日历文件已发送到你的邮箱。",
+      "confirmed": "报名成功！组织者可以在名单中看到你。",
+      "waitlistedAt": "你是候补第 {n} 位，有名额空出时会自动为你转正。",
+      "waitlisted": "你已进入候补名单。",
+      "pendingPayment": "名额已为你保留，完成付款后确认。",
+      "ticket": "查看签到码",
+      "working": "处理中…",
+      "cancel": "取消报名",
+      "register": "立即报名",
+      "joinWaitlist": "加入候补",
+      "full": "名额已满",
+      "pointsNote": "活动当天签到可获得 20 积分。"
+    },
+    "manage": {
+      "title": "组织者工具",
+      "approve": "升级为官方活动",
+      "code": "签到码",
+      "checkIn": "签到",
+      "checkedIn": "{name} 已签到。",
+      "failed": "签到码无效。",
+      "summary": "已签到 {present} / {total}",
+      "present": "已签到",
+      "status": {
+        "confirmed": "已确认",
+        "waitlisted": "候补",
+        "pending_payment": "待付款"
+      }
+    },
+    "form": {
+      "pageTitle": "发起活动",
+      "lead": "会员发起的活动会立即出现在“会员发起”中，COAN 可能将其升级为官方活动。",
+      "aboutTitle": "活动信息",
+      "bilingualHelp": "可以只填中文、只填英文，或两种都填。会员会优先看到自己语言的版本。",
+      "titleZh": "标题（中文）",
+      "titleEn": "标题（英文）",
+      "summaryZh": "一句话简介（中文）",
+      "summaryEn": "一句话简介（英文）",
+      "summaryHelp": "显示在活动卡片上。",
+      "bodyZh": "详细介绍（中文）",
+      "bodyEn": "详细介绍（英文）",
+      "category": "分类",
+      "language": "活动语言",
+      "whenWhere": "时间与地点",
+      "starts": "开始时间",
+      "ends": "结束时间",
+      "online": "这是线上活动",
+      "onlineUrl": "会议链接",
+      "onlineUrlHelp": "只有已确认报名的会员能看到链接。",
+      "venue": "场地名称",
+      "city": "城市",
+      "address": "地址",
+      "capacity": "人数上限",
+      "price": "费用（加元）",
+      "priceHelp": "免费活动填 0。目前付费活动为现场支付。",
+      "contactTitle": "联系人",
+      "contactName": "姓名",
+      "contactEmail": "邮箱",
+      "contactPhone": "电话",
+      "reviewNote": "发起活动可获得 40 积分。违反社区守则的活动会被版主移除。",
+      "pending": "发布中…",
+      "submit": "发布活动",
+      "invalid": "请检查此项。",
+      "howTitle": "会员活动怎么运作",
+      "howSteps": [
+        "发布后会员即可报名。",
+        "COAN 审核，通过后成为官方活动并发送邮件提醒（+30 积分）。",
+        "活动当天用二维码为参与者签到。",
+        "签到满 3 人，你将获得 100 积分。"
+      ]
+    }
+  },
+  "assistant": {
+    "title": "落地助手",
+    "lead": "关于身份、医疗、银行、租房、工作、报税和上学的问题都可以问。回答会标注官方来源和 COAN 资源。",
+    "history": "历史对话",
+    "newChat": "新对话",
+    "untitled": "未命名对话",
+    "guestSidebar": "会员可以保存对话，并为回答打分，帮助助手不断改进。",
+    "join": "免费加入",
+    "howItLearns": "助手是怎么学习的",
+    "starters": [
+      {
+        "q": "刚到多伦多，第一周应该做哪些事？",
+        "topic": "落地第一步"
+      },
+      {
+        "q": "怎样从零开始建立信用分？",
+        "topic": "银行信用"
+      },
+      {
+        "q": "房东可以要求预付六个月房租吗？",
+        "topic": "租房"
+      },
+      {
+        "q": "没有收入也需要报税吗？",
+        "topic": "报税"
+      }
+    ],
+    "placeholder": "用中文或英文提问",
+    "stop": "停止",
+    "send": "发送",
+    "signInPrompt": "登录后即可免费提问。",
+    "signIn": "登录",
+    "disclaimer": "以上为一般信息，不构成法律、移民或医疗建议，办理前请以官方信息为准。",
+    "thinking": "正在查找资料…",
+    "sources": "参考来源",
+    "errors": {
+      "unavailable": "助手暂时不可用，请稍后再试。",
+      "stopped": "已停止。",
+      "rate": "提问有点频繁，请稍等一分钟再试。"
+    },
+    "feedback": {
+      "prompt": "这个回答有帮助吗？",
+      "thanks": "谢谢！你的评价会帮助助手选择更好的回答方式。",
+      "helpful": "有帮助",
+      "notHelpful": "没帮助",
+      "reasons": {
+        "wrong": "内容有误",
+        "outdated": "信息过时",
+        "unclear": "不好理解",
+        "not_relevant": "答非所问",
+        "too_long": "太长了"
+      }
+    },
+    "trace": {
+      "planning": "正在决定怎么回答…",
+      "summary": "这个回答是怎么来的：{strategy}",
+      "revised": "已自我修正",
+      "chose": "根据你的问题，选择了“{strategy}”（概率 {p}%）：",
+      "topics": "识别到的话题：{topics}",
+      "split": "拆分为 {n} 个子问题",
+      "retrieved": "阅读了 {n} 份资料",
+      "tool": "检索{name}：{n, plural, =0 {没有相关结果} other {# 条结果}}",
+      "critic": "与资料核对：{score}% 的陈述有依据",
+      "revisedNote": "——初稿中缺乏依据的内容已被修正。",
+      "latency": "耗时 {s} 秒 · 策略模型 v{v}",
+      "back": "落地助手",
+      "arms": {
+        "direct": "快速回复",
+        "clarify": "先追问细节",
+        "rag": "依据指南作答",
+        "rag_tools": "指南 + COAN 资源",
+        "decompose": "拆解后逐一研究"
+      },
+      "intents": {
+        "immigration": "身份移民",
+        "health": "医疗",
+        "banking": "银行",
+        "housing": "住房",
+        "employment": "工作",
+        "tax": "报税",
+        "education": "教育",
+        "driving": "驾照",
+        "daily_life": "日常生活"
+      },
+      "tools": {
+        "search_events": "COAN 活动",
+        "search_forum": "论坛讨论",
+        "find_mentors": "导师"
+      }
+    },
+    "how": {
+      "title": "助手是怎么学习的",
+      "lead": "回答一个问题往往不止一种好方法。助手会根据大家的评价——而不是凭感觉——学习哪种方法最适合哪类问题。",
+      "steps": [
+        {
+          "title": "理解问题",
+          "body": "把问题转换成几项信号：涉及哪些话题、使用什么语言、是不是一次问了好几件事、是否是第一次提问。"
+        },
+        {
+          "title": "选择策略",
+          "body": "用上下文多臂老虎机（Thompson 采样）在五种策略中选择：快速回复、先追问、依据指南作答、指南加 COAN 资源、拆解后逐一研究——在“已证明有效”和“尝试新方法”之间取得平衡。"
+        },
+        {
+          "title": "作答并自查",
+          "body": "检索资料、写出带引用的回答，并逐句与资料核对。依据不足的初稿会先修改，再呈现给你。"
+        },
+        {
+          "title": "从反馈中学习",
+          "body": "你的评价、是否打开参考来源、是否需要重新提问，都会变成奖励信号。策略模型随之更新；新策略上线前会先做离线评估。"
+        }
+      ],
+      "liveTitle": "实时数据",
+      "liveLead": "所有会员的汇总统计，不展示任何对话内容。",
+      "table": {
+        "strategy": "策略",
+        "turns": "回答数",
+        "reward": "平均奖励",
+        "up": "有帮助",
+        "down": "没帮助"
+      },
+      "unavailable": "统计数据暂时不可用。",
+      "policyTitle": "当前策略模型",
+      "policy": "算法",
+      "version": "版本",
+      "updates": "根据反馈更新次数",
+      "ope": "离线估计价值（双重稳健）",
+      "vsLogged": "历史 {v}",
+      "privacy": "提问在保存前会去除电话、邮箱和类似证件号的数字，仅用于改进助手。"
+    }
+  },
+  "mentorship": {
+    "title": "结伴计划",
+    "lead": "与已经走过这段路的会员一对一结伴。",
+    "roles": {
+      "mentee": {
+        "title": "找一位导师",
+        "body": "与同行业或同城的过来人结伴，问那些指南回答不了的问题。",
+        "points": [
+          "告诉我们你需要哪方面的帮助",
+          "我们推荐合适的导师，并说明理由",
+          "结伴成功后才会互相看到联系方式"
+        ],
+        "cta": "找导师",
+        "short": "我想找导师"
+      },
+      "mentor": {
+        "title": "成为导师",
+        "body": "还记得自己的第一年吗？陪一两位新移民走过他们的第一年。",
+        "points": [
+          "自己设定可以带几位学员",
+          "只接受合适的申请",
+          "报名得 50 积分，每结伴一次再得 50"
+        ],
+        "cta": "成为导师",
+        "short": "我想当导师"
+      }
+    },
+    "howTitle": "结伴怎么进行",
+    "steps": [
+      {
+        "title": "注册并选头像",
+        "body": "创建账户，填写昵称，挑一个卡通头像，也可以上传照片。"
+      },
+      {
+        "title": "填写报名表",
+        "body": "写下你能提供或希望获得的帮助。提交前你会看到公开卡片的预览。"
+      },
+      {
+        "title": "进入名录",
+        "body": "你的卡片会出现在名录里。学员可以向导师发送申请，协调员也会根据名录为大家牵线。"
+      },
+      {
+        "title": "邮件通知结伴",
+        "body": "确认结伴后，我们会给双方的注册邮箱各发一封邮件，里面是对方留下的联系方式。"
+      }
+    ],
+    "recommendedTitle": "为你推荐",
+    "recommendedLead": "按导师经验与你需求的匹配程度排序。",
+    "yearsInCanada": "{n, plural, =0 {刚到加拿大} other {在加拿大 # 年}}",
+    "topics": {
+      "resume": "简历",
+      "interview": "面试",
+      "job_search": "求职",
+      "networking": "人脉拓展",
+      "career_change": "转行",
+      "credential_recognition": "学历与资质认证",
+      "immigration_pathway": "移民路径",
+      "housing": "住房",
+      "banking_credit": "银行与信用",
+      "tax": "报税",
+      "education": "继续教育",
+      "school_for_kids": "孩子上学",
+      "language": "语言",
+      "driving": "驾照",
+      "healthcare": "就医",
+      "entrepreneurship": "创业",
+      "mental_wellbeing": "身心健康",
+      "daily_life": "日常生活"
+    },
+    "matchBreakdown": "推荐理由",
+    "breakdown": {
+      "needs": "需求匹配",
+      "city": "所在地",
+      "language": "语言",
+      "industry": "行业",
+      "availability": "可接收程度"
+    },
+    "languages": {
+      "zh": "普通话",
+      "en": "英语",
+      "yue": "粤语",
+      "fr": "法语"
+    },
+    "spotsLeft": "还可接收 {n} 人",
+    "full": "暂不接收学员",
+    "matchScore": "匹配度 {n}%",
+    "allTopics": "全部方向",
+    "filterLanguage": "语言",
+    "allLanguages": "全部语言",
+    "apply": "筛选",
+    "request": {
+      "open": "申请结伴",
+      "messageLabel": "给导师的留言",
+      "placeholder": "介绍一下自己，以及希望得到哪方面的帮助。",
+      "createProfile": "创建 mentee 档案",
+      "cancel": "取消",
+      "send": "发送申请",
+      "sent": "申请已发送"
+    },
+    "education": {
+      "high_school": "高中",
+      "college": "大专/College",
+      "bachelor": "本科",
+      "master": "硕士",
+      "doctorate": "博士",
+      "other": "其他"
+    },
+    "industries": {
+      "tech": "科技",
+      "finance": "金融与会计",
+      "healthcare": "医疗健康",
+      "engineering": "工程",
+      "education": "教育",
+      "business": "商业",
+      "legal": "法律",
+      "trades": "技工",
+      "arts": "艺术与媒体",
+      "public_service": "公共服务",
+      "research": "科研",
+      "hospitality": "酒店餐饮",
+      "student": "学生",
+      "other": "其他"
+    },
+    "statuses": {
+      "permanent_resident": "永久居民",
+      "citizen": "公民",
+      "work_permit": "工签",
+      "study_permit": "学签",
+      "visitor": "访客",
+      "protected_person": "受保护人士",
+      "other": "其他",
+      "undisclosed": "不愿透露"
+    },
+    "ages": {
+      "18_24": "18–24 岁",
+      "25_34": "25–34 岁",
+      "35_44": "35–44 岁",
+      "45_54": "45–54 岁",
+      "55_plus": "55 岁以上",
+      "undisclosed": "不愿透露"
+    },
+    "genders": {
+      "female": "女",
+      "male": "男",
+      "non_binary": "非二元",
+      "undisclosed": "不愿透露"
+    },
+    "contactMethods": {
+      "wechat": "微信",
+      "whatsapp": "WhatsApp",
+      "phone": "电话",
+      "instagram": "Instagram",
+      "email": "邮箱",
+      "other": "其他"
+    },
+    "form": {
+      "pageTitle": "结伴档案",
+      "titleMentor": "成为导师",
+      "titleMentee": "找一位导师",
+      "leadMentor": "告诉新移民你能帮上什么忙。是否接受申请由你决定。",
+      "leadMentee": "介绍一下你自己和你的需求，我们会推荐合适的导师。",
+      "roleSwitch": "档案类型",
+      "headline": "一句话介绍",
+      "headlineHelpMentor": "例如：“走完 NNAS 和 CNO 注册流程的护士”",
+      "headlineHelpMentee": "例如：“刚到多伦多的数据分析师，想找第一份工作”",
+      "education": "学历",
+      "industry": "行业",
+      "occupation": "职业",
+      "immigration_status": "在加身份",
+      "age_range": "年龄段",
+      "gender": "性别",
+      "city": "城市",
+      "province": "省份（两位字母）",
+      "years": "来加年数",
+      "languages": "会说的语言",
+      "offersTitle": "你能帮忙的方向",
+      "needsTitle": "你需要帮助的方向",
+      "topicsHelp": "最多选择 8 项。",
+      "bioMentor": "你的经历，以及你希望怎样带学员",
+      "bioMentee": "你的背景和目标",
+      "capacity": "同时可带人数",
+      "capacityHelp": "大多数导师选择 1–3 人。",
+      "isOpen": "接受新的申请",
+      "contactTitle": "联系方式",
+      "contactPrivacy": "加密保存，不会在网站上展示。结伴成功后，只通过邮件发给你的结伴对象。",
+      "contact_method": "偏好的联系方式",
+      "contact_value": "账号或号码",
+      "pointsMentor": "报名导师可获得 50 积分，每成功结伴一次再得 50。",
+      "pointsMentee": "报名学员可获得 20 积分，结伴成功再得 50。",
+      "saving": "保存中…",
+      "update": "保存修改",
+      "submit": "创建档案",
+      "invalid": "请检查此项。",
+      "updatedTitle": "档案已更新",
+      "createdTitle": "你已加入名录",
+      "createdMentor": "你的导师卡片已出现在名录中。有人向你发送申请时，你会收到通知。",
+      "createdMentee": "你的卡片已出现在名录中。去看看导师并发送申请吧，协调员也可能为你牵线。",
+      "goRequests": "查看申请",
+      "goRecommended": "查看推荐导师",
+      "noticeTitle": "填写前请了解：",
+      "noticePublic": "标有「公开」的内容会出现在结伴计划名录中你的卡片上，网站访客都能看到，方便导师和学员互相找到。",
+      "noticePrivate": "你的联系方式和注册邮箱是保密的，不会在网站上展示。结伴成功后，我们只会把你的联系方式通过邮件发给你的结伴对象。",
+      "vis": {
+        "public": "公开",
+        "matching": "不公开",
+        "private": "保密"
+      },
+      "publicTitle": "公开名片",
+      "nickname": "昵称",
+      "nicknameHelp": "显示在名录卡片和你的帖子上，不必使用真名。",
+      "avatar": "头像",
+      "avatarHelp": "选一个卡通头像，也可以在账户设置里上传照片。",
+      "avatarHelpPhoto": "保留你上传的照片，或换成卡通头像。",
+      "bioHelp": "会显示在你的卡片上，请不要写电话、微信等联系方式。",
+      "matchingTitle": "仅用于结伴推荐",
+      "matchingHelp": "只用于推荐更合适的人选，不会显示在你的卡片上。",
+      "previewTitle": "你的名录卡片",
+      "previewHelp": "这就是其他访客能看到的全部内容，会随你的填写实时更新。",
+      "previewHeadline": "你的一句话介绍会显示在这里",
+      "consent": "我同意在结伴计划名录中公开展示以上卡片。我了解我的联系方式和注册邮箱不会公开，联系方式只会在结伴成功后通过邮件发给我的结伴对象。",
+      "consentRequired": "请先勾选同意，再提交。",
+      "createdMail": "结伴成功后，我们会把对方的联系方式发到你的注册邮箱。",
+      "goDirectory": "查看名录"
+    },
+    "board": {
+      "title": "我的结伴",
+      "lead": "结伴关系与申请都在这里。",
+      "editProfile": "编辑档案",
+      "matches": "结伴",
+      "noMatches": "还没有结伴。",
+      "browse": "浏览导师",
+      "yourMentee": "你的学员",
+      "yourMentor": "你的导师",
+      "status": {
+        "active": "进行中",
+        "completed": "已完成",
+        "ended": "已结束"
+      },
+      "since": "{date} 结伴",
+      "waitingPartner": "等待对方确认",
+      "complete": "标记为完成",
+      "end": "结束结伴",
+      "endConfirm": "确定结束这段结伴吗？双方的联系方式将被隐藏。",
+      "incoming": "收到的申请",
+      "accept": "接受",
+      "decline": "婉拒",
+      "outgoing": "我发出的申请",
+      "requestStatus": {
+        "pending": "待处理",
+        "accepted": "已接受",
+        "declined": "已婉拒",
+        "withdrawn": "已撤回"
+      },
+      "withdraw": "撤回"
+    },
+    "hero": {
+      "intro": "由走过这段路的会员，一对一陪你走下一段。先看看谁已经报名，再申请导师，或者成为导师。",
+      "mentee": {
+        "label": "找导师",
+        "body": "说说你需要什么帮助，向合适的导师发送申请。",
+        "cta": "报名成为学员"
+      },
+      "mentor": {
+        "label": "当导师",
+        "body": "陪一两位新移民走过在加拿大的头几年。",
+        "cta": "报名成为导师"
+      }
+    },
+    "rolesTitle": "加入结伴计划",
+    "privacy": {
+      "label": "哪些信息会公开",
+      "publicTitle": "显示在你的卡片上",
+      "publicItems": [
+        "昵称和头像",
+        "一句话介绍和自我介绍",
+        "你能提供或希望获得的帮助",
+        "职业和行业领域",
+        "所在城市、使用语言、来加年数"
+      ],
+      "privateTitle": "始终不公开",
+      "privateItems": [
+        "你的联系方式（微信、电话等）",
+        "你的注册邮箱",
+        "年龄段、性别、在加身份和学历，只用于推荐结伴对象"
+      ],
+      "matchTitle": "结伴成功之后",
+      "matchBody": "导师接受学员的申请，或协调员为你们牵线后，即结伴成功。我们会给双方的注册邮箱各发一封邮件，告诉你对方的昵称和联系方式。你的联系方式只会发给你的结伴对象，不会出现在网站上。"
+    },
+    "people": {
+      "label": "已报名的人",
+      "statement": "公开的简介，帮助导师和学员找到彼此。联系方式从不公开。",
+      "tabsLabel": "名录",
+      "tabMentors": "导师",
+      "tabMentees": "学员",
+      "demoNote": "标有「示例」的卡片是用于展示名录效果的示例资料，并非真实报名者，也不能接收申请。",
+      "emptyMentors": "还没有导师报名。",
+      "emptyMentees": "目前没有在等待结伴的学员。",
+      "emptyFiltered": "没有符合筛选条件的人，试试减少条件。",
+      "allMentors": "查看全部 {n} 位导师",
+      "allMentees": "查看全部 {n} 位学员",
+      "title": "结伴计划名录",
+      "pageLead": "这里的每一位都报名了结伴计划，并同意公开这份简介。结伴成功前，联系方式始终保密。",
+      "filtersLabel": "筛选名录",
+      "offers": "可以提供",
+      "needs": "希望获得",
+      "search": "搜索",
+      "searchHint": "昵称、职业或关键词",
+      "clear": "清除筛选",
+      "countMentors": "{n} 位导师",
+      "countMentees": "{n} 位学员正在寻找导师",
+      "pagerLabel": "分页",
+      "prev": "上一页",
+      "next": "下一页",
+      "pageOf": "第 {page} / {pages} 页",
+      "privacyNote": "这里不会显示任何联系方式或注册邮箱。确认结伴后，双方会通过邮件收到对方的联系方式。",
+      "privacyMore": "了解哪些信息会公开",
+      "roleMentor": "导师",
+      "roleMentee": "学员",
+      "sample": "示例",
+      "preview": "预览",
+      "noName": "你的昵称",
+      "lookingForMentor": "正在寻找导师",
+      "requestCta": "报名后即可发送申请",
+      "openDirectory": "在名录中筛选和搜索"
+    }
+  },
+  "shop": {
+    "title": "积分商城",
+    "lead": "参与社区获得的积分，可以兑换实用的物品和服务。",
+    "balance": "我的积分",
+    "history": "积分明细",
+    "joinForPoints": "注册即得 100 积分",
+    "categories": "分类",
+    "all": "全部",
+    "category": {
+      "essentials": "生活必需",
+      "service": "服务",
+      "experience": "体验",
+      "merch": "COAN 周边",
+      "community_item": "会员捐赠"
+    },
+    "affordable": "积分够用的",
+    "sortLabel": "排序",
+    "sort": {
+      "featured": "推荐",
+      "popular": "最受欢迎",
+      "newest": "最新上架",
+      "price_asc": "积分从低到高",
+      "price_desc": "积分从高到低"
+    },
+    "empty": "这里暂时还没有商品，过几天再来看看。",
+    "earnTitle": "如何获得积分",
+    "earnLead": "积分奖励的是参与，而不是消费。每日上限让规则更公平。",
+    "dailyCap": "每天最多 {n} 次",
+    "points": "积分",
+    "soldOut": "已兑完",
+    "badges": {
+      "new": "新上架",
+      "limited": "限量",
+      "popular": "热门"
+    },
+    "redeemed": "已兑换 {n}",
+    "fulfillmentLabel": "领取方式",
+    "fulfillment": {
+      "pickup": "到 COAN 办公室自取",
+      "shipping": "邮寄到家",
+      "digital": "电子兑换码",
+      "booking": "预约服务"
+    },
+    "stockLabel": "库存",
+    "inStock": "剩余 {n}",
+    "limitLabel": "限兑",
+    "limit": "每人限 {n} 件",
+    "levelLabel": "会员等级",
+    "levels": {
+      "newcomer": "新来者",
+      "settler": "定居者",
+      "neighbour": "邻里",
+      "pathfinder": "引路人",
+      "ambassador": "枫叶大使"
+    },
+    "donatedBy": "捐赠者",
+    "redeem": {
+      "quantity": "数量",
+      "less": "减少数量",
+      "more": "增加数量",
+      "address": "收货地址",
+      "total": "合计",
+      "points": "积分",
+      "balanceAfter": "兑换后剩余：{n}",
+      "working": "兑换中…",
+      "notEnough": "还差 {n} 积分",
+      "submit": "立即兑换",
+      "signIn": "登录后兑换",
+      "soldOut": "该商品已兑完。",
+      "successTitle": "订单 {number} 已提交",
+      "fulfillment": {
+        "pickup": "备好后我们会发邮件通知你领取。",
+        "shipping": "我们会在 5 个工作日内寄出。",
+        "digital": "兑换码会在 1 个工作日内显示在“订单”中。",
+        "booking": "志愿者会在 2 个工作日内联系你预约时间。"
+      },
+      "viewOrders": "查看我的订单"
+    },
+    "donate": {
+      "title": "捐赠物品",
+      "lead": "冬衣、厨具、儿童用品等会转交给新移民家庭。物品被接收后你会获得积分。",
+      "cta": "捐赠物品",
+      "item": "你要捐赠什么？",
+      "description": "描述",
+      "descriptionHelp": "尺码、品牌、使用年限以及需要说明的磨损情况。",
+      "category": "分类",
+      "categories": {
+        "clothing": "衣物",
+        "furniture": "家具",
+        "kitchen": "厨房用品",
+        "electronics": "电子产品",
+        "books": "书籍",
+        "kids": "儿童与婴儿用品",
+        "sports": "运动户外",
+        "other": "其他"
+      },
+      "condition": "成色",
+      "conditions": {
+        "new": "全新",
+        "like_new": "几乎全新",
+        "good": "良好",
+        "fair": "一般"
+      },
+      "value": "大致价值",
+      "bands": {
+        "s": "50 加元以下 · 20 积分",
+        "m": "50–200 加元 · 50 积分",
+        "l": "200 加元以上 · 100 积分"
+      },
+      "valueHelp": "接收物品时由工作人员确认价值档位。",
+      "handover": "交接方式",
+      "handovers": {
+        "dropoff": "我自己送过去",
+        "pickup": "请上门取件"
+      },
+      "pickupArea": "取件区域",
+      "pickupHelp": "填写街区或最近的路口即可，暂时不需要详细地址。",
+      "photos": "照片",
+      "photosHelp": "最多 6 张，每张不超过 5 MB。",
+      "sending": "提交中…",
+      "submit": "提交捐赠",
+      "thanksTitle": "谢谢你",
+      "thanksBody": "我们会在 3 个工作日内审核，并告诉你如何交接。",
+      "track": "查看我的捐赠",
+      "howTitle": "接下来会怎样",
+      "howSteps": [
+        "我们查看照片和描述。",
+        "确认送达方式或安排上门取件。",
+        "物品被接收后发放积分。",
+        "部分物品会上架商城，供其他会员兑换。"
+      ],
+      "acceptTitle": "以下物品无法接收",
+      "acceptBody": "儿童安全座椅、床垫、已开封食品、药品，以及被召回或损坏的物品。"
+    }
+  },
+  "account": {
+    "title": "我的主页",
+    "greeting": "你好，{name}",
+    "lead": "积分、活动和结伴，一目了然。",
+    "welcome": "欢迎加入 COAN，100 积分已经到账。",
+    "verifyBanner": "验证 {email} 可获得 10 积分，也让账户更安全。",
+    "verifyResend": "重新发送",
+    "verifySent": "已发送，请查收邮件。",
+    "points": {
+      "balance": "积分余额",
+      "lifetime": "累计获得 {n}",
+      "next": "再获得 {n} 积分升级",
+      "top": "你已达到最高等级。"
+    },
+    "levels": {
+      "newcomer": "新来者",
+      "settler": "定居者",
+      "neighbour": "邻里",
+      "pathfinder": "引路人",
+      "ambassador": "枫叶大使"
+    },
+    "ledger": "积分动态",
+    "spend": "去兑换",
+    "noLedger": "暂无记录。",
+    "upcomingEvents": "即将参加的活动",
+    "all": "查看全部",
+    "registration": {
+      "confirmed": "已报名",
+      "waitlisted": "候补中",
+      "pending_payment": "待付款",
+      "cancelled": "已取消"
+    },
+    "noEvents": "你还没有报名近期的活动。",
+    "browseEvents": "浏览活动",
+    "mentorship": "结伴",
+    "roles": {
+      "mentor": "你是导师",
+      "mentee": "你的导师"
+    },
+    "matchStatus": {
+      "active": "进行中",
+      "completed": "已完成",
+      "ended": "已结束"
+    },
+    "noMatches": "还没有结伴。",
+    "findMentor": "找导师",
+    "referral": {
+      "title": "邀请好友",
+      "body": "分享你的邀请码。好友用它注册并验证邮箱后，你将获得 30 积分。"
+    },
+    "checkin": {
+      "cta": "每日签到",
+      "done": "+{points} 积分 · 连续签到 {streak} 天",
+      "already": "今天已经签到过了",
+      "failed": "签到失败"
+    },
+    "settings": {
+      "title": "设置",
+      "profile": "个人资料",
+      "saved": "已保存",
+      "displayName": "昵称",
+      "bio": "个人简介",
+      "bioHelp": "一两句话，显示在你的个人主页上。",
+      "city": "城市",
+      "province": "省份",
+      "arrived": "来加年份",
+      "language": "邮件语言",
+      "languageHelp": "网站语言随右上角切换；邮件使用这里的设置。",
+      "newsletter": "订阅每月社区月报",
+      "saving": "保存中…",
+      "save": "保存资料",
+      "avatar": "头像",
+      "upload": "上传头像",
+      "uploading": "上传中…",
+      "avatarHelp": "JPEG、PNG 或 WebP，不超过 5 MB。",
+      "uploadFailed": "上传失败，请换一张小一点的图片。",
+      "password": "密码",
+      "passwordChanged": "密码已修改",
+      "currentPassword": "当前密码",
+      "newPassword": "新密码",
+      "passwordHelp": "至少 10 位。",
+      "changePassword": "修改密码",
+      "pointsNote": "更新资料可获得 2 积分（每天一次），完善资料可获得 20 积分。"
+    },
+    "orders": {
+      "title": "订单与捐赠",
+      "redemptions": "兑换订单",
+      "status": {
+        "placed": "已下单",
+        "ready": "待领取",
+        "fulfilled": "已完成",
+        "cancelled": "已取消"
+      },
+      "noOrders": "还没有订单。",
+      "donations": "我的捐赠",
+      "donationStatus": {
+        "submitted": "审核中",
+        "accepted": "已接收",
+        "received": "已收到",
+        "rejected": "未接收"
+      },
+      "noDonations": "还没有捐赠记录。",
+      "cancel": "取消",
+      "cancelConfirm": "确定取消这个订单吗？积分会退回。"
+    },
+    "events": {
+      "title": "我的活动",
+      "online": "线上",
+      "position": "候补第 {n} 位",
+      "qrAlt": "签到二维码",
+      "checkedIn": "已签到",
+      "showAtDoor": "到场时出示此码"
+    }
+  },
+  "messages": {
+    "title": "私信",
+    "conversations": "对话列表",
+    "empty": "还没有对话。可以在会员主页给对方发私信。",
+    "pick": "选择一个对话。",
+    "placeholder": "输入消息",
+    "send": "发送",
+    "message": "发私信"
+  },
+  "notifications": {
+    "title": "通知",
+    "count": "{n, plural, =0 {没有未读通知} other {# 条未读}}",
+    "markAll": "全部标为已读",
+    "empty": "暂时没有通知。",
+    "verbs": {
+      "comment_on_post": "{actor} 评论了“{title}”",
+      "reply_to_comment": "{actor} 回复了你的评论",
+      "answer_accepted": "{actor} 把你的回复设为最佳回答",
+      "new_message": "{actor} 给你发了私信",
+      "event_confirmed": "你已报名“{title}”",
+      "event_waitlisted": "你已进入“{title}”的候补名单",
+      "event_promoted": "有名额空出，你已成功报名“{title}”",
+      "event_approved": "你发起的“{title}”已成为官方活动",
+      "event_cancelled": "“{title}”已取消",
+      "mentor_request": "{actor} 向你发送了结伴申请",
+      "mentor_accepted": "你已与 {actor} 结伴成功",
+      "mentor_declined": "你的结伴申请被婉拒了",
+      "order_updated": "你的订单状态有更新",
+      "donation_accepted": "你的捐赠已被接收"
+    }
+  },
+  "profile": {
+    "joined": "{date} 加入",
+    "karma": "获赞",
+    "posts": "帖子",
+    "recentPosts": "最近发帖",
+    "noPosts": "还没有发帖。"
+  },
+  "stories": {
+    "title": "社区故事",
+    "lead": "会员和志愿者们正在做的事。",
+    "empty": "故事即将上线。"
+  },
+  "about": {
+    "title": "关于我们",
+    "description": "COAN 是由加拿大华人社区成员组成的非营利组织，致力于更透明的信息、更便利的参与渠道与更紧密的公共连结。",
+    "intro": "加拿大观察者与行动者网络（COAN）成立于加拿大联邦，是一个由华人社区成员组成的非营利组织。我们关注加拿大的政治制度发展、公共政策执行与社区参与路径，希望帮助更多普通人理解身边正在发生的公共事务，并获得参与社会的力量。",
+    "links": {
+      "mission": {
+        "label": "我们的使命",
+        "body": "更透明的信息、更便利的参与渠道与更紧密的公共连结。",
+        "cta": "阅读使命"
+      },
+      "team": {
+        "label": "加入团队",
+        "body": "我们正在招募五个岗位的志愿者。",
+        "cta": "查看招募岗位"
+      }
+    },
+    "who": {
+      "label": "我们是谁",
+      "statement": "我们是观察者、行动者、参与者，也是推动者。让更多人理解、参与与影响公共事务，是我们存在的价值。",
+      "partners": {
+        "label": "伙伴关系",
+        "body": "我们正与社区组织、环保团体、议员办公室及各类公共机构建立伙伴关系。",
+        "cta": "联系我们"
+      }
+    },
+    "values": {
+      "title": "我们的价值观",
+      "items": [
+        {
+          "word": "事实",
+          "body": "从可以核实的信息出发，并说明信息的来源。"
+        },
+        {
+          "word": "公开",
+          "body": "公开透明地工作，以中英双语发布内容。"
+        },
+        {
+          "word": "负责",
+          "body": "对发布的内容负责，发现错误及时更正。"
+        },
+        {
+          "word": "合作",
+          "body": "与社区团体、公共机构以及彼此携手协作。"
+        }
+      ]
+    },
+    "mission": {
+      "label": "我们的使命",
+      "title": "以知情、公正和有力量的方式参与",
+      "body": [
+        "我们的使命是让加拿大的华人群体拥有更透明的信息、更便利的参与渠道与更紧密的公共连结，让每个人都能以知情、公正和有力量的方式参与社会决策。我们相信知情与参与是公民社会的根本基石，而语言与信息落差不应成为阻碍任何人发声的理由。",
+        "我们追求的是一个华人能够主动融入加拿大社会，并在影响社区未来的事务中发出自己声音的公共空间。无论是应对地方税制变化、参与环保行动，还是监督民选政府，每一个关心社区的人都可以从旁观者成长为行动者。"
+      ]
+    },
+    "bridge": {
+      "label": "一座桥梁",
+      "body": "COAN 希望成为华人社区与公共决策之间的桥梁。在建立伙伴关系的同时，我们向广大华人分享所需的信息、资源与参与渠道：把信息转化为可以被更多人理解和使用的内容，并通过稳定的平台持续传播。"
+    },
+    "structure": {
+      "label": "组织架构",
+      "lead": "COAN 由董事会治理，四个业务部门负责开展各项项目，每个部门由组织任命的协调人负责。",
+      "board": {
+        "name": "董事会",
+        "summary": "治理、方向与监督",
+        "body": "董事会是本组织的治理机构，负责确定战略方向、监督各项活动与财务，并确保组织遵守适用的法律法规。各业务部门在董事会授权下开展项目与活动；部门协调人统筹日常工作，并向董事会汇报运营事项。"
+      },
+      "technical": {
+        "name": "技术部",
+        "summary": "网站、平台与工具",
+        "body": "负责维护组织网站、数字平台以及用于沟通、报名和内部协作的技术工具；为线上活动提供技术支持，管理信息系统，确保各项技术资源稳定、安全；并协助其他部门开发数字化解决方案。"
+      },
+      "campus": {
+        "name": "校园合作部",
+        "summary": "与高校社区合作",
+        "body": "负责协调本组织与高校社区的合作。部门以工作组形式运作，成员为各合作高校中国学生学者联合会（CSSA）或同类华人学生组织推选或推荐的荣誉顾问，参与校园活动的策划与协调，并就学生参与提供建议。顾问均以荣誉和志愿身份参与。"
+      },
+      "volunteers": {
+        "name": "志愿者管理部",
+        "summary": "招募与支持志愿者",
+        "body": "负责志愿者的招募、协调与支持。通过入职说明会和资料，帮助志愿者了解组织使命、工作要求与行为准则，并协调志愿者与各部门项目团队之间的对接。"
+      },
+      "content": {
+        "name": "内容制作部",
+        "summary": "文章、报告与出版物",
+        "body": "负责制作和管理组织的公开内容，包括文字材料、报告、文章、活动纪要和数字出版物；通过合适的渠道传播信息，并与其他部门合作，记录项目进展、发布相关资料。"
+      },
+      "coordination": "各部门负责人相互协调，确保项目、活动与传播顺利推进。董事会可根据新项目的发展需要调整组织架构。"
+    },
+    "policies": {
+      "label": "政策与说明",
+      "privacy": {
+        "title": "隐私",
+        "body": "为提供服务，我们会保存你的账户、帖子和活动记录。结伴联系方式加密保存；助手提问在保存前会去除个人身份信息。你可以随时要求导出或删除自己的数据。"
+      },
+      "terms": {
+        "title": "条款",
+        "body": "COAN 提供一般信息，不构成法律、移民、财务或医疗建议。会员需对自己发布的内容负责；违反守则的内容可能被版主删除。"
+      },
+      "accessibility": {
+        "title": "无障碍",
+        "body": "我们按照 WCAG 2.1 AA 标准设计：支持键盘操作、可见的焦点、足够的对比度，并尊重减少动态效果的设置。如遇到使用障碍，请联系 hello@coan.ca。"
+      }
+    },
+    "cta": {
+      "title": "一起建设 COAN",
+      "body": "所有岗位均为志愿参与，成员将在实际项目中协同工作。",
+      "button": "查看招募岗位"
+    }
+  },
+  "volunteer": {
+    "title": "志愿者招募",
+    "description": "COAN 正在招募视觉设计、内容翻译、视频制作、平台运营和网站开发志愿者。",
+    "label": "志愿岗位招募",
+    "titleLight": "加入 ",
+    "titleBold": "COAN 团队",
+    "lead": "我们的目标需要来自不同背景的成员共同完成。我们要把信息转化为可以被更多人理解和使用的内容，并通过稳定的平台持续传播，这正需要你的参与。",
+    "note": "所有岗位均为志愿参与。成员将在实际项目中协同工作；根据团队规模与项目需要，部分岗位职责可以由同一成员承担。",
+    "apply": "申请这个岗位",
+    "tags": {
+      "volunteer": "志愿",
+      "leadInPlace": "已有负责人"
+    },
+    "roles": {
+      "visual_designer": {
+        "title": "视觉设计",
+        "other": "Visual Designer",
+        "body": "负责 COAN 整体视觉呈现，包括网站界面、Logo 的设计工作；参与项目视觉风格的统一与优化，为内容传播提供视觉支持。"
+      },
+      "translator": {
+        "title": "内容翻译",
+        "other": "Content Translator",
+        "body": "负责将公共信息、政策内容及相关资料转化为适用于华人社区阅读的语言版本，确保信息表达清晰、准确并具有可读性。"
+      },
+      "video_producer": {
+        "title": "视频制作",
+        "other": "Video Editor / Producer",
+        "body": "负责将文字内容转化为视频形式，包括剪辑和字幕压嵌。"
+      },
+      "platform_operator": {
+        "title": "平台运营",
+        "other": "Social Media / Platform Operator",
+        "body": "负责组织在各类平台账号的日常运营与维护，包含内容发布以及与用户的基础互动。"
+      },
+      "web_developer": {
+        "title": "网站制作团队",
+        "other": "Web Designer / Web Developer",
+        "body": "负责组织网站的内容结构设计与整体架构搭建，参与页面内容设计与功能实现。目前已有负责人，团队正在扩展执行成员。"
+      }
+    },
+    "how": {
+      "label": "参与方式",
+      "steps": [
+        {
+          "title": "提交申请",
+          "body": "告诉我们你感兴趣的岗位和过往经历，大约需要五分钟。"
+        },
+        {
+          "title": "入职说明",
+          "body": "志愿者管理部会联系你，介绍组织使命、工作要求与行为准则。"
+        },
+        {
+          "title": "参与实际项目",
+          "body": "加入项目团队，与其他部门的成员一起推进内容建设与活动。"
+        }
+      ]
+    },
+    "form": {
+      "label": "提交申请",
+      "title": "介绍一下你自己",
+      "lead": "每一份申请我们都会认真阅读。带“选填”的项目可以不填，填写后能帮助我们更好地安排岗位。",
+      "name": "姓名",
+      "email": "邮箱",
+      "roles": "感兴趣的岗位",
+      "rolesHint": "可多选。",
+      "languages": "工作语言",
+      "languageOptions": {
+        "zh": "中文",
+        "en": "英文",
+        "both": "中英文"
+      },
+      "availability": "可投入的时间",
+      "availabilityOptions": {
+        "lt3": "每周少于 3 小时",
+        "3to6": "每周 3 到 6 小时",
+        "gt6": "每周 6 小时以上"
+      },
+      "city": "所在城市",
+      "portfolio": "作品集或个人主页链接",
+      "portfolioHint": "个人网站、LinkedIn、GitHub、Behance 等均可。",
+      "message": "你的经历，以及希望参与的工作",
+      "messageHint": "至少 20 个字。",
+      "consent": "我同意 COAN 保存以上信息，用于审核申请并与我联系。",
+      "optional": "（选填）",
+      "submit": "提交申请",
+      "sending": "正在提交…",
+      "invalid": "请检查这一项。",
+      "success": "谢谢，我们已收到你的申请，确认邮件已发送到你的邮箱，志愿者管理部会尽快与你联系。"
+    }
+  },
+  "credits": {
+    "title": "图片来源",
+    "lead": "本网站的风景照片是临时占位图片，之后会换成我们自己的活动照片。照片来自 Wikimedia Commons（依照知识共享许可使用）和 Unsplash（依照 Unsplash 许可使用），为适应版面做了裁切和缩放。",
+    "photo": "照片",
+    "author": "作者",
+    "license": "许可协议",
+    "source": "来源",
+    "avatars": {
+      "title": "卡通头像",
+      "body": "会员卡通头像使用 Pablo Stanley 创作的 Open Peeps 插画库（CC0 1.0，公有领域），由 DiceBear 生成。",
+      "style": "Open Peeps",
+      "license": "CC0 1.0"
+    }
+  },
+  "avatars": {
+    "legend": "选择卡通头像",
+    "option": "卡通头像 {n}",
+    "keepPhoto": "保留我上传的照片",
+    "settingsLegend": "或者选一个卡通头像",
+    "saved": "头像已更新",
+    "use": "使用这个头像"
+  }
+}

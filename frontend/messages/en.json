@@ -1,0 +1,1576 @@
+{
+  "meta": {
+    "title": "COAN: Canadian Observers and Activists Network",
+    "description": "COAN helps Chinese communities in Canada understand public affairs and take part, with clear information, events, mentorship and a bilingual community."
+  },
+  "brand": {
+    "tagline": "Canadian Observers and Activists Network"
+  },
+  "nav": {
+    "account": "Account",
+    "assistant": "Assistant",
+    "close": "Close menu",
+    "dashboard": "Dashboard",
+    "events": "Events",
+    "forum": "Forum",
+    "home": "COAN home",
+    "join": "Join free",
+    "language": "Language",
+    "login": "Log in",
+    "logout": "Log out",
+    "mentorship": "Mentorship",
+    "menu": "Open menu",
+    "messages": "Messages",
+    "myEvents": "My events",
+    "myMentorship": "My mentorship",
+    "notifications": "Notifications",
+    "orders": "Orders",
+    "points": "Your points",
+    "primary": "Main",
+    "profile": "Public profile",
+    "settings": "Settings",
+    "shop": "Shop",
+    "skip": "Skip to content",
+    "about": "About",
+    "volunteer": "Volunteer",
+    "menuShort": "Menu",
+    "closeShort": "Close"
+  },
+  "common": {
+    "optional": "(optional)",
+    "showOriginal": "Show original",
+    "translate": "Translate",
+    "translating": "Translating…",
+    "translationUnavailable": "Translation isn't available right now."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "validation": "Check the highlighted fields and try again.",
+    "codes": {
+      "invalid_credentials": "That username or password doesn't match our records.",
+      "account_exists": "An account with this email or username already exists. Log in instead?",
+      "token_expired": "This link has expired. Request a new one.",
+      "token_invalid": "This link isn't valid anymore.",
+      "event_full": "This event is full.",
+      "already_registered": "You're already registered for this event.",
+      "registration_closed": "Registration is closed for this event.",
+      "event_started": "This event has already started.",
+      "not_registered": "You're not registered for this event.",
+      "insufficient_points": "You don't have enough points for this yet.",
+      "out_of_stock": "Not enough stock left.",
+      "limit_reached": "You've reached the limit for this item.",
+      "level_required": "This item unlocks at a higher member level.",
+      "address_required": "Add a shipping address.",
+      "duplicate_order": "This order was already placed.",
+      "duplicate_request": "You've already sent this request.",
+      "already_checked_in": "You've already checked in today.",
+      "self_vote": "You can't vote on your own post.",
+      "vote_in_progress": "Your vote is still being saved.",
+      "post_locked": "This thread is locked.",
+      "post_unavailable": "This post is no longer available.",
+      "already_reported": "You've already reported this.",
+      "mentee_profile_required": "Create your mentee profile before requesting a mentor.",
+      "mentor_unavailable": "This mentor isn't taking new mentees right now.",
+      "already_matched": "You already have a mentor. End that match before requesting another.",
+      "too_many_requests": "You have the maximum number of open requests.",
+      "mentor_full": "You're at capacity. Raise your capacity or end a match first.",
+      "mentee_taken": "This mentee has already been matched.",
+      "too_early": "Matches can be completed after 90 days.",
+      "request_closed": "This request was already answered.",
+      "match_closed": "This match has already ended.",
+      "offers_required": "Choose at least one topic you can help with.",
+      "blocked": "You can't message this member.",
+      "self_message": "You can't message yourself.",
+      "not_authenticated": "Log in to continue.",
+      "throttled": "You're going a little fast. Wait a moment and try again.",
+      "permission_denied": "You don't have permission to do that.",
+      "community_archived": "This community is archived.",
+      "url_required": "Link posts need a URL.",
+      "capacity_too_low": "Capacity can't be lower than the number of confirmed attendees.",
+      "start_in_past": "Choose a start time in the future.",
+      "invalid_time": "The end time must be after the start time.",
+      "unavailable": "This item is no longer available.",
+      "network": "We couldn't reach the server. Check your connection and try again.",
+      "already_applied": "We already have an open application from this email address. We'll be in touch soon.",
+      "public_consent_required": "Please agree to your card being shown in the directory. Contact details stay private."
+    },
+    "notFound": {
+      "title": "We can't find that page",
+      "body": "It may have moved, or the link might be incomplete.",
+      "home": "Go to the home page",
+      "ask": "Ask the assistant"
+    },
+    "page": {
+      "title": "This page didn't load",
+      "body": "Something went wrong on our side. Try again in a moment.",
+      "retry": "Try again",
+      "reference": "Reference: {id}"
+    }
+  },
+  "footer": {
+    "organization": "Organization",
+    "programs": "Programs",
+    "volunteer": "Volunteer roles",
+    "stories": "Stories",
+    "contact": "Contact us",
+    "donateItems": "Donate items",
+    "newsletterTitle": "Newsletter",
+    "newsletterLead": "One email a month: new events, guides and stories.",
+    "newsletterThanks": "Thanks, we'll be in touch.",
+    "email": "Email address",
+    "subscribe": "Subscribe",
+    "slogan": "Together, We Grow",
+    "about": "A non-profit of Chinese community members across Canada, working for clearer information, easier ways to take part and closer ties to public life.",
+    "acknowledgement": "COAN is based in Tkaronto (Toronto), on the traditional territory of many nations including the Mississaugas of the Credit, the Anishnabeg, the Chippewa, the Haudenosaunee and the Wendat peoples, and now home to many diverse First Nations, Inuit and Métis peoples.",
+    "rights": "© {year} Canadian Observers and Activists Network",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "accessibility": "Accessibility",
+    "credits": "Photo credits"
+  },
+  "home": {
+    "hero": {
+      "lines": [
+        "Together,",
+        "We Grow"
+      ],
+      "lead": "COAN is a non-profit of Chinese community members across Canada. We help people make sense of the public affairs around them and find ways to take part.",
+      "nextEvent": "Next event",
+      "aboutLabel": "Who we are",
+      "aboutTitle": "About COAN",
+      "photos": "Background photographs",
+      "show": "Show photo {n}: {caption}",
+      "pause": "Pause photo rotation",
+      "photoBy": "Photo:"
+    },
+    "statement": {
+      "label": "Why we exist",
+      "text": "Being informed and taking part are the foundations of civil society. Gaps in language and information should never stop anyone from being heard.",
+      "cta": "About COAN"
+    },
+    "pillars": {
+      "title": "Our mission in three parts",
+      "items": [
+        {
+          "word": "Information",
+          "body": "Clearer public information, turned into content people can read and use."
+        },
+        {
+          "word": "Participation",
+          "body": "Easier ways to take part, whether it's a local tax change, environmental action or holding elected officials to account."
+        },
+        {
+          "word": "Connection",
+          "body": "Closer ties between the Chinese community and public decision-making."
+        }
+      ]
+    },
+    "work": {
+      "label": "What we do",
+      "info": {
+        "title": "Understand public affairs",
+        "assistant": "Ask the settlement assistant",
+        "forum": "Read and discuss in the forum",
+        "stories": "Stories and updates",
+        "how": "How the assistant works"
+      },
+      "act": {
+        "title": "Take part",
+        "events": "Join an event",
+        "propose": "Propose a community event",
+        "mentorship": "Find a mentor, or become one",
+        "volunteer": "Volunteer with COAN",
+        "shop": "Points shop and donations"
+      }
+    },
+    "programs": {
+      "label": "Programs",
+      "lead": "Five programs, open to everyone to read. Members can post, register, ask and get matched.",
+      "online": "Online",
+      "all": "See all events",
+      "events": {
+        "tag": "Event",
+        "fallback": "Workshops and information sessions, plus meetups proposed by members"
+      },
+      "forum": {
+        "tag": "Forum",
+        "fallback": "Renting, jobs, status and taxes: what people actually experienced"
+      },
+      "assistant": {
+        "tag": "Assistant",
+        "title": "Answers from official sources, with citations, in Chinese or English"
+      },
+      "mentorship": {
+        "tag": "Mentorship",
+        "title": "One-to-one support from someone who has walked the path"
+      },
+      "shop": {
+        "tag": "Points shop",
+        "title": "Earn points by taking part, then redeem them or donate what you don't need"
+      },
+      "volunteer": {
+        "tag": "Volunteer",
+        "title": "We're looking for designers, translators, video editors, platform operators and web developers"
+      }
+    },
+    "latest": {
+      "label": "From the forum",
+      "replies": "{n, plural, one {# reply} other {# replies}}",
+      "all": "Open the forum"
+    },
+    "join": {
+      "titleLight": "Join the ",
+      "titleBold": "community",
+      "lead": "Whether you want to understand a policy, come to an event or help build COAN, there's a place for you here.",
+      "participate": {
+        "title": "Take part",
+        "body": "Membership is free. Register for events, post in the forum and get matched with a mentor.",
+        "register": "Create a free account",
+        "events": "Browse events",
+        "mentorship": "Mentorship program"
+      },
+      "volunteer": {
+        "title": "Work with purpose",
+        "body": "COAN is run by volunteers. We need visual designers, translators, video editors, platform operators and web developers.",
+        "cta": "See open roles"
+      },
+      "updates": {
+        "title": "Stay in the loop",
+        "body": "One email a month with new events, guides and stories.",
+        "cta": "Subscribe to the newsletter"
+      }
+    }
+  },
+  "auth": {
+    "aside": {
+      "title": "A community that's been where you are.",
+      "signup": "points when you join",
+      "events": "points for each event you attend",
+      "mentor": "points for becoming a mentor",
+      "privacy": "We never sell your data. Contact details you share for mentorship are encrypted and only shown to your match."
+    },
+    "login": {
+      "title": "Log in",
+      "noAccount": "New to COAN?",
+      "register": "Create an account",
+      "username": "Email or username",
+      "password": "Password",
+      "forgot": "Forgot your password?",
+      "pending": "Logging in…",
+      "submit": "Log in"
+    },
+    "register": {
+      "title": "Create your account",
+      "haveAccount": "Already a member?",
+      "login": "Log in",
+      "email": "Email",
+      "username": "Username",
+      "usernameHelp": "3–30 letters, numbers or underscores. Shown on your posts.",
+      "displayName": "Display name",
+      "password": "Password",
+      "passwordHelp": "At least 10 characters. Avoid common words.",
+      "language": "Preferred language",
+      "referral": "Referral code",
+      "terms": "I agree to the community guidelines and privacy policy.",
+      "pending": "Creating account…",
+      "submit": "Create account",
+      "errors": {
+        "email": "Enter a valid email address.",
+        "username": "Use 3–30 letters, numbers or underscores.",
+        "password": "Use at least 10 characters.",
+        "accept_terms": "Please accept the community guidelines.",
+        "display_name": "Keep it under 60 characters.",
+        "preferred_language": "Choose a language.",
+        "referral_code": "Check the referral code.",
+        "avatar_preset": "Choose one of the avatars shown."
+      },
+      "avatarHelp": "Optional. Skip it and we'll pick one for you; you can change it or upload a photo later."
+    },
+    "verify": {
+      "ok": {
+        "title": "Email confirmed",
+        "body": "Thanks — your account is verified and 10 points have been added.",
+        "cta": "Go to your dashboard"
+      },
+      "expired": {
+        "title": "This link has expired",
+        "body": "Verification links last 48 hours. Request a new one from your dashboard.",
+        "cta": "Open settings"
+      },
+      "invalid": {
+        "title": "This link isn't valid",
+        "body": "It may have been used already. You can request a new link from your dashboard.",
+        "cta": "Open settings"
+      }
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "lead": "Enter the email you signed up with and we'll send you a link.",
+      "email": "Email",
+      "sent": "If that email has an account, a reset link is on its way.",
+      "pending": "Sending…",
+      "submit": "Send reset link"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "password": "New password",
+      "help": "At least 10 characters.",
+      "weak": "Choose a stronger password.",
+      "pending": "Saving…",
+      "submit": "Save password",
+      "doneTitle": "Your password has been changed",
+      "login": "Log in"
+    }
+  },
+  "forum": {
+    "title": "Forum",
+    "lead": "Ask questions, share what worked, and help the next person who arrives.",
+    "sortLabel": "Sort posts",
+    "sort": {
+      "hot": "Hot",
+      "new": "New",
+      "top": "Top",
+      "active": "Active"
+    },
+    "window": {
+      "day": "Today",
+      "week": "This week",
+      "month": "This month",
+      "year": "This year",
+      "all": "All time"
+    },
+    "search": "Search the forum",
+    "loadError": "Posts couldn't be loaded. Refresh to try again.",
+    "empty": {
+      "title": "No posts yet",
+      "body": "Start the conversation — questions help everyone who comes after you."
+    },
+    "newPost": "New post",
+    "pagination": "Pages",
+    "prev": "Previous",
+    "next": "Next",
+    "communities": "Communities",
+    "allCommunities": "All communities",
+    "guidelines": {
+      "title": "Community guidelines",
+      "items": [
+        "Be kind. Everyone here was new once.",
+        "Share experience, not legal advice.",
+        "No ads, referral spam or paid services.",
+        "Never post ID numbers, addresses or documents."
+      ]
+    },
+    "pinned": "Pinned",
+    "solved": "Solved",
+    "question": "Question",
+    "comments": "{n, plural, one {# comment} other {# comments}}",
+    "lang": {
+      "zh": "In Chinese",
+      "en": "In English"
+    },
+    "edited": "edited",
+    "aboutCommunity": "Share experience and questions with members who've been through the same thing.",
+    "askAssistant": {
+      "title": "Need an answer now?",
+      "body": "The assistant answers from official sources and cites them.",
+      "cta": "Ask the assistant"
+    },
+    "sortComments": "Sort by",
+    "commentSort": {
+      "best": "Best",
+      "top": "Top",
+      "new": "Newest",
+      "old": "Oldest"
+    },
+    "lockedNotice": "This thread is locked. You can still read it.",
+    "loginToComment": "Log in to join the discussion",
+    "noComments": "No replies yet. Be the first to help.",
+    "removed": "[removed by moderators]",
+    "deleted": "[deleted]",
+    "expandThread": "Expand thread",
+    "collapseThread": "Collapse thread",
+    "acceptedAnswer": "Solution",
+    "reply": "Reply",
+    "markSolution": "Mark as solution",
+    "replyPlaceholder": "Write a reply",
+    "cancel": "Cancel",
+    "posting": "Posting…",
+    "postReply": "Reply",
+    "save": "Save",
+    "saved": "Saved",
+    "vote": {
+      "up": "Upvote",
+      "down": "Downvote",
+      "self": "You can't vote on your own content."
+    },
+    "report": {
+      "open": "Report",
+      "reason": "Reason",
+      "reasons": {
+        "spam": "Spam or advertising",
+        "harassment": "Harassment",
+        "misinformation": "Misinformation",
+        "privacy": "Shares private information",
+        "off_topic": "Off topic",
+        "other": "Something else"
+      },
+      "submit": "Send report",
+      "cancel": "Cancel",
+      "thanks": "Thanks — moderators will review it."
+    },
+    "composer": {
+      "pageTitle": "New post",
+      "lead": "Posts are public. Members can reply, vote and save them.",
+      "kind": "Type",
+      "kinds": {
+        "question": "Question",
+        "text": "Discussion",
+        "link": "Link"
+      },
+      "community": "Community",
+      "title": "Title",
+      "titleHelpQuestion": "A specific title gets better answers, e.g. “Work permit in Ontario: can I get OHIP?”",
+      "url": "Link",
+      "body": "Details",
+      "bodyHelp": "Markdown supported: **bold**, *italic*, lists and links.",
+      "flair": "Tag",
+      "flairHelp": "A short label such as “Toronto” or “Express Entry”.",
+      "pointsNote": "Posting earns 5 points (up to 10 posts a day).",
+      "pending": "Publishing…",
+      "submit": "Publish",
+      "tipsTitle": "Tips for a good post",
+      "tips": [
+        "Say which province you're in — rules differ.",
+        "Mention your status if it matters (PR, work permit, study permit).",
+        "Remove names, ID numbers and addresses from screenshots."
+      ],
+      "errors": {
+        "community": "Choose a community.",
+        "title": "Titles need 4–200 characters.",
+        "url": "Enter a full link starting with https://",
+        "body": "Keep it under 40,000 characters.",
+        "kind": "Choose a type.",
+        "flair": "Keep tags short."
+      }
+    }
+  },
+  "events": {
+    "title": "Events",
+    "lead": "Workshops, info sessions and meetups — run by COAN and by members.",
+    "propose": "Propose an event",
+    "tabsLabel": "Filter events",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "official": "Official",
+      "community": "From members",
+      "past": "Past"
+    },
+    "communityNotice": "Member-proposed events are organised by members, not COAN. Once our team reviews one, it becomes official and attendees get email confirmations and reminders.",
+    "loadError": "Events couldn't be loaded. Refresh to try again.",
+    "empty": {
+      "title": "Nothing scheduled here yet",
+      "body": "Have an idea? Propose an event and earn 40 points."
+    },
+    "pagination": "Pages",
+    "prev": "Previous",
+    "next": "Next",
+    "categories": "Categories",
+    "allCategories": "All categories",
+    "category": {
+      "workshop": "Workshop",
+      "info_session": "Info session",
+      "career": "Career",
+      "networking": "Networking",
+      "social": "Social",
+      "family": "Family",
+      "wellness": "Wellness",
+      "volunteering": "Volunteering"
+    },
+    "showAll": "Show all events",
+    "onlineOnly": "Online events only",
+    "host": {
+      "title": "Host your own",
+      "body": "Propose a meetup, hike or study group. If it runs with at least 3 people checked in, you earn 100 points."
+    },
+    "origin": {
+      "official": "Official",
+      "community": "From a member"
+    },
+    "status": {
+      "published": "Open",
+      "cancelled": "Cancelled",
+      "completed": "Ended",
+      "removed": "Removed"
+    },
+    "online": "Online",
+    "language": {
+      "zh": "In Chinese",
+      "en": "In English",
+      "bilingual": "Chinese and English"
+    },
+    "free": "Free",
+    "myStatus": {
+      "confirmed": "You're going",
+      "waitlisted": "On the waitlist",
+      "pending_payment": "Payment pending",
+      "cancelled": "Cancelled"
+    },
+    "waitlistOpen": "Full — waitlist open",
+    "full": "Full",
+    "spotsLeft": "{n, plural, one {# spot left} other {# spots left}}",
+    "details": "Details",
+    "createdNotice": "Your event is live. Share the link — our team will review it for official status.",
+    "onlineLink": "Join online:",
+    "when": "When",
+    "where": "Where",
+    "fee": "Fee",
+    "payAtDoor": "pay at the door",
+    "capacity": "Capacity",
+    "capacityValue": "{taken} of {total} spots taken",
+    "contact": "Contact",
+    "languageLabel": "Language",
+    "register": {
+      "signInPrompt": "Log in to register and get your check-in code.",
+      "signIn": "Log in to register",
+      "closed": "Registration is closed.",
+      "confirmedEmail": "You're registered. A confirmation with a calendar file is on its way to your inbox.",
+      "confirmed": "You're registered. The organiser can see your name on the attendee list.",
+      "waitlistedAt": "You're number {n} on the waitlist. We'll confirm you automatically if a spot opens.",
+      "waitlisted": "You're on the waitlist.",
+      "pendingPayment": "Your spot is held until payment is completed.",
+      "ticket": "Show my check-in code",
+      "working": "Working…",
+      "cancel": "Cancel registration",
+      "register": "Register",
+      "joinWaitlist": "Join the waitlist",
+      "full": "Event is full",
+      "pointsNote": "Checking in at the event earns 20 points."
+    },
+    "manage": {
+      "title": "Organiser tools",
+      "approve": "Make this an official event",
+      "code": "Check-in code",
+      "checkIn": "Check in",
+      "checkedIn": "{name} is checked in.",
+      "failed": "That code didn't work.",
+      "summary": "{present} of {total} checked in",
+      "present": "Checked in",
+      "status": {
+        "confirmed": "Confirmed",
+        "waitlisted": "Waitlisted",
+        "pending_payment": "Payment pending"
+      }
+    },
+    "form": {
+      "pageTitle": "Propose an event",
+      "lead": "Member events appear right away under “From members”. COAN may endorse them as official.",
+      "aboutTitle": "About the event",
+      "bilingualHelp": "Fill in Chinese, English or both. Members see their own language when it's available.",
+      "titleZh": "Title (Chinese)",
+      "titleEn": "Title (English)",
+      "summaryZh": "One-line summary (Chinese)",
+      "summaryEn": "One-line summary (English)",
+      "summaryHelp": "Shown on event cards.",
+      "bodyZh": "Full description (Chinese)",
+      "bodyEn": "Full description (English)",
+      "category": "Category",
+      "language": "Language spoken",
+      "whenWhere": "When and where",
+      "starts": "Starts",
+      "ends": "Ends",
+      "online": "This is an online event",
+      "onlineUrl": "Meeting link",
+      "onlineUrlHelp": "Only confirmed attendees see the link.",
+      "venue": "Venue",
+      "city": "City",
+      "address": "Address",
+      "capacity": "Capacity",
+      "price": "Fee (CAD)",
+      "priceHelp": "Leave 0 for free events. Paid events are paid at the door for now.",
+      "contactTitle": "Contact person",
+      "contactName": "Name",
+      "contactEmail": "Email",
+      "contactPhone": "Phone",
+      "reviewNote": "Proposing an event earns 40 points. Moderators remove events that break the community guidelines.",
+      "pending": "Publishing…",
+      "submit": "Publish event",
+      "invalid": "Check this field.",
+      "howTitle": "How member events work",
+      "howSteps": [
+        "Publish — members can register right away.",
+        "COAN reviews it; endorsed events become official and get email reminders (+30 points).",
+        "Check people in with their QR code on the day.",
+        "At least 3 check-ins? You earn 100 points."
+      ]
+    }
+  },
+  "assistant": {
+    "title": "Settlement assistant",
+    "lead": "Ask about status, health care, banking, housing, work, taxes or school. Answers cite official sources and COAN resources.",
+    "history": "Conversations",
+    "newChat": "New conversation",
+    "untitled": "Untitled conversation",
+    "guestSidebar": "Members can save conversations and rate answers to help the assistant improve.",
+    "join": "Join free",
+    "howItLearns": "How the assistant learns",
+    "starters": [
+      {
+        "q": "I just landed in Toronto. What should I do in my first week?",
+        "topic": "First steps"
+      },
+      {
+        "q": "How do I build a credit score from zero?",
+        "topic": "Banking"
+      },
+      {
+        "q": "Can my landlord ask for six months of rent upfront?",
+        "topic": "Housing"
+      },
+      {
+        "q": "Do I need to file taxes if I had no income?",
+        "topic": "Taxes"
+      }
+    ],
+    "placeholder": "Ask a question in English or Chinese",
+    "stop": "Stop",
+    "send": "Send",
+    "signInPrompt": "Log in to ask questions — it's free.",
+    "signIn": "Log in",
+    "disclaimer": "General information, not legal, immigration or medical advice. Check the official source before you act.",
+    "thinking": "Looking this up…",
+    "sources": "Sources",
+    "errors": {
+      "unavailable": "The assistant is unavailable right now. Please try again.",
+      "stopped": "Stopped.",
+      "rate": "You've asked a lot of questions in a short time. Wait a minute and try again."
+    },
+    "feedback": {
+      "prompt": "Was this helpful?",
+      "thanks": "Thanks — your rating helps the assistant choose better answers.",
+      "helpful": "Helpful",
+      "notHelpful": "Not helpful",
+      "reasons": {
+        "wrong": "Incorrect",
+        "outdated": "Out of date",
+        "unclear": "Hard to follow",
+        "not_relevant": "Didn't answer my question",
+        "too_long": "Too long"
+      }
+    },
+    "trace": {
+      "planning": "Choosing how to answer…",
+      "summary": "How this answer was made: {strategy}",
+      "revised": "self-corrected",
+      "chose": "Chose “{strategy}” (probability {p}%) based on your question:",
+      "topics": "Detected topics: {topics}",
+      "split": "Split into {n} sub-questions",
+      "retrieved": "Read {n, plural, one {# source} other {# sources}}",
+      "tool": "Searched {name}: {n, plural, =0 {nothing relevant} one {# result} other {# results}}",
+      "critic": "Checked against sources: {score}% of statements supported",
+      "revisedNote": "— the first draft was revised to remove unsupported claims.",
+      "latency": "Took {s}s · strategy model v{v}",
+      "back": "Assistant",
+      "arms": {
+        "direct": "Quick reply",
+        "clarify": "Ask a clarifying question",
+        "rag": "Answer from guides",
+        "rag_tools": "Guides + COAN resources",
+        "decompose": "Break down and research"
+      },
+      "intents": {
+        "immigration": "immigration",
+        "health": "health care",
+        "banking": "banking",
+        "housing": "housing",
+        "employment": "work",
+        "tax": "taxes",
+        "education": "school",
+        "driving": "driving",
+        "daily_life": "daily life"
+      },
+      "tools": {
+        "search_events": "COAN events",
+        "search_forum": "forum discussions",
+        "find_mentors": "mentors"
+      }
+    },
+    "how": {
+      "title": "How the assistant learns",
+      "lead": "There's more than one good way to answer a question. The assistant learns which works best for which kind of question — from your ratings, not from guesswork.",
+      "steps": [
+        {
+          "title": "Read the question",
+          "body": "It turns your question into a small set of signals: the topics involved, the language, whether it's several questions in one, and whether it's your first message."
+        },
+        {
+          "title": "Choose a strategy",
+          "body": "A contextual bandit (Thompson sampling) picks one of five strategies — quick reply, clarifying question, answer from guides, guides plus COAN resources, or break down and research — balancing what has worked with trying alternatives."
+        },
+        {
+          "title": "Answer and self-check",
+          "body": "It retrieves sources, writes an answer with citations, and checks every statement against those sources. Weak drafts are revised before you see the final version."
+        },
+        {
+          "title": "Learn from feedback",
+          "body": "Your rating, whether you open sources, and whether you have to re-ask become a reward. The strategy model updates, and new policies are evaluated offline before they go live."
+        }
+      ],
+      "liveTitle": "Live numbers",
+      "liveLead": "Aggregate statistics across all members. No conversation content is shown.",
+      "table": {
+        "strategy": "Strategy",
+        "turns": "Answers",
+        "reward": "Avg. reward",
+        "up": "Helpful",
+        "down": "Not helpful"
+      },
+      "unavailable": "Statistics aren't available right now.",
+      "policyTitle": "Current strategy model",
+      "policy": "Algorithm",
+      "version": "Version",
+      "updates": "Updates from feedback",
+      "ope": "Estimated value (doubly robust)",
+      "vsLogged": "logged {v}",
+      "privacy": "Questions are stored with phone numbers, emails and ID-like numbers removed, and are used only to improve the assistant."
+    }
+  },
+  "mentorship": {
+    "title": "Mentorship",
+    "lead": "One-to-one support from members who have already been through it.",
+    "roles": {
+      "mentee": {
+        "title": "Find a mentor",
+        "body": "Get matched with someone in your field or city who can answer the questions guides can't.",
+        "points": [
+          "Tell us what you need help with",
+          "We recommend mentors and explain why",
+          "Contact details are shared only after a match"
+        ],
+        "cta": "Find a mentor",
+        "short": "I need a mentor"
+      },
+      "mentor": {
+        "title": "Become a mentor",
+        "body": "Remember your first year? Help one or two newcomers through theirs.",
+        "points": [
+          "Set how many mentees you can support",
+          "Accept only the requests that fit",
+          "Earn 50 points to sign up, 50 per match"
+        ],
+        "cta": "Become a mentor",
+        "short": "I want to mentor"
+      }
+    },
+    "howTitle": "How matching works",
+    "steps": [
+      {
+        "title": "Sign up and pick an avatar",
+        "body": "Create an account, choose a nickname and a cartoon avatar, or upload a photo."
+      },
+      {
+        "title": "Fill in the application",
+        "body": "Say what you can offer or what you need. You see exactly what will be public before you submit."
+      },
+      {
+        "title": "Get listed",
+        "body": "Your card appears in the directory. Mentees send requests to mentors, and our coordinators also suggest pairs."
+      },
+      {
+        "title": "Matched by email",
+        "body": "Once a match is confirmed, we email both of you at your registered addresses with each other's preferred contact details."
+      }
+    ],
+    "recommendedTitle": "Recommended for you",
+    "recommendedLead": "Ranked by how well each mentor's experience fits your needs.",
+    "yearsInCanada": "{n, plural, =0 {new to Canada} one {# year in Canada} other {# years in Canada}}",
+    "topics": {
+      "resume": "Résumé",
+      "interview": "Interviews",
+      "job_search": "Job search",
+      "networking": "Networking",
+      "career_change": "Career change",
+      "credential_recognition": "Credential recognition",
+      "immigration_pathway": "Immigration pathways",
+      "housing": "Housing",
+      "banking_credit": "Banking and credit",
+      "tax": "Taxes",
+      "education": "Further education",
+      "school_for_kids": "Schools for kids",
+      "language": "Language",
+      "driving": "Driving",
+      "healthcare": "Health care",
+      "entrepreneurship": "Starting a business",
+      "mental_wellbeing": "Wellbeing",
+      "daily_life": "Daily life"
+    },
+    "matchBreakdown": "Why this mentor",
+    "breakdown": {
+      "needs": "Your needs",
+      "city": "Location",
+      "language": "Language",
+      "industry": "Field",
+      "availability": "Availability"
+    },
+    "languages": {
+      "zh": "Mandarin",
+      "en": "English",
+      "yue": "Cantonese",
+      "fr": "French"
+    },
+    "spotsLeft": "{n, plural, one {# spot open} other {# spots open}}",
+    "full": "Not taking mentees",
+    "matchScore": "{n}% fit",
+    "allTopics": "All topics",
+    "filterLanguage": "Language",
+    "allLanguages": "All languages",
+    "apply": "Apply filters",
+    "request": {
+      "open": "Request",
+      "messageLabel": "Message to the mentor",
+      "placeholder": "Introduce yourself and what you'd like help with.",
+      "createProfile": "Create your mentee profile",
+      "cancel": "Cancel",
+      "send": "Send request",
+      "sent": "Request sent"
+    },
+    "education": {
+      "high_school": "High school",
+      "college": "College diploma",
+      "bachelor": "Bachelor's",
+      "master": "Master's",
+      "doctorate": "Doctorate",
+      "other": "Other"
+    },
+    "industries": {
+      "tech": "Technology",
+      "finance": "Finance and accounting",
+      "healthcare": "Health care",
+      "engineering": "Engineering",
+      "education": "Education",
+      "business": "Business",
+      "legal": "Legal",
+      "trades": "Skilled trades",
+      "arts": "Arts and media",
+      "public_service": "Public service",
+      "research": "Research",
+      "hospitality": "Hospitality",
+      "student": "Student",
+      "other": "Other"
+    },
+    "statuses": {
+      "permanent_resident": "Permanent resident",
+      "citizen": "Citizen",
+      "work_permit": "Work permit",
+      "study_permit": "Study permit",
+      "visitor": "Visitor",
+      "protected_person": "Protected person",
+      "other": "Other",
+      "undisclosed": "Prefer not to say"
+    },
+    "ages": {
+      "18_24": "18–24",
+      "25_34": "25–34",
+      "35_44": "35–44",
+      "45_54": "45–54",
+      "55_plus": "55+",
+      "undisclosed": "Prefer not to say"
+    },
+    "genders": {
+      "female": "Woman",
+      "male": "Man",
+      "non_binary": "Non-binary",
+      "undisclosed": "Prefer not to say"
+    },
+    "contactMethods": {
+      "wechat": "WeChat",
+      "whatsapp": "WhatsApp",
+      "phone": "Phone",
+      "instagram": "Instagram",
+      "email": "Email",
+      "other": "Other"
+    },
+    "form": {
+      "pageTitle": "Mentorship profile",
+      "titleMentor": "Become a mentor",
+      "titleMentee": "Find a mentor",
+      "leadMentor": "Tell newcomers what you can help with. You decide which requests to accept.",
+      "leadMentee": "Tell us about yourself and what you need. We'll recommend mentors who fit.",
+      "roleSwitch": "Profile type",
+      "headline": "Headline",
+      "headlineHelpMentor": "e.g. “Nurse who went through NNAS and CNO registration”",
+      "headlineHelpMentee": "e.g. “Data analyst new to Toronto, looking for a first job”",
+      "education": "Education",
+      "industry": "Field",
+      "occupation": "Occupation",
+      "immigration_status": "Status in Canada",
+      "age_range": "Age range",
+      "gender": "Gender",
+      "city": "City",
+      "province": "Province (2 letters)",
+      "years": "Years in Canada",
+      "languages": "Languages you speak",
+      "offersTitle": "What you can help with",
+      "needsTitle": "What you need help with",
+      "topicsHelp": "Choose up to 8.",
+      "bioMentor": "Your story and how you like to mentor",
+      "bioMentee": "Your background and goals",
+      "capacity": "How many mentees at once",
+      "capacityHelp": "Most mentors choose 1–3.",
+      "isOpen": "Open to new requests",
+      "contactTitle": "How to reach you",
+      "contactPrivacy": "Encrypted and never shown on the site. Once you're matched, we email it to your match only.",
+      "contact_method": "Preferred method",
+      "contact_value": "Handle or number",
+      "pointsMentor": "Mentors earn 50 points for signing up and 50 per match.",
+      "pointsMentee": "Mentees earn 20 points for signing up and 50 when matched.",
+      "saving": "Saving…",
+      "update": "Save changes",
+      "submit": "Create profile",
+      "invalid": "Check this field.",
+      "updatedTitle": "Profile updated",
+      "createdTitle": "You're in the directory",
+      "createdMentor": "Your mentor card is now in the directory. You'll get a notification when someone sends you a request.",
+      "createdMentee": "Your card is now in the directory. Browse mentors and send a request; a coordinator may also suggest a match.",
+      "goRequests": "View requests",
+      "goRecommended": "See recommended mentors",
+      "noticeTitle": "Before you start:",
+      "noticePublic": "Sections marked Public appear on your card in the mentorship directory, which anyone visiting the site can see. That's how mentors and mentees find each other.",
+      "noticePrivate": "Your contact details and registered email are confidential and never shown on the site. Once you're matched, we email your contact details to your match only.",
+      "vis": {
+        "public": "Public",
+        "matching": "Not shown",
+        "private": "Confidential"
+      },
+      "publicTitle": "Your public card",
+      "nickname": "Nickname",
+      "nicknameHelp": "Shown on your card and your posts. It doesn't have to be your real name.",
+      "avatar": "Avatar",
+      "avatarHelp": "Pick a cartoon avatar. You can also upload a photo in Settings.",
+      "avatarHelpPhoto": "Keep your uploaded photo, or switch to a cartoon avatar.",
+      "bioHelp": "Shown on your card. Please leave out phone numbers and other contact details.",
+      "matchingTitle": "For matching only",
+      "matchingHelp": "Used to suggest better matches. Never shown on your card.",
+      "previewTitle": "Your directory card",
+      "previewHelp": "This is everything other visitors will see. It updates as you fill in the form.",
+      "previewHeadline": "Your headline appears here",
+      "consent": "I agree to show this card publicly in the mentorship directory. I understand that my contact details and registered email stay private, and that my contact details are emailed only to my match once we're matched.",
+      "consentRequired": "Tick the box to agree before submitting.",
+      "createdMail": "When a match is confirmed, we'll email your registered address with your match's contact details.",
+      "goDirectory": "See the directory"
+    },
+    "board": {
+      "title": "My mentorship",
+      "lead": "Your matches and requests in one place.",
+      "editProfile": "Edit profile",
+      "matches": "Matches",
+      "noMatches": "No matches yet.",
+      "browse": "Browse mentors",
+      "yourMentee": "Your mentee",
+      "yourMentor": "Your mentor",
+      "status": {
+        "active": "Active",
+        "completed": "Completed",
+        "ended": "Ended"
+      },
+      "since": "Matched {date}",
+      "waitingPartner": "Waiting for your partner",
+      "complete": "Mark as completed",
+      "end": "End match",
+      "endConfirm": "End this match? Contact details will be hidden.",
+      "incoming": "Requests to you",
+      "accept": "Accept",
+      "decline": "Decline",
+      "outgoing": "Your requests",
+      "requestStatus": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "withdrawn": "Withdrawn"
+      },
+      "withdraw": "Withdraw"
+    },
+    "hero": {
+      "intro": "One-to-one support from members who have already been through it. See who has signed up, then ask for a mentor, or offer to be one.",
+      "mentee": {
+        "label": "Find a mentor",
+        "body": "Say what you need help with and send requests to mentors who fit.",
+        "cta": "Apply as a mentee"
+      },
+      "mentor": {
+        "label": "Become a mentor",
+        "body": "Help one or two newcomers through their first years in Canada.",
+        "cta": "Apply as a mentor"
+      }
+    },
+    "rolesTitle": "Join the programme",
+    "privacy": {
+      "label": "What's public",
+      "publicTitle": "Shown on your card",
+      "publicItems": [
+        "Nickname and avatar",
+        "Headline and self-introduction",
+        "What you can offer, or what you're looking for",
+        "Occupation and field",
+        "City, languages and years in Canada"
+      ],
+      "privateTitle": "Never shown",
+      "privateItems": [
+        "Your contact details (WeChat, phone and so on)",
+        "Your registered email address",
+        "Age range, gender, status in Canada and education, which are used only to suggest matches"
+      ],
+      "matchTitle": "Once you're matched",
+      "matchBody": "A match is confirmed when a mentor accepts a mentee's request, or when a coordinator pairs you. Either way, we email both of you at your registered addresses with your partner's nickname and preferred contact details. Your contact details go to your match only, never onto the website."
+    },
+    "people": {
+      "label": "Who's signed up",
+      "statement": "Public profiles help mentors and mentees find each other. Contact details are never shown.",
+      "tabsLabel": "Directory",
+      "tabMentors": "Mentors",
+      "tabMentees": "Mentees",
+      "demoNote": "Cards marked Sample are sample profiles that show how the directory works. They are not real people and can't receive requests.",
+      "emptyMentors": "No mentors are listed yet.",
+      "emptyMentees": "No mentees are waiting for a match right now.",
+      "emptyFiltered": "Nobody matches these filters. Try fewer.",
+      "allMentors": "{n, plural, one {See the mentor} other {See all # mentors}}",
+      "allMentees": "{n, plural, one {See the mentee} other {See all # mentees}}",
+      "title": "Mentorship directory",
+      "pageLead": "Everyone here signed up for the mentorship programme and agreed to show this profile. Contact details stay private until a match.",
+      "filtersLabel": "Filter the directory",
+      "offers": "Can help with",
+      "needs": "Looking for help with",
+      "search": "Search",
+      "searchHint": "Nickname, job or keyword",
+      "clear": "Clear filters",
+      "countMentors": "{n, plural, =0 {No mentors} one {# mentor} other {# mentors}}",
+      "countMentees": "{n, plural, =0 {No mentees waiting} one {# mentee looking for a mentor} other {# mentees looking for a mentor}}",
+      "pagerLabel": "Pages",
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {pages}",
+      "privacyNote": "Contact details and registered email addresses are never shown here. When a match is confirmed, both people receive each other's contact details by email.",
+      "privacyMore": "What's public and what's private",
+      "roleMentor": "Mentor",
+      "roleMentee": "Mentee",
+      "sample": "Sample",
+      "preview": "Preview",
+      "noName": "Your nickname",
+      "lookingForMentor": "Looking for a mentor",
+      "requestCta": "Sign up to send a request",
+      "openDirectory": "Search and filter the directory"
+    }
+  },
+  "shop": {
+    "title": "Shop",
+    "lead": "Points you earn by taking part can be redeemed for practical goods and services.",
+    "balance": "Your balance",
+    "history": "Points history",
+    "joinForPoints": "Join and get 100 points",
+    "categories": "Categories",
+    "all": "All",
+    "category": {
+      "essentials": "Essentials",
+      "service": "Services",
+      "experience": "Experiences",
+      "merch": "COAN goods",
+      "community_item": "From members"
+    },
+    "affordable": "Within my points",
+    "sortLabel": "Sort",
+    "sort": {
+      "featured": "Featured",
+      "popular": "Popular",
+      "newest": "Newest",
+      "price_asc": "Fewest points",
+      "price_desc": "Most points"
+    },
+    "empty": "Nothing here yet. Check back soon.",
+    "earnTitle": "How to earn points",
+    "earnLead": "Points reward taking part — not spending money. Daily limits keep it fair.",
+    "dailyCap": "up to {n} a day",
+    "points": "pts",
+    "soldOut": "Sold out",
+    "badges": {
+      "new": "New",
+      "limited": "Limited",
+      "popular": "Popular"
+    },
+    "redeemed": "{n} redeemed",
+    "fulfillmentLabel": "How you receive it",
+    "fulfillment": {
+      "pickup": "Pick up at the COAN office",
+      "shipping": "Shipped to you",
+      "digital": "Digital code",
+      "booking": "Booked session"
+    },
+    "stockLabel": "Availability",
+    "inStock": "{n} left",
+    "limitLabel": "Limit",
+    "limit": "{n} per member",
+    "levelLabel": "Member level",
+    "levels": {
+      "newcomer": "Newcomer",
+      "settler": "Settler",
+      "neighbour": "Neighbour",
+      "pathfinder": "Pathfinder",
+      "ambassador": "Maple Ambassador"
+    },
+    "donatedBy": "Donated by",
+    "redeem": {
+      "quantity": "Quantity",
+      "less": "Decrease quantity",
+      "more": "Increase quantity",
+      "address": "Shipping address",
+      "total": "Total",
+      "points": "pts",
+      "balanceAfter": "Balance after redemption: {n}",
+      "working": "Redeeming…",
+      "notEnough": "{n} more points needed",
+      "submit": "Redeem",
+      "signIn": "Log in to redeem",
+      "soldOut": "This item is sold out.",
+      "successTitle": "Order {number} placed",
+      "fulfillment": {
+        "pickup": "We'll email you when it's ready to pick up.",
+        "shipping": "We'll ship it within 5 business days.",
+        "digital": "Your code will appear in Orders within one business day.",
+        "booking": "A volunteer will contact you within two business days to book a time."
+      },
+      "viewOrders": "View my orders"
+    },
+    "donate": {
+      "title": "Donate an item",
+      "lead": "Winter coats, kitchenware, kids' gear and more go to newcomer families. You earn points when we accept it.",
+      "cta": "Donate an item",
+      "item": "What are you donating?",
+      "description": "Description",
+      "descriptionHelp": "Size, brand, age and any wear we should know about.",
+      "category": "Category",
+      "categories": {
+        "clothing": "Clothing",
+        "furniture": "Furniture",
+        "kitchen": "Kitchen",
+        "electronics": "Electronics",
+        "books": "Books",
+        "kids": "Kids and baby",
+        "sports": "Sports and outdoors",
+        "other": "Other"
+      },
+      "condition": "Condition",
+      "conditions": {
+        "new": "New",
+        "like_new": "Like new",
+        "good": "Good",
+        "fair": "Fair"
+      },
+      "value": "Approximate value",
+      "bands": {
+        "s": "Under $50 · 20 pts",
+        "m": "$50–200 · 50 pts",
+        "l": "Over $200 · 100 pts"
+      },
+      "valueHelp": "Our team confirms the value band when we accept the item.",
+      "handover": "How will we get it?",
+      "handovers": {
+        "dropoff": "I'll drop it off",
+        "pickup": "Please pick it up"
+      },
+      "pickupArea": "Pickup area",
+      "pickupHelp": "Neighbourhood or nearest intersection — no full address yet.",
+      "photos": "Photos",
+      "photosHelp": "Up to 6 photos, 5 MB each.",
+      "sending": "Submitting…",
+      "submit": "Submit donation",
+      "thanksTitle": "Thank you",
+      "thanksBody": "We'll review your donation within three business days and let you know how to hand it over.",
+      "track": "Track my donations",
+      "howTitle": "What happens next",
+      "howSteps": [
+        "We review the photos and description.",
+        "We confirm drop-off or arrange pickup.",
+        "Points are added when we accept the item.",
+        "Some items are listed in the shop for other members."
+      ],
+      "acceptTitle": "What we can't accept",
+      "acceptBody": "Car seats, mattresses, opened food, medication and anything recalled or broken."
+    }
+  },
+  "account": {
+    "title": "Dashboard",
+    "greeting": "Hi, {name}",
+    "lead": "Your points, events and mentorship at a glance.",
+    "welcome": "Welcome to COAN — 100 points are already in your account.",
+    "verifyBanner": "Confirm {email} to earn 10 points and secure your account.",
+    "verifyResend": "Resend email",
+    "verifySent": "Sent — check your inbox.",
+    "points": {
+      "balance": "Points balance",
+      "lifetime": "{n} earned in total",
+      "next": "{n} more to reach the next level",
+      "top": "You've reached the top level."
+    },
+    "levels": {
+      "newcomer": "Newcomer",
+      "settler": "Settler",
+      "neighbour": "Neighbour",
+      "pathfinder": "Pathfinder",
+      "ambassador": "Maple Ambassador"
+    },
+    "ledger": "Recent points",
+    "spend": "Spend points",
+    "noLedger": "No activity yet.",
+    "upcomingEvents": "Upcoming events",
+    "all": "See all",
+    "registration": {
+      "confirmed": "Registered",
+      "waitlisted": "Waitlisted",
+      "pending_payment": "Payment pending",
+      "cancelled": "Cancelled"
+    },
+    "noEvents": "You're not registered for any upcoming events.",
+    "browseEvents": "Browse events",
+    "mentorship": "Mentorship",
+    "roles": {
+      "mentor": "you mentor",
+      "mentee": "your mentor"
+    },
+    "matchStatus": {
+      "active": "Active",
+      "completed": "Completed",
+      "ended": "Ended"
+    },
+    "noMatches": "No matches yet.",
+    "findMentor": "Find a mentor",
+    "referral": {
+      "title": "Invite a friend",
+      "body": "Share your code. When a friend signs up with it and confirms their email, you earn 30 points."
+    },
+    "checkin": {
+      "cta": "Daily check-in",
+      "done": "+{points} points · {streak}-day streak",
+      "already": "Already checked in today",
+      "failed": "Check-in failed"
+    },
+    "settings": {
+      "title": "Settings",
+      "profile": "Profile",
+      "saved": "Saved",
+      "displayName": "Display name",
+      "bio": "Bio",
+      "bioHelp": "A sentence or two. Shown on your profile.",
+      "city": "City",
+      "province": "Province",
+      "arrived": "Year you arrived in Canada",
+      "language": "Language for emails",
+      "languageHelp": "The site follows the language switch; emails use this setting.",
+      "newsletter": "Send me the monthly newsletter",
+      "saving": "Saving…",
+      "save": "Save profile",
+      "avatar": "Avatar",
+      "upload": "Upload photo",
+      "uploading": "Uploading…",
+      "avatarHelp": "JPEG, PNG or WebP, up to 5 MB.",
+      "uploadFailed": "Upload failed. Try a smaller image.",
+      "password": "Password",
+      "passwordChanged": "Password changed",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "passwordHelp": "At least 10 characters.",
+      "changePassword": "Change password",
+      "pointsNote": "Updating your profile earns 2 points (once a day). Completing it earns 20."
+    },
+    "orders": {
+      "title": "Orders and donations",
+      "redemptions": "Redemptions",
+      "status": {
+        "placed": "Placed",
+        "ready": "Ready for pickup",
+        "fulfilled": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "noOrders": "No orders yet.",
+      "donations": "Donations",
+      "donationStatus": {
+        "submitted": "Under review",
+        "accepted": "Accepted",
+        "received": "Received",
+        "rejected": "Not accepted"
+      },
+      "noDonations": "No donations yet.",
+      "cancel": "Cancel",
+      "cancelConfirm": "Cancel this order? Your points will be returned."
+    },
+    "events": {
+      "title": "My events",
+      "online": "Online",
+      "position": "Waitlist position {n}",
+      "qrAlt": "Check-in QR code",
+      "checkedIn": "Checked in",
+      "showAtDoor": "Show this at the door"
+    }
+  },
+  "messages": {
+    "title": "Messages",
+    "conversations": "Conversations",
+    "empty": "No conversations yet. Message a member from their profile.",
+    "pick": "Choose a conversation.",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "message": "Message"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "count": "{n, plural, =0 {All caught up} one {# unread} other {# unread}}",
+    "markAll": "Mark all as read",
+    "empty": "No notifications yet.",
+    "verbs": {
+      "comment_on_post": "{actor} commented on “{title}”",
+      "reply_to_comment": "{actor} replied to your comment",
+      "answer_accepted": "{actor} marked your reply as the solution",
+      "new_message": "{actor} sent you a message",
+      "event_confirmed": "You're registered for “{title}”",
+      "event_waitlisted": "You're on the waitlist for “{title}”",
+      "event_promoted": "A spot opened up — you're confirmed for “{title}”",
+      "event_approved": "Your event “{title}” is now official",
+      "event_cancelled": "“{title}” was cancelled",
+      "mentor_request": "{actor} sent you a mentorship request",
+      "mentor_accepted": "You're matched with {actor}",
+      "mentor_declined": "Your mentorship request was declined",
+      "order_updated": "Your order was updated",
+      "donation_accepted": "Your donation was accepted"
+    }
+  },
+  "profile": {
+    "joined": "joined {date}",
+    "karma": "Karma",
+    "posts": "Posts",
+    "recentPosts": "Recent posts",
+    "noPosts": "No posts yet."
+  },
+  "stories": {
+    "title": "Stories",
+    "lead": "What our members and volunteers are doing.",
+    "empty": "Stories are on their way."
+  },
+  "about": {
+    "title": "About us",
+    "description": "COAN is a non-profit of Chinese community members in Canada, working on public information, participation and connection.",
+    "intro": "The Canadian Observers and Activists Network (COAN) is a federally incorporated non-profit made up of members of the Chinese community. We follow how Canada's political system develops, how public policy is carried out and how communities can take part, so that more people understand the public affairs around them and gain the means to take part.",
+    "links": {
+      "mission": {
+        "label": "Our mission",
+        "body": "Clearer information, easier participation and closer public ties.",
+        "cta": "Read our mission"
+      },
+      "team": {
+        "label": "Join the team",
+        "body": "We're recruiting volunteers for five roles.",
+        "cta": "See open roles"
+      }
+    },
+    "who": {
+      "label": "Who we are",
+      "statement": "We are observers, activists, participants and drivers of change. Helping more people understand, take part in and influence public affairs is why we exist.",
+      "partners": {
+        "label": "Partnerships",
+        "body": "We are building partnerships with community organizations, environmental groups, MPs' offices and public institutions.",
+        "cta": "Talk to us"
+      }
+    },
+    "values": {
+      "title": "Our values",
+      "items": [
+        {
+          "word": "Facts",
+          "body": "We start from information that can be checked, and we say where it comes from."
+        },
+        {
+          "word": "Openness",
+          "body": "We work in the open and publish in Chinese and English."
+        },
+        {
+          "word": "Responsibility",
+          "body": "We take care with what we publish and correct mistakes promptly."
+        },
+        {
+          "word": "Cooperation",
+          "body": "We work alongside community groups, public offices and one another."
+        }
+      ]
+    },
+    "mission": {
+      "label": "Our mission",
+      "title": "Informed, fair and confident participation",
+      "body": [
+        "Our mission is for Chinese communities in Canada to have more transparent information, easier ways to take part and closer ties to public life, so that everyone can join in decisions in an informed, fair and confident way. We believe being informed and taking part are the foundations of civil society, and that gaps in language and information should never stop anyone from being heard.",
+        "We want a public space where Chinese Canadians take an active part in Canadian society and have a voice in the matters that shape their communities. Whether it's responding to a local tax change, joining environmental action or keeping watch on elected government, anyone who cares about their community can go from onlooker to participant."
+      ]
+    },
+    "bridge": {
+      "label": "A bridge",
+      "body": "COAN aims to be a bridge between the Chinese community and public decision-making. Alongside our partnerships, we share the information, resources and ways to take part that people need, turning information into content more people can understand and use, and publishing it steadily on platforms people trust."
+    },
+    "structure": {
+      "label": "How we're organized",
+      "lead": "COAN is governed by a Board of Directors. Four operational departments carry out our programs, each led by a coordinator appointed by the organization.",
+      "board": {
+        "name": "Board of Directors",
+        "summary": "Governance, direction and oversight",
+        "body": "The Board is the governing body of the organization. It sets strategic direction, oversees activities and finances, and makes sure the organization complies with applicable laws and regulations. Operational departments carry out programs and activities under its authority. Department coordinators oversee day-to-day work and report operational matters to the Board."
+      },
+      "technical": {
+        "name": "Technical Department",
+        "summary": "Website, platforms and tools",
+        "body": "Maintains the website, digital platforms and the tools we use for communication, registration and internal coordination. It supports online events, manages our information systems and keeps technical resources reliable and secure, and helps other departments build digital solutions."
+      },
+      "campus": {
+        "name": "Campus Partnership Department",
+        "summary": "Working with universities",
+        "body": "Coordinates cooperation with university communities. It works as a group of honorary advisors selected or recommended by Chinese Students and Scholars Associations (CSSA) or equivalent Chinese student organizations at participating universities. Advisors help plan and coordinate campus initiatives and advise on student engagement, in an honorary and voluntary capacity."
+      },
+      "volunteers": {
+        "name": "Volunteer Management Department",
+        "summary": "Recruiting and supporting volunteers",
+        "body": "Recruits, coordinates and supports the volunteers who take part in our activities. It runs orientation sessions and prepares materials so volunteers understand our mission, expectations and guidelines, and it connects volunteers with project teams across departments."
+      },
+      "content": {
+        "name": "Content Production Department",
+        "summary": "Articles, reports and publications",
+        "body": "Produces and manages our public content: written materials, reports, articles, event summaries and digital publications. It shares this work through the right channels and works with other departments to document programs and publish information about our projects."
+      },
+      "coordination": "Department leads coordinate with one another so projects, events and communications run well. The Board may adjust this structure to support new programs."
+    },
+    "policies": {
+      "label": "Policies",
+      "privacy": {
+        "title": "Privacy",
+        "body": "We store your account, posts and activity to run the service. Mentorship contact details are encrypted. Assistant questions are stored with personal identifiers removed. You can ask us to export or delete your data at any time."
+      },
+      "terms": {
+        "title": "Terms",
+        "body": "COAN provides general information, not legal, immigration, financial or medical advice. Members are responsible for what they post; moderators may remove content that breaks the guidelines."
+      },
+      "accessibility": {
+        "title": "Accessibility",
+        "body": "We design to WCAG 2.1 AA: keyboard access, visible focus, sufficient contrast and reduced motion. Tell us about any barrier at hello@coan.ca."
+      }
+    },
+    "cta": {
+      "title": "Help build COAN",
+      "body": "Every role is voluntary, and members work together on real projects.",
+      "button": "See open roles"
+    }
+  },
+  "volunteer": {
+    "title": "Volunteer with COAN",
+    "description": "COAN is recruiting volunteer visual designers, content translators, video producers, platform operators and web developers.",
+    "label": "Volunteer roles",
+    "titleLight": "Join the ",
+    "titleBold": "team",
+    "lead": "Our goals take people from many backgrounds. We turn public information into content more people can understand and use, and share it steadily on our platforms. That's where you come in.",
+    "note": "All roles are voluntary. Members work together on real projects, and one person can take on more than one role.",
+    "apply": "Apply for this role",
+    "tags": {
+      "volunteer": "Volunteer",
+      "leadInPlace": "Team lead in place"
+    },
+    "roles": {
+      "visual_designer": {
+        "title": "Visual Designer",
+        "other": "视觉设计",
+        "body": "Shape how COAN looks, from the website interface to the logo. Keep our visual style consistent across projects and support our content with design."
+      },
+      "translator": {
+        "title": "Content Translator",
+        "other": "内容翻译",
+        "body": "Turn public information, policy content and related materials into versions written for Chinese-speaking readers, so they are clear, accurate and easy to read."
+      },
+      "video_producer": {
+        "title": "Video Editor / Producer",
+        "other": "视频制作",
+        "body": "Turn written content into video, including editing and burned-in subtitles."
+      },
+      "platform_operator": {
+        "title": "Social Media / Platform Operator",
+        "other": "平台运营",
+        "body": "Run COAN's accounts across platforms day to day, publishing content and responding to our audience."
+      },
+      "web_developer": {
+        "title": "Web Designer / Web Developer",
+        "other": "网站制作团队",
+        "body": "Design the website's content structure and overall architecture, and help design pages and build features. The team has a lead and is adding members."
+      }
+    },
+    "how": {
+      "label": "How it works",
+      "steps": [
+        {
+          "title": "Apply",
+          "body": "Tell us which roles interest you and what you've done before. It takes about five minutes."
+        },
+        {
+          "title": "Orientation",
+          "body": "The Volunteer Management Department contacts you and walks you through our mission, expectations and guidelines."
+        },
+        {
+          "title": "Work on real projects",
+          "body": "You join a project team and work with members from other departments on content and events."
+        }
+      ]
+    },
+    "form": {
+      "label": "Apply",
+      "title": "Tell us about yourself",
+      "lead": "We read every application. Required fields are marked; everything else helps us find the right fit.",
+      "name": "Your name",
+      "email": "Email",
+      "roles": "Roles you're interested in",
+      "rolesHint": "Choose one or more.",
+      "languages": "Languages you work in",
+      "languageOptions": {
+        "zh": "Chinese",
+        "en": "English",
+        "both": "Chinese and English"
+      },
+      "availability": "Time you can give",
+      "availabilityOptions": {
+        "lt3": "Under 3 hours a week",
+        "3to6": "3 to 6 hours a week",
+        "gt6": "More than 6 hours a week"
+      },
+      "city": "City",
+      "portfolio": "Portfolio or profile link",
+      "portfolioHint": "A website, LinkedIn, GitHub, Behance or similar.",
+      "message": "Your experience and what you'd like to do",
+      "messageHint": "At least 20 characters.",
+      "consent": "I agree that COAN may store these details to review my application and contact me.",
+      "optional": "(optional)",
+      "submit": "Send application",
+      "sending": "Sending…",
+      "invalid": "Check this field.",
+      "success": "Thanks, we've received your application. We've sent a confirmation to your email, and the Volunteer Management Department will be in touch."
+    }
+  },
+  "credits": {
+    "title": "Photo credits",
+    "lead": "The landscapes on this site are placeholders until we publish photographs from our own activities. They come from Wikimedia Commons, used under Creative Commons licences, and from Unsplash, under the Unsplash License. Images are cropped and resized to fit the layout.",
+    "photo": "Photo",
+    "author": "Author",
+    "license": "Licence",
+    "source": "Source",
+    "avatars": {
+      "title": "Cartoon avatars",
+      "body": "Member avatars use the Open Peeps illustration library by Pablo Stanley, released under CC0 1.0 (public domain), rendered with DiceBear.",
+      "style": "Open Peeps",
+      "license": "CC0 1.0"
+    }
+  },
+  "avatars": {
+    "legend": "Choose a cartoon avatar",
+    "option": "Cartoon avatar {n}",
+    "keepPhoto": "Keep my uploaded photo",
+    "settingsLegend": "Or choose a cartoon avatar",
+    "saved": "Avatar updated",
+    "use": "Use this avatar"
+  }
+}

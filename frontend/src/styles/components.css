@@ -1,0 +1,722 @@
+/* ==========================================================================
+   Components — shared across pages. Prefix c- for components.
+   ========================================================================== */
+
+/* Buttons ------------------------------------------------------------------ */
+.c-btn {
+  --btn-bg: var(--lake-900);
+  --btn-fg: #fff;
+  --btn-bd: var(--lake-900);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-5);
+  border: 1px solid var(--btn-bd);
+  border-radius: var(--r-control);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.c-btn:hover {
+  --btn-bg: var(--lake-700);
+  --btn-bd: var(--lake-700);
+}
+
+.c-btn--primary {
+  --btn-bg: var(--maple-600);
+  --btn-bd: var(--maple-600);
+}
+
+.c-btn--primary:hover {
+  --btn-bg: var(--maple-700);
+  --btn-bd: var(--maple-700);
+}
+
+.c-btn--secondary {
+  --btn-bg: transparent;
+  --btn-fg: var(--lake-900);
+  --btn-bd: var(--line-strong);
+}
+
+.c-btn--secondary:hover {
+  --btn-bg: var(--frost);
+  --btn-bd: var(--lake-900);
+}
+
+.c-btn--on-dark {
+  --btn-bg: transparent;
+  --btn-fg: #fff;
+  --btn-bd: rgba(255, 255, 255, 0.45);
+}
+
+.c-btn--on-dark:hover {
+  --btn-bg: rgba(255, 255, 255, 0.08);
+  --btn-bd: #fff;
+}
+
+.c-btn--quiet {
+  --btn-bg: transparent;
+  --btn-fg: var(--lake-700);
+  --btn-bd: transparent;
+  padding-inline: var(--s-2);
+}
+
+.c-btn--quiet:hover {
+  --btn-bg: var(--frost);
+  --btn-bd: transparent;
+}
+
+.c-btn--sm {
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+.c-btn--lg {
+  min-height: 52px;
+  padding: 0 var(--s-6);
+  font-size: var(--fs-body);
+}
+
+.c-btn--block {
+  width: 100%;
+}
+
+.c-btn[disabled],
+.c-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.c-link {
+  color: var(--lake-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--t-fast);
+}
+
+.c-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Forms -------------------------------------------------------------------- */
+.c-field {
+  display: grid;
+  align-content: start; /* keep inputs aligned when a neighbour in the row has help text */
+  gap: var(--s-2);
+}
+
+.c-field + .c-field,
+.c-field + .c-field-row,
+.c-field-row + .c-field,
+.c-field-row + .c-field-row {
+  margin-top: var(--s-5);
+}
+
+.c-field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--s-4);
+}
+
+/*
+ * A card used as a fieldset: browsers draw the legend across the top border, which reads
+ * as a heading colliding with the card edge. Floating the legend puts it inside the card
+ * like any other heading while keeping the fieldset/legend grouping for screen readers.
+ */
+/* Only the side margins are reset, so a stack of card fieldsets keeps its spacing */
+fieldset.c-card {
+  min-width: 0;
+  margin-inline: 0;
+}
+
+fieldset.c-card > legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--s-5);
+  padding: 0;
+}
+
+fieldset.c-card > legend + * {
+  clear: both;
+}
+
+/* Fields side by side in a row start level, without the stacking margin */
+.c-field-row > .c-field + .c-field {
+  margin-top: 0;
+}
+
+.c-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--granite-900);
+}
+
+.c-label .optional {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.c-input,
+.c-select,
+.c-textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: #fff;
+  font-size: var(--fs-md);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.c-textarea {
+  min-height: 140px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.c-input:hover,
+.c-select:hover,
+.c-textarea:hover {
+  border-color: var(--granite-400);
+}
+
+.c-input:focus,
+.c-select:focus,
+.c-textarea:focus {
+  outline: none;
+  border-color: var(--lake-700);
+  box-shadow: 0 0 0 3px rgba(28, 65, 85, 0.18);
+}
+
+.c-input[aria-invalid="true"],
+.c-textarea[aria-invalid="true"],
+.c-select[aria-invalid="true"] {
+  border-color: var(--maple-600);
+}
+
+.c-help {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.c-error {
+  font-size: var(--fs-sm);
+  color: var(--maple-700);
+}
+
+.c-check {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  font-size: var(--fs-md);
+}
+
+.c-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.3em;
+  accent-color: var(--lake-900);
+}
+
+.c-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.c-option {
+  position: relative;
+}
+
+.c-option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+
+.c-option span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.c-option input:checked + span {
+  background: var(--lake-900);
+  border-color: var(--lake-900);
+  color: #fff;
+}
+
+.c-option input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Notices ------------------------------------------------------------------ */
+.c-notice {
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-control);
+  border-left: 3px solid var(--lake-700);
+  background: var(--frost);
+  font-size: var(--fs-md);
+}
+
+.c-notice--success {
+  border-color: var(--spruce-600);
+  background: var(--spruce-50);
+}
+
+.c-notice--error {
+  border-color: var(--maple-600);
+  background: var(--maple-50);
+}
+
+.c-notice--warning {
+  border-color: var(--amber-600);
+  background: var(--amber-50);
+}
+
+/* Cards, badges, avatars ----------------------------------------------------- */
+.c-card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+}
+
+.c-card--pad {
+  padding: clamp(20px, 2.4vw, 32px);
+}
+
+.c-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--frost);
+  color: var(--granite-700);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.c-badge--official {
+  background: var(--lake-900);
+  color: #fff;
+}
+
+.c-badge--community {
+  background: var(--spruce-50);
+  color: var(--spruce-600);
+}
+
+.c-badge--alert {
+  background: var(--maple-50);
+  color: var(--maple-700);
+}
+
+.c-badge--warn {
+  background: var(--amber-50);
+  color: var(--amber-600);
+}
+
+.c-badge--outline {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+}
+
+.c-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.c-avatar {
+  --size: 36px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--lake-100);
+  color: var(--lake-900);
+  font-size: calc(var(--size) * 0.36);
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.c-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.c-avatar--sm {
+  --size: 24px;
+}
+
+.c-avatar--lg {
+  --size: 72px;
+}
+
+.c-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-control);
+  background: var(--frost);
+  font-size: var(--fs-sm);
+  color: var(--granite-700);
+}
+
+/* Tabs (link-based) --------------------------------------------------------- */
+.c-tabs {
+  display: flex;
+  gap: var(--s-6);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.c-tabs a,
+.c-tabs button {
+  position: relative;
+  padding: var(--s-3) 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.c-tabs a:hover,
+.c-tabs button:hover {
+  color: var(--text);
+}
+
+.c-tabs [aria-current="page"],
+.c-tabs [aria-selected="true"] {
+  color: var(--lake-900);
+}
+
+.c-tabs [aria-current="page"]::after,
+.c-tabs [aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--lake-900);
+}
+
+/* Empty state, pagination, skeleton ---------------------------------------- */
+.c-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  padding: var(--s-10) var(--s-8);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-card);
+  background: #fff;
+}
+
+.c-pagination {
+  display: flex;
+  gap: var(--s-2);
+  justify-content: space-between;
+  margin-top: var(--s-8);
+}
+
+.c-skeleton {
+  border-radius: var(--r-control);
+  background: linear-gradient(90deg, var(--frost) 0%, var(--frost-2) 50%, var(--frost) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Date block --------------------------------------------------------------- */
+.c-date {
+  display: grid;
+  flex: none;
+  width: 64px;
+  padding: 8px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: #fff;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.c-date__month {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--maple-600);
+}
+
+.c-date__day {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-stretch: var(--wide);
+  color: var(--lake-900);
+}
+
+.c-date__weekday {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.on-dark .c-date {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.on-dark .c-date__day {
+  color: #fff;
+}
+
+.on-dark .c-date__month {
+  color: var(--aurora-300);
+}
+
+.on-dark .c-date__weekday {
+  color: var(--text-on-dark-muted);
+}
+
+/* Vote control ------------------------------------------------------------- */
+.c-vote {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 40px;
+}
+
+.c-vote button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--granite-400);
+}
+
+.c-vote button:hover {
+  background: var(--frost);
+  color: var(--lake-900);
+}
+
+.c-vote button[aria-pressed="true"].up {
+  color: var(--maple-600);
+}
+
+.c-vote button[aria-pressed="true"].down {
+  color: var(--lake-500);
+}
+
+.c-vote__score {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-vote--row {
+  flex-direction: row;
+}
+
+/* Product / story placeholder art ------------------------------------------ */
+.c-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: var(--ratio, 4 / 3);
+  border-radius: var(--r-card);
+  background: var(--art-bg, var(--lake-800));
+  color: var(--art-fg, rgba(255, 255, 255, 0.85));
+}
+
+.c-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.c-art svg.c-art__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.22;
+}
+
+.c-art svg.c-art__glyph {
+  position: relative;
+  width: 38%;
+  height: auto;
+}
+
+/* Editorial components ----------------------------------------------------- */
+
+/* Outlined call-to-action: 14px caps, hairline border, square corners (Hempel). */
+.c-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: var(--r-control);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color var(--t-fast), background-color var(--t-fast);
+}
+
+:lang(zh) .c-cta {
+  text-transform: none;
+  letter-spacing: 0.06em;
+}
+
+.c-cta svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  transition: transform var(--t-med) var(--ease-out);
+}
+
+.c-cta:hover {
+  border-color: currentColor;
+}
+
+.c-cta:hover svg {
+  transform: translateX(3px);
+}
+
+.c-cta--light {
+  color: #fff;
+}
+
+/* A registered photo filling its box; the tone gradient shows until it loads. */
+.c-photo {
+  position: relative;
+  overflow: hidden;
+}
+
+.c-photo img {
+  object-fit: cover;
+  color: transparent; /* hide alt text flashes while loading */
+}
+
+/* Browsers render ::before only on images that failed to load: cover the broken icon. */
+.c-photo img::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tone, var(--frost));
+}
+
+/* Outlined tag chip used on cards */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: var(--r-control);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Vertical list of links separated by hairlines */
+.link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.link-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: 9px 0 12px;
+  border-top: 1px solid var(--line-strong);
+  color: inherit;
+  text-decoration: none;
+}
+
+.link-list a::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-top: 1.4px solid currentColor;
+  border-right: 1.4px solid currentColor;
+  transform: rotate(45deg) translateX(-4px);
+  opacity: 0;
+  transition: opacity var(--t-fast), transform var(--t-med) var(--ease-out);
+}
+
+.link-list a:hover::after,
+.link-list a:focus-visible::after {
+  opacity: 1;
+  transform: rotate(45deg) translateX(0);
+}
+
+/* Round arrow in front of links on white cards */
+.arrow-dot {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.arrow-dot circle {
+  fill: var(--lake);
+  transition: fill var(--t-fast);
+}
+
+.arrow-dot path {
+  stroke: #fff;
+}

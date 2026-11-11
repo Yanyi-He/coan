@@ -1,0 +1,14 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+很抱歉，「{{ title }}」（原定 {{ when }}）已取消。{% if reason %}
+
+原因：{{ reason }}{% endif %}
+
+你可以在活动页面查看其他近期活动。{% else %}Hi {{ name }},
+
+We're sorry — "{{ title }}" (scheduled for {{ when }}) has been cancelled.{% if reason %}
+
+Reason: {{ reason }}{% endif %}
+
+Browse other upcoming events on the events page.{% endif %}
+{% endautoescape %}

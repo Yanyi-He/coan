@@ -1,0 +1,12 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+欢迎加入 COAN。请在 48 小时内点击下方按钮验证邮箱，验证后可获得 10 积分。
+
+如果按钮无法打开，请复制此链接到浏览器：
+{{ cta_url }}{% else %}Hi {{ name }},
+
+Welcome to COAN. Confirm your email within 48 hours to activate your account — you'll also earn 10 points.
+
+If the button doesn't work, paste this link into your browser:
+{{ cta_url }}{% endif %}
+{% endautoescape %}

@@ -1,0 +1,16 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+提醒你，「{{ title }}」将在 {{ when }} 开始。
+
+地点：{{ where }}
+{% if contact %}联系人：{{ contact }}
+{% endif %}
+到场后出示签到二维码即可。期待见到你。{% else %}Hi {{ name }},
+
+A reminder that "{{ title }}" starts {{ when }}.
+
+Where: {{ where }}
+{% if contact %}Contact: {{ contact }}
+{% endif %}
+Show your check-in QR code when you arrive. See you there.{% endif %}
+{% endautoescape %}

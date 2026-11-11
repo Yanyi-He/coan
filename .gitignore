@@ -1,0 +1,21 @@
+# dependencies and builds
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+staticfiles/
+media/
+
+# local configuration
+.env
+.env.local
+
+# downloaded placeholder photos (npm run photos)
+frontend/public/images/ontario/*.jpg
+
+.DS_Store

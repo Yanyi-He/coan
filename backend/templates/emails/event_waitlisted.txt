@@ -1,0 +1,12 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+「{{ title }}」名额已满，你已进入候补第 {{ position }} 位。有人取消时我们会按顺序自动为你转正并发邮件通知。
+
+时间：{{ when }}
+地点：{{ where }}{% else %}Hi {{ name }},
+
+"{{ title }}" is full, so you're number {{ position }} on the waitlist. If someone cancels, we'll confirm you automatically and email you.
+
+When: {{ when }}
+Where: {{ where }}{% endif %}
+{% endautoescape %}

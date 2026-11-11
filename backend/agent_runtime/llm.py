@@ -1,0 +1,287 @@
+"""LLM provider abstraction: Anthropic, any OpenAI-compatible endpoint, or offline."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+from . import prompts
+from .retrieval import best_sentences
+from .text import is_chinese
+from .types import ChatMessage, LLMResponse, Passage, ToolCall
+
+
+@dataclass(frozen=True)
+class ToolSpec:
+    name: str
+    description: str
+    parameters: dict[str, Any]
+
+
+class LLM(Protocol):
+    name: str
+    available: bool
+
+    def complete(
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        max_tokens: int = 800,
+        tools: Sequence[ToolSpec] | None = None,
+    ) -> LLMResponse: ...
+
+    def stream(
+        self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], *, max_tokens: int = 1200
+    ) -> Iterator[str]: ...
+
+    def translate(self, text: str, target: str) -> str: ...
+
+
+def _as_dicts(messages: Sequence[ChatMessage | dict[str, Any]]) -> list[dict[str, Any]]:
+    return [m if isinstance(m, dict) else {"role": m.role, "content": m.content} for m in messages]
+
+
+# ---------------------------------------------------------------------------
+# Anthropic
+# ---------------------------------------------------------------------------
+class AnthropicLLM:
+    available = True
+
+    def __init__(self, *, api_key: str, model: str) -> None:
+        import anthropic  # imported lazily so the runtime works without the SDK installed
+
+        self.client = anthropic.Anthropic(api_key=api_key, max_retries=2, timeout=60)
+        self.model = model
+        self.name = f"anthropic:{model}"
+
+    def complete(
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        max_tokens: int = 800,
+        tools: Sequence[ToolSpec] | None = None,
+    ) -> LLMResponse:
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "max_tokens": max_tokens,
+            "system": system,
+            "messages": _as_dicts(messages),
+        }
+        if tools:
+            kwargs["tools"] = [
+                {"name": t.name, "description": t.description, "input_schema": t.parameters} for t in tools
+            ]
+        resp = self.client.messages.create(**kwargs)
+        text = "".join(block.text for block in resp.content if block.type == "text")
+        calls = [
+            ToolCall(block.id, block.name, dict(block.input)) for block in resp.content if block.type == "tool_use"
+        ]
+        return LLMResponse(text, calls, resp.usage.input_tokens, resp.usage.output_tokens)
+
+    def stream(
+        self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], *, max_tokens: int = 1200
+    ) -> Iterator[str]:
+        with self.client.messages.stream(
+            model=self.model, max_tokens=max_tokens, system=system, messages=_as_dicts(messages)
+        ) as stream:
+            yield from stream.text_stream
+
+    def tool_result_messages(self, response: LLMResponse, results: dict[str, str]) -> list[dict[str, Any]]:
+        assistant = {
+            "role": "assistant",
+            "content": [
+                *([{"type": "text", "text": response.text}] if response.text else []),
+                *[{"type": "tool_use", "id": c.id, "name": c.name, "input": c.arguments} for c in response.tool_calls],
+            ],
+        }
+        user = {
+            "role": "user",
+            "content": [{"type": "tool_result", "tool_use_id": cid, "content": out} for cid, out in results.items()],
+        }
+        return [assistant, user]
+
+    def translate(self, text: str, target: str) -> str:
+        lang = "Simplified Chinese" if target == "zh" else "English"
+        resp = self.complete(prompts.TRANSLATE.format(target=lang), [ChatMessage("user", text)], max_tokens=2000)
+        return resp.text.strip()
+
+
+# ---------------------------------------------------------------------------
+# OpenAI-compatible (vLLM, Ollama, Azure OpenAI, ...)
+# ---------------------------------------------------------------------------
+class OpenAICompatibleLLM:
+    available = True
+
+    def __init__(self, *, base_url: str, api_key: str, model: str) -> None:
+        import httpx
+
+        self.http = httpx.Client(
+            base_url=base_url.rstrip("/"), timeout=60, headers={"Authorization": f"Bearer {api_key}"} if api_key else {}
+        )
+        self.model = model
+        self.name = f"openai:{model}"
+
+    def _payload(self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], max_tokens: int) -> dict:
+        return {
+            "model": self.model,
+            "max_tokens": max_tokens,
+            "temperature": 0.2,
+            "messages": [{"role": "system", "content": system}, *_as_dicts(messages)],
+        }
+
+    def complete(
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        max_tokens: int = 800,
+        tools: Sequence[ToolSpec] | None = None,
+    ) -> LLMResponse:
+        payload = self._payload(system, messages, max_tokens)
+        if tools:
+            payload["tools"] = [
+                {
+                    "type": "function",
+                    "function": {"name": t.name, "description": t.description, "parameters": t.parameters},
+                }
+                for t in tools
+            ]
+        data = self.http.post("/chat/completions", json=payload).raise_for_status().json()
+        msg = data["choices"][0]["message"]
+        calls = [
+            ToolCall(c["id"], c["function"]["name"], json.loads(c["function"]["arguments"] or "{}"))
+            for c in msg.get("tool_calls") or []
+        ]
+        usage = data.get("usage", {})
+        return LLMResponse(
+            msg.get("content") or "", calls, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
+        )
+
+    def stream(
+        self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], *, max_tokens: int = 1200
+    ) -> Iterator[str]:
+        payload = {**self._payload(system, messages, max_tokens), "stream": True}
+        with self.http.stream("POST", "/chat/completions", json=payload) as resp:
+            resp.raise_for_status()
+            for line in resp.iter_lines():
+                if not line.startswith("data:") or line.strip() == "data: [DONE]":
+                    continue
+                delta = json.loads(line[5:])["choices"][0].get("delta", {})
+                if delta.get("content"):
+                    yield delta["content"]
+
+    def tool_result_messages(self, response: LLMResponse, results: dict[str, str]) -> list[dict[str, Any]]:
+        assistant = {
+            "role": "assistant",
+            "content": response.text or None,
+            "tool_calls": [
+                {
+                    "id": c.id,
+                    "type": "function",
+                    "function": {"name": c.name, "arguments": json.dumps(c.arguments, ensure_ascii=False)},
+                }
+                for c in response.tool_calls
+            ],
+        }
+        return [assistant, *({"role": "tool", "tool_call_id": cid, "content": out} for cid, out in results.items())]
+
+    def translate(self, text: str, target: str) -> str:
+        lang = "Simplified Chinese" if target == "zh" else "English"
+        return self.complete(
+            prompts.TRANSLATE.format(target=lang), [ChatMessage("user", text)], max_tokens=2000
+        ).text.strip()
+
+
+# ---------------------------------------------------------------------------
+# Offline: deterministic, extractive. Keeps dev, CI and demos working without keys.
+# ---------------------------------------------------------------------------
+_SOURCE_BLOCK = re.compile(r"\[(\d+)\] (.+?)\n(.*?)(?=\n\[\d+\] |\Z)", re.S)
+_SPLIT = re.compile(r"[?？]|以及|同时|还有|另外|\band also\b|\bas well as\b|\band\b", re.I)
+
+
+class OfflineLLM:
+    """Builds answers by extracting the most relevant sentences from the provided sources."""
+
+    name = "offline"
+    available = False  # signals callers (e.g. translation) that no generative model is configured
+
+    def complete(
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        max_tokens: int = 800,
+        tools: Sequence[ToolSpec] | None = None,
+    ) -> LLMResponse:
+        query = _last_user(messages)
+        if '"subquestions"' in system:
+            parts = [p.strip(" ,，。.;；") for p in _SPLIT.split(query)]
+            subs = [p for p in parts if len(p) >= 4][:3] or [query]
+            return LLMResponse(json.dumps({"subquestions": subs}, ensure_ascii=False))
+        return LLMResponse(self._compose(system, query))
+
+    def stream(
+        self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], *, max_tokens: int = 1200
+    ) -> Iterator[str]:
+        text = self._compose(system, _last_user(messages))
+        yield from re.findall(r"\S+\s*|\s+", text)
+
+    def translate(self, text: str, target: str) -> str:
+        return text
+
+    def _compose(self, system: str, query: str) -> str:
+        zh = "Simplified Chinese" in system or is_chinese(query)
+        if "ONE short clarifying question" in system:
+            return (
+                "为了给你更准确的答案，想先确认一下：你目前在哪个省份、是什么身份（例如永久居民、工签或学签）？"
+                if zh
+                else "To give you an accurate answer: which province are you in, and what is your status "
+                "(for example permanent resident, work permit or study permit)?"
+            )
+        if "Sources:" not in system:
+            return (
+                "你好！我是 COAN 落地助手，可以回答关于身份、医疗、银行、租房、找工作和报税等问题。"
+                if zh
+                else "Hi! I'm COAN Settle. Ask me about status, health care, banking, renting, jobs or taxes."
+            )
+        sources = system.split("Sources:", 1)[1]
+        lines = []
+        for i, (n, title, body) in enumerate(_SOURCE_BLOCK.findall(sources)):
+            passage = Passage(id=n, doc_slug=n, title=title, text=body.strip(), topic="", lang="")
+            picked = best_sentences(query, passage, n=3 if i == 0 else 2)
+            if picked:
+                lines.append(f"{' '.join(picked)} [{n}]")
+            if len(lines) == 3:
+                break
+        if not lines:
+            return (
+                "资料库里暂时没有这个问题的可靠信息。建议到论坛提问，或参加近期的 COAN 咨询活动。"
+                if zh
+                else "I couldn't find reliable information on this in our library yet. Try asking in the "
+                "forum or at an upcoming COAN info session."
+            )
+        intro = "根据我们整理的资料：" if zh else "Here's what our guides say:"
+        outro = prompts.DISCLAIMER["zh" if zh else "en"]
+        return intro + "\n\n" + "\n\n".join(lines) + "\n\n" + outro
+
+
+def _last_user(messages: Sequence[ChatMessage | dict[str, Any]]) -> str:
+    for m in reversed(_as_dicts(messages)):
+        if m["role"] == "user" and isinstance(m["content"], str):
+            return m["content"]
+    return ""
+
+
+def build_llm(
+    provider: str, *, model: str, anthropic_key: str = "", openai_base_url: str = "", openai_key: str = ""
+) -> LLM:
+    if provider in {"auto", "anthropic"} and anthropic_key:
+        return AnthropicLLM(api_key=anthropic_key, model=model)
+    if provider in {"auto", "openai"} and openai_base_url:
+        return OpenAICompatibleLLM(base_url=openai_base_url, api_key=openai_key, model=model)
+    return OfflineLLM()

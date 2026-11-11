@@ -1,0 +1,16 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，好消息：
+
+「{{ title }}」有名额空出，你的候补已自动转为正式报名。
+
+时间：{{ when }}
+地点：{{ where }}
+
+如果无法参加，请在活动页面取消。{% else %}Good news, {{ name }}:
+
+A spot opened up for "{{ title }}" and your waitlist registration is now confirmed.
+
+When: {{ when }}
+Where: {{ where }}
+
+If you can no longer attend, please cancel from the event page.{% endif %}
+{% endautoescape %}

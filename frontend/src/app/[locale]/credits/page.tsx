@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+
+import { PageHero } from "@/components/ui/PageHero";
+import { Photo } from "@/components/ui/Photo";
+import { AVATAR_CREDIT, AVATAR_PRESETS, avatarSrc } from "@/content/avatars";
+import { PHOTOS, sourceName } from "@/content/photos";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("credits");
+  return { title: t("title") };
+}
+
+/**
+ * Attribution for every photograph (required by the CC BY / CC BY-SA licences; given as a
+ * courtesy for Unsplash photos) and the avatar library.
+ */
+export default async function CreditsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("credits");
+  const photos = Object.values(PHOTOS);
+
+  return (
+    <>
+      <PageHero title={t("title")} intro={t("lead")} tone="ink" />
+      <section className="g-wrap ed-section">
+        <ul className="credits">
+          {photos.map((p) => (
+            <li key={p.id}>
+              <Photo id={p.id} sizes="240px" className="credits__img" />
+              <div>
+                <p className="credits__caption">{locale === "zh" ? p.caption.zh : p.caption.en}</p>
+                <dl>
+                  <dt>{t("author")}</dt>
+                  <dd>{p.author}</dd>
+                  <dt>{t("license")}</dt>
+                  <dd>
+                    <a href={p.licenseUrl} rel="license noopener" target="_blank">{p.license}</a>
+                  </dd>
+                  <dt>{t("source")}</dt>
+                  <dd>
+                    <a href={p.source} rel="noopener" target="_blank">{sourceName(p)}</a>
+                  </dd>
+                </dl>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="g-wrap ed-section ed-section--rule" aria-labelledby="avatars-h">
+        <div className="g-12">
+          <h2 id="avatars-h" className="t-label ed-label ed-aside-label">{t("avatars.title")}</h2>
+          <div className="ed-main credits-avatars">
+            <p>{t("avatars.body")}</p>
+            <ul className="credits-avatars__row" aria-hidden="true">
+              {AVATAR_PRESETS.slice(0, 8).map((id) => (
+                <li key={id}><img src={avatarSrc(id)} alt="" width={48} height={48} loading="lazy" /></li>
+              ))}
+            </ul>
+            <dl>
+              <dt>{t("author")}</dt>
+              <dd>
+                <a href={AVATAR_CREDIT.styleUrl} rel="noopener" target="_blank">{AVATAR_CREDIT.style}</a>, {AVATAR_CREDIT.creator}
+              </dd>
+              <dt>{t("license")}</dt>
+              <dd>
+                <a href={AVATAR_CREDIT.licenseUrl} rel="license noopener" target="_blank">{AVATAR_CREDIT.license}</a>
+              </dd>
+              <dt>{t("source")}</dt>
+              <dd>
+                <a href={AVATAR_CREDIT.toolUrl} rel="noopener" target="_blank">DiceBear</a>
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,200 @@
+"""Builds the agent runtime with Django-backed knowledge, tools and policy state.
+
+Per-process caches are invalidated through version numbers kept in Redis, so a
+policy update in a Celery worker reaches every web process within one request.
+"""
+
+from __future__ import annotations
+
+import threading
+from typing import Any
+
+from django.conf import settings
+from django.core.cache import cache
+from django.db import transaction
+from django.utils import timezone
+
+from agent_runtime.agent import SettlementAgent
+from agent_runtime.llm import LLM, build_llm
+from agent_runtime.policy import build_policy
+from agent_runtime.retrieval import HybridRetriever
+from agent_runtime.tools import QUERY_PARAM, TOOL_DESCRIPTIONS, TOPIC_PARAM, ToolRegistry
+from agent_runtime.types import Document
+
+from .models import BanditState, KnowledgeDocument
+
+KB_VERSION_KEY = "agent:kb:version"
+_lock = threading.Lock()
+_local: dict[str, Any] = {}
+
+
+def policy_version_key(name: str) -> str:
+    return f"agent:policy:{name}:version"
+
+
+# ---------------------------------------------------------------------------
+# LLM
+# ---------------------------------------------------------------------------
+def get_llm() -> LLM:
+    with _lock:
+        if "llm" not in _local:
+            cfg = settings.AGENT
+            _local["llm"] = build_llm(
+                cfg["PROVIDER"],
+                model=cfg["MODEL"],
+                anthropic_key=cfg["ANTHROPIC_API_KEY"],
+                openai_base_url=cfg["OPENAI_BASE_URL"],
+                openai_key=cfg["OPENAI_API_KEY"],
+            )
+        return _local["llm"]
+
+
+# ---------------------------------------------------------------------------
+# Knowledge base
+# ---------------------------------------------------------------------------
+def bump_kb_version() -> None:
+    cache.set(KB_VERSION_KEY, timezone.now().timestamp(), None)
+
+
+def _documents() -> list[Document]:
+    docs = []
+    for row in KnowledgeDocument.objects.filter(is_active=True):
+        for lang in ("en", "zh"):
+            body = (row.body or {}).get(lang)
+            if body:
+                docs.append(
+                    Document(
+                        slug=f"{row.slug}:{lang}",
+                        title=row.title.get(lang) or row.slug,
+                        body=body,
+                        topic=row.topic,
+                        lang=lang,
+                        source_url=row.source_url,
+                    )
+                )
+    return docs
+
+
+def get_retriever() -> HybridRetriever:
+    version = cache.get(KB_VERSION_KEY, 0)
+    with _lock:
+        if _local.get("kb_version") != version or "retriever" not in _local:
+            _local["retriever"] = HybridRetriever(_documents())
+            _local["kb_version"] = version
+        return _local["retriever"]
+
+
+# ---------------------------------------------------------------------------
+# Policy
+# ---------------------------------------------------------------------------
+def get_policy() -> Any:
+    name = settings.AGENT["POLICY"]
+    version = cache.get(policy_version_key(name))
+    with _lock:
+        cached = _local.get(("policy", name))
+        if cached is not None and version is not None and cached.version == version:
+            return cached
+        row = BanditState.objects.filter(policy_name=name).first()
+        policy = build_policy(name, row.state if row else None)
+        _local[("policy", name)] = policy
+        cache.set(policy_version_key(name), policy.version, None)
+        return policy
+
+
+def apply_reward(features: list[float], arm: str, reward: float, previous: float | None) -> int:
+    """Persist a posterior update under a row lock (called from Celery)."""
+    import numpy as np
+
+    name = settings.AGENT["POLICY"]
+    with transaction.atomic():
+        row, _ = BanditState.objects.select_for_update().get_or_create(policy_name=name)
+        policy = build_policy(name, row.state or None)
+        x = np.asarray(features, dtype=float)
+        if previous is None:
+            policy.update(x, arm, reward)
+        else:
+            policy.revise(x, arm, previous, reward)
+        row.state, row.version = policy.to_state(), policy.version
+        row.save(update_fields=["state", "version", "updated_at"])
+    cache.set(policy_version_key(name), policy.version, None)
+    return policy.version
+
+
+# ---------------------------------------------------------------------------
+# Tools backed by the database
+# ---------------------------------------------------------------------------
+def _search_events(query: str) -> list[dict[str, Any]]:
+    from django.db.models import Q
+
+    from apps.core.fields import tr
+    from apps.events.models import Event
+
+    q = query.strip()[:60]
+    qs = Event.objects.filter(status=Event.Status.PUBLISHED, starts_at__gte=timezone.now())
+    matched = qs.filter(
+        Q(title__en__icontains=q)
+        | Q(title__zh__icontains=q)
+        | Q(summary__en__icontains=q)
+        | Q(summary__zh__icontains=q)
+        | Q(category__icontains=q)
+    )
+    out = []
+    for e in (matched or qs).order_by("starts_at")[:3]:
+        when = timezone.localtime(e.starts_at).strftime("%Y-%m-%d %H:%M")
+        place = "Online" if e.is_online else e.city or e.venue_name
+        out.append(
+            {
+                "title": f"COAN event: {tr(e.title, 'en')} / {tr(e.title, 'zh')}",
+                "text": f"{when}, {place}. {tr(e.summary, 'en')} {tr(e.summary, 'zh')}",
+                "url": f"/events/{e.slug}",
+            }
+        )
+    return out
+
+
+def _search_forum(query: str) -> list[dict[str, Any]]:
+    from apps.core.text import excerpt
+    from apps.forum.selectors import post_feed
+
+    return [
+        {
+            "title": f"Forum: {p.title}",
+            "text": f"{excerpt(p.body, 240)} ({p.comment_count} replies)",
+            "url": f"/forum/p/{p.pk}",
+        }
+        for p in post_feed(q=query, sort="top", window="all")[:3]
+    ]
+
+
+def _find_mentors(topic: str) -> list[dict[str, Any]]:
+    from apps.mentorship.selectors import mentor_directory
+
+    qs = mentor_directory(topic=topic).filter(is_open=True)[:3] or mentor_directory().filter(is_open=True)[:3]
+    return [
+        {
+            "title": f"Mentor: {m.headline}",
+            "text": f"{m.occupation}, {m.city}. {m.bio[:200]}",
+            "url": "/mentorship/mentors",
+        }
+        for m in qs
+    ]
+
+
+def get_tools() -> ToolRegistry:
+    registry = ToolRegistry()
+    registry.register("search_events", TOOL_DESCRIPTIONS["search_events"], QUERY_PARAM, _search_events)
+    registry.register("search_forum", TOOL_DESCRIPTIONS["search_forum"], QUERY_PARAM, _search_forum)
+    registry.register("find_mentors", TOOL_DESCRIPTIONS["find_mentors"], TOPIC_PARAM, _find_mentors)
+    return registry
+
+
+def build_agent() -> SettlementAgent:
+    cfg = settings.AGENT
+    return SettlementAgent(
+        llm=get_llm(),
+        retriever=get_retriever(),
+        policy=get_policy(),
+        tools=get_tools(),
+        critic_threshold=cfg["CRITIC_THRESHOLD"],
+        max_tokens=cfg["MAX_TOKENS"],
+    )

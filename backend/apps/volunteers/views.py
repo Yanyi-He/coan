@@ -1,0 +1,25 @@
+from __future__ import annotations
+
+from rest_framework import permissions, status
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.core.i18n import get_request_lang
+
+from . import services
+from .serializers import VolunteerApplicationSerializer
+
+
+class ApplicationCreateView(APIView):
+    """POST a volunteer application. Open to visitors (no account needed), tightly throttled."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_scope = "volunteer"
+
+    def post(self, request: Request) -> Response:
+        ser = VolunteerApplicationSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        data = {k: v for k, v in ser.validated_data.items() if k != "consent"}
+        application = services.submit_application(user=request.user, lang=get_request_lang(request), **data)
+        return Response(VolunteerApplicationSerializer(application).data, status=status.HTTP_201_CREATED)

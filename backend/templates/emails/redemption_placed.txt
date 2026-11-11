@@ -1,0 +1,18 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+我们已收到你的兑换订单。
+
+商品：{{ product }} × {{ quantity }}
+消耗积分：{{ points }}
+订单号：{{ order_id }}
+
+{{ fulfillment_note }}{% else %}Hi {{ name }},
+
+We've received your redemption.
+
+Item: {{ product }} × {{ quantity }}
+Points used: {{ points }}
+Order number: {{ order_id }}
+
+{{ fulfillment_note }}{% endif %}
+{% endautoescape %}

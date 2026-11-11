@@ -1,0 +1,398 @@
+# COAN 平台设计方案
+
+> Canadian Observers and Activists Network（COAN）· 加拿大观察者与行动者网络
+> 面向加拿大华人新移民的资源与互助平台：论坛、活动、AI 落地助手、一对一结伴、积分商城。
+
+本文档是动手写代码之前的设计依据，覆盖架构、领域模型、关键一致性问题、积分规则、Agent 的强化学习设计、设计系统和安全。实施顺序见 [PLAN.md](./PLAN.md)，关键取舍记录在 [adr/](./adr/)。
+
+---
+
+## 1. 目标与约束
+
+| 维度 | 目标 |
+| --- | --- |
+| 访问模型 | 所有内容游客可读；发帖、回复、私信、与 Agent 对话、报名活动、报名 mentorship、兑换/捐赠需要登录 |
+| 双语 | UI 文案、CMS 内容、业务数据（活动、商品、积分规则）全部中英双份；用户生成内容按原文存储，提供按需机器翻译并缓存 |
+| 一致性 | 报名不超卖、不重复报名；积分不重复发放、余额不为负；一个 mentee 同时只能有一个有效 mentor；库存不超兑 |
+| 可访问性 | WCAG 2.1 AA：语义化结构、键盘可达、可见焦点、对比度 ≥ 4.5:1、`prefers-reduced-motion` |
+| 性能 | 首页 TTFB < 200ms（缓存命中）；CMS 内容缓存命中时 0 次 SQL；首页一次 BFF 聚合请求 |
+| 安全 | 浏览器永远拿不到后端 token，只持有 HttpOnly 的 session id；CSRF、限流、审计日志 |
+
+## 2. 系统架构
+
+```
+                        ┌───────────────────────────────────────────┐
+ Browser ──HTTPS──▶     │ Next.js 15 (App Router) — BFF             │
+  (only HttpOnly        │  • RSC 页面 / Server Actions               │
+   coan_sid cookie)     │  • /api/bff/*  通用代理（附加 Bearer）      │
+                        │  • /api/agent/stream  SSE 透传              │
+                        │  • session store: Redis (sid → tokens)    │
+                        └───────────────┬───────────────────────────┘
+                                        │ JWT (server-side only)
+                        ┌───────────────▼───────────────────────────┐
+                        │ Django 5 + DRF  (gunicorn)                │
+                        │  apps: accounts · points · forum ·        │
+                        │        messaging · events · mentorship ·  │
+                        │        shop · agent · cms(Wagtail) ·      │
+                        │        notifications · core               │
+                        └──┬──────────────┬───────────────┬─────────┘
+                           │              │               │
+                   ┌───────▼──────┐ ┌─────▼──────┐ ┌──────▼─────────┐
+                   │ PostgreSQL 16│ │ Redis 7    │ │ Celery worker  │
+                   │ (+pg_trgm)   │ │ cache/队列 │ │ + beat         │
+                   └──────────────┘ └────────────┘ │ 邮件/提醒/      │
+                                                   │ bandit 更新     │
+                                                   └──────┬─────────┘
+                                                          │
+                                                   LLM provider（Anthropic /
+                                                   OpenAI 兼容 / 离线模式）
+```
+
+**为什么是 BFF：** 浏览器只与 Next.js 同源通信。access/refresh token 存在 Redis 中，以随机 `sid` 为键；cookie 为 `HttpOnly; Secure; SameSite=Lax`。XSS 拿不到 token，token 轮换对浏览器透明。首页通过一次 `/api/v1/home/` 聚合接口拿到 CMS、论坛热帖、近期活动、商城精选，把首页请求从多次降到一次。
+
+**为什么 Django + Wagtail：** 编辑类内容（关于我们、项目介绍、新闻故事）交给 Wagtail，享受草稿/审核/定时发布与原生多语言（`WAGTAIL_I18N_ENABLED`）；业务域交给 DRF。两者共用一套用户与权限。
+
+### 2.1 后端分层
+
+每个 app 内部统一分层，避免 “fat view / fat model”：
+
+```
+apps/<domain>/
+  models.py        # 数据与约束（UniqueConstraint / CheckConstraint）
+  services.py      # 写操作：事务、加锁、条件更新、发领域事件
+  selectors.py     # 读操作：查询组装、select_related/prefetch、缓存
+  serializers.py   # 入参校验 / 出参形状
+  views.py         # 仅做 HTTP 适配
+  signals.py       # 本域对外发布的领域事件
+  tasks.py         # Celery 异步任务
+  tests/
+```
+
+跨域协作通过 Django signal 形式的**领域事件**：forum 发布 `post_created`，points 订阅并记账。points 依赖其他域的事件，其他域不依赖 points，依赖方向单一。
+
+### 2.2 前端分层
+
+```
+src/
+  app/[locale]/...       # 路由；RSC 默认，交互组件才 'use client'
+  app/api/...            # BFF route handlers
+  server/                # 仅服务端：session、后端 client、server actions
+  components/ui/         # 设计系统原子组件
+  components/<module>/   # 业务组件
+  lib/                   # 同构工具：类型、格式化、客户端 fetch
+  styles/                # tokens.css / base.css / components.css
+messages/en.json, zh.json
+```
+
+## 3. 领域模型（核心表）
+
+```
+accounts
+  User(id, email*, username*, display_name, avatar, avatar_preset, bio, city, province,
+       preferred_language, role[member|moderator|staff], email_verified_at,
+       referral_code*, referred_by→User, is_active, date_joined)
+  EmailVerificationToken / PasswordReset → 使用 Django signing（无表）
+
+points
+  PointAccount(user 1:1, balance ≥ 0, lifetime_earned, level)         CHECK balance >= 0
+  PointRule(code*, amount, daily_cap, lifetime_cap, is_active, title{en,zh})
+  PointTransaction(user, rule_code, delta, balance_after, ref_type, ref_id,
+                   idempotency_key, created_at)                         UNIQUE(user, idempotency_key)
+  CheckIn(user, date)                                                   UNIQUE(user, date)
+
+forum
+  Community(slug*, name{en,zh}, description{en,zh}, icon, sort, is_archived)
+  Post(community, author, title, body(markdown), kind[text|link|image], url,
+       language, score, upvotes, downvotes, comment_count, hot_rank,
+       is_pinned, is_locked, status[published|removed|deleted], flair, edited_at)
+  Comment(post, author, parent→Comment, path, depth, body, score, status)
+  Vote(user, target_type, target_id, value ±1)                          UNIQUE(user, target_type, target_id)
+  SavedPost(user, post)                                                 UNIQUE
+  Report(reporter, target_type, target_id, reason, status, resolved_by)
+
+messaging
+  Conversation(participants M2M via Participant(last_read_at)), Message(conversation, sender, body)
+
+notifications
+  Notification(recipient, verb, actor, target_type, target_id, data, read_at)
+
+events
+  Event(slug*, title{en,zh}, summary{en,zh}, body{en,zh}, cover, origin[official|community],
+        status[pending|approved|rejected|cancelled|completed], starts_at, ends_at,
+        timezone, venue_name, address, city, is_online, online_url,
+        capacity, registered_count, price_cents, currency, organizer→User,
+        contact_name, contact_email, contact_phone, approved_by, approved_at)
+        CHECK registered_count <= capacity
+  Registration(event, user, status[confirmed|waitlisted|pending_payment|cancelled],
+               checkin_token*, checked_in_at, payment_ref)
+        UNIQUE(event, user) WHERE status IN (confirmed, waitlisted, pending_payment)
+
+mentorship
+  MentorshipProfile(user, role[mentor|mentee], education, occupation, field,
+        immigration_status, gender, age_range, city, languages[], offers[], needs[],
+        bio, contact_method, contact_value(加密), capacity(mentor), is_open,
+        public_consent_at(公开名录同意时间), is_sample)
+        UNIQUE(user, role)
+  MatchRequest(mentee_profile, mentor_profile, message, status[pending|accepted|declined|withdrawn])
+  Match(mentor_profile, mentee_profile, status[active|completed|ended], started_at, ended_at,
+        arranged_by→User(协调员牵线时))
+        UNIQUE(mentee_profile) WHERE status = active
+
+shop
+  Product(slug*, name{en,zh}, description{en,zh}, category, kind[gift|service|digital|community_item],
+          points_price, stock, per_user_limit, images, is_active, fulfillment[pickup|shipping|digital|booking])
+  Redemption(user, product, quantity, points_spent, status[placed|fulfilled|cancelled],
+             shipping_snapshot, idempotency_key)                         UNIQUE(user, idempotency_key)
+  Donation(donor, title, description, category, condition, est_value_band[s|m|l],
+           photos, dropoff_method, status[submitted|accepted|received|rejected], points_awarded)
+
+agent
+  AgentSession(user, title, language, created_at)
+  AgentTurn(session, query, answer, arm, propensity, context_features[], citations[],
+            steps[], critic_score, latency_ms, tokens_in, tokens_out, reward, policy_version)
+  AgentFeedback(turn, user, rating ±1, reasons[], comment)              UNIQUE(turn, user)
+  KnowledgeDocument(slug*, title{en,zh}, body{en,zh}, topic, source_url, reviewed_at)
+  BanditState(policy_name*, version, params JSON)
+
+cms (Wagtail, TranslatableMixin)
+  HomePage, StandardPage, StoryIndexPage, StoryPage
+```
+
+`{en,zh}` 表示 `I18nField`（PostgreSQL JSONB `{"en": "...", "zh": "..."}`），序列化时按请求语言解析并回退到另一语言。用户生成内容记录 `language`，前端提供“翻译”按钮，结果按 `(sha256(text), target)` 缓存在 Redis。
+
+## 4. 关键一致性设计
+
+### 4.1 活动报名（防超卖、防重复、防重试）
+
+```python
+with transaction.atomic():
+    reg = Registration.objects.create(event=e, user=u, status=PENDING)   # 部分唯一索引挡住重复
+    got_seat = Event.objects.filter(pk=e.pk, registered_count__lt=F("capacity"))
+                            .update(registered_count=F("registered_count") + 1)  # 原子条件更新
+    reg.status = CONFIRMED if got_seat else WAITLISTED
+    reg.save(update_fields=["status"])
+    transaction.on_commit(lambda: send_registration_email.delay(reg.pk))
+```
+
+- 不需要行锁，条件 UPDATE 本身就是原子的；`CHECK registered_count <= capacity` 兜底。
+- 重复请求命中部分唯一索引 → `IntegrityError` → 整个事务回滚 → 返回 409 + 现有报名。
+- 取消时：在同一事务里扣减名额并用 `select_for_update(skip_locked=True)` 取最早的候补者转正，邮件在 `on_commit` 后发送。
+- 付费活动：`price_cents > 0` 时状态为 `pending_payment`，`PaymentProvider` 接口目前为 `NullPaymentProvider`，后续接入 Stripe 只需实现 `create_checkout()` 与 webhook。
+
+### 4.2 积分账本
+
+- 只追加的流水表 + 账户余额快照；`balance_after` 记录每笔之后的余额，便于对账。
+- **幂等**：每笔发放的 `idempotency_key = f"{rule}:{ref_type}:{ref_id}"`，`UNIQUE(user, idempotency_key)` 保证重试与重复信号不会重复记账。
+- **扣减**：`UPDATE ... SET balance = balance - n WHERE user_id = ? AND balance >= n`，影响 0 行即余额不足；配合 `CHECK balance >= 0`。
+- **每日上限**：在 `select_for_update()` 锁住账户行后统计当日同规则笔数，串行化同一用户的并发发放。
+- **撤销**：内容被管理员删除时发一笔负向冲正（`reversal:` 前缀幂等键），账本永不改写历史。
+
+### 4.3 Mentorship 匹配
+
+- 一个 mentee 同时只能有一个 active 的 Match：部分唯一索引 `UNIQUE(mentee_profile) WHERE status='active'`。
+- Mentor 容量：在事务内 `select_for_update()` 锁 mentor profile，再数 active matches 与 `capacity` 比较。
+- 联系方式只在匹配成功后对双方可见，数据库中以 Fernet 加密存储。
+- 公开名录：报名表最后一步预览公开卡片并勾选同意（`public_consent_at` 记录时间），未同意的档案不进入 `GET /mentorship/people`。公开字段只有昵称、头像、一句话介绍、自我介绍、可提供／希望获得的帮助、职业、城市、语言、来加年数；联系方式、注册邮箱、年龄段、性别、学历和在加身份一律不返回（`PublicProfileSerializer`、`MentorCardSerializer` 同一口径）。已结伴的学员自动从名录移除。
+- 两种结伴方式：学员向导师发申请、导师接受；或协调员在 Django admin 选中一位导师和一位学员执行「Match the selected mentor and mentee」（`services.staff_match`，记录 `arranged_by`）。两条路径共用 `_create_match`：锁导师行、检查容量、撤回学员其他申请，事务提交后给双方注册邮箱各发一封 `mentorship_matched` 邮件，内含对方的昵称和联系方式。
+- 名录为空时，前端在 `DEMO_DATA=1` 下显示 12 张示例卡片，每张都标「示例 / Sample」，页面另有说明条；一旦有真实会员公开，对应角色立即改用真实数据。`manage.py seed` 写入数据库的同一批示例档案带 `is_sample` 标记：接口返回 `demo: true`，同样显示「示例」，不进推荐列表，也不接受申请。
+- 推荐排序：`score = 0.35·needs↔offers Jaccard + 0.2·同城 + 0.15·语言重合 + 0.15·领域相同 + 0.15·剩余容量比例`，结果可解释（返回每项得分）。
+
+### 4.4 商城兑换
+
+同一事务内：条件扣库存（`stock >= qty`）→ 条件扣积分 → 写订单。任意一步失败整体回滚；`UNIQUE(user, idempotency_key)` 防止双击。取消订单时退回库存与积分（冲正流水）。
+
+## 5. 积分规则
+
+| code | 触发 | 积分 | 限制 | 说明 |
+| --- | --- | --- | --- | --- |
+| `signup` | 注册 | +100 | 一次 | |
+| `email_verified` | 验证邮箱 | +10 | 一次 | 鼓励真实账号 |
+| `profile_completed` | 首次补全头像、城市、简介 | +20 | 一次 | |
+| `profile_updated` | 修改头像/资料 | +2 | 每日 1 次 | 原规则基础上加日上限防刷 |
+| `daily_checkin` | 每日签到 | +1 | 每日 1 次 | |
+| `checkin_streak_7` | 连续签到 7 天 | +10 | 每 7 天 | |
+| `post_created` | 发帖 | +5 | 每日 10 次 | 被删帖冲正 |
+| `comment_created` | 回帖 | +2 | 每日 20 次 | 被删冲正 |
+| `post_popular` | 帖子净赞达到 10 | +10 | 每帖一次 | 奖励优质内容而非数量 |
+| `answer_accepted` | 回答被楼主标为“已解决” | +15 | 每帖一次 | |
+| `report_confirmed` | 举报被版主确认 | +5 | 每日 5 次 | |
+| `event_attended` | 活动签到（扫码） | +20 | 每活动一次 | 以到场为准，防止只报名不来 |
+| `event_proposed` | 发起活动 | +40 | 每日 2 次 | 被管理员删除则冲正 |
+| `event_approved` | 发起的活动被官方批准 | +30 | 每活动一次 | 官方背书奖励 |
+| `event_hosted` | 发起的活动成功举办（≥3 人签到） | +100 | 每活动一次 | |
+| `mentor_registered` | 报名 mentor | +50 | 一次 | |
+| `mentee_registered` | 报名 mentee | +20 | 一次 | |
+| `mentorship_matched` | 匹配成功（双方） | +50 | 每段关系一次 | |
+| `mentorship_completed` | 结伴满 3 个月并双方确认 | +80 / +30 | 每段关系一次 | mentor / mentee |
+| `donation_small/medium/large` | 捐赠被接收 | +20 / +50 / +100 | 每件一次 | 按估值区间 |
+| `agent_feedback` | 给 Agent 回答打分 | +1 | 每日 5 次 | 同时为 RL 提供奖励信号 |
+| `referral` | 邀请的好友完成邮箱验证 | +30 | 每月 10 次 | |
+| `content_violation` | 内容因违规被删除 | −20 | — | 惩罚 |
+
+等级（按累计获得积分，不因消费下降）：新来者 0 · 定居者 300 · 邻里 1,000 · 引路人 3,000 · 枫叶大使 8,000。
+
+## 6. AI 落地助手：RL Agentic 设计
+
+### 6.1 问题定义
+
+同一个问题可以有多种回答策略：直接回答、检索后回答、拆解成子问题多跳检索、先追问澄清。不同类型的问题（“SIN 怎么办” vs “我是留学生，毕业后想申请 PR 同时买车，保险怎么选”）最优策略不同；用错策略会更慢更贵，或者答得不准。我们把**策略选择**建模为 **上下文多臂老虎机（Contextual Bandit）**，用用户反馈与自动评估合成奖励，在线学习策略；同时记录**行为策略的倾向分（propensity）**，用离线策略评估（OPE）在上线新策略前估计其效果。
+
+### 6.2 运行时流程
+
+```
+query ─▶ featurize(context) ─▶ policy.select(x) ─▶ arm, propensity
+                                     │
+            ┌────────────────────────┴───────────────────────────┐
+            │ executor（按 arm 的配置执行 agent loop）            │
+            │   direct     : LLM only                            │
+            │   rag        : hybrid retrieve(k=4) → answer       │
+            │   rag_deep   : retrieve(k=8) + 站内工具调用        │
+            │   decompose  : LLM 规划子问题 → 逐个检索 → 汇总   │
+            │   clarify    : 生成澄清问题                        │
+            └────────────────────────┬───────────────────────────┘
+                                     ▼
+                  critic(groundedness, citation coverage)
+                     └─ score < τ → reflexion 修订一次
+                                     ▼
+              stream tokens + trace ──▶ 用户 ──▶ 👍/👎、追问、点击引用
+                                                    │
+                       reward = 0.6·explicit + 0.25·critic + 0.15·implicit − λ·cost
+                                                    ▼
+                         Celery: policy.update(x, arm, reward)  （Bayesian 线性回归后验更新）
+```
+
+### 6.3 组件
+
+| 组件 | 实现 | 说明 |
+| --- | --- | --- |
+| 特征 | 意图词典（身份/医疗/银行/住房/工作/税务/教育/驾照/日常 9 类，中英双语）、语言、长度、是否含多个问句、是否首轮、用户是否填写省份 → 16 维向量 | 可解释、无需训练 |
+| 策略 | **Linear Thompson Sampling**（每臂一个 Bayesian 线性回归，后验 `N(μ, v²A⁻¹)`），对比基线 LinUCB / ε-greedy | 探索-利用平衡；冷启动对每个意图有先验偏好 |
+| 倾向分 | 对后验采样 M=256 次估计 `P(arm | x)`，下限截断 0.01 | OPE 需要 |
+| 检索 | BM25（中英双语分词：英文词干 + 中文字二元组）+ 可选稠密向量检索（注入 embedding 函数，规模变大后可换 pgvector），**Reciprocal Rank Fusion** 融合 | 离线可用，向量检索可插拔 |
+| 工具 | `search_knowledge`、`search_events`、`search_forum`、`find_mentors`、`landing_checklist` | 站内工具让 Agent 推荐真实活动与帖子 |
+| 评估器 | 句子级支持度：答案句子与引用段落 token 重叠 ≥ θ 视为有支撑；引用覆盖率；可选 LLM-as-judge | 低分触发 Reflexion 修订 |
+| 奖励 | 显式反馈、评估器分数、隐式信号（是否紧接着改写同一问题 → 负、是否点击引用 → 正）、成本惩罚 | 归一化到 [0,1] |
+| OPE | **IPS / SNIPS / Doubly Robust** | 新策略上线前用历史日志估计价值 |
+| 数据飞轮 | 轨迹导出 JSONL；同一问题簇下高/低奖励回答构成偏好对，供 DPO/奖励模型训练 | `manage.py agent_export --format dpo` |
+
+LLM 提供方可替换：`AnthropicProvider`、`OpenAICompatibleProvider`、`OfflineProvider`（无 API key 时基于检索结果做抽取式回答，保证开发与测试可离线运行）。
+
+### 6.4 安全与合规
+
+- 系统提示要求只依据引用作答、给出官方链接、对移民/法律/医疗问题提示“非专业意见”。
+- 输入长度与频率限制；PII（电话、证件号）在写入轨迹前做脱敏。
+- 知识库文档带 `reviewed_at`，过期 180 天自动在后台标黄提醒人工复核。
+
+## 7. API 约定
+
+- 前缀 `/api/v1/`；OpenAPI 由 drf-spectacular 生成在 `/api/schema/`，Swagger 在 `/api/docs/`。
+- 语言：`Accept-Language: zh` 或 `?lang=zh`。
+- 分页：游标分页（论坛 feed、消息），页码分页（后台列表）。
+- 错误格式统一：`{"error": {"code": "event_full", "message": "...", "fields": {...}}}`。
+- 幂等：所有创建型写接口接受 `Idempotency-Key` 头。
+- 限流：匿名 60/min，登录用户 240/min，登录接口 10/min，Agent 20/min。
+
+主要资源：
+
+```
+POST   /auth/register  /auth/login  /auth/refresh  /auth/logout  /auth/verify-email  /auth/password/*
+GET    /me   PATCH /me   GET /me/dashboard
+GET    /home/                                  首页聚合
+GET    /points/rules  /points/ledger  POST /points/checkin
+GET    /forum/communities  /forum/posts?community=&sort=hot|new|top&t=week
+POST   /forum/posts   /forum/posts/{id}/vote   /forum/posts/{id}/save   /forum/posts/{id}/accept
+GET    /forum/posts/{id}/comments  POST /forum/comments  /forum/comments/{id}/vote  /forum/reports
+GET    /users/{username}   /users/{username}/posts
+GET    /messages/conversations  POST /messages/conversations  GET/POST /messages/conversations/{id}/messages
+GET    /notifications   POST /notifications/read
+GET    /events?origin=&when=upcoming  GET /events/{slug}  POST /events (用户发起)
+POST   /events/{slug}/register  /events/{slug}/cancel  /events/checkin
+POST   /events/{slug}/approve  /events/{slug}/reject   (staff)
+GET/PUT /mentorship/profile/{role}  GET /mentorship/mentors?recommended=1
+GET    /mentorship/people?role=mentor|mentee&topic=&language=&q=   公开名录（不含联系方式）
+POST   /mentorship/requests  /mentorship/requests/{id}/accept|decline  GET /mentorship/matches
+GET    /shop/products  /shop/products/{slug}  POST /shop/redemptions  GET /shop/redemptions
+POST   /shop/donations  GET /shop/donations
+POST   /agent/sessions  GET /agent/sessions  POST /agent/sessions/{id}/ask (SSE)  POST /agent/turns/{id}/feedback
+POST   /translate                              UGC 按需翻译
+GET    /cms/api/v2/pages/?type=cms.StoryPage&locale=zh   (Wagtail)
+```
+
+## 8. 设计系统
+
+**方向（2026-11 改版）：** 以 Hempel Foundation 为主要视觉参考，招募区块参考 The Ocean Cleanup。做法上沿用参考站的设计语言，内容和素材用 COAN 自己的：
+- 全出血 12 栏栅格；
+- 常规字重的大号标题；
+- 50px 宣言段落与大量留白；
+- 2:3 比例的彩色卡片和照片卡片混排；
+- 细线分隔的链接列表；
+- 整屏彩色页脚。
+
+主色是哑光漆红（中国红与枫叶红的折中），用冷色的石板蓝和湖蓝轮流缓冲，避免大面积红色带来压迫感。
+
+| Token | 值 | 用途 |
+| --- | --- | --- |
+| `--red` | `#9B3139` | 品牌红：页脚、页头、红色卡片、主按钮 |
+| `--red-deep` | `#7E262D` | 悬停、按压 |
+| `--blush` | `#F6D8D1` | 深色底和照片上的标题强调、提示卡 |
+| `--ink` | `#14262D` | 正文、深色卡片 |
+| `--ink-2` | `#1D343C` | 次级深色卡片 |
+| `--lake` | `#2F5F6F` | 冷色区块：「加入我们」、志愿招募页、收尾横幅 |
+| `--paper` | `#F2F5F5` | 页面底色（白色只给卡片和输入框） |
+| `--line-strong` | `#B7C4C9` | 细分隔线 |
+
+- **字体：** 拉丁文用 Albert Sans。它是几何无衬线，和 Hempel 的定制字体最接近；大标题用 400 字重。中文用 Noto Sans SC，系统字体回退为苹方、冬青黑、微软雅黑。
+  - 中文不转大写、不加负字距。
+  - 中文标题行高 1.14–1.38，正文行高 1.78。
+- **字号（1440 宽）：**
+
+  | 层级 | 字号 / 行高 |
+  | --- | --- |
+  | 首屏标语 | 96px / 1.0 |
+  | 宣言 | 50px / 55px |
+  | 小标题 | 32px |
+  | 卡片标题 | 20px |
+  | 正文 | 16px |
+  | 标签 | 14px / 600，英文大写 |
+
+  手机端（390 宽）标语 44px，宣言 28px。
+- **栅格：** 12 栏，满屏宽，最大 1920px。页边距和栏间距都是 20px，手机端 16px。区块间距 96px，手机端 64px。文字最宽占 9 栏。
+- **形状：** 卡片和按钮圆角 2px，招募卡 4px。圆形只用于头像和招募卡照片。不叠阴影，层次靠色块和 1px 线。
+- **动效：**
+  - 首页开场约 3 秒，每个会话只播一次：眨眼 → 左右看 → 回头 → 黑幕滑入 → 揭开首页。按任意键、点击或滚动都会跳过；系统开启「减少动态效果」时不播。
+  - 首屏照片每 7 秒交叉淡入，带暂停按钮（WCAG 2.2.2）。
+  - 悬停：图片放大 3%，标题加下划线。
+  - 折叠面板展开用时 280ms。
+- **照片：**
+  - 所有图片登记在 `frontend/src/content/photos.json`，包括来源、作者、许可、焦点位置（`object-position`）和加载前显示的三段色调。
+  - 目前是安省风景占位图，来自 Wikimedia Commons（CC BY / CC BY-SA 4.0）和 Unsplash（Unsplash 许可），由 `npm run photos` 下载到 `public/images/ontario/`。`/credits` 页面列出全部署名，并注明图片经过裁切和缩放。不再使用 CC 2.0 / 3.0 的图片：这两个版本一旦署名出错授权即自动终止，没有 4.0 的 30 天补正期。
+  - 换成组织活动照片时只需修改这个 JSON，见同目录的 README。
+- **页面骨架：**
+  - 首页：首屏 → 宣言 → 三个使命词 → 「我们做什么」（链接列表 + 出血大图）→ 项目卡片网格 → 论坛动态列表 → 「加入我们」三卡 → 页脚。
+  - 关于我们：红色页头 → 我们是谁 → 价值观 → 使命图文 → 组织架构折叠列表 → 政策 → 收尾横幅。
+  - 志愿招募：湖蓝底的五张岗位卡 → 参与方式 → 申请表。
+  - 结伴计划：湖蓝页头 → 已报名的人（导师／学员切换，6 张卡片）→ 哪些信息会公开 → 结伴怎么进行 → 两种加入方式。完整名录在 `/mentorship/people`，可按方向、语言和关键词筛选。
+- **头像：** 24 个 Open Peeps 卡通头像（Pablo Stanley，CC0），`npm run avatars` 用 DiceBear 生成静态 SVG 到 `public/avatars/`，参数固定、表情友好，覆盖不同年龄、肤色、发型和头巾。注册、设置和结伴报名表都可以选；没选的会员按用户名分配一个。选中态是红色描边加对勾，不只靠颜色区分。
+
+### Logo
+
+枫叶外形 + 中心一个抽象的“观察”符号：上下两道留有开口的圆弧加一个圆点，代表“看见、留意”，而不是描绘一只真实的眼睛。叶片为几何化直线造型，拐角做了圆角处理；符号线条为圆头，开口让它读起来更轻松友好。主标志为枫叶红叶片 + 白色符号，浅色与深色背景通用；单色版（`mark-current.svg` / `mark-white.svg`，符号为镂空）用于单色印刷和图章。见 `frontend/public/brand/` 与 `components/brand/Logo.tsx`。
+
+## 9. 安全清单
+
+- Cookie：`coan_sid` HttpOnly / Secure / SameSite=Lax；Server Actions 自带 Origin 校验；BFF 代理对非 GET 请求校验 `Origin` 与站点一致。
+- 密码：Django PBKDF2 + `AUTH_PASSWORD_VALIDATORS`；登录失败限流。
+- JWT：access 10 分钟、refresh 14 天、轮换 + 黑名单（simplejwt token_blacklist）。
+- 权限：`IsAuthenticatedOrReadOnly` 默认；对象级 `IsAuthorOrModerator`；staff 操作写审计日志。
+- 内容：Markdown 渲染在前端使用白名单（不渲染原始 HTML）；上传文件校验 MIME 与尺寸。
+- 隐私：mentorship 联系方式加密存储、匹配后才可见；Agent 轨迹 PII 脱敏。
+
+## 10. 测试策略
+
+| 层 | 工具 | 重点 |
+| --- | --- | --- |
+| 纯逻辑 | pytest | Bandit 后验、倾向分、OPE 无偏性、BM25/RRF、积分规则、热度排序 |
+| 服务层 | pytest-django（PostgreSQL） | 并发报名（多线程 + `transaction=True`）、积分幂等、mentee 唯一约束、兑换回滚 |
+| API | DRF APIClient | 权限、限流、错误格式 |
+| 前端 | Vitest + Testing Library；Playwright e2e | 双语切换、登录、发帖、报名流程；axe 可访问性扫描 |
+| 文案 | `scripts/check-i18n.mjs` | en/zh key 完全一致，源码中用到的 key 都存在 |

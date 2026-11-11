@@ -1,0 +1,38 @@
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+const backend = new URL(process.env.BACKEND_URL ?? "http://localhost:8000");
+
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
+const config: NextConfig = {
+  output: "standalone",
+  poweredByHeader: false,
+  reactStrictMode: true,
+  images: {
+    remotePatterns: [
+      { protocol: backend.protocol.replace(":", "") as "http" | "https", hostname: backend.hostname, port: backend.port },
+    ],
+  },
+  // The mentor list moved into the combined mentorship directory; query strings carry over.
+  async redirects() {
+    return [
+      { source: "/:locale(zh|en)/mentorship/mentors", destination: "/:locale/mentorship/people?role=mentor", permanent: true },
+    ];
+  },
+  // Uploaded media and Wagtail renditions are served by Django; proxy them same-origin.
+  async rewrites() {
+    return [{ source: "/media/:path*", destination: `${backend.origin}/media/:path*` }];
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+};
+
+export default withNextIntl(config);

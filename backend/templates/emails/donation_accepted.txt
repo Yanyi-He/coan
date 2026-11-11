@@ -1,0 +1,6 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+感谢你捐赠「{{ item }}」。我们已经接收，并为你发放了 {{ points }} 积分。这件物品会转交给有需要的新移民家庭。{% else %}Hi {{ name }},
+
+Thank you for donating "{{ item }}". We've accepted it and added {{ points }} points to your account. It will go to a newcomer family who needs it.{% endif %}
+{% endautoescape %}
