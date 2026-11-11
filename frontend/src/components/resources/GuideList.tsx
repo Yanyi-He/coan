@@ -8,7 +8,7 @@ export function GuideList({ locale, guides = GUIDES }: { locale: string; guides?
         <Link key={guide.slug} className="resource-tile" href={`/stories/${guide.slug}`}>
           <h3>{text(guide.title, locale)}</h3>
           <p>{text(guide.summary, locale)}</p>
-          <span className="source-note">{text(guide.scope, locale)} · Settlement.Org</span>
+          <span className="source-note">{text(guide.scope, locale)}</span>
         </Link>
       ))}
     </div>

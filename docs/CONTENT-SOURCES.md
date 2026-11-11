@@ -12,7 +12,7 @@ The archive is versioned editorial content at `/events/planting-for-the-rouge-20
 
 ## Practical guides
 
-`frontend/src/content/resources.ts` contains original short summaries, not reproduced articles. Each guide keeps the source URL, geographic scope and resource-review date. The source publisher remains Settlement.Org / OCASI. The application builds from committed content and does not scrape a third-party website during startup.
+`frontend/src/content/resources.ts` contains original short summaries, not reproduced articles. The interface shows geographic scope and resource-review dates. Background research links to Settlement.Org / OCASI are retained below for maintainers; publisher labels and links are not displayed in the product. The application builds from committed content and does not scrape a third-party website during startup.
 
 Sources reviewed on 10 November 2026:
 
