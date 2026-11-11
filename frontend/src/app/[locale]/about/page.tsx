@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Cta } from "@/components/ui/Cta";
+import { Photo } from "@/components/ui/Photo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Link } from "@/i18n/navigation";
 
@@ -80,11 +80,11 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             </div>
             <Cta href="/volunteer">{t("cta.button")}</Cta>
           </div>
-          <figure className="split__figure">
-            <div className="c-photo" style={{ height: "100%", minHeight: 400 }}><Image src="/images/community/planting-2026-team.jpg" alt={locale === "zh" ? "在植树现场认识彼此" : "Meeting neighbours at a community planting day"} fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: "cover" }} /></div>
+          <figure className="split__figure split__figure--inset">
+            <Photo id="coan-canada-goose" sizes="(max-width: 680px) 100vw, 420px" alt={locale === "zh" ? "一只站在空地上的加拿大雁" : "A Canada goose standing on open ground"} />
             <figcaption>
-              {locale === "zh" ? "一起做事，慢慢熟悉。" : "Working together. Getting to know one another."}
-              <span>{locale === "zh" ? "图片由 COAN 提供" : "Photograph supplied by COAN"}</span>
+              {locale === "zh" ? "加拿大雁总是结伴远行。" : "Canada geese travel together."}
+              <span>{locale === "zh" ? "摄影：COAN" : "Photo: COAN"}</span>
             </figcaption>
           </figure>
         </div>

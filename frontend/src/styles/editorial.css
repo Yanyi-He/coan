@@ -204,6 +204,20 @@
   aspect-ratio: 10 / 11;
 }
 
+/* A smaller portrait that sits inside the column instead of bleeding off the edge */
+.split__figure--inset {
+  grid-column: 8 / -1;
+  justify-self: end;
+  align-self: start;
+  width: 100%;
+  max-width: 420px;
+  margin: 0;
+}
+
+.split__figure.split__figure--inset figcaption {
+  padding-right: 0;
+}
+
 .split__figure figcaption {
   display: flex;
   flex-wrap: wrap;
@@ -617,6 +631,15 @@
 
   .split__figure {
     margin: var(--s-12) calc(-1 * var(--edge)) 0;
+  }
+
+  .split__figure--inset {
+    justify-self: start;
+    margin: var(--s-12) 0 0;
+  }
+
+  .split__figure.split__figure--inset figcaption {
+    padding-left: 0;
   }
 
   .split__figure figcaption {

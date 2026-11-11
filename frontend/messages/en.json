@@ -161,16 +161,16 @@
       "title": "Our mission in three parts",
       "items": [
         {
-          "word": "Settle in",
-          "body": "Practical starting points for housing, language, schools and everyday life."
+          "word": "Information",
+          "body": "Public information on housing, language, schools and work, turned into content people can read and use."
         },
         {
-          "word": "Move forward",
-          "body": "Career resources and experience shared by people who have been there."
+          "word": "Participation",
+          "body": "Join an event, start a meetup or volunteer: easier ways to take part in community and civic life."
         },
         {
-          "word": "Feel at home",
-          "body": "Meet your neighbours, join an activity and find your people."
+          "word": "Connection",
+          "body": "Meet neighbours and people who have been there, and build closer ties between the Chinese community and public life."
         }
       ]
     },
@@ -201,6 +201,10 @@
         "tag": "Event",
         "fallback": "Workshops and information sessions, plus meetups proposed by members"
       },
+      "employment": {
+        "tag": "Employment",
+        "title": "Find job boards, get another pair of eyes on your résumé, and meet people in your field"
+      },
       "forum": {
         "tag": "Forum",
         "fallback": "Renting, jobs, status and taxes: what people actually experienced"
@@ -212,10 +216,6 @@
       "mentorship": {
         "tag": "Mentorship",
         "title": "One-to-one support from someone who has walked the path"
-      },
-      "shop": {
-        "tag": "Points shop",
-        "title": "Earn points by taking part, then redeem them or donate what you don't need"
       },
       "volunteer": {
         "tag": "Volunteer",
@@ -248,13 +248,7 @@
         "body": "One email a month with new events, guides and stories.",
         "cta": "Subscribe to the newsletter"
       }
-    },
-    "resourcesTitle": "A few good places to start",
-    "resourcesLead": "Short guides for the questions that come up when you are new.",
-    "resourcesAll": "All guides and stories",
-    "employmentTitle": "Your experience belongs here, too.",
-    "employmentLead": "Find job boards, get another pair of eyes on your résumé, and meet people in your field.",
-    "employmentCta": "Explore employment support"
+    }
   },
   "auth": {
     "aside": {

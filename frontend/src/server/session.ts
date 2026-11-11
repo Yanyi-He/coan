@@ -42,7 +42,13 @@ export async function readSessionId(): Promise<string | null> {
 export async function getSession(): Promise<(Session & { sid: string }) | null> {
   const sid = await readSessionId();
   if (!sid) return null;
-  const raw = await redis.get(key(sid));
+  let raw: string | null;
+  try {
+    raw = await redis.get(key(sid));
+  } catch {
+    // Redis unreachable: render the page as signed out rather than failing it
+    return null;
+  }
   return raw ? { ...(JSON.parse(raw) as Session), sid } : null;
 }
 

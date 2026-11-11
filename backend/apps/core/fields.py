@@ -47,7 +47,9 @@ class I18nField(models.JSONField):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         kwargs.setdefault("default", dict)
         validators = list(kwargs.pop("validators", []))
-        if not kwargs.get("blank"):
+        # Migrations reconstruct the field with the validators it deconstructed to; adding
+        # validate_i18n again each time made makemigrations emit a new AlterField on every run.
+        if not kwargs.get("blank") and validate_i18n not in validators:
             validators.append(validate_i18n)
         super().__init__(*args, validators=validators, **kwargs)
 

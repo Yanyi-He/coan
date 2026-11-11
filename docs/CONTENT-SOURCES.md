@@ -37,4 +37,4 @@ Employment opportunities are published through the existing `careers` forum. The
 
 ## Visual direction
 
-Keep the existing red/lake identity and opening animation. Compact solid lake-colour headings share a stretched outline mark watermark. Events use an editorial photograph/date/story sequence inspired by [One Drop](https://www.onedrop.org/en/events/), while retaining COAN's branding. A warm yellow participation action links the header CTA and map. Scroll reveals are restrained, opt-in, and disabled for reduced motion; all content remains in the document without JavaScript.
+Keep the existing red/lake identity and opening animation. Compact solid lake-colour headings share a hairline contour pattern drawn from the mark's observer arcs. Events use an editorial photograph/date/story sequence inspired by [One Drop](https://www.onedrop.org/en/events/), while retaining COAN's branding. A warm yellow participation action links the header CTA and map. Scroll reveals are restrained, opt-in, and disabled for reduced motion; all content remains in the document without JavaScript.

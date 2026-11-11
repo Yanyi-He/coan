@@ -1,11 +1,8 @@
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroSlideshow, type Slide } from "@/components/home/HeroSlideshow";
 import { Intro } from "@/components/home/Intro";
 import { PlantingFeature } from "@/components/events/PlantingFeature";
-import { GuideList } from "@/components/resources/GuideList";
-import { GUIDES } from "@/content/resources";
 import { ArrowDot, Cta } from "@/components/ui/Cta";
 import { Photo, photoCredit } from "@/components/ui/Photo";
 import { HERO_SLIDES, photo, toneBackground } from "@/content/photos";
@@ -39,6 +36,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     const { caption, credit } = photoCredit(id, locale, t("hero.photoBy"));
     return { id, src: p.src, position: p.position, background: toneBackground(p), caption, credit, label: t("hero.show", { n: i + 1, caption }) };
   });
+  const work = photoCredit("toronto-autumn", locale, t("hero.photoBy"));
   const pillars = t.raw("pillars.items") as { word: string; body: string }[];
 
   return (
@@ -73,7 +71,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <span className="hero__feature-label">{t("hero.aboutLabel")}</span>
                 <span className="hero__feature-title">{t("hero.aboutTitle")}</span>
               </span>
-              <Image src="/images/community/planting-2026-team.jpg" width={160} height={90} alt="" className="hero__feature-img" style={{ objectFit: "cover", height: "auto" }} />
+              <Photo id="coan-canada-goose" sizes="160px" className="hero__feature-img" />
             </Link>
           )}
         </div>
@@ -135,25 +133,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
           <figure className="work__figure">
-            <div className="c-photo"><Image src="/images/community/planting-2026-team.jpg" fill sizes="(max-width: 900px) 100vw, 50vw" alt={locale === "zh" ? "COAN 成员与植树活动志愿者合影" : "COAN members with tree-planting volunteers"} style={{ objectFit: "cover" }} /></div>
+            <Photo id="toronto-autumn" sizes="(max-width: 900px) 100vw, 50vw" alt={work.caption} />
             <figcaption>
-              {locale === "zh" ? "2026 年 10 月，一起参加植树活动。" : "Together at the tree planting, October 2026."}
-              <span>{locale === "zh" ? "照片：COAN" : "Photo: COAN"}</span>
+              {work.caption}
+              <span>{work.credit}</span>
             </figcaption>
           </figure>
         </div>
       </section>
 
-      <section className="home-resources community-section" data-scroll-story>
-        <div className="g-wrap">
-          <div className="section-row"><div><h2 className="t-h2">{t("resourcesTitle")}</h2><p>{t("resourcesLead")}</p></div><Link className="text-link" href="/stories">{t("resourcesAll")}</Link></div>
-          <GuideList locale={locale} guides={GUIDES.filter((g) => ["your-first-week", "find-settlement-support", "renting-with-confidence"].includes(g.slug))} />
-        </div>
-      </section>
-      <section className="employment-band" data-tone="dark" data-scroll-story>
-        <div className="g-wrap section-row"><div><h2 className="t-h2">{t("employmentTitle")}</h2><p>{t("employmentLead")}</p></div><Link className="text-link" href="/employment">{t("employmentCta")}</Link></div>
-      </section>
-      <PlantingFeature home />
 
       {/* 5. Programs: a mixed grid of photo and colour cards (live content where we have it) */}
       <section className="home-section" aria-labelledby="programs-h">
@@ -170,11 +158,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <span className="card__title">{nextEvent?.title ?? t("programs.events.fallback")}</span>
             <span className="card__tags"><span className="tag">{t("programs.events.tag")}</span>{nextEvent ? <span className="tag">{nextEvent.is_online ? t("programs.online") : nextEvent.city}</span> : null}</span>
           </Link>
-          <Link href={hotPost ? `/forum/p/${hotPost.id}` : "/forum"} className="card card--slate">
-            {hotPost ? <time className="card__date" dateTime={hotPost.created_at}>{formatDate(hotPost.created_at, locale)}</time> : null}
-            <span className="card__title">{hotPost?.title ?? t("programs.forum.fallback")}</span>
-            <Photo id="toronto-islands" sizes="200px" className="card__thumb" />
-            <span className="card__tags"><span className="tag">{t("programs.forum.tag")}</span>{hotPost ? <span className="tag">{hotPost.community.name}</span> : null}</span>
+          <Link href="/employment" className="card card--slate">
+            <span className="card__title">{t("programs.employment.title")}</span>
+            <Photo id="toronto-financial-district" sizes="200px" className="card__thumb" />
+            <span className="card__tags"><span className="tag">{t("programs.employment.tag")}</span></span>
           </Link>
           <Link href="/assistant" className="card card--red">
             <span className="card__title">{t("programs.assistant.title")}</span>
@@ -186,9 +173,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <Photo id="algonquin-sunset" sizes="200px" className="card__thumb" />
             <span className="card__tags"><span className="tag">{t("programs.mentorship.tag")}</span></span>
           </Link>
-          <Link href="/shop" className="card card--lake">
-            <span className="card__title">{t("programs.shop.title")}</span>
-            <span className="card__tags"><span className="tag">{t("programs.shop.tag")}</span></span>
+          <Link href={hotPost ? `/forum/p/${hotPost.id}` : "/forum"} className="card card--lake">
+            {hotPost ? <time className="card__date" dateTime={hotPost.created_at}>{formatDate(hotPost.created_at, locale)}</time> : null}
+            <span className="card__title">{hotPost?.title ?? t("programs.forum.fallback")}</span>
+            <Photo id="toronto-islands" sizes="200px" className="card__thumb" />
+            <span className="card__tags"><span className="tag">{t("programs.forum.tag")}</span>{hotPost ? <span className="tag">{hotPost.community.name}</span> : null}</span>
           </Link>
           <Link href="/volunteer" className="card card--photo card--wide">
             <Photo id="chikanishing" sizes="(max-width: 900px) 100vw, 50vw" className="card__bg" />
@@ -200,6 +189,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <Cta href="/events">{t("programs.all")}</Cta>
         </div>
       </section>
+
+      <PlantingFeature home />
 
       {/* 6. Latest forum threads as a plain dated list */}
       {posts.length ? (

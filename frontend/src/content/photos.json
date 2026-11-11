@@ -43,6 +43,28 @@
     "tone": ["#92b2d2", "#4b6050", "#6b7269"],
     "caption": { "en": "A glacial river in Yoho National Park, British Columbia", "zh": "不列颠哥伦比亚省幽鹤国家公园的冰川河" }
   },
+  "toronto-autumn": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1636829504058-2315a3849412?w=2560&q=82&fm=jpg",
+    "author": "Venrick Azcueta",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-view-of-a-city-from-a-hill-in-autumn-yLd7GBSWBFY",
+    "position": "50% 55%",
+    "tone": ["#b2c5da", "#9297a2", "#855d1c"],
+    "caption": { "en": "Toronto's skyline above autumn trees", "zh": "秋色树梢之上的多伦多天际线" }
+  },
+  "toronto-financial-district": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1699884745550-07d309f2f61d?w=2560&q=82&fm=jpg",
+    "author": "azhar",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/looking-up-at-tall-buildings-in-a-city-oFLIK6GjzK8",
+    "position": "50% 50%",
+    "tone": ["#494649", "#434144", "#2e2b2b"],
+    "caption": { "en": "Towers in Toronto's Financial District", "zh": "多伦多金融区的高楼" }
+  },
   "thousand-islands": {
     "commons": "Thousand Islands.- Zavikon Island.jpg",
     "author": "Pierre André Leclercq",
@@ -125,5 +147,16 @@
     "position": "60% 50%",
     "tone": ["#707176", "#8e8c8c", "#8d96a8"],
     "caption": { "en": "Cherry blossoms in spring, Ontario", "zh": "安大略的春日樱花" }
+  },
+  "coan-canada-goose": {
+    "commons": null,
+    "src": "/images/coan/canada-goose.jpg",
+    "author": "COAN",
+    "license": "© COAN",
+    "licenseUrl": "",
+    "source": "",
+    "position": "50% 40%",
+    "tone": ["#7b664e", "#75644f", "#6c5b47"],
+    "caption": { "en": "A Canada goose", "zh": "加拿大雁" }
   }
 }

@@ -39,15 +39,36 @@ export function LogoOutline({ className }: { className?: string }) {
   );
 }
 
-/** A deliberately stretched, low-profile mark for compact business-page headings. */
-export function LogoRibbon({ className }: { className?: string }) {
+/**
+ * The observer symbol as engraved contour lines: its two open arcs are scaled out from the
+ * pupil in even geometric steps, so they read like ripples on a lake or the fine-line
+ * work on a banknote. The gaps where the arcs end stay open at every size, as in the mark.
+ * Coordinates are centred on the pupil; computed once when the module loads.
+ */
+function observerContours(rings: number, first: number, step: number): string {
+  // The mark's arcs: radius 19.19, ends 13.82 either side of the pupil and 4.32 above/below it
+  const [R, half, gap] = [19.19, 13.82, 4.32];
+  const n = (v: number) => v.toFixed(1);
+  let d = "";
+  for (let k = 0; k < rings; k++) {
+    const s = first * step ** k;
+    const [r, x, y] = [R * s, half * s, gap * s];
+    d += `M${n(-x)} ${n(-y)}A${n(r)} ${n(r)} 0 0 1 ${n(x)} ${n(-y)}`;
+    d += `M${n(x)} ${n(y)}A${n(r)} ${n(r)} 0 0 1 ${n(-x)} ${n(y)}`;
+  }
+  return d;
+}
+
+const CONTOURS = observerContours(22, 3.2, 1.115);
+
+/**
+ * Page-heading pattern: the contour lines, centred just beyond the band's right edge so the
+ * open ends of the arcs line up across the middle, fading out towards the title. Hairlines keep a constant pixel width at any size.
+ */
+export function LogoEngraving({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 620 100" aria-hidden="true" fill="none" stroke="currentColor">
-      <g transform="translate(9 0) scale(6.2 1)">
-        <path strokeWidth="0.5" strokeLinejoin="round" d={LEAF} />
-        <path strokeWidth="0.6" d="M31.2 50.3a22.5 22.5 0 0 1 32.6 0M63.8 54.7a22.5 22.5 0 0 1-32.6 0" />
-        <circle strokeWidth="0.6" cx={PUPIL.cx} cy={PUPIL.cy} r="4.6" />
-      </g>
+    <svg className={className} viewBox="-1180 -130 1440 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" fill="none" stroke="currentColor">
+      <path className="engraving__lines" d={CONTOURS} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
