@@ -40,6 +40,10 @@ export function mediaUrl(url: string | undefined | null): string | null {
 }
 
 export async function listStories(locale: string, limit = 24) {
+  return (await listStoriesState(locale, limit)).items;
+}
+
+export async function listStoriesState(locale: string, limit = 24) {
   const q = new URLSearchParams({
     type: "cms.StoryPage",
     fields: "published_on,excerpt,cover_thumb",
@@ -47,7 +51,8 @@ export async function listStories(locale: string, limit = 24) {
     order: "-published_on",
     limit: String(limit),
   });
-  return (await cms<{ items: StoryListItem[] }>(`/pages/?${q}`))?.items ?? [];
+  const data = await cms<{ items: StoryListItem[] }>(`/pages/?${q}`);
+  return { items: data?.items ?? [], unavailable: data === null };
 }
 
 export async function getStory(locale: string, slug: string) {

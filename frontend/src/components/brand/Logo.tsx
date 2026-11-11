@@ -38,3 +38,16 @@ export function LogoOutline({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** A deliberately stretched, low-profile mark for compact business-page headings. */
+export function LogoRibbon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 620 100" aria-hidden="true" fill="none" stroke="currentColor">
+      <g transform="translate(9 0) scale(6.2 1)">
+        <path strokeWidth="0.5" strokeLinejoin="round" d={LEAF} />
+        <path strokeWidth="0.6" d="M31.2 50.3a22.5 22.5 0 0 1 32.6 0M63.8 54.7a22.5 22.5 0 0 1-32.6 0" />
+        <circle strokeWidth="0.6" cx={PUPIL.cx} cy={PUPIL.cy} r="4.6" />
+      </g>
+    </svg>
+  );
+}

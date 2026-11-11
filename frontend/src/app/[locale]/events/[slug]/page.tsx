@@ -4,6 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ManagePanel } from "@/components/events/ManagePanel";
 import { RegisterPanel } from "@/components/events/RegisterPanel";
+import { PlantingStory } from "@/components/events/PlantingStory";
+import { TREE_EVENT, TREE_EVENT_SLUG } from "@/content/community-events";
+import { text } from "@/content/resources";
 import { Art } from "@/components/ui/Art";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatPrice, formatTime } from "@/lib/format";
@@ -14,8 +17,10 @@ import { getSession } from "@/server/session";
 
 const load = (slug: string) => backendOrNull<EventDetail>(`/events/${encodeURIComponent(slug)}`);
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const event = await load((await params).slug);
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (slug === TREE_EVENT_SLUG) return { title: text(TREE_EVENT.title, locale), description: text(TREE_EVENT.summary, locale) };
+  const event = await load(slug);
   return event ? { title: event.title, description: event.summary } : {};
 }
 
@@ -28,6 +33,7 @@ export default async function EventPage({
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
+  if (slug === TREE_EVENT_SLUG) return <PlantingStory locale={locale} />;
   const [t, event, session, { created }] = await Promise.all([
     getTranslations("events"),
     load(slug),

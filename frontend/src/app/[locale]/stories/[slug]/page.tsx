@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Art } from "@/components/ui/Art";
+import { GuideArticle } from "@/components/resources/GuideArticle";
+import { getGuide, text } from "@/content/resources";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
 import { getStory, mediaUrl } from "@/server/cms";
@@ -11,6 +13,8 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
+  const guide = getGuide(slug);
+  if (guide) return { title: text(guide.title, locale), description: text(guide.summary, locale) };
   const story = await getStory(locale, slug);
   return story ? { title: story.title, description: story.excerpt } : {};
 }
@@ -40,6 +44,8 @@ function Block({ block }: { block: { type: string; value: unknown } }) {
 export default async function StoryPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
+  const guide = getGuide(slug);
+  if (guide) return <GuideArticle guide={guide} locale={locale} />;
   const [t, story] = await Promise.all([getTranslations("stories"), getStory(locale, slug)]);
   if (!story) notFound();
   return (

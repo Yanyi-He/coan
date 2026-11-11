@@ -496,10 +496,10 @@ class Command(BaseCommand):
                 slug="home",
                 locale=en,
                 hero_title="Together,\nWe Grow",
-                hero_subtitle="COAN is a non-profit of Chinese community members across Canada. We help people "
-                "make sense of the public affairs around them and find ways to take part.",
-                mission="<p>Being informed and taking part are the foundations of civil society. Gaps in language "
-                "and information should never stop anyone from being heard.</p>",
+                hero_subtitle="COAN connects newcomers of every background with practical help and people "
+                "who have been there. You do not have to figure it all out alone.",
+                mission="<p>A place to ask the small questions, find your next opportunity "
+                "and feel a little more at home.</p>",
                 impact=[],
                 land_acknowledgement=ack_en,
             )
@@ -511,9 +511,8 @@ class Command(BaseCommand):
                 locale=zh,
                 translation_key=home.translation_key,
                 hero_title="携手同行，\n共同成长",
-                hero_subtitle="COAN 是由加拿大华人社区成员组成的非营利组织，帮助更多普通人理解身边正在发生的公共事务，"
-                "并获得参与社会的力量。",
-                mission="<p>我们相信，知情与参与是公民社会的根本基石；语言与信息的落差，不应成为阻碍任何人发声的理由。</p>",
+                hero_subtitle="COAN 把实用信息和愿意帮忙的人连在一起。无论你来自哪里，新生活都可以有人同行。",
+                mission="<p>有地方问问小事，有人一起找机会，也慢慢找到家的感觉。</p>",
                 impact=[],
                 land_acknowledgement=ack_zh,
             )

@@ -1,40 +1,32 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { PlantingFeature } from "@/components/events/PlantingFeature";
+import { GuideList } from "@/components/resources/GuideList";
 import { Art } from "@/components/ui/Art";
 import { PageHead } from "@/components/ui/PageHead";
+import { RetryButton } from "@/components/ui/RetryButton";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
-import { listStories, mediaUrl } from "@/server/cms";
+import { listStoriesState, mediaUrl } from "@/server/cms";
 
 export const revalidate = 300;
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("stories");
   return { title: t("title"), description: t("lead") };
 }
-
 export default async function StoriesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, stories] = await Promise.all([getTranslations("stories"), listStories(locale)]);
-  return (
-    <>
-      <PageHead title={t("title")} lead={t("lead")} />
-      <div className="l-container l-section">
-        {stories.length ? (
-          <div className="stories">
-            {stories.map((s, i) => (
-              <Link key={s.id} href={`/stories/${s.meta.slug}`} className="story">
-                <Art kind="story" src={mediaUrl(s.cover_thumb?.url)} ratio={i === 0 ? "4 / 3" : "16 / 9"} />
-                <span className="t-meta">{formatDate(s.published_on, locale)}</span>
-                <span className="story__title">{s.title}</span>
-                <span className="t-meta">{s.excerpt}</span>
-              </Link>
-            ))}
-          </div>
-        ) : <div className="c-empty"><p>{t("empty")}</p></div>}
-      </div>
-    </>
-  );
+  const [t, tr, tc, data] = await Promise.all([getTranslations("stories"), getTranslations("resources"), getTranslations("common"), listStoriesState(locale)]);
+  return <>
+    <PageHead title={t("title")} lead={t("lead")} />
+    <div className="l-container">
+      <section className="community-section"><div className="section-row"><div><h2 className="t-h2">{tr("guidesTitle")}</h2><p>{tr("guidesLead")}</p></div></div><GuideList locale={locale} /></section>
+      <section className="community-section" data-scroll-story><div className="section-row"><h2 className="t-h2">{tr("storiesTitle")}</h2></div><PlantingFeature />
+        {data.unavailable ? <div className="load-state" style={{ marginTop: 24 }}><p>{tr("cmsError")}</p><RetryButton label={tc("retry")} pendingLabel={tc("retrying")} /></div> : null}
+        {data.items.length ? <div className="stories" style={{ marginTop: 28 }}>{data.items.map((story) => <Link key={story.id} href={`/stories/${story.meta.slug}`} className="story"><Art kind="story" src={mediaUrl(story.cover_thumb?.url)} ratio="16 / 9" /><span className="t-meta">{formatDate(story.published_on, locale)}</span><span className="story__title">{story.title}</span><span className="t-meta">{story.excerpt}</span></Link>)}</div> : null}
+      </section>
+    </div>
+  </>;
 }

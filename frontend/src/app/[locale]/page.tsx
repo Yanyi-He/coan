@@ -1,7 +1,11 @@
+import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroSlideshow, type Slide } from "@/components/home/HeroSlideshow";
 import { Intro } from "@/components/home/Intro";
+import { PlantingFeature } from "@/components/events/PlantingFeature";
+import { GuideList } from "@/components/resources/GuideList";
+import { GUIDES } from "@/content/resources";
 import { ArrowDot, Cta } from "@/components/ui/Cta";
 import { Photo, photoCredit } from "@/components/ui/Photo";
 import { HERO_SLIDES, photo, toneBackground } from "@/content/photos";
@@ -30,13 +34,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const hotPost = posts[0];
 
   const titleLines = content?.hero_title ? content.hero_title.split("\n") : (t.raw("hero.lines") as string[]);
-  const slides: Slide[] = HERO_SLIDES.map((id) => {
+  const slides: Slide[] = HERO_SLIDES.map((id, i) => {
     const p = photo(id);
     const { caption, credit } = photoCredit(id, locale, t("hero.photoBy"));
-    return { id, src: p.src, position: p.position, background: toneBackground(p), caption, credit };
+    return { id, src: p.src, position: p.position, background: toneBackground(p), caption, credit, label: t("hero.show", { n: i + 1, caption }) };
   });
   const pillars = t.raw("pillars.items") as { word: string; body: string }[];
-  const qp = photoCredit("queens-park", locale, t("hero.photoBy"));
 
   return (
     <>
@@ -53,7 +56,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             ))}
           </h1>
           <p className="hero__lead" data-reveal style={{ ["--i" as string]: 2 }}>
-            {content?.hero_subtitle || t("hero.lead")}
+            {t("hero.lead")}
           </p>
           {nextEvent ? (
             <Link href={`/events/${nextEvent.slug}`} className="hero__feature" data-reveal style={{ ["--i" as string]: 3 }}>
@@ -70,14 +73,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <span className="hero__feature-label">{t("hero.aboutLabel")}</span>
                 <span className="hero__feature-title">{t("hero.aboutTitle")}</span>
               </span>
-              <Photo id="queens-park" sizes="160px" className="hero__feature-img" />
+              <Image src="/images/community/planting-2026-team.jpg" width={160} height={90} alt="" className="hero__feature-img" style={{ objectFit: "cover", height: "auto" }} />
             </Link>
           )}
         </div>
         {/* After the text in source order, so keyboard users reach the content before the photo controls */}
         <HeroSlideshow
           slides={slides}
-          labels={{ pause: t("hero.pause"), photos: t("hero.photos"), show: t("hero.show") }}
+          labels={{ pause: t("hero.pause"), photos: t("hero.photos") }}
         />
       </section>
 
@@ -86,7 +89,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="g-12">
           <div className="statement">
             <h2 id="statement" className="t-label">{t("statement.label")}</h2>
-            <p className="t-statement">{content?.mission ? stripTags(content.mission) : t("statement.text")}</p>
+            <p className="t-statement">{t("statement.text")}</p>
             <Cta href="/about">{t("statement.cta")}</Cta>
           </div>
         </div>
@@ -117,7 +120,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <li><Link href="/assistant">{t("work.info.assistant")}</Link></li>
                 <li><Link href="/forum">{t("work.info.forum")}</Link></li>
                 <li><Link href="/stories">{t("work.info.stories")}</Link></li>
-                <li><Link href="/assistant/how-it-works">{t("work.info.how")}</Link></li>
+                <li><Link href="/employment">{t("work.info.how")}</Link></li>
               </ul>
             </div>
             <div className="work__col">
@@ -132,14 +135,25 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
           <figure className="work__figure">
-            <Photo id="queens-park" sizes="(max-width: 900px) 100vw, 50vw" alt={qp.caption} />
+            <div className="c-photo"><Image src="/images/community/planting-2026-team.jpg" fill sizes="(max-width: 900px) 100vw, 50vw" alt={locale === "zh" ? "COAN 成员与植树活动志愿者合影" : "COAN members with tree-planting volunteers"} style={{ objectFit: "cover" }} /></div>
             <figcaption>
-              {qp.caption}
-              <span>{qp.credit}</span>
+              {locale === "zh" ? "2026 年 10 月，一起参加植树活动。" : "Together at the tree planting, October 2026."}
+              <span>{locale === "zh" ? "照片：COAN" : "Photo: COAN"}</span>
             </figcaption>
           </figure>
         </div>
       </section>
+
+      <section className="home-resources community-section" data-scroll-story>
+        <div className="g-wrap">
+          <div className="section-row"><div><h2 className="t-h2">{t("resourcesTitle")}</h2><p>{t("resourcesLead")}</p></div><Link className="text-link" href="/stories">{t("resourcesAll")}</Link></div>
+          <GuideList locale={locale} guides={GUIDES.filter((g) => ["your-first-week", "find-settlement-support", "renting-with-confidence"].includes(g.slug))} />
+        </div>
+      </section>
+      <section className="employment-band" data-tone="dark" data-scroll-story>
+        <div className="g-wrap section-row"><div><h2 className="t-h2">{t("employmentTitle")}</h2><p>{t("employmentLead")}</p></div><Link className="text-link" href="/employment">{t("employmentCta")}</Link></div>
+      </section>
+      <PlantingFeature home />
 
       {/* 5. Programs: a mixed grid of photo and colour cards (live content where we have it) */}
       <section className="home-section" aria-labelledby="programs-h">
@@ -222,7 +236,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <p className="join-band__lead">{t("join.lead")}</p>
           <ul className="join-cards">
             <li className="join-card">
-              <Photo id="algonquin-lookout" sizes="160px" className="join-card__img" />
+              <Photo id="coan-autumn-lake" sizes="160px" className="join-card__img" />
               <h3>{t("join.participate.title")}</h3>
               <p>{t("join.participate.body")}</p>
               <ul className="join-card__links">
@@ -240,7 +254,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </ul>
             </li>
             <li className="join-card">
-              <Photo id="killarney" sizes="160px" className="join-card__img" />
+              <Photo id="coan-cherry-blossoms" sizes="160px" className="join-card__img" />
               <h3>{t("join.updates.title")}</h3>
               <p>{t("join.updates.body")}</p>
               <ul className="join-card__links">
@@ -252,8 +266,4 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
     </>
   );
-}
-
-function stripTags(html: string): string {
-  return html.replace(/<[^>]+>/g, "").trim();
 }

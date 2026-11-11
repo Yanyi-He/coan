@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LogoRibbon } from "@/components/brand/Logo";
 
 export function PageHead({
   title,
@@ -12,7 +13,8 @@ export function PageHead({
   crumbs?: ReactNode;
 }) {
   return (
-    <header className="page-head">
+    <header className="page-head" data-tone="dark">
+      <LogoRibbon className="page-head__watermark" />
       <div className="l-container">
         {crumbs ? <nav className="breadcrumb" aria-label="Breadcrumb">{crumbs}</nav> : null}
         <div className="page-head__row">

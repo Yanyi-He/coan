@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { PersonCard } from "@/components/mentorship/PersonCard";
+import { CanadaCommunityMap } from "@/components/mentorship/CanadaCommunityMap";
 import { ArrowDot, Cta } from "@/components/ui/Cta";
-import { PageHero } from "@/components/ui/PageHero";
+import { PageHead } from "@/components/ui/PageHead";
+import { LoadState } from "@/components/ui/LoadState";
+import { RetryButton } from "@/components/ui/RetryButton";
 import { Link } from "@/i18n/navigation";
 import type { MentorCard, PublicProfile } from "@/lib/types";
 import { backend } from "@/server/backend";
@@ -58,6 +61,7 @@ export default async function MentorshipPage({
     getTranslations("mentorship.people"),
     getSession(),
   ]);
+  const tc = await getTranslations("common");
   const [dir, recommended] = await Promise.all([
     loadDirectory(locale, { role }, 1, 6),
     session
@@ -71,18 +75,10 @@ export default async function MentorshipPage({
 
   return (
     <>
-      <PageHero title={t("title")} intro={t("hero.intro")} tone="lake">
-        <div className="page-hero__link">
-          <h2 className="t-label">{t("hero.mentee.label")}</h2>
-          <p>{t("hero.mentee.body")}</p>
-          <Link href="/mentorship/apply?role=mentee">{t("hero.mentee.cta")}</Link>
-        </div>
-        <div className="page-hero__link">
-          <h2 className="t-label">{t("hero.mentor.label")}</h2>
-          <p>{t("hero.mentor.body")}</p>
-          <Link href="/mentorship/apply?role=mentor">{t("hero.mentor.cta")}</Link>
-        </div>
-      </PageHero>
+      <PageHead title={t("title")} lead={t("hero.intro")} actions={<div className="mentorship-intro-actions">
+        <Link className="c-btn c-btn--primary" href="/mentorship/people?role=mentor">{t("hero.mentee.label")}</Link>
+        <Link className="c-btn c-btn--secondary" href="/mentorship/apply?role=mentor">{t("hero.mentor.cta")}</Link>
+      </div>} />
 
       {picks.length ? (
         <section className="g-wrap ed-section" aria-labelledby="picks-h">
@@ -104,18 +100,21 @@ export default async function MentorshipPage({
       <section className="g-wrap ed-section dir" id="people" aria-labelledby="people-h">
         <div className="dir-head">
           <div>
-            <h2 id="people-h" className="t-label ed-label">{tp("label")}</h2>
-            <p className="t-statement dir-head__statement">{tp("statement")}</p>
+            <h2 id="people-h" className="t-h2">{tp("label")}</h2>
+            <p className="dir-head__lead">{tp("statement")}</p>
           </div>
           <nav className="c-tabs dir-tabs" aria-label={tp("tabsLabel")}>
             <Link href="/mentorship?show=mentor#people" aria-current={role === "mentor" ? "page" : undefined}>
-              {tp("tabMentors")} <span className="dir-tabs__n">{dir.counts.mentor}</span>
+              {tp("tabMentors")} {!dir.unavailable || dir.demo ? <span className="dir-tabs__n">{dir.counts.mentor}</span> : null}
             </Link>
             <Link href="/mentorship?show=mentee#people" aria-current={role === "mentee" ? "page" : undefined}>
-              {tp("tabMentees")} <span className="dir-tabs__n">{dir.counts.mentee}</span>
+              {tp("tabMentees")} {!dir.unavailable || dir.demo ? <span className="dir-tabs__n">{dir.counts.mentee}</span> : null}
             </Link>
           </nav>
         </div>
+        {dir.unavailable ? <LoadState title={tp("loadError")} body={dir.demo ? tp("sampleOffline") : tp("loadErrorBody")} error>
+          <RetryButton label={tc("retry")} pendingLabel={tc("retrying")} />
+        </LoadState> : null}
         {dir.demo || dir.results.some((p) => p.demo) ? <p className="demo-note" role="note">{tp("demoNote")}</p> : null}
         {dir.results.length ? (
           <div className="person-grid">
@@ -123,14 +122,14 @@ export default async function MentorshipPage({
               <PersonCard key={p.id} person={p} canRequest={Boolean(session)} />
             ))}
           </div>
-        ) : (
+        ) : !dir.unavailable ? (
           <div className="dir-empty">
             <p className="t-h4">{role === "mentor" ? tp("emptyMentors") : tp("emptyMentees")}</p>
             <Link className="c-btn" href={`/mentorship/apply?role=${role}`}>
               {role === "mentor" ? t("roles.mentor.cta") : t("roles.mentee.cta")}
             </Link>
           </div>
-        )}
+        ) : null}
         {dir.results.length ? (
           <div className="dir-foot">
             <Cta href={`/mentorship/people?role=${role}`}>
@@ -143,6 +142,7 @@ export default async function MentorshipPage({
       </section>
 
       {/* What is public, what stays private, and how the match email works */}
+      <div className="l-container community-section"><CanadaCommunityMap /></div>
       <section className="g-wrap ed-section ed-section--rule" id="privacy" aria-labelledby="privacy-h">
         <div className="g-12">
           <h2 id="privacy-h" className="t-label ed-label ed-aside-label">{t("privacy.label")}</h2>

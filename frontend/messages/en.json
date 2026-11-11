@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "COAN: Canadian Observers and Activists Network",
-    "description": "COAN helps Chinese communities in Canada understand public affairs and take part, with clear information, events, mentorship and a bilingual community."
+    "title": "COAN · Newcomers helping newcomers",
+    "description": "Find your footing in Canada with practical guides, employment resources, community events and one-to-one mentorship. Open to newcomers from every background."
   },
   "brand": {
-    "tagline": "Canadian Observers and Activists Network"
+    "tagline": "Newcomers helping newcomers"
   },
   "nav": {
     "account": "Account",
@@ -34,14 +34,23 @@
     "about": "About",
     "volunteer": "Volunteer",
     "menuShort": "Menu",
-    "closeShort": "Close"
+    "closeShort": "Close",
+    "employment": "Employment",
+    "takeAction": "Take part"
   },
   "common": {
     "optional": "(optional)",
     "showOriginal": "Show original",
     "translate": "Translate",
     "translating": "Translating…",
-    "translationUnavailable": "Translation isn't available right now."
+    "translationUnavailable": "Translation isn't available right now.",
+    "retry": "Try again",
+    "retrying": "Trying again…",
+    "loading": "Loading…",
+    "loadMore": "Load more",
+    "clearFilters": "Clear filters",
+    "unavailable": "This information is temporarily unavailable",
+    "unavailableBody": "Please try again. Your filters will stay as they are."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -111,7 +120,7 @@
     "organization": "Organization",
     "programs": "Programs",
     "volunteer": "Volunteer roles",
-    "stories": "Stories",
+    "stories": "Guides & stories",
     "contact": "Contact us",
     "donateItems": "Donate items",
     "newsletterTitle": "Newsletter",
@@ -120,7 +129,7 @@
     "email": "Email address",
     "subscribe": "Subscribe",
     "slogan": "Together, We Grow",
-    "about": "A non-profit of Chinese community members across Canada, working for clearer information, easier ways to take part and closer ties to public life.",
+    "about": "A community for people building a life in Canada. We share useful information, make introductions and help each other take the next step.",
     "acknowledgement": "COAN is based in Tkaronto (Toronto), on the traditional territory of many nations including the Mississaugas of the Credit, the Anishnabeg, the Chippewa, the Haudenosaunee and the Wendat peoples, and now home to many diverse First Nations, Inuit and Métis peoples.",
     "rights": "© {year} Canadian Observers and Activists Network",
     "privacy": "Privacy",
@@ -134,7 +143,7 @@
         "Together,",
         "We Grow"
       ],
-      "lead": "COAN is a non-profit of Chinese community members across Canada. We help people make sense of the public affairs around them and find ways to take part.",
+      "lead": "A new country. A thousand small questions. COAN brings newcomers together to share practical help and feel more at home in Canada.",
       "nextEvent": "Next event",
       "aboutLabel": "Who we are",
       "aboutTitle": "About COAN",
@@ -145,34 +154,34 @@
     },
     "statement": {
       "label": "Why we exist",
-      "text": "Being informed and taking part are the foundations of civil society. Gaps in language and information should never stop anyone from being heard.",
+      "text": "Finding your feet is easier with someone beside you. A useful introduction, a second look at your résumé, or a neighbour who knows where to start.",
       "cta": "About COAN"
     },
     "pillars": {
       "title": "Our mission in three parts",
       "items": [
         {
-          "word": "Information",
-          "body": "Clearer public information, turned into content people can read and use."
+          "word": "Settle in",
+          "body": "Practical starting points for housing, language, schools and everyday life."
         },
         {
-          "word": "Participation",
-          "body": "Easier ways to take part, whether it's a local tax change, environmental action or holding elected officials to account."
+          "word": "Move forward",
+          "body": "Career resources and experience shared by people who have been there."
         },
         {
-          "word": "Connection",
-          "body": "Closer ties between the Chinese community and public decision-making."
+          "word": "Feel at home",
+          "body": "Meet your neighbours, join an activity and find your people."
         }
       ]
     },
     "work": {
       "label": "What we do",
       "info": {
-        "title": "Understand public affairs",
+        "title": "Find your next step",
         "assistant": "Ask the settlement assistant",
         "forum": "Read and discuss in the forum",
-        "stories": "Stories and updates",
-        "how": "How the assistant works"
+        "stories": "Practical guides and community stories",
+        "how": "Employment and career support"
       },
       "act": {
         "title": "Take part",
@@ -185,7 +194,7 @@
     },
     "programs": {
       "label": "Programs",
-      "lead": "Five programs, open to everyone to read. Members can post, register, ask and get matched.",
+      "lead": "Ask a question, meet someone nearby, or lend a hand. Start with what you need today.",
       "online": "Online",
       "all": "See all events",
       "events": {
@@ -221,7 +230,7 @@
     "join": {
       "titleLight": "Join the ",
       "titleBold": "community",
-      "lead": "Whether you want to understand a policy, come to an event or help build COAN, there's a place for you here.",
+      "lead": "Come for a question, a conversation or a day outdoors. Wherever you came from, you are welcome here.",
       "participate": {
         "title": "Take part",
         "body": "Membership is free. Register for events, post in the forum and get matched with a mentor.",
@@ -239,7 +248,13 @@
         "body": "One email a month with new events, guides and stories.",
         "cta": "Subscribe to the newsletter"
       }
-    }
+    },
+    "resourcesTitle": "A few good places to start",
+    "resourcesLead": "Short guides for the questions that come up when you are new.",
+    "resourcesAll": "All guides and stories",
+    "employmentTitle": "Your experience belongs here, too.",
+    "employmentLead": "Find job boards, get another pair of eyes on your résumé, and meet people in your field.",
+    "employmentCta": "Explore employment support"
   },
   "auth": {
     "aside": {
@@ -466,7 +481,7 @@
       "past": "Past"
     },
     "communityNotice": "Member-proposed events are organised by members, not COAN. Once our team reviews one, it becomes official and attendees get email confirmations and reminders.",
-    "loadError": "Events couldn't be loaded. Refresh to try again.",
+    "loadError": "We could not load the event calendar. Your filters are saved; try again below.",
     "empty": {
       "title": "Nothing scheduled here yet",
       "body": "Have an idea? Propose an event and earn 40 points."
@@ -602,6 +617,25 @@
         "Check people in with their QR code on the day.",
         "At least 3 check-ins? You earn 100 points."
       ]
+    },
+    "editorial": {
+      "featureTitle": "Good things happen when we show up.",
+      "featureLead": "Some days we share what we know. Some days we roll up our sleeves.",
+      "readStory": "Read the story",
+      "recap": "Community story",
+      "archiveTitle": "See you among the trees.",
+      "archiveBody": "Tree planting is part of our yearly rhythm. We come back to help local restoration work, meet our neighbours and leave a little more green behind. The next date will be posted here when confirmed.",
+      "photo2025": "Tree planting, 2025 · Photo provided by COAN",
+      "liveTitle": "Find your next gathering",
+      "liveLead": "Workshops, meetups and days spent helping out.",
+      "pastRecord": "Community activity · 18 October 2026",
+      "gallery": "A few moments from the day",
+      "organizer": "Event organizer",
+      "programme": "Our ongoing activity",
+      "programmeName": "Annual community tree planting",
+      "nextDate": "Next date to be announced",
+      "joinNext": "Find another way to take part",
+      "photoCredit": "Photos provided by COAN"
     }
   },
   "assistant": {
@@ -1057,7 +1091,10 @@
       "noName": "Your nickname",
       "lookingForMentor": "Looking for a mentor",
       "requestCta": "Sign up to send a request",
-      "openDirectory": "Search and filter the directory"
+      "openDirectory": "Search and filter the directory",
+      "loadError": "The directory could not be loaded",
+      "loadErrorBody": "This does not mean nobody has signed up. Try again with the same filters.",
+      "sampleOffline": "The live directory is unavailable. These are sample profiles, not registered members."
     }
   },
   "shop": {
@@ -1320,7 +1357,7 @@
   },
   "notifications": {
     "title": "Notifications",
-    "count": "{n, plural, =0 {All caught up} one {# unread} other {# unread}}",
+    "count": "{n, plural, =0 {No unread notifications on the loaded pages} one {# unread on the loaded pages} other {# unread on the loaded pages}}",
     "markAll": "Mark all as read",
     "empty": "No notifications yet.",
     "verbs": {
@@ -1338,7 +1375,13 @@
       "mentor_declined": "Your mentorship request was declined",
       "order_updated": "Your order was updated",
       "donation_accepted": "Your donation was accepted"
-    }
+    },
+    "loadError": "We could not load your notifications. Please try again.",
+    "markError": "We could not mark these notifications as read. Please try again.",
+    "loading": "Loading your notifications…",
+    "loadMore": "Load older notifications",
+    "loadMoreError": "Older notifications could not be loaded. The notifications above are still available.",
+    "marking": "Marking as read…"
   },
   "profile": {
     "joined": "joined {date}",
@@ -1348,18 +1391,18 @@
     "noPosts": "No posts yet."
   },
   "stories": {
-    "title": "Stories",
-    "lead": "What our members and volunteers are doing.",
+    "title": "Guides & stories",
+    "lead": "Practical starting points for life in Canada, and a few stories from the people we meet along the way.",
     "empty": "Stories are on their way."
   },
   "about": {
     "title": "About us",
-    "description": "COAN is a non-profit of Chinese community members in Canada, working on public information, participation and connection.",
-    "intro": "The Canadian Observers and Activists Network (COAN) is a federally incorporated non-profit made up of members of the Chinese community. We follow how Canada's political system develops, how public policy is carried out and how communities can take part, so that more people understand the public affairs around them and gain the means to take part.",
+    "description": "COAN brings newcomers from every background together through practical information, mentorship and community activities.",
+    "intro": "Starting over takes time. COAN is a volunteer community where people new to Canada can find useful information, ask someone who has been there, and make connections close to home. We welcome people from every country and background.",
     "links": {
       "mission": {
         "label": "Our mission",
-        "body": "Clearer information, easier participation and closer public ties.",
+        "body": "Practical help, shared experience and a sense of belonging.",
         "cta": "Read our mission"
       },
       "team": {
@@ -1370,10 +1413,10 @@
     },
     "who": {
       "label": "Who we are",
-      "statement": "We are observers, activists, participants and drivers of change. Helping more people understand, take part in and influence public affairs is why we exist.",
+      "statement": "We are newcomers, neighbours and volunteers. Some of us have just arrived; others remember how much a little help mattered.",
       "partners": {
         "label": "Partnerships",
-        "body": "We are building partnerships with community organizations, environmental groups, MPs' offices and public institutions.",
+        "body": "We look for ways to work with settlement services, local community groups, schools and environmental organizations.",
         "cta": "Talk to us"
       }
     },
@@ -1381,34 +1424,34 @@
       "title": "Our values",
       "items": [
         {
-          "word": "Facts",
-          "body": "We start from information that can be checked, and we say where it comes from."
+          "word": "Useful",
+          "body": "Start with a real question and make the next step clear."
         },
         {
-          "word": "Openness",
-          "body": "We work in the open and publish in Chinese and English."
+          "word": "Welcoming",
+          "body": "Make room for people from every background."
         },
         {
-          "word": "Responsibility",
-          "body": "We take care with what we publish and correct mistakes promptly."
+          "word": "Careful",
+          "body": "Say where information comes from and correct mistakes."
         },
         {
-          "word": "Cooperation",
-          "body": "We work alongside community groups, public offices and one another."
+          "word": "Together",
+          "body": "Share what we know and respect what others bring."
         }
       ]
     },
     "mission": {
       "label": "Our mission",
-      "title": "Informed, fair and confident participation",
+      "title": "Make the next step a little easier",
       "body": [
-        "Our mission is for Chinese communities in Canada to have more transparent information, easier ways to take part and closer ties to public life, so that everyone can join in decisions in an informed, fair and confident way. We believe being informed and taking part are the foundations of civil society, and that gaps in language and information should never stop anyone from being heard.",
-        "We want a public space where Chinese Canadians take an active part in Canadian society and have a voice in the matters that shape their communities. Whether it's responding to a local tax change, joining environmental action or keeping watch on elected government, anyone who cares about their community can go from onlooker to participant."
+        "We help people find their footing in Canada through practical information, shared experience and introductions to others. Our guides link to established service providers; our community makes room for the questions that come after.",
+        "Employment support, mentorship and local activities give people different ways to get involved. You do not need to come from a particular country or speak a particular first language to belong here."
       ]
     },
     "bridge": {
       "label": "A bridge",
-      "body": "COAN aims to be a bridge between the Chinese community and public decision-making. Alongside our partnerships, we share the information, resources and ways to take part that people need, turning information into content more people can understand and use, and publishing it steadily on platforms people trust."
+      "body": "Good information is a start. We pair it with people: mentors who share experience, neighbours who answer questions, and volunteers who bring everyone together."
     },
     "structure": {
       "label": "How we're organized",
@@ -1426,7 +1469,7 @@
       "campus": {
         "name": "Campus Partnership Department",
         "summary": "Working with universities",
-        "body": "Coordinates cooperation with university communities. It works as a group of honorary advisors selected or recommended by Chinese Students and Scholars Associations (CSSA) or equivalent Chinese student organizations at participating universities. Advisors help plan and coordinate campus initiatives and advise on student engagement, in an honorary and voluntary capacity."
+        "body": "Connects with student groups and university communities to help newcomers find peers, share practical experience and take part in local activities."
       },
       "volunteers": {
         "name": "Volunteer Management Department",
@@ -1483,7 +1526,7 @@
       "translator": {
         "title": "Content Translator",
         "other": "内容翻译",
-        "body": "Turn public information, policy content and related materials into versions written for Chinese-speaking readers, so they are clear, accurate and easy to read."
+        "body": "Make practical guides and community updates easier to understand in Chinese and English. Help us reach more people as the community grows."
       },
       "video_producer": {
         "title": "Video Editor / Producer",
@@ -1553,7 +1596,7 @@
   },
   "credits": {
     "title": "Photo credits",
-    "lead": "The landscapes on this site are placeholders until we publish photographs from our own activities. They come from Wikimedia Commons, used under Creative Commons licences, and from Unsplash, under the Unsplash License. Images are cropped and resized to fit the layout.",
+    "lead": "Some photographs on this site were taken by COAN. The other landscapes are placeholders until we publish photographs from our own activities: they come from Wikimedia Commons, used under Creative Commons licences, and from Unsplash, under the Unsplash License. Images are cropped and resized to fit the layout.",
     "photo": "Photo",
     "author": "Author",
     "license": "Licence",
@@ -1572,5 +1615,70 @@
     "settingsLegend": "Or choose a cartoon avatar",
     "saved": "Avatar updated",
     "use": "Use this avatar"
+  },
+  "resources": {
+    "guidesTitle": "Practical guides",
+    "guidesLead": "A starting point, with links to the services that can help.",
+    "storiesTitle": "From the community",
+    "source": "Read the source at Settlement.Org",
+    "scope": "Applies to",
+    "reviewed": "Reviewed {date}",
+    "nextSteps": "What you can do next",
+    "askCommunity": "Ask the community",
+    "related": "You might also need",
+    "external": "Read the original resource",
+    "cmsError": "Community updates are temporarily unavailable. The guides above are still available."
+  },
+  "employment": {
+    "title": "Employment",
+    "lead": "Bring your experience. Find your next opportunity. Get a little help along the way.",
+    "share": "Share an opportunity",
+    "introTitle": "A career takes more than a job board.",
+    "introBody": "A clearer résumé, a useful conversation, or someone who understands your field can make a difference. Start where you need support.",
+    "resumeTitle": "Get a second look at your résumé",
+    "resumeBody": "Find a mentor who can help with résumés and applications.",
+    "networkTitle": "Meet people in your field",
+    "networkBody": "Browse networking events and community meetups.",
+    "discussTitle": "Ask a career question",
+    "discussBody": "Compare experiences with people who have made the move.",
+    "sourcesTitle": "Places to look for work",
+    "sourcesLead": "Start with these public job boards, then go directly to the employer.",
+    "sourcesNote": "Listings are published by external providers. COAN does not verify individual employers or promise placement. Further reading:",
+    "visit": "Browse jobs",
+    "communityTitle": "Opportunities shared by the community",
+    "communityLead": "Job leads, résumé questions and introductions from our careers forum.",
+    "communityEmpty": "No opportunities have been shared here yet.",
+    "forum": "Open the careers forum",
+    "guidesTitle": "Before your next application",
+    "eventsTitle": "A conversation can be a good start.",
+    "eventsBody": "Look out for career workshops and networking sessions in the community calendar.",
+    "eventsCta": "Explore career events"
+  },
+  "communityMap": {
+    "title": "Find a little community, wherever you land",
+    "lead": "Explore Chinese communities across Canada. COAN welcomes newcomers from every background.",
+    "population": "Chinese population group",
+    "regions": "Provinces & territories",
+    "census": "Census year",
+    "explore": "Explore a region",
+    "choose": "Choose a region",
+    "search": "Search the map",
+    "searchHint": "Province, territory or code",
+    "noResults": "No matching region. Try another name or clear your search.",
+    "mapLabel": "Chinese population by province and territory, Canada, 2021",
+    "mapDescription": "Select a yellow circle or use the region selector. The table below provides the same data.",
+    "regionValue": "{region}: {count} people",
+    "zoom": "Map zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Reset map",
+    "legend": "Circle area reflects population; small counts use a minimum marker size.",
+    "share": "{share} of the national Chinese population group",
+    "invitation": "A community can start with one introduction. Find someone who can share their experience.",
+    "findMentor": "Meet a mentor",
+    "definition": "2021 Census: self-reported Chinese population group in private households, all ages and genders. Includes Canadian-born people. These are not citizenship, newcomer or COAN membership counts. Census counts are rounded.",
+    "source": "Statistics Canada · Table 98-10-0351-01",
+    "table": "View the data as a table",
+    "province": "Province or territory"
   }
 }

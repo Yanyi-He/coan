@@ -13,6 +13,7 @@ export const NAV_ITEMS = [
   { href: "/about", key: "about" },
   { href: "/forum", key: "forum" },
   { href: "/events", key: "events" },
+  { href: "/employment", key: "employment" },
   { href: "/assistant", key: "assistant" },
   { href: "/mentorship", key: "mentorship" },
   { href: "/shop", key: "shop" },

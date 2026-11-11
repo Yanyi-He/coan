@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { PersonCard } from "@/components/mentorship/PersonCard";
 import { PageHead } from "@/components/ui/PageHead";
+import { LoadState } from "@/components/ui/LoadState";
+import { RetryButton } from "@/components/ui/RetryButton";
 import { Link } from "@/i18n/navigation";
 import { LANGUAGES, TOPICS } from "@/lib/mentorship";
 import { cleanFilters, loadDirectory, parseRole } from "@/server/mentorship";
@@ -32,6 +34,7 @@ export default async function PeoplePage({
     searchParams,
   ]);
   const role = parseRole(sp.role);
+  const tc = await getTranslations("common");
   const filters = cleanFilters(role, sp);
   const page = Math.max(1, Number(sp.page) || 1);
   const dir = await loadDirectory(locale, filters, page);
@@ -59,10 +62,10 @@ export default async function PeoplePage({
       <div className="l-container dir dir--page">
         <nav className="c-tabs dir-tabs" aria-label={tp("tabsLabel")}>
           <Link href="/mentorship/people?role=mentor" aria-current={role === "mentor" ? "page" : undefined}>
-            {tp("tabMentors")} <span className="dir-tabs__n">{dir.counts.mentor}</span>
+            {tp("tabMentors")} {!dir.unavailable || dir.demo ? <span className="dir-tabs__n">{dir.counts.mentor}</span> : null}
           </Link>
           <Link href="/mentorship/people?role=mentee" aria-current={role === "mentee" ? "page" : undefined}>
-            {tp("tabMentees")} <span className="dir-tabs__n">{dir.counts.mentee}</span>
+            {tp("tabMentees")} {!dir.unavailable || dir.demo ? <span className="dir-tabs__n">{dir.counts.mentee}</span> : null}
           </Link>
         </nav>
 
@@ -92,10 +95,13 @@ export default async function PeoplePage({
           </div>
         </form>
 
+        {dir.unavailable ? <LoadState title={tp("loadError")} body={dir.demo ? tp("sampleOffline") : tp("loadErrorBody")} error>
+          <RetryButton label={tc("retry")} pendingLabel={tc("retrying")} />
+        </LoadState> : null}
         {dir.demo || dir.results.some((p) => p.demo) ? <p className="demo-note" role="note">{tp("demoNote")}</p> : null}
-        <p className="dir-count" role="status">
+        {!dir.unavailable || dir.demo ? <p className="dir-count" role="status">
           {role === "mentor" ? tp("countMentors", { n: dir.count }) : tp("countMentees", { n: dir.count })}
-        </p>
+        </p> : null}
 
         {dir.results.length ? (
           <div className="person-grid">
@@ -103,14 +109,13 @@ export default async function PeoplePage({
               <PersonCard key={p.id} person={p} canRequest={Boolean(session)} />
             ))}
           </div>
-        ) : (
+        ) : !dir.unavailable ? (
           <div className="dir-empty">
             <p className="t-h4">{filtered ? tp("emptyFiltered") : role === "mentor" ? tp("emptyMentors") : tp("emptyMentees")}</p>
-            <Link className="c-btn" href={`/mentorship/apply?role=${role}`}>
-              {role === "mentor" ? t("roles.mentor.cta") : t("roles.mentee.cta")}
-            </Link>
+            {filtered ? <Link className="c-btn c-btn--secondary" href={`/mentorship/people?role=${role}`}>{tp("clear")}</Link>
+              : <Link className="c-btn" href={`/mentorship/apply?role=${role}`}>{role === "mentor" ? t("roles.mentor.cta") : t("roles.mentee.cta")}</Link>}
           </div>
-        )}
+        ) : null}
 
         {dir.pages > 1 ? (
           <nav className="dir-pager" aria-label={tp("pagerLabel")}>

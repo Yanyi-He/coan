@@ -6,6 +6,7 @@ import "@/styles/pages.css";
 import "@/styles/home.css";
 import "@/styles/editorial.css";
 import "@/styles/mentorship.css";
+import "@/styles/community.css";
 
 import type { Metadata, Viewport } from "next";
 import { Albert_Sans, Noto_Sans_SC } from "next/font/google";

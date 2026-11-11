@@ -217,8 +217,6 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
         <div className="chat-log" aria-live="polite">
           {turns.length === 0 ? (
             <div className="chat-intro">
-              <h1>{t("title")}</h1>
-              <p className="t-lead">{t("lead")}</p>
               <div className="starter-grid">
                 {starters.map((s) => (
                   <button key={s.q} type="button" onClick={() => (signedIn ? ask(s.q) : setDraft(s.q))}>

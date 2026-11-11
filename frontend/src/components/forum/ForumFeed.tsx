@@ -1,4 +1,6 @@
 import { getTranslations } from "next-intl/server";
+import { LoadState } from "@/components/ui/LoadState";
+import { RetryButton } from "@/components/ui/RetryButton";
 
 import { Link } from "@/i18n/navigation";
 import type { Community, Paginated, Post } from "@/lib/types";
@@ -25,6 +27,7 @@ function qs(base: Record<string, string | undefined>, patch: Record<string, stri
 
 export async function ForumFeed({ community, params }: { community?: string; params: FeedParams }) {
   const t = await getTranslations("forum");
+  const tc = await getTranslations("common");
   const sort = SORTS.includes(params.sort as (typeof SORTS)[number]) ? params.sort! : "hot";
   const window = WINDOWS.includes(params.t as (typeof WINDOWS)[number]) ? params.t! : "week";
   const page = Math.max(1, Number(params.page) || 1);
@@ -69,7 +72,7 @@ export async function ForumFeed({ community, params }: { community?: string; par
         ) : null}
 
         {feed === null ? (
-          <p className="c-notice c-notice--error">{t("loadError")}</p>
+          <LoadState title={t("loadError")} body={tc("unavailableBody")} error><RetryButton label={tc("retry")} pendingLabel={tc("retrying")} /></LoadState>
         ) : feed.results.length === 0 ? (
           <div className="c-empty">
             <h2 className="t-h4">{t("empty.title")}</h2>

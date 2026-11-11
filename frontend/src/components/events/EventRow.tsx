@@ -1,4 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import Image from "next/image";
+import { LogoMark } from "@/components/brand/Logo";
 
 import { DateBlock } from "@/components/ui/DateBlock";
 import { Link } from "@/i18n/navigation";
@@ -13,6 +15,9 @@ export async function EventRow({ event }: { event: EventSummary }) {
 
   return (
     <li className="event-row">
+      <Link className={`event-row__photo${!event.cover ? " event-row__photo--plain" : ""}`} href={`/events/${event.slug}`} aria-label={event.title}>
+        {event.cover ? <Image src={event.cover} alt="" fill sizes="(max-width: 680px) 100vw, 175px" /> : <LogoMark />}
+      </Link>
       <DateBlock iso={event.starts_at} locale={locale} />
       <div>
         <div className="l-cluster" style={{ ["--cluster" as string]: "8px", marginBottom: 8 }}>

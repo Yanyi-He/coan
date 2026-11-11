@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Cta } from "@/components/ui/Cta";
 import { PageHero } from "@/components/ui/PageHero";
-import { Photo, photoCredit } from "@/components/ui/Photo";
 import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,10 +18,8 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("about");
-  const th = await getTranslations("home.hero");
   const values = t.raw("values.items") as { word: string; body: string }[];
   const mission = t.raw("mission.body") as string[];
-  const ph = photoCredit("parliament-hill-river", locale, th("photoBy"));
 
   return (
     <>
@@ -83,10 +81,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             <Cta href="/volunteer">{t("cta.button")}</Cta>
           </div>
           <figure className="split__figure">
-            <Photo id="parliament-hill-river" sizes="(max-width: 900px) 100vw, 50vw" alt={ph.caption} />
+            <div className="c-photo" style={{ height: "100%", minHeight: 400 }}><Image src="/images/community/planting-2026-team.jpg" alt={locale === "zh" ? "在植树现场认识彼此" : "Meeting neighbours at a community planting day"} fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: "cover" }} /></div>
             <figcaption>
-              {ph.caption}
-              <span>{ph.credit}</span>
+              {locale === "zh" ? "一起做事，慢慢熟悉。" : "Working together. Getting to know one another."}
+              <span>{locale === "zh" ? "图片由 COAN 提供" : "Photograph supplied by COAN"}</span>
             </figcaption>
           </figure>
         </div>

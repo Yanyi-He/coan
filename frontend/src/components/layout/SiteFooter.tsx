@@ -29,6 +29,7 @@ export async function SiteFooter() {
           <ul>
             <li><Link href="/forum">{nav("forum")}</Link></li>
             <li><Link href="/events">{nav("events")}</Link></li>
+            <li><Link href="/employment">{nav("employment")}</Link></li>
             <li><Link href="/assistant">{nav("assistant")}</Link></li>
             <li><Link href="/mentorship">{nav("mentorship")}</Link></li>
             <li><Link href="/shop">{nav("shop")}</Link></li>

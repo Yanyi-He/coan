@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ProductCard } from "@/components/shop/ProductCard";
 import { PageHead } from "@/components/ui/PageHead";
+import { LoadState } from "@/components/ui/LoadState";
+import { RetryButton } from "@/components/ui/RetryButton";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
 import type { Paginated, PointRule, Product } from "@/lib/types";
@@ -27,6 +29,7 @@ export default async function ShopPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const [t, session, sp] = await Promise.all([getTranslations("shop"), getSession(), searchParams]);
+  const tc = await getTranslations("common");
   const balance = session?.user.points?.balance ?? null;
   const query = new URLSearchParams({ page_size: "48" });
   if (CATEGORIES.includes(sp.category as (typeof CATEGORIES)[number])) query.set("category", sp.category!);
@@ -86,7 +89,7 @@ export default async function ShopPage({
             </nav>
           </div>
         </div>
-        {products?.results.length ? (
+        {!products ? <LoadState title={tc("unavailable")} body={tc("unavailableBody")} error><RetryButton label={tc("retry")} pendingLabel={tc("retrying")} /></LoadState> : products.results.length ? (
           <div className="waterfall" style={{ marginTop: 24 }}>
             {products.results.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
           </div>
@@ -100,6 +103,7 @@ export default async function ShopPage({
           <div>
             <h2 className="t-h2">{t("earnTitle")}</h2>
             <p className="t-lead" style={{ marginBottom: 32 }}>{t("earnLead")}</p>
+            {!rules ? <LoadState title={tc("unavailable")} error><RetryButton label={tc("retry")} pendingLabel={tc("retrying")} /></LoadState> : null}
             <ul className="earn-list">
               {(rules?.rules ?? []).filter((r) => r.amount > 0).map((r) => (
                 <li key={r.code}>

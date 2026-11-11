@@ -1,16 +1,5 @@
 {
-  "$comment": "Photo registry. Files live in public/images/ontario/<id>.jpg and are fetched by scripts/fetch-photos.mjs, from Wikimedia Commons (\"commons\": file name) or a direct image URL (\"download\", used for Unsplash). To use your own photo, put it in public/images/ (any name), set \"src\" to its public path, set \"commons\" and \"download\" to null and update the credit fields. \"position\" is the CSS object-position that keeps the subject in frame; \"tone\" is the top/middle/bottom colour shown while the image loads.",
-  "algonquin-lookout": {
-    "commons": null,
-    "download": "https://images.unsplash.com/photo-1634787803824-259ab2a03740?w=2560&q=82&fm=jpg",
-    "author": "Jaime Dantas",
-    "license": "Unsplash License",
-    "licenseUrl": "https://unsplash.com/license",
-    "source": "https://unsplash.com/photos/a-forest-filled-with-lots-of-trees-next-to-a-lake-HSHnYeCJ1c4",
-    "position": "50% 45%",
-    "tone": ["#afccdf", "#a28238", "#766c22"],
-    "caption": { "en": "Autumn colours from a lookout in Algonquin Provincial Park", "zh": "阿冈昆省立公园观景台上的秋色" }
-  },
+  "$comment": "Photo registry. Files live in public/images/ontario/<id>.jpg and are fetched by scripts/fetch-photos.mjs, from Wikimedia Commons (\"commons\": file name) or a direct image URL (\"download\", used for Unsplash). COAN's own photos are committed under public/images/coan/ and point there with \"src\" (\"commons\" and \"download\" null); strip location metadata from phone photos before adding them. \"position\" is the CSS object-position that keeps the subject in frame; \"tone\" is the top/middle/bottom colour shown while the image loads.",
   "toronto-dusk": {
     "commons": "Sunset Toronto Skyline Panorama Crop from Snake Island.jpg",
     "author": "Jchmrt",
@@ -53,16 +42,6 @@
     "position": "45% 50%",
     "tone": ["#92b2d2", "#4b6050", "#6b7269"],
     "caption": { "en": "A glacial river in Yoho National Park, British Columbia", "zh": "不列颠哥伦比亚省幽鹤国家公园的冰川河" }
-  },
-  "killarney": {
-    "commons": "Killarney (Chikanishing Trail).jpg",
-    "author": "Roman Boldyrev",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Killarney_(Chikanishing_Trail).jpg",
-    "position": "45% 58%",
-    "tone": ["#3d5088", "#7f93b8", "#8a6a55"],
-    "caption": { "en": "Chikanishing Trail, Killarney Provincial Park", "zh": "基拉尼省立公园奇卡尼辛步道" }
   },
   "thousand-islands": {
     "commons": "Thousand Islands.- Zavikon Island.jpg",
@@ -124,5 +103,27 @@
     "position": "50% 55%",
     "tone": ["#b8bac2", "#8a8a88", "#5a4a40"],
     "caption": { "en": "Granite shoreline on Georgian Bay, Killarney", "zh": "基拉尼的乔治亚湾花岗岩湖岸" }
+  },
+  "coan-autumn-lake": {
+    "commons": null,
+    "src": "/images/coan/autumn-lake.jpg",
+    "author": "COAN",
+    "license": "© COAN",
+    "licenseUrl": "",
+    "source": "",
+    "position": "40% 50%",
+    "tone": ["#6c99d7", "#76777c", "#344c70"],
+    "caption": { "en": "An autumn lake north of Toronto", "zh": "多伦多以北的秋日湖畔" }
+  },
+  "coan-cherry-blossoms": {
+    "commons": null,
+    "src": "/images/coan/cherry-blossoms.jpg",
+    "author": "COAN",
+    "license": "© COAN",
+    "licenseUrl": "",
+    "source": "",
+    "position": "60% 50%",
+    "tone": ["#707176", "#8e8c8c", "#8d96a8"],
+    "caption": { "en": "Cherry blossoms in spring, Ontario", "zh": "安大略的春日樱花" }
   }
 }

@@ -2,7 +2,7 @@
 
 # COAN — Canadian Observers and Activists Network
 
-A bilingual (中文 / English) community platform for Chinese-speaking newcomers to Canada: a Reddit-style forum, official and member-organised events, a settlement assistant that learns from feedback with reinforcement learning, one-to-one mentorship, and a points-based shop with item donations.
+A bilingual (中文 / English) mutual-aid community for newcomers to Canada from every background: practical settlement guides, employment support, a community forum, events, a settlement assistant, one-to-one mentorship, and a points-based shop with item donations.
 
 | | |
 | --- | --- |

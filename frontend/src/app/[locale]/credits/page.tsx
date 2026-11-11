@@ -36,17 +36,25 @@ export default async function CreditsPage({ params }: { params: Promise<{ locale
                   <dd>{p.author}</dd>
                   <dt>{t("license")}</dt>
                   <dd>
-                    <a href={p.licenseUrl} rel="license noopener" target="_blank">{p.license}</a>
+                    {p.licenseUrl ? <a href={p.licenseUrl} rel="license noopener" target="_blank">{p.license}</a> : p.license}
                   </dd>
-                  <dt>{t("source")}</dt>
-                  <dd>
-                    <a href={p.source} rel="noopener" target="_blank">{sourceName(p)}</a>
-                  </dd>
+                  {p.source ? (
+                    <>
+                      <dt>{t("source")}</dt>
+                      <dd>
+                        <a href={p.source} rel="noopener" target="_blank">{sourceName(p)}</a>
+                      </dd>
+                    </>
+                  ) : null}
                 </dl>
               </div>
             </li>
           ))}
         </ul>
+      </section>
+      <section className="g-wrap community-section section-rule">
+        <h2 className="t-h2">{locale === "zh" ? "社区活动照片" : "Community photographs"}</h2>
+        <p className="t-lead" style={{ marginTop: 18 }}>{locale === "zh" ? "植树活动照片由 COAN 提供。2025 年的照片用于往期回顾，另外三张记录了 2026 年 10 月 18 日的活动。" : "Tree-planting photographs were provided by COAN. The 2025 photograph illustrates the archive; the other three document 18 October 2026."}</p>
       </section>
       <section className="g-wrap ed-section ed-section--rule" aria-labelledby="avatars-h">
         <div className="g-12">

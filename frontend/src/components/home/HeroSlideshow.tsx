@@ -10,6 +10,7 @@ export interface Slide {
   background: string;
   caption: string;
   credit: string;
+  label: string;
 }
 
 const INTERVAL_MS = 7000;
@@ -24,7 +25,7 @@ export function HeroSlideshow({
   labels,
 }: {
   slides: Slide[];
-  labels: { pause: string; photos: string; show: string };
+  labels: { pause: string; photos: string };
 }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -79,7 +80,7 @@ export function HeroSlideshow({
               type="button"
               className="hero__dot"
               aria-current={i === index}
-              aria-label={labels.show.replace("{n}", String(i + 1)).replace("{caption}", s.caption)}
+              aria-label={s.label}
               onClick={() => setIndex(i)}
             >
               <span data-run={i === index && playing ? "true" : undefined} />

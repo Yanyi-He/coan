@@ -15,6 +15,8 @@ export interface DirectoryPage {
   pages: number;
   /** True when the cards are samples (DEMO_DATA=1 and nobody is listed yet). */
   demo: boolean;
+  /** API availability is independent of sample data and empty results. */
+  unavailable: boolean;
   /** Listed members per role, for the tabs. */
   counts: { mentor: number; mentee: number };
 }
@@ -59,7 +61,8 @@ export async function loadDirectory(locale: string, f: DirectoryFilters, page = 
     // Samples only stand in when the API is unreachable, never for an empty filter or page
     if (data || stats || !demoOn) {
       const count = data?.count ?? data?.results.length ?? 0;
-      return { results: data?.results ?? [], count, page, pages: Math.max(1, Math.ceil(count / pageSize)), demo: false, counts };
+      if (data && !stats) counts[f.role] = count;
+      return { results: data?.results ?? [], count, page, pages: Math.max(1, Math.ceil(count / pageSize)), demo: false, unavailable: !data, counts };
     }
   }
 
@@ -72,6 +75,7 @@ export async function loadDirectory(locale: string, f: DirectoryFilters, page = 
     page: current,
     pages,
     demo: true,
+    unavailable: !stats,
     counts,
   };
 }

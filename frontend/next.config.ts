@@ -16,6 +16,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
+    qualities: [75, 80],
     remotePatterns: [
       { protocol: backend.protocol.replace(":", "") as "http" | "https", hostname: backend.hostname, port: backend.port },
     ],
