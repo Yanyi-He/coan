@@ -178,6 +178,26 @@ main {
 }
 
 /* Type -------------------------------------------------------------------- */
+/* Display face for large headings only; h3, labels and body stay in the sans */
+.t-display,
+.t-statement,
+.t-h1,
+.t-h2,
+.pillars__word {
+  font-family: var(--font-display);
+}
+
+:lang(zh) .t-display,
+:lang(zh) .t-h1 {
+  font-weight: 600;
+}
+
+:lang(zh) .t-statement,
+:lang(zh) .t-h2,
+:lang(zh) .pillars__word {
+  font-weight: 500;
+}
+
 .t-display {
   font-size: var(--fs-display);
   line-height: var(--lh-tight);
@@ -223,17 +243,15 @@ main {
   line-height: 1.3;
 }
 
-/* Small label above a section (Latin in capitals; Chinese is never uppercased or tracked) */
+/* Small label above a section: sentence case in both languages */
 .t-label {
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1.5;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 :lang(zh) .t-label {
-  text-transform: none;
   letter-spacing: 0.06em;
 }
 

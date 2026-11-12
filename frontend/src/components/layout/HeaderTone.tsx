@@ -24,7 +24,10 @@ export function HeaderTone() {
         .elementsFromPoint(window.innerWidth / 2, probeY)
         .find((el) => !header.contains(el));
       const panel = under?.closest<HTMLElement>("[data-tone]");
-      header.dataset.tone = panel?.dataset.tone === "dark" ? "dark" : "light";
+      // On the home page's scenes the bar follows the scene colour (see ScrollScene)
+      const scene = panel ? null : under?.closest<HTMLElement>("[data-scene-root]");
+      const tone = panel?.dataset.tone ?? (scene?.dataset.active === "dark" ? "dark" : "light");
+      header.dataset.tone = tone === "dark" ? "dark" : "light";
       header.dataset.scrolled = window.scrollY > 8 ? "true" : "false";
     };
     const schedule = () => {

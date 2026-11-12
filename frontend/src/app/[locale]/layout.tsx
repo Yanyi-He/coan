@@ -7,9 +7,10 @@ import "@/styles/home.css";
 import "@/styles/editorial.css";
 import "@/styles/mentorship.css";
 import "@/styles/community.css";
+import "@/styles/interaction.css";
 
 import type { Metadata, Viewport } from "next";
-import { Albert_Sans, Noto_Sans_SC } from "next/font/google";
+import { Albert_Sans, Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -18,6 +19,7 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Providers } from "@/components/Providers";
+import { PointerGlow } from "@/components/ui/PointerGlow";
 import { isLocale, locales } from "@/i18n/routing";
 
 // Albert Sans: a geometric grotesk close to Hempel's house face, used at regular weight
@@ -27,6 +29,15 @@ const albert = Albert_Sans({
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-albert",
   display: "swap",
+});
+
+// Chinese display type: Noto Serif SC (Source Han Serif) for large headings, so titles and
+// body text no longer share one face. Latin headings stay in Albert Sans.
+const notoSerifSC = Noto_Serif_SC({
+  weight: ["500", "600", "700"],
+  variable: "--font-noto-serif-sc",
+  display: "swap",
+  preload: false,
 });
 
 const notoSansSC = Noto_Sans_SC({
@@ -71,7 +82,7 @@ export default async function LocaleLayout({
     // suppressHydrationWarning: the intro script may add a class to <html> before hydration.
     <html
       lang={locale === "zh" ? "zh-CN" : "en-CA"}
-      className={`${albert.variable} ${notoSansSC.variable}`}
+      className={`${albert.variable} ${notoSansSC.variable} ${notoSerifSC.variable}`}
       suppressHydrationWarning
     >
       <body>
@@ -83,6 +94,7 @@ export default async function LocaleLayout({
             <SiteHeader />
             <main id="main">{children}</main>
             <SiteFooter />
+            <PointerGlow />
           </Providers>
         </NextIntlClientProvider>
       </body>

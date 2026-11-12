@@ -36,7 +36,7 @@
     "menuShort": "菜单",
     "closeShort": "关闭",
     "employment": "就业帮助",
-    "takeAction": "参与互助"
+    "register": "注册"
   },
   "common": {
     "optional": "（选填）",
@@ -1600,6 +1600,12 @@
       "body": "会员卡通头像使用 Pablo Stanley 创作的 Open Peeps 插画库（CC0 1.0，公有领域），由 DiceBear 生成。",
       "style": "Open Peeps",
       "license": "CC0 1.0"
+    },
+    "map": {
+      "title": "夜晚地图",
+      "body": "首页地图上的灯光按人口超过 5 万的城市绘制，陆地轮廓来自全球陆地掩膜数据。图形经过简化，仅作示意。",
+      "places": "地名与人口",
+      "land": "陆地轮廓"
     }
   },
   "avatars": {
@@ -1627,24 +1633,24 @@
     "lead": "带着你的经验，寻找下一份机会。需要时，找人搭把手。",
     "share": "分享就业机会",
     "introTitle": "找工作，不只是一张招聘列表。",
-    "introBody": "简历写得更清楚，一次有用的交流，或一位了解你所在行业的人，都可能带来转机。从你需要的支持开始。",
     "resumeTitle": "请过来人看看简历",
-    "resumeBody": "找到能提供简历与求职申请帮助的导师。",
     "networkTitle": "认识同行",
-    "networkBody": "看看 networking 活动和社区聚会。",
     "discussTitle": "聊聊求职困惑",
-    "discussBody": "与已经走过这段路的人交换经验。",
     "sourcesTitle": "去哪里找工作",
-    "sourcesLead": "从这些公开招聘平台开始，再到雇主网站确认详情。",
     "visit": "查看招聘",
     "communityTitle": "社区分享的机会",
-    "communityLead": "来自职业讨论区的招聘线索、简历问题和同行介绍。",
     "communityEmpty": "这里还没有人分享机会。",
     "forum": "进入职业讨论区",
     "guidesTitle": "投出下一份申请之前",
     "eventsTitle": "一次交流，也可以是起点。",
-    "eventsBody": "在活动日历中关注职业工作坊和 networking 聚会。",
-    "eventsCta": "查看职业活动"
+    "eventsCta": "查看职业活动",
+    "prepResumeTitle": "改一版对得上岗位的简历",
+    "prepAgentTitle": "让 AI 助手先帮你查一遍",
+    "prepNetworkTitle": "去认识同一行的人",
+    "flowAsk": "提问",
+    "flowSearch": "检索",
+    "flowCheck": "核对",
+    "flowCite": "附出处"
   },
   "communityMap": {
     "title": "无论落脚哪里，都能找到一点连结",

@@ -83,6 +83,26 @@ export default async function CreditsPage({ params }: { params: Promise<{ locale
           </div>
         </div>
       </section>
+      <section className="g-wrap ed-section ed-section--rule" aria-labelledby="map-h">
+        <div className="g-12">
+          <h2 id="map-h" className="t-label ed-label ed-aside-label">{t("map.title")}</h2>
+          <div className="ed-main">
+            <p>{t("map.body")}</p>
+            <dl>
+              <dt>{t("map.places")}</dt>
+              <dd>
+                <a href="https://www.geonames.org/" rel="noopener" target="_blank">GeoNames</a>,{" "}
+                <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>
+              </dd>
+              <dt>{t("map.land")}</dt>
+              <dd>
+                <a href="https://github.com/toddkarin/global-land-mask" rel="noopener" target="_blank">global-land-mask</a>{" "}
+                (MIT), NOAA GLOBE
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

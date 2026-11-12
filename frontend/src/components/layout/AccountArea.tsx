@@ -117,9 +117,9 @@ export function AccountArea({ items }: { items: { href: string; label: string }[
           <Link href={`/login?next=${next}`} className="header-link hide-mobile">
             {t("login")}
           </Link>
+          <Link href="/register" className="c-btn c-btn--action c-btn--sm header-cta">{t("register")}</Link>
         </>
       )}
-      <Link href="/volunteer" className="c-btn c-btn--action c-btn--sm header-cta">{t("takeAction")}</Link>
       <button
         ref={toggleRef}
         type="button"

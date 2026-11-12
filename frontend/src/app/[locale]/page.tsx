@@ -1,7 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroSlideshow, type Slide } from "@/components/home/HeroSlideshow";
+import { EarthLights } from "@/components/home/EarthLights";
 import { Intro } from "@/components/home/Intro";
+import { ScrollScene } from "@/components/home/ScrollScene";
 import { PlantingFeature } from "@/components/events/PlantingFeature";
 import { ArrowDot, Cta } from "@/components/ui/Cta";
 import { Photo, photoCredit } from "@/components/ui/Photo";
@@ -42,7 +44,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <Intro />
+      <ScrollScene />
 
+      {/* Scenes: the page background and text colour follow the section in view (ScrollScene) */}
+      <div className="scene" data-scene-root data-active="dark">
       {/* 1. Hero: rotating photographs, the slogan, one line about COAN, one featured link */}
       <section className="hero" data-tone="dark" aria-labelledby="hero-title">
         <div className="g-wrap g-12 hero__inner">
@@ -82,19 +87,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         />
       </section>
 
-      {/* 2. Statement */}
-      <section className="g-wrap home-section" aria-labelledby="statement">
-        <div className="g-12">
+      {/* 2. Statement over the world at night: routes converging on Canada */}
+      <section className="home-section connect" data-scene="dark" aria-labelledby="statement">
+        <div className="g-wrap connect__grid">
           <div className="statement">
             <h2 id="statement" className="t-label">{t("statement.label")}</h2>
             <p className="t-statement">{t("statement.text")}</p>
             <Cta href="/about">{t("statement.cta")}</Cta>
           </div>
         </div>
+        <EarthLights className="connect__map" />
       </section>
 
       {/* 3. Mission in three words, divided by hairlines */}
-      <section className="g-wrap" aria-labelledby="pillars-h">
+      <section className="g-wrap pillars-band" data-scene="dark" aria-labelledby="pillars-h">
         <h2 id="pillars-h" className="u-visually-hidden">{t("pillars.title")}</h2>
         <ol className="pillars">
           {pillars.map((p, i) => (
@@ -108,7 +114,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 4. What we do: two link lists beside a photograph that bleeds to the edge */}
-      <section className="home-section work" aria-labelledby="work-h">
+      <section className="home-section work" data-scene="light" aria-labelledby="work-h">
         <div className="g-wrap g-12">
           <div className="work__lists">
             <h2 id="work-h" className="t-label work__label">{t("work.label")}</h2>
@@ -144,7 +150,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
 
       {/* 5. Programs: a mixed grid of photo and colour cards (live content where we have it) */}
-      <section className="home-section" aria-labelledby="programs-h">
+      <section className="home-section programs" data-scene="mist" aria-labelledby="programs-h">
         <div className="g-wrap">
           <div className="section-intro">
             <h2 id="programs-h" className="t-label">{t("programs.label")}</h2>
@@ -194,7 +200,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* 6. Latest forum threads as a plain dated list */}
       {posts.length ? (
-        <section className="g-wrap home-section latest" aria-labelledby="latest-h">
+        <section className="g-wrap home-section latest" data-scene="light" aria-labelledby="latest-h">
           <div className="g-12">
             <h2 id="latest-h" className="t-label latest__label">{t("latest.label")}</h2>
             <ol className="latest__list">
@@ -255,6 +261,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </ul>
         </div>
       </section>
+      </div>
     </>
   );
 }

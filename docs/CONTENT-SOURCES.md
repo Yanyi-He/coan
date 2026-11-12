@@ -38,3 +38,7 @@ Employment opportunities are published through the existing `careers` forum. The
 ## Visual direction
 
 Keep the existing red/lake identity and opening animation. Compact solid lake-colour headings share a hairline contour pattern drawn from the mark's observer arcs. Events use an editorial photograph/date/story sequence inspired by [One Drop](https://www.onedrop.org/en/events/), while retaining COAN's branding. A warm yellow participation action links the header CTA and map. Scroll reveals are restrained, opt-in, and disabled for reduced motion; all content remains in the document without JavaScript.
+
+## Night-time map
+
+The home page map is drawn from GeoNames city populations (CC BY 4.0, via geonamescache) and the global-land-mask package (MIT; NOAA GLOBE data). `frontend/scripts/earth-lights.py` regenerates the compressed data in `frontend/src/content/earth-lights.ts`. The credits page names both sources.

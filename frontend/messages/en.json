@@ -36,7 +36,7 @@
     "menuShort": "Menu",
     "closeShort": "Close",
     "employment": "Employment",
-    "takeAction": "Take part"
+    "register": "Register"
   },
   "common": {
     "optional": "(optional)",
@@ -1600,6 +1600,12 @@
       "body": "Member avatars use the Open Peeps illustration library by Pablo Stanley, released under CC0 1.0 (public domain), rendered with DiceBear.",
       "style": "Open Peeps",
       "license": "CC0 1.0"
+    },
+    "map": {
+      "title": "Night-time map",
+      "body": "The lights on the home page map are drawn from the populations of cities with more than 50,000 people, and the land from a global land mask. They are simplified for the illustration and are not a map for navigation.",
+      "places": "Places and populations",
+      "land": "Land outline"
     }
   },
   "avatars": {
@@ -1627,24 +1633,24 @@
     "lead": "Bring your experience. Find your next opportunity. Get a little help along the way.",
     "share": "Share an opportunity",
     "introTitle": "A career takes more than a job board.",
-    "introBody": "A clearer résumé, a useful conversation, or someone who understands your field can make a difference. Start where you need support.",
     "resumeTitle": "Get a second look at your résumé",
-    "resumeBody": "Find a mentor who can help with résumés and applications.",
     "networkTitle": "Meet people in your field",
-    "networkBody": "Browse networking events and community meetups.",
     "discussTitle": "Ask a career question",
-    "discussBody": "Compare experiences with people who have made the move.",
     "sourcesTitle": "Places to look for work",
-    "sourcesLead": "Start with these public job boards, then go directly to the employer.",
     "visit": "Browse jobs",
     "communityTitle": "Opportunities shared by the community",
-    "communityLead": "Job leads, résumé questions and introductions from our careers forum.",
     "communityEmpty": "No opportunities have been shared here yet.",
     "forum": "Open the careers forum",
     "guidesTitle": "Before your next application",
     "eventsTitle": "A conversation can be a good start.",
-    "eventsBody": "Look out for career workshops and networking sessions in the community calendar.",
-    "eventsCta": "Explore career events"
+    "eventsCta": "Explore career events",
+    "prepResumeTitle": "Tailor your résumé to the job",
+    "prepAgentTitle": "Let the assistant look it up first",
+    "prepNetworkTitle": "Meet people in your field",
+    "flowAsk": "Ask",
+    "flowSearch": "Search",
+    "flowCheck": "Check",
+    "flowCite": "Cite"
   },
   "communityMap": {
     "title": "Find a little community, wherever you land",

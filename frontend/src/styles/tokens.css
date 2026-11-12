@@ -55,6 +55,8 @@
   /* Type: Albert Sans for Latin, the platform CJK stack for Chinese */
   --font-sans: var(--font-albert), var(--font-noto-sc), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Large headings. Latin keeps Albert Sans; Chinese switches to a serif (see :lang(zh) below) */
+  --font-display: var(--font-sans);
   --fs-xs: 0.8125rem;   /* 13 */
   --fs-sm: 0.875rem;    /* 14 */
   --fs-md: 1rem;        /* 16 */
@@ -97,10 +99,12 @@
   --measure: 68ch;
   --header-h: 56px;
 
-  /* Shape: near-square corners; circles only for avatars and role photos */
-  --r-control: 2px;
-  --r-card: 2px;
-  --r-sheet: 4px;
+  /* Shape by hierarchy: fields 8px, cards 12px, large panels 16px, glass tiles 28px,
+     buttons and avatars round */
+  --r-control: 8px;
+  --r-card: 12px;
+  --r-sheet: 16px;
+  --r-tile: 28px;
   --r-pill: 999px;
 
   /* Motion */
@@ -109,6 +113,10 @@
   --t-fast: 160ms;
   --t-med: 280ms;
   --t-slow: 600ms;
+}
+
+:lang(zh) {
+  --font-display: var(--font-noto-serif-sc, "Noto Serif SC"), "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
 }
 
 @media (max-width: 680px) {

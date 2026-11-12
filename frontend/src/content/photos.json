@@ -65,6 +65,28 @@
     "tone": ["#494649", "#434144", "#2e2b2b"],
     "caption": { "en": "Towers in Toronto's Financial District", "zh": "多伦多金融区的高楼" }
   },
+  "tremblant-night-sky": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1604272150214-fb31224a31cf?w=2560&q=82&fm=jpg",
+    "author": "Thomas Lardeau",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/silhouette-of-trees-under-starry-night-54TMo_7AW9o",
+    "position": "50% 30%",
+    "tone": ["#0c2337", "#1a2e41", "#18212b"],
+    "caption": { "en": "Stars over Mont-Tremblant, Quebec", "zh": "魁北克特伦布朗山的星空" }
+  },
+  "jasper-milky-way": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1549228167-511375f69159?w=2560&q=82&fm=jpg",
+    "author": "Caleb White",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/landscape-photography-of-mountain-PLfzwAmflos",
+    "position": "50% 45%",
+    "tone": ["#808f9f", "#8d9992", "#3e352d"],
+    "caption": { "en": "The Milky Way over the Athabasca Glacier, Jasper National Park", "zh": "贾斯珀国家公园阿萨巴斯卡冰川上空的银河" }
+  },
   "thousand-islands": {
     "commons": "Thousand Islands.- Zavikon Island.jpg",
     "author": "Pierre André Leclercq",
