@@ -219,7 +219,7 @@
       },
       "volunteer": {
         "tag": "志愿招募",
-        "title": "我们正在招募视觉设计、内容翻译、视频制作、平台运营和网站开发志愿者"
+        "title": "我们正在招募平台运营、网站开发和摄影摄像志愿者"
       }
     },
     "latest": {
@@ -240,7 +240,7 @@
       },
       "volunteer": {
         "title": "一起做事",
-        "body": "COAN 由志愿者运营。我们正在招募视觉设计、内容翻译、视频制作、平台运营和网站开发成员。",
+        "body": "COAN 由志愿者运营。我们正在招募平台运营、网站开发和摄影摄像成员。",
         "cta": "查看招募岗位"
       },
       "updates": {
@@ -248,6 +248,21 @@
         "body": "每月一封邮件：新活动、新指南和社区故事。",
         "cta": "订阅月报"
       }
+    },
+    "book": {
+      "label": "本月推荐书目",
+      "lede": "AI 时代，先学会和它共事。",
+      "coverAlt": "《Co-Intelligence》封面",
+      "seal": "COAN 书架 · 本月推荐 · COAN 书架 · 本月推荐 · ",
+      "author": "伊森·莫里克（Ethan Mollick）",
+      "editionLabel": "中文版",
+      "edition": "《工作者的AI共智模式》，天下杂志，2026（繁体）",
+      "aboutTitle": "简介",
+      "about": "沃顿商学院教授伊森·莫里克从日常工作里的例子讲起：生成式 AI 擅长什么，容易在哪里出错，人和 AI 又该怎么分工。他提出了四条和 AI 共事的原则，比如“始终邀请 AI 参与”“做那个把关的人”。全书没有公式，也不需要编程基础。",
+      "whyTitle": "推荐理由",
+      "why": "刚到加拿大，很多人要同时应付英文简历、陌生的行业规则和新的工作方式。这本书不教你写代码，而是教你把 AI 当作一个随时能问的同事：改英文邮件、准备面试、弄懂一份新工作。它也反复提醒，AI 给出的答案要自己核对。",
+      "where": "去哪里读",
+      "library": "多伦多公共图书馆"
     }
   },
   "auth": {
@@ -1368,7 +1383,8 @@
       "mentor_accepted": "你已与 {actor} 结伴成功",
       "mentor_declined": "你的结伴申请被婉拒了",
       "order_updated": "你的订单状态有更新",
-      "donation_accepted": "你的捐赠已被接收"
+      "donation_accepted": "你的捐赠已被接收",
+      "volunteer_application": "新的志愿者申请：{title}"
     },
     "loadError": "通知加载失败，请重试。",
     "markError": "未能将通知标记为已读，请重试。",
@@ -1401,7 +1417,7 @@
       },
       "team": {
         "label": "加入团队",
-        "body": "我们正在招募五个岗位的志愿者。",
+        "body": "我们正在招募平台运营、网站开发和摄影摄像志愿者。",
         "cta": "查看招募岗位"
       }
     },
@@ -1500,8 +1516,7 @@
   },
   "volunteer": {
     "title": "志愿者招募",
-    "description": "COAN 正在招募视觉设计、内容翻译、视频制作、平台运营和网站开发志愿者。",
-    "label": "志愿岗位招募",
+    "description": "COAN 正在招募平台运营、网站开发和摄影摄像志愿者。",
     "titleLight": "加入 ",
     "titleBold": "COAN 团队",
     "lead": "我们的目标需要来自不同背景的成员共同完成。我们要把信息转化为可以被更多人理解和使用的内容，并通过稳定的平台持续传播，这正需要你的参与。",
@@ -1512,30 +1527,20 @@
       "leadInPlace": "已有负责人"
     },
     "roles": {
-      "visual_designer": {
-        "title": "视觉设计",
-        "other": "Visual Designer",
-        "body": "负责 COAN 整体视觉呈现，包括网站界面、Logo 的设计工作；参与项目视觉风格的统一与优化，为内容传播提供视觉支持。"
-      },
-      "translator": {
-        "title": "内容翻译",
-        "other": "Content Translator",
-        "body": "把实用指南和社区消息整理成容易理解的中英文。随着社区发展，也帮助我们连接更多语言背景的人。"
-      },
-      "video_producer": {
-        "title": "视频制作",
-        "other": "Video Editor / Producer",
-        "body": "负责将文字内容转化为视频形式，包括剪辑和字幕压嵌。"
-      },
       "platform_operator": {
         "title": "平台运营",
         "other": "Social Media / Platform Operator",
         "body": "负责组织在各类平台账号的日常运营与维护，包含内容发布以及与用户的基础互动。"
       },
       "web_developer": {
-        "title": "网站制作团队",
+        "title": "网站开发",
         "other": "Web Designer / Web Developer",
         "body": "负责组织网站的内容结构设计与整体架构搭建，参与页面内容设计与功能实现。目前已有负责人，团队正在扩展执行成员。"
+      },
+      "video_producer": {
+        "title": "摄影摄像",
+        "other": "Photographer / Videographer",
+        "body": "负责活动现场的拍照与摄像，并完成剪辑、字幕和成片，为社区故事和各平台内容提供素材。"
       }
     },
     "how": {
@@ -1543,7 +1548,7 @@
       "steps": [
         {
           "title": "提交申请",
-          "body": "告诉我们你感兴趣的岗位和过往经历，大约需要五分钟。"
+          "body": "选好岗位，附上简历，几分钟就能完成。"
         },
         {
           "title": "入职说明",
@@ -1556,13 +1561,25 @@
       ]
     },
     "form": {
-      "label": "提交申请",
       "title": "介绍一下你自己",
       "lead": "每一份申请我们都会认真阅读。带“选填”的项目可以不填，填写后能帮助我们更好地安排岗位。",
       "name": "姓名",
       "email": "邮箱",
+      "phone": "电话",
       "roles": "感兴趣的岗位",
       "rolesHint": "可多选。",
+      "resume": "简历",
+      "resumeAttach": "上传文件",
+      "resumeManual": "直接填写",
+      "resumeDrop": "把文件拖到这里，或点击选择",
+      "resumeTypes": "支持 PDF、DOC、DOCX、RTF、TXT，不超过 {mb} MB。",
+      "resumeTextHint": "至少 50 字，可以写教育背景、工作经历和技能。",
+      "resumeTextPlaceholder": "教育背景、工作经历、技能……",
+      "resumePrivacy": "简历只有志愿者管理部能看到，不会公开。",
+      "resumeRemove": "移除文件",
+      "resumeWrongType": "请上传 PDF、DOC、DOCX、RTF 或 TXT 文件。",
+      "resumeTooLarge": "文件超过 5 MB，请压缩后再上传。",
+      "resumeError": "请上传简历文件（PDF、Word、RTF 或 TXT，不超过 5 MB），或直接填写至少 50 字。如果刚才已选择文件，请重新选择一次。",
       "languages": "工作语言",
       "languageOptions": {
         "zh": "中文",
@@ -1578,8 +1595,6 @@
       "city": "所在城市",
       "portfolio": "作品集或个人主页链接",
       "portfolioHint": "个人网站、LinkedIn、GitHub、Behance 等均可。",
-      "message": "你的经历，以及希望参与的工作",
-      "messageHint": "至少 20 个字。",
       "consent": "我同意 COAN 保存以上信息，用于审核申请并与我联系。",
       "optional": "（选填）",
       "submit": "提交申请",
@@ -1597,7 +1612,7 @@
     "source": "来源",
     "avatars": {
       "title": "卡通头像",
-      "body": "会员卡通头像使用 Pablo Stanley 创作的 Open Peeps 插画库（CC0 1.0，公有领域），由 DiceBear 生成。",
+      "body": "人物卡通头像使用 Pablo Stanley 创作的 Open Peeps 插画库（CC0 1.0，公有领域），由 DiceBear 生成。小动物头像由 COAN 按同样的风格绘制。",
       "style": "Open Peeps",
       "license": "CC0 1.0"
     },
@@ -1614,7 +1629,27 @@
     "keepPhoto": "保留我上传的照片",
     "settingsLegend": "或者选一个卡通头像",
     "saved": "头像已更新",
-    "use": "使用这个头像"
+    "use": "使用这个头像",
+    "groupPeople": "人物",
+    "groupAnimals": "小动物",
+    "animal": {
+      "cat": "小猫",
+      "dog": "小狗",
+      "rabbit": "小兔子",
+      "bear": "小熊",
+      "panda": "熊猫",
+      "fox": "小狐狸",
+      "elephant": "小象",
+      "hippo": "小河马",
+      "dinosaur": "小恐龙",
+      "lion": "小狮子",
+      "koala": "考拉",
+      "raccoon": "浣熊",
+      "beaver": "河狸",
+      "moose": "驼鹿",
+      "penguin": "企鹅",
+      "frog": "小青蛙"
+    }
   },
   "resources": {
     "guidesTitle": "实用指南",
@@ -1650,7 +1685,28 @@
     "flowAsk": "提问",
     "flowSearch": "检索",
     "flowCheck": "核对",
-    "flowCite": "附出处"
+    "flowCite": "附出处",
+    "network": {
+      "title": "把行业、机会和人连在一起",
+      "sectors": "行业方向",
+      "sector": {
+        "tech": "科技与数据",
+        "finance": "金融与会计",
+        "health": "医疗健康",
+        "trades": "工程与技工",
+        "education": "教育与社区服务",
+        "business": "商业与运营"
+      },
+      "assistant": "AI 落地助手",
+      "events": "行业交流活动",
+      "boards": "招聘平台",
+      "forum": "职业讨论区",
+      "peers": "同行经验",
+      "mentorship": "结伴计划",
+      "mentor": "导师",
+      "mentee": "学员",
+      "core": "关于 COAN"
+    }
   },
   "communityMap": {
     "title": "无论落脚哪里，都能找到一点连结",
@@ -1678,5 +1734,25 @@
     "source": "加拿大统计局 · 表 98-10-0351-01",
     "table": "以表格查看数据",
     "province": "省或地区"
+  },
+  "bands": {
+    "events": {
+      "title": "城市很大，一起出门会近一些。",
+      "cta": "发起一场活动"
+    },
+    "forum": {
+      "title": "你遇到的问题，也许有人刚问过。",
+      "cta": "发一个帖子"
+    },
+    "mentorship": {
+      "title": "这条路，有人先走过。"
+    },
+    "stories": {
+      "title": "下一个故事，可能是你的。",
+      "cta": "加入志愿团队"
+    },
+    "shop": {
+      "title": "每一份帮助，都会被记住。"
+    }
   }
 }

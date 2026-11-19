@@ -493,6 +493,17 @@
   letter-spacing: 0.04em;
 }
 
+/* English words are long ("Participation" is about 5.5em): on tablets the three columns are
+   narrower than the word, so cap its size at a share of the column's own width. Desktop sizes
+   are unchanged; Chinese two-character words never need it. */
+.pillars li {
+  container-type: inline-size;
+}
+
+:lang(en) .pillars__word {
+  font-size: min(clamp(2.5rem, 1.4rem + 3vw, 4.5rem), 17cqi);
+}
+
 .pillars p {
   align-self: end;
   max-width: 34ch;
@@ -548,7 +559,32 @@
   margin-bottom: var(--s-15);
 }
 
-/* Mixed card grid */
+/* Mixed card grid -------------------------------------------------------------------
+ * Colour cards and photographs over a dot grid and three pools of light. The colour cards
+ * are solid tints with a sheen; the photo cards carry their title on a frosted panel that
+ * blurs the photograph. Rim, pointer light and motion are in interaction.css; corners are
+ * --r-glass.
+ */
+.programs {
+  position: relative;
+  isolation: isolate;
+}
+
+.programs::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(620px 420px at 14% 46%, rgba(124, 196, 214, 0.34), transparent 70%),
+    radial-gradient(560px 380px at 64% 30%, rgba(232, 120, 127, 0.16), transparent 70%),
+    radial-gradient(640px 420px at 92% 78%, rgba(255, 210, 122, 0.26), transparent 70%),
+    radial-gradient(color-mix(in srgb, currentColor 13%, transparent) 1px, transparent 1.3px) 0 0 / 22px 22px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 24%, #000 84%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 24%, #000 84%, transparent);
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -564,7 +600,7 @@
   aspect-ratio: 2 / 3;
   padding: var(--s-5);
   overflow: hidden;
-  border-radius: var(--r-card);
+  border-radius: var(--r-glass);
   color: #fff;
   text-decoration: none;
 }
@@ -574,20 +610,29 @@
   aspect-ratio: auto;
 }
 
+/* Colour cards: solid tints with a sheen across the top, like light on a glass pane.
+   (Translucent tints read grey over the pale scene, so the depth comes from the sheen and rim.) */
+.card--slate,
+.card--ink,
+.card--red,
+.card--lake {
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 38%);
+}
+
 .card--slate {
-  background: var(--ink-2);
+  background: var(--sheen), linear-gradient(160deg, #2b4852, #19303a);
 }
 
 .card--ink {
-  background: var(--ink);
+  background: var(--sheen), linear-gradient(160deg, #20373f, #0f2129);
 }
 
 .card--red {
-  background: var(--red);
+  background: var(--sheen), linear-gradient(160deg, #ad3c45, #852830);
 }
 
 .card--lake {
-  background: var(--lake);
+  background: var(--sheen), linear-gradient(160deg, #3a7182, #265161);
 }
 
 .card__date {
@@ -619,6 +664,19 @@
   margin-top: auto;
 }
 
+/* Tags on glass are small frosted pills */
+.card .tag {
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: var(--fs-xs);
+}
+
 .card__thumb {
   position: absolute;
   right: var(--s-5);
@@ -633,22 +691,36 @@
   z-index: -2;
 }
 
-.card--photo::after {
+/* Photo cards: a light scrim at the top for the date, the title on frosted glass below */
+.card--photo {
+  padding: 8px;
+}
+
+.card--photo .card__bg::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    180deg,
-    rgba(10, 20, 24, 0.38) 0%,
-    rgba(10, 20, 24, 0) 26%,
-    rgba(10, 20, 24, 0) 52%,
-    rgba(10, 20, 24, 0.62) 100%
-  );
+  background: linear-gradient(180deg, rgba(10, 20, 24, 0.34) 0%, rgba(10, 20, 24, 0) 24%, rgba(10, 20, 24, 0) 60%, rgba(10, 20, 24, 0.22) 100%);
+}
+
+.card--photo .card__date {
+  margin: 12px 12px 0;
+}
+
+.card__glass {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  margin-top: auto;
+  padding: 16px 18px 18px;
+  border-radius: calc(var(--r-glass) - 8px);
+  background: linear-gradient(160deg, rgba(14, 26, 31, 0.34), rgba(14, 26, 31, 0.22));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
 }
 
 .card--photo .card__title {
-  margin-top: auto;
   max-width: 30ch;
   font-size: clamp(1.25rem, 1rem + 0.6vw, 1.5rem);
 }
@@ -664,12 +736,6 @@
 
 .card:hover .c-photo img {
   transform: scale(1.03);
-}
-
-.card:hover .card__title {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
 }
 
 .section-foot {
@@ -776,82 +842,107 @@
 .join-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px;
-  margin: 0;
-  padding: 100px 0 0;
+  gap: 24px;
+  margin: clamp(48px, 6vw, 72px) 0 0;
+  padding: 0;
   list-style: none;
   text-align: left;
 }
 
 .join-card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 100px 25px 25px;
-  border-radius: var(--r-sheet);
-  background: #fff;
-  color: var(--ink);
+  min-width: 0;
+  padding: 8px;
+}
+
+.join-card__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: calc(var(--r-glass) - 8px);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
 .join-card__img {
   position: absolute !important;
-  top: -80px;
-  left: 50%;
-  width: 160px;
-  height: 160px;
-  margin-left: -80px;
-  border-radius: 50%;
+  inset: 0;
+}
+
+.join-card__img img {
+  transition: transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.join-card:hover .join-card__img img {
+  transform: scale(1.045);
 }
 
 .join-card h3 {
-  font-size: clamp(1.625rem, 1.3rem + 0.8vw, 2.125rem);
-  font-weight: 300;
-  line-height: 1.15;
-  text-transform: uppercase;
-  color: var(--red);
-}
-
-:lang(zh) .join-card h3 {
+  padding: 22px 16px 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.25rem + 0.6vw, 1.875rem);
   font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: none;
+  line-height: 1.2;
+  color: #fff;
 }
 
-.join-card p {
+.join-card > p {
   margin-top: var(--s-3);
-  line-height: 1.55;
-  color: var(--granite-700);
+  padding-inline: 16px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .join-card__links {
   margin: auto 0 0;
-  padding: var(--s-6) 0 0;
+  padding: var(--s-6) 16px 4px;
   list-style: none;
 }
 
 .join-card__links a {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 14px;
   padding: 14px 0;
-  border-top: 1px solid var(--line);
-  color: var(--ink);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
   font-weight: 600;
   text-decoration: none;
 }
 
-.join-card__links li:first-child a {
-  border-top-color: var(--line);
+/* The arrow sits at the end of the row and lights up when you point at the row */
+.join-card__links .arrow-dot {
+  order: 1;
+  transition: transform 300ms cubic-bezier(0, 0, 0.5, 1);
+}
+
+.join-card__links .arrow-dot circle {
+  fill: rgba(255, 255, 255, 0.14);
+  transition: fill 300ms;
+}
+
+.join-card__links .arrow-dot path {
+  transition: stroke 300ms;
+}
+
+.join-card__links a:hover .arrow-dot {
+  transform: translateX(4px);
 }
 
 .join-card__links a:hover .arrow-dot circle {
-  fill: var(--red);
+  fill: #fff;
 }
 
-.join-card__links a:hover span,
-.join-card__links a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.join-card__links a:hover .arrow-dot path {
+  stroke: var(--lake);
+}
+
+.join-card__links a:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* Responsive -------------------------------------------------------------------- */
@@ -862,6 +953,12 @@
 
   .hero__lead {
     grid-column: 1 / span 7;
+  }
+
+  /* The lead now sits on the left, over the photo caption and pause button: leave room for
+     them (bottom offset 28 + margin 40 + their height 37 + 20 breathing room) */
+  .hero__inner {
+    padding-bottom: 124px;
   }
 
   .hero__feature {
@@ -915,7 +1012,6 @@
     grid-template-columns: 1fr;
     max-width: 560px;
     margin-inline: auto;
-    row-gap: 120px;
   }
 }
 
@@ -998,8 +1094,9 @@
     width: 34%;
   }
 
+  /* Square, so the photograph still shows above the frosted caption */
   .card--photo {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1 / 1;
     min-height: 0;
   }
 
@@ -1012,7 +1109,365 @@
     padding: 64px var(--edge) 72px;
   }
 
-  .join-card {
-    padding-inline: 20px;
+  .join-card h3 {
+    padding-top: 18px;
+  }
+}
+
+/* Book of the month ------------------------------------------------------------------------
+ * After Stripe's "Book of the week". The cover stands on a field sampled from its own
+ * colours; it leans back a little like a book on a table and settles flat on hover.
+ */
+.book {
+  padding-block: var(--section) calc(var(--section) * 1.1);
+  background:
+    radial-gradient(900px 480px at 88% 8%, rgba(122, 133, 96, 0.16), transparent 70%),
+    radial-gradient(760px 420px at 4% 92%, rgba(155, 49, 57, 0.06), transparent 70%);
+}
+
+.book__heading {
+  display: grid;
+  gap: 4px;
+  margin-bottom: clamp(32px, 4vw, 56px);
+  font-family: var(--font-display);
+  font-size: var(--fs-4xl);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.book__heading span {
+  color: #687061;
+}
+
+:lang(zh) .book__heading {
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.book__card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fbfaf6;
+  box-shadow:
+    0 1px 2px rgba(40, 38, 24, 0.06),
+    0 18px 50px -18px rgba(40, 38, 24, 0.22);
+}
+
+.book__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 560px;
+  padding: clamp(40px, 6vw, 88px) 24px;
+  background:
+    radial-gradient(120% 90% at 30% 18%, color-mix(in srgb, var(--book-a) 85%, #fff), transparent 60%),
+    linear-gradient(160deg, var(--book-a), var(--book-b));
+  perspective: 1400px;
+}
+
+.book__object {
+  position: relative;
+  width: min(62%, 340px);
+  transform: rotateY(14deg) rotateX(3deg) rotateZ(-1deg);
+  transform-style: preserve-3d;
+  transition: transform 700ms var(--ease-out);
+}
+
+/* Spine shading and page edge, so the cover reads as an object rather than a picture */
+.book__object::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 3px 6px 6px 3px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.32), rgba(255, 255, 255, 0.18) 2.4%, rgba(0, 0, 0, 0.08) 4.5%, transparent 9%),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.16), transparent 34%);
+}
+
+.book__object::after {
+  content: "";
+  position: absolute;
+  top: 1.2%;
+  bottom: 1.2%;
+  right: -9px;
+  width: 9px;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(180deg, #f3efe4 0 1px, #d9d3c3 1px 2px);
+  transform: rotateY(60deg);
+  transform-origin: left;
+}
+
+.book__cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px 6px 6px 3px;
+  box-shadow:
+    -2px 3px 6px rgba(20, 22, 10, 0.25),
+    18px 28px 50px -10px rgba(20, 22, 10, 0.55);
+}
+
+.book__card:hover .book__object {
+  transform: rotateY(0deg) rotateX(0deg) rotateZ(0deg) translateY(-6px);
+}
+
+.book__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(32px, 4.5vw, 72px) clamp(24px, 4.5vw, 72px) clamp(32px, 4vw, 56px);
+  color: var(--ink);
+}
+
+.book__title {
+  display: grid;
+  gap: 4px;
+  padding-right: 140px;
+  hyphens: none;
+  overflow-wrap: normal;
+  font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.book__title span {
+  font-size: 0.62em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--granite-600);
+}
+
+.book__byline {
+  margin-top: -6px;
+  font-size: var(--fs-lg);
+  color: var(--granite-600);
+}
+
+.book__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--fs-sm);
+}
+
+.book__facts dt {
+  font-weight: 600;
+}
+
+.book__facts dd {
+  margin: 0;
+  color: var(--granite-600);
+}
+
+.book__text {
+  display: grid;
+  gap: 8px;
+  max-width: 62ch;
+  margin-top: 6px;
+}
+
+.book__text h4 {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: #56603b;
+}
+
+.book__text h4 + p {
+  margin-bottom: 14px;
+}
+
+.book__text p {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: #2c3a3f;
+}
+
+:lang(zh) .book__text p {
+  line-height: var(--lh-body-zh);
+}
+
+.book__where {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: var(--fs-sm);
+  color: var(--granite-600);
+}
+
+.book__where ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+}
+
+.book__where a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 16px 5px 5px;
+  border: 1px solid #e3ded0;
+  border-radius: 10px;
+  background: #fff;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 240ms var(--ease-out),
+    box-shadow 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+.book__where a:hover {
+  border-color: #c9c1aa;
+  box-shadow: 0 8px 20px -10px rgba(40, 38, 24, 0.4);
+  transform: translateY(-1px);
+}
+
+.book__where a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.book__chip-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: #e9612b;
+  color: #fff;
+  font-weight: 700;
+}
+
+.book__chip-mark--library {
+  background: var(--ink);
+}
+
+.book__chip-mark svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+/* The bookshelf seal */
+.book__seal {
+  position: absolute;
+  top: clamp(20px, 3vw, 40px);
+  right: clamp(20px, 3vw, 40px);
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  color: #56603b;
+}
+
+.book__seal-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.book__seal-ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.book__seal-ring text {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: currentColor;
+}
+
+.book__seal-core {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.book__seal-mark {
+  width: 30px;
+  height: 30px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .book__seal-ring text {
+    transform-origin: 60px 60px;
+    animation: seal-turn 40s linear infinite;
+  }
+}
+
+@keyframes seal-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book__object {
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (hover: none) {
+  .book__card:hover .book__object {
+    transform: rotateY(14deg) rotateX(3deg) rotateZ(-1deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .book__card {
+    grid-template-columns: 1fr;
+  }
+
+  .book__stage {
+    min-height: 0;
+    padding-block: 48px 56px;
+  }
+
+  .book__object {
+    width: min(56%, 260px);
+  }
+}
+
+@media (max-width: 560px) {
+  .book__seal {
+    width: 92px;
+    height: 92px;
+  }
+
+  .book__seal-core {
+    font-size: 9px;
+  }
+
+  .book__seal-mark {
+    width: 22px;
+    height: 22px;
+  }
+
+  .book__title {
+    padding-right: 92px;
   }
 }

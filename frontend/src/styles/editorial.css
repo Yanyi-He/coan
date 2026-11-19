@@ -96,6 +96,7 @@
 .page-hero__link a {
   justify-self: start;
   margin-top: var(--s-2);
+  padding-block: 4px;
   color: #fff;
   text-underline-offset: 0.3em;
 }
@@ -154,6 +155,7 @@
 
 .note-card a {
   justify-self: start;
+  padding-block: 4px;
   color: inherit;
   font-weight: 600;
   text-underline-offset: 0.25em;
@@ -367,101 +369,10 @@
   color: rgba(255, 255, 255, 0.9);
 }
 
-/* Volunteer page ------------------------------------------------------------------ */
-.vol-band {
-  margin-top: calc(-1 * var(--header-h));
-  padding-top: var(--header-h);
-  background: var(--lake);
-  color: #fff;
-}
-
-.vol-band__label {
-  margin-bottom: var(--s-5);
-  color: var(--ice);
-}
-
-.vol-band__note {
-  max-width: 62ch;
-  margin: var(--s-12) auto 0;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.role-cards {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  row-gap: 120px;
-}
-
-.role-cards > li {
-  grid-column: span 2;
-}
-
-/* Five cards: three on the first row, two centred on the second */
-.role-cards > li:nth-child(4) {
-  grid-column: 2 / span 2;
-}
-
-.role-cards > li:nth-child(5) {
-  grid-column: 4 / span 2;
-}
-
-.role-cards h2 {
-  font-size: clamp(1.5rem, 1.2rem + 0.8vw, 2rem);
-  font-weight: 300;
-  line-height: 1.15;
-  text-transform: uppercase;
-  color: var(--red);
-}
-
-:lang(zh) .role-cards h2 {
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: none;
-}
-
-.join-card .role-card__other {
-  margin-top: 4px;
-  font-size: var(--fs-sm);
-  color: var(--granite-600);
-}
-
-.join-card .role-card__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  color: var(--lake);
-}
-
-.join-card[id] {
-  scroll-margin-top: calc(var(--header-h) + 100px);
-}
-
-.how-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap);
-  padding: 0;
-  list-style: none;
-}
-
-.how-steps li {
-  display: grid;
-  align-content: start;
-  gap: var(--s-3);
-  padding-top: var(--s-5);
-  border-top: 1px solid var(--line-strong);
-}
-
-.how-steps p {
-  color: var(--granite-700);
-}
-
-.apply {
-  scroll-margin-top: var(--header-h);
-}
-
+/* Volunteer page: see glass.css for the band, role cards and the application layout */
 .apply__lead {
-  max-width: 60ch;
-  margin: var(--s-4) 0 var(--s-10);
+  max-width: 44ch;
+  margin-top: var(--s-4);
   color: var(--granite-700);
 }
 
@@ -541,6 +452,7 @@
 }
 
 .choice--consent {
+  min-height: 24px;
   padding: 0;
   border: 0;
   background: none;
@@ -655,24 +567,13 @@
     margin-bottom: var(--s-6);
   }
 
-  .policies,
-  .how-steps {
+  .policies {
     grid-template-columns: 1fr;
   }
 
   .cta-band__title,
   .cta-band__body {
     grid-column: 1 / -1;
-  }
-
-  .role-cards {
-    grid-template-columns: 1fr;
-  }
-
-  .role-cards > li,
-  .role-cards > li:nth-child(4),
-  .role-cards > li:nth-child(5) {
-    grid-column: auto;
   }
 
   .credits {

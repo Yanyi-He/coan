@@ -19,6 +19,8 @@ function hrefFor(n: Notification): string {
     case "event": return `/events/${n.target_id}`;
     case "match": case "match_request": return "/mentorship/matches";
     case "redemption": case "donation": return "/account/orders";
+    // Staff notice: the application opens in the Django admin, where the résumé is downloaded
+    case "volunteer_application": return typeof data.admin_url === "string" && /^https?:\/\//.test(data.admin_url) ? data.admin_url : "/account";
     default: return "/account";
   }
 }
@@ -52,9 +54,12 @@ export function NotificationList() {
     <ul className="ledger">{items.map((n) => {
       const title = typeof n.data.title === "object" && n.data.title
         ? (n.data.title as Record<string, string>)[locale] || Object.values(n.data.title as Record<string, string>)[0] || ""
-        : (n.data.post_title as string | undefined) ?? "";
+        : (n.data.post_title as string | undefined) ?? (n.data.name as string | undefined) ?? "";
+      const href = hrefFor(n);
+      const body = <><Avatar name={n.actor?.display_name || n.actor?.username || "COAN"} src={n.actor?.avatar} size="sm" /><span>{t(`verbs.${n.verb}`, { actor: n.actor?.display_name || n.actor?.username || "COAN", title })}</span></>;
+      const linkStyle = { textDecoration: "none", flexWrap: "nowrap" } as const;
       return <li key={n.id} style={{ alignItems: "center", fontWeight: n.read_at ? 400 : 600 }}>
-        <Link href={hrefFor(n)} className="l-cluster" style={{ textDecoration: "none", flexWrap: "nowrap" }}><Avatar name={n.actor?.display_name || n.actor?.username || "COAN"} src={n.actor?.avatar} size="sm" /><span>{t(`verbs.${n.verb}`, { actor: n.actor?.display_name || n.actor?.username || "COAN", title })}</span></Link>
+        {href.startsWith("http") ? <a href={href} className="l-cluster" style={linkStyle}>{body}</a> : <Link href={href} className="l-cluster" style={linkStyle}>{body}</Link>}
         <span className="t-meta">{relativeTime(n.created_at, locale)}</span>
       </li>;
     })}</ul>

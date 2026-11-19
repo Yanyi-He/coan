@@ -7,15 +7,18 @@
  *   public/avatars/<id>.svg       one file per avatar
  *   src/content/avatars.json      ids, style and licence (shown on /credits)
  *
- * Style: Open Peeps by Pablo Stanley (CC0 1.0), rendered with DiceBear. Options are pinned,
+ * People: Open Peeps by Pablo Stanley (CC0 1.0), rendered with DiceBear. Options are pinned,
  * not random, so every face is friendly and the set covers a range of ages, skin tones,
  * hair and head coverings.
+ * Animals: drawn for COAN in scripts/animal-avatars.mjs to match the peeps.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { createAvatar } from "@dicebear/core";
 import { openPeeps } from "@dicebear/collection";
+
+import { renderAnimals } from "./animal-avatars.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const outDir = join(root, "public", "avatars");
@@ -69,8 +72,13 @@ PEEPS.forEach((opts, i) => {
     maskProbability: 0,
   }).toString();
   writeFileSync(join(outDir, `${id}.svg`), svg);
-  manifest.push({ id, style: "Open Peeps", creator: "Pablo Stanley", license: "CC0 1.0" });
+  manifest.push({ id, group: "people", style: "Open Peeps", creator: "Pablo Stanley", license: "CC0 1.0" });
 });
+
+for (const [id, svg] of renderAnimals()) {
+  writeFileSync(join(outDir, `${id}.svg`), svg);
+  manifest.push({ id, group: "animals", style: "COAN animals", creator: "COAN", license: "" });
+}
 
 writeFileSync(join(root, "src", "content", "avatars.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`avatars: ${manifest.length} written to public/avatars/`);

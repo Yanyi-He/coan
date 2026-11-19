@@ -99,11 +99,12 @@
   --measure: 68ch;
   --header-h: 56px;
 
-  /* Shape by hierarchy: fields 8px, cards 12px, large panels 16px, glass tiles 28px,
-     buttons and avatars round */
+  /* Shape by hierarchy: fields 8px, cards 12px, large panels 16px, glass cards 20px,
+     glass tiles 28px, buttons and avatars round */
   --r-control: 8px;
   --r-card: 12px;
   --r-sheet: 16px;
+  --r-glass: 20px;
   --r-tile: 28px;
   --r-pill: 999px;
 

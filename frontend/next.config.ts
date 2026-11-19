@@ -15,6 +15,8 @@ const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
+  // Volunteer applications carry a résumé of up to 5 MB through a server action.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   images: {
     qualities: [75, 80],
     remotePatterns: [

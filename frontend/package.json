@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "predev": "node scripts/fetch-photos.mjs --quiet",
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "prebuild": "node scripts/fetch-photos.mjs --quiet",
     "build": "next build",
     "start": "next start",

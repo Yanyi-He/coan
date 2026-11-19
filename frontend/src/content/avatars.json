@@ -1,146 +1,282 @@
 [
   {
     "id": "peep-01",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-02",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-03",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-04",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-05",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-06",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-07",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-08",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-09",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-10",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-11",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-12",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-13",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-14",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-15",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-16",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-17",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-18",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-19",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-20",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-21",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-22",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-23",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
   },
   {
     "id": "peep-24",
+    "group": "people",
     "style": "Open Peeps",
     "creator": "Pablo Stanley",
     "license": "CC0 1.0"
+  },
+  {
+    "id": "animal-cat",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-dog",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-rabbit",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-bear",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-panda",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-fox",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-elephant",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-hippo",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-dinosaur",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-lion",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-koala",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-raccoon",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-beaver",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-moose",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-penguin",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
+  },
+  {
+    "id": "animal-frog",
+    "group": "animals",
+    "style": "COAN animals",
+    "creator": "COAN",
+    "license": ""
   }
 ]

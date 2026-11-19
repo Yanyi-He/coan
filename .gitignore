@@ -10,6 +10,7 @@ __pycache__/
 .venv/
 staticfiles/
 media/
+private_media/
 
 # local configuration
 .env

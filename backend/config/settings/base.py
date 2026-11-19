@@ -229,6 +229,9 @@ STORAGES = {
 }
 DATA_UPLOAD_MAX_MEMORY_SIZE = 8 * 1024 * 1024
 MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024
+# Applicant résumés: kept outside MEDIA_ROOT and never served publicly (staff download in the admin).
+PRIVATE_MEDIA_ROOT = Path(env("PRIVATE_MEDIA_ROOT", str(BASE_DIR / "private_media")))
+MAX_RESUME_UPLOAD_BYTES = 5 * 1024 * 1024
 
 # ---------------------------------------------------------------------------
 # Email

@@ -180,5 +180,126 @@
     "position": "50% 40%",
     "tone": ["#7b664e", "#75644f", "#6c5b47"],
     "caption": { "en": "A Canada goose", "zh": "加拿大雁" }
+  },
+  "coan-planting-volunteers": {
+    "commons": null,
+    "src": "/images/coan/planting-volunteers.jpg",
+    "author": "COAN",
+    "license": "© COAN",
+    "licenseUrl": "",
+    "source": "",
+    "position": "50% 62%",
+    "tone": ["#8bb7ed", "#6b7067", "#414344"],
+    "caption": { "en": "COAN volunteers at a tree planting", "zh": "COAN 志愿者在植树活动现场" }
+  },
+  "herbert-lake-dawn": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1740332007382-745c8521565f?w=2560&q=82&fm=jpg",
+    "author": "Nunzio Guerrera",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-mountain-range-is-reflected-in-the-still-water-of-a-lake-BP0on2uI8bM",
+    "position": "50% 55%",
+    "tone": ["#4d5f83", "#4b4d57", "#395978"],
+    "caption": { "en": "Sunrise at Herbert Lake, Banff National Park", "zh": "班夫国家公园赫伯特湖的日出" }
+  },
+  "toronto-night-dvp": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1698957921407-bf292bcacf5e?w=2560&q=82&fm=jpg",
+    "author": "Mvrkle",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-view-of-a-city-at-night-from-the-top-of-a-building-ohN1sZdbYaA",
+    "position": "50% 55%",
+    "tone": ["#1a5084", "#414c52", "#3b362a"],
+    "caption": { "en": "Toronto on a calm September night", "zh": "九月一个安静夜晚的多伦多" }
+  },
+  "algonquin-autumn-lake": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1634787803824-259ab2a03740?w=2560&q=82&fm=jpg",
+    "author": "Jaime Dantas",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-forest-filled-with-lots-of-trees-next-to-a-lake-HSHnYeCJ1c4",
+    "position": "50% 60%",
+    "tone": ["#b3c9da", "#99834d", "#7b7032"],
+    "caption": { "en": "Autumn in Algonquin Park, Ontario", "zh": "安大略阿冈昆公园的秋天" }
+  },
+  "notebook-coffee": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1619460850041-77a2b97729aa?w=2560&q=82&fm=jpg",
+    "author": "Amin Hasani",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/black-framed-eyeglasses-on-orange-book-8aqZgc2N6Zo",
+    "position": "50% 50%",
+    "tone": ["#9f9e99", "#7b675a", "#6d4e3c"],
+    "caption": { "en": "A notebook, glasses and a cup of coffee", "zh": "笔记本、眼镜和一杯咖啡" }
+  },
+  "yukon-aurora": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1549633760-e91f5397021b?w=2560&q=82&fm=jpg",
+    "author": "Leonard Laub",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/northern-lights-wallpaper-w_J5vi9jaIs",
+    "position": "50% 40%",
+    "tone": ["#496459", "#567361", "#323c30"],
+    "caption": { "en": "Northern lights in Yukon", "zh": "育空的北极光" }
+  },
+  "moraine-lake-dawn": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1506104489822-562ca25152fe?w=2560&q=82&fm=jpg",
+    "author": "Redd Francisco",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/moraine-lake-reflecting-rocky-mountain-peaks-gdQnsMbhkUs",
+    "position": "50% 50%",
+    "tone": ["#bbd5d5", "#66807b", "#778d84"],
+    "caption": { "en": "Moraine Lake at 6 a.m., Banff National Park", "zh": "清晨六点的梦莲湖，班夫国家公园" }
+  },
+  "desk-phone-notes": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1709534644752-784aaf486afc?w=2560&q=82&fm=jpg",
+    "author": "Jakub Żerdzicki",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-mouse-keyboard-and-cell-phone-sitting-on-a-desk-L4M33GOqmBk",
+    "position": "50% 50%",
+    "tone": ["#ac9f98", "#5a8691", "#7f9395"],
+    "caption": { "en": "A phone, keyboard and mouse on a desk", "zh": "桌上的手机、键盘和鼠标" }
+  },
+  "laptop-code": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1489875347897-49f64b51c1f8?w=2560&q=82&fm=jpg",
+    "author": "Caspar Camille Rubin",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/macbook-pro-with-images-of-computer-language-codes-fPkvU7RDmCo",
+    "position": "50% 40%",
+    "tone": ["#0b0d0f", "#131514", "#26272a"],
+    "caption": { "en": "Code on a laptop screen", "zh": "笔记本电脑屏幕上的代码" }
+  },
+  "camera-lens": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1582994254571-52c62d96ebab?w=2560&q=82&fm=jpg",
+    "author": "Jason Leung",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/black-camera-lens-on-brown-wooden-table-o08u5jVuy00",
+    "position": "50% 50%",
+    "tone": ["#0a090c", "#160f10", "#4f1f0d"],
+    "caption": { "en": "A camera lens on a wooden table", "zh": "木桌上的相机镜头" }
+  },
+  "book-co-intelligence": {
+    "commons": null,
+    "src": "/images/books/co-intelligence.jpg",
+    "author": "Portfolio / Penguin Random House",
+    "license": "Book cover, shown to identify the book",
+    "licenseUrl": "",
+    "source": "https://www.penguinrandomhouse.com/books/741805/co-intelligence-by-ethan-mollick/",
+    "position": "50% 50%",
+    "tone": ["#5d6747", "#a59161", "#c1b281"],
+    "caption": { "en": "Co-Intelligence by Ethan Mollick (cover)", "zh": "伊森·莫里克《Co-Intelligence》封面" }
   }
 }

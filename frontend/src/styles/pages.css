@@ -173,6 +173,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 24px;
   color: var(--granite-900);
   font-weight: 600;
   text-decoration: none;
@@ -846,6 +847,27 @@
   column-gap: var(--gutter);
 }
 
+@media (max-width: 680px) {
+  .waterfall {
+    columns: 2;
+    column-gap: 12px;
+  }
+
+  .waterfall .product-card {
+    margin-bottom: 20px;
+    gap: var(--s-2);
+  }
+
+  .waterfall .product-card__name {
+    font-size: var(--fs-sm);
+  }
+
+  .waterfall .product-card__row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
+
 .product-card {
   display: grid;
   gap: var(--s-3);
@@ -1151,6 +1173,8 @@
 
 .auth__main {
   display: grid;
+  /* A track that shrinks to the screen: an auto track grows to the form's longest help line */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: clamp(32px, 5vw, 72px) var(--page-pad);
 }
@@ -1162,10 +1186,44 @@
 
 @media (max-width: 900px) {
   .auth {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .auth__aside {
     display: none;
   }
 }
+
+/* Sign-in pages: the aside sits on a lake at dawn, darkened enough for the copy */
+.auth__aside { position: relative; isolation: isolate; overflow: hidden; }
+.auth__photo { position: absolute !important; inset: 0; z-index: -2; }
+.auth__aside::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(12, 26, 33, 0.78) 0%, rgba(12, 26, 33, 0.42) 46%, rgba(12, 26, 33, 0.86) 100%); }
+.auth__foot { display: grid; gap: 10px; }
+.auth__foot .t-small { color: var(--text-on-dark-muted); }
+.auth__credit { font-size: 12px; color: rgba(232, 239, 242, 0.6); }
+
+/* Résumé field on the volunteer application: attach a file or type it in */
+.resume { display: grid; gap: 12px; }
+.resume__modes { display: inline-flex; justify-self: start; gap: 2px; padding: 3px; border-radius: 10px; background: var(--frost-2); }
+.resume__mode { padding: 7px 16px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: var(--fs-sm); font-weight: 500;
+  color: var(--granite-600); cursor: pointer; transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+.resume__mode:hover { color: var(--ink); }
+.resume__mode[aria-checked="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(20, 38, 45, 0.12), 0 2px 8px -2px rgba(20, 38, 45, 0.12); }
+.resume__mode:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.resume__drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 148px; padding: 28px 20px;
+  border: 1.5px dashed var(--line-strong); border-radius: 12px; background: #fff; text-align: center; cursor: pointer;
+  transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+.resume__drop:hover, .resume__drop[data-over] { border-color: var(--lake); background: #f4f9fa; }
+.resume__drop[data-over] { box-shadow: 0 0 0 4px rgba(47, 95, 111, 0.12); }
+.resume__drop[data-filled] { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 16px 18px; border-style: solid; border-color: var(--lake); text-align: left; }
+.resume__drop:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.resume__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.resume__icon { width: 30px; height: 30px; flex: none; fill: none; stroke: var(--lake); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.resume__prompt { font-weight: 500; color: var(--ink); }
+.resume__file { display: grid; gap: 2px; min-width: 0; }
+.resume__file b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.resume__file span { font-size: var(--fs-sm); color: var(--granite-600); }
+.resume__remove { justify-self: start; margin-top: 8px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sm); color: var(--red);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.resume[aria-invalid="true"] .resume__drop { border-color: var(--red); }

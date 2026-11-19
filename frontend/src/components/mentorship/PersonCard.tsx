@@ -50,7 +50,10 @@ export function PersonCard({
   const canAct = !preview && !person.demo && isMentor && open;
 
   return (
-    <article className={`person-card person-card--${person.role}`} aria-labelledby={headingId}>
+    <article
+      className={`person-card person-card--${person.role} glass glass--light${preview ? "" : " glass--lift"}`}
+      aria-labelledby={headingId}
+    >
       <header className="person-card__head">
         <Avatar name={name || "?"} src={person.user.avatar} size="lg" />
         <div className="person-card__who">

@@ -12,6 +12,7 @@ x-backend: &backend
   volumes:
     - ./backend:/app
     - media:/app/media
+    - private_media:/app/private_media
   depends_on:
     postgres: { condition: service_healthy }
     redis: { condition: service_healthy }
@@ -70,3 +71,4 @@ services:
 volumes:
   pgdata:
   media:
+  private_media:

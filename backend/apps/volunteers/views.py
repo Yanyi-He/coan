@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from rest_framework import permissions, status
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,9 +13,13 @@ from .serializers import VolunteerApplicationSerializer
 
 
 class ApplicationCreateView(APIView):
-    """POST a volunteer application. Open to visitors (no account needed), tightly throttled."""
+    """POST a volunteer application (multipart when a résumé is attached).
+
+    Open to visitors (no account needed), tightly throttled.
+    """
 
     permission_classes = [permissions.AllowAny]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
     throttle_scope = "volunteer"
 
     def post(self, request: Request) -> Response:

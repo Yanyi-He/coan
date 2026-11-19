@@ -219,7 +219,7 @@
       },
       "volunteer": {
         "tag": "Volunteer",
-        "title": "We're looking for designers, translators, video editors, platform operators and web developers"
+        "title": "We're looking for platform operators, web developers and photographers"
       }
     },
     "latest": {
@@ -240,7 +240,7 @@
       },
       "volunteer": {
         "title": "Work with purpose",
-        "body": "COAN is run by volunteers. We need visual designers, translators, video editors, platform operators and web developers.",
+        "body": "COAN is run by volunteers. We need platform operators, web developers and photographers.",
         "cta": "See open roles"
       },
       "updates": {
@@ -248,6 +248,21 @@
         "body": "One email a month with new events, guides and stories.",
         "cta": "Subscribe to the newsletter"
       }
+    },
+    "book": {
+      "label": "Book of the month",
+      "lede": "In the age of AI, learn to work alongside it.",
+      "coverAlt": "Cover of Co-Intelligence",
+      "seal": "COAN bookshelf · Book of the month · COAN bookshelf · Book of the month · ",
+      "author": "Ethan Mollick",
+      "editionLabel": "Chinese edition",
+      "edition": "工作者的AI共智模式, CommonWealth Magazine, 2026 (Traditional Chinese)",
+      "aboutTitle": "About the book",
+      "about": "Wharton professor Ethan Mollick starts from everyday work: what generative AI is good at, where it slips, and how people and AI can split the work. He sets out four principles for working with AI, such as “always invite AI to the table” and “be the human in the loop.” There are no formulas, and no programming is needed.",
+      "whyTitle": "Why we picked it",
+      "why": "Newcomers often juggle an English résumé, unfamiliar industry rules and new ways of working all at once. This book doesn't teach coding. It shows how to treat AI as a colleague you can ask anytime: polishing an English email, preparing for an interview, making sense of a new job. It also keeps reminding you to check what AI tells you.",
+      "where": "Where to read it",
+      "library": "Toronto Public Library"
     }
   },
   "auth": {
@@ -1368,7 +1383,8 @@
       "mentor_accepted": "You're matched with {actor}",
       "mentor_declined": "Your mentorship request was declined",
       "order_updated": "Your order was updated",
-      "donation_accepted": "Your donation was accepted"
+      "donation_accepted": "Your donation was accepted",
+      "volunteer_application": "New volunteer application from {title}"
     },
     "loadError": "We could not load your notifications. Please try again.",
     "markError": "We could not mark these notifications as read. Please try again.",
@@ -1401,7 +1417,7 @@
       },
       "team": {
         "label": "Join the team",
-        "body": "We're recruiting volunteers for five roles.",
+        "body": "We're recruiting platform operators, web developers and photographers.",
         "cta": "See open roles"
       }
     },
@@ -1500,8 +1516,7 @@
   },
   "volunteer": {
     "title": "Volunteer with COAN",
-    "description": "COAN is recruiting volunteer visual designers, content translators, video producers, platform operators and web developers.",
-    "label": "Volunteer roles",
+    "description": "COAN is recruiting volunteer platform operators, web developers, and photographers and videographers.",
     "titleLight": "Join the ",
     "titleBold": "team",
     "lead": "Our goals take people from many backgrounds. We turn public information into content more people can understand and use, and share it steadily on our platforms. That's where you come in.",
@@ -1512,21 +1527,6 @@
       "leadInPlace": "Team lead in place"
     },
     "roles": {
-      "visual_designer": {
-        "title": "Visual Designer",
-        "other": "视觉设计",
-        "body": "Shape how COAN looks, from the website interface to the logo. Keep our visual style consistent across projects and support our content with design."
-      },
-      "translator": {
-        "title": "Content Translator",
-        "other": "内容翻译",
-        "body": "Make practical guides and community updates easier to understand in Chinese and English. Help us reach more people as the community grows."
-      },
-      "video_producer": {
-        "title": "Video Editor / Producer",
-        "other": "视频制作",
-        "body": "Turn written content into video, including editing and burned-in subtitles."
-      },
       "platform_operator": {
         "title": "Social Media / Platform Operator",
         "other": "平台运营",
@@ -1536,6 +1536,11 @@
         "title": "Web Designer / Web Developer",
         "other": "网站制作团队",
         "body": "Design the website's content structure and overall architecture, and help design pages and build features. The team has a lead and is adding members."
+      },
+      "video_producer": {
+        "title": "Photographer / Videographer",
+        "other": "摄影摄像",
+        "body": "Photograph and film our events, then edit, subtitle and deliver the footage for community stories and our platforms."
       }
     },
     "how": {
@@ -1543,7 +1548,7 @@
       "steps": [
         {
           "title": "Apply",
-          "body": "Tell us which roles interest you and what you've done before. It takes about five minutes."
+          "body": "Pick a role and attach your résumé. It takes a few minutes."
         },
         {
           "title": "Orientation",
@@ -1556,13 +1561,25 @@
       ]
     },
     "form": {
-      "label": "Apply",
       "title": "Tell us about yourself",
       "lead": "We read every application. Required fields are marked; everything else helps us find the right fit.",
       "name": "Your name",
       "email": "Email",
+      "phone": "Phone",
       "roles": "Roles you're interested in",
       "rolesHint": "Choose one or more.",
+      "resume": "Résumé / CV",
+      "resumeAttach": "Attach",
+      "resumeManual": "Enter manually",
+      "resumeDrop": "Drop a file here, or click to choose",
+      "resumeTypes": "PDF, DOC, DOCX, RTF or TXT, up to {mb} MB.",
+      "resumeTextHint": "At least 50 characters: education, work experience and skills.",
+      "resumeTextPlaceholder": "Education, work experience, skills…",
+      "resumePrivacy": "Only the Volunteer Management Department can see your résumé; it is never made public.",
+      "resumeRemove": "Remove file",
+      "resumeWrongType": "Upload a PDF, DOC, DOCX, RTF or TXT file.",
+      "resumeTooLarge": "The file is over 5 MB. Please make it smaller and try again.",
+      "resumeError": "Attach your résumé (PDF, Word, RTF or TXT, up to 5 MB) or type at least 50 characters. If you had chosen a file, please choose it again.",
       "languages": "Languages you work in",
       "languageOptions": {
         "zh": "Chinese",
@@ -1578,8 +1595,6 @@
       "city": "City",
       "portfolio": "Portfolio or profile link",
       "portfolioHint": "A website, LinkedIn, GitHub, Behance or similar.",
-      "message": "Your experience and what you'd like to do",
-      "messageHint": "At least 20 characters.",
       "consent": "I agree that COAN may store these details to review my application and contact me.",
       "optional": "(optional)",
       "submit": "Send application",
@@ -1597,7 +1612,7 @@
     "source": "Source",
     "avatars": {
       "title": "Cartoon avatars",
-      "body": "Member avatars use the Open Peeps illustration library by Pablo Stanley, released under CC0 1.0 (public domain), rendered with DiceBear.",
+      "body": "The people avatars use Open Peeps by Pablo Stanley (CC0 1.0, public domain), generated with DiceBear. The animal avatars were drawn for COAN in the same style.",
       "style": "Open Peeps",
       "license": "CC0 1.0"
     },
@@ -1614,7 +1629,27 @@
     "keepPhoto": "Keep my uploaded photo",
     "settingsLegend": "Or choose a cartoon avatar",
     "saved": "Avatar updated",
-    "use": "Use this avatar"
+    "use": "Use this avatar",
+    "groupPeople": "People",
+    "groupAnimals": "Animals",
+    "animal": {
+      "cat": "Cat",
+      "dog": "Dog",
+      "rabbit": "Rabbit",
+      "bear": "Bear",
+      "panda": "Panda",
+      "fox": "Fox",
+      "elephant": "Elephant",
+      "hippo": "Hippo",
+      "dinosaur": "Dinosaur",
+      "lion": "Lion",
+      "koala": "Koala",
+      "raccoon": "Raccoon",
+      "beaver": "Beaver",
+      "moose": "Moose",
+      "penguin": "Penguin",
+      "frog": "Frog"
+    }
   },
   "resources": {
     "guidesTitle": "Practical guides",
@@ -1650,7 +1685,28 @@
     "flowAsk": "Ask",
     "flowSearch": "Search",
     "flowCheck": "Check",
-    "flowCite": "Cite"
+    "flowCite": "Cite",
+    "network": {
+      "title": "Industries, openings and people, connected",
+      "sectors": "Industries",
+      "sector": {
+        "tech": "Tech and data",
+        "finance": "Finance and accounting",
+        "health": "Healthcare",
+        "trades": "Engineering and trades",
+        "education": "Education and community",
+        "business": "Business and operations"
+      },
+      "assistant": "AI assistant",
+      "events": "Networking events",
+      "boards": "Job boards",
+      "forum": "Careers forum",
+      "peers": "Peer advice",
+      "mentorship": "Mentorship",
+      "mentor": "Mentors",
+      "mentee": "Mentees",
+      "core": "About COAN"
+    }
   },
   "communityMap": {
     "title": "Find a little community, wherever you land",
@@ -1678,5 +1734,25 @@
     "source": "Statistics Canada · Table 98-10-0351-01",
     "table": "View the data as a table",
     "province": "Province or territory"
+  },
+  "bands": {
+    "events": {
+      "title": "The city is big. It feels smaller together.",
+      "cta": "Propose an event"
+    },
+    "forum": {
+      "title": "Someone may have just asked your question.",
+      "cta": "Start a post"
+    },
+    "mentorship": {
+      "title": "Someone has walked this path before you."
+    },
+    "stories": {
+      "title": "The next story could be yours.",
+      "cta": "Join the volunteer team"
+    },
+    "shop": {
+      "title": "Every bit of help is remembered."
+    }
   }
 }

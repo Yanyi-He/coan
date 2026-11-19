@@ -12,11 +12,15 @@ const SEEN_KEY = "coan:intro";
  * while a black panel slides across, then the black lifts to reveal the page.
  *
  * The motion is pure CSS (home.css). This inline script decides before first paint
- * whether to play it at all: not when it has played this session, not when the visitor
- * prefers reduced motion, and never without JavaScript (the overlay stays display:none).
- * Any key, click, wheel or touch skips it.
+ * whether to play it at all: only on the home page, not when it has played this session,
+ * not when the visitor prefers reduced motion, and never without JavaScript (the overlay
+ * stays display:none). Any key, click, wheel or touch skips it.
+ *
+ * Rendered from the locale layout, not the home page: the home page streams in behind
+ * loading.tsx after its API fetch, so an intro inside it would arrive after the header,
+ * skeleton and footer had already painted. In the layout it is the first thing in <body>.
  */
-const DECIDE = `try{var d=document.documentElement;if(!sessionStorage.getItem("${SEEN_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("intro-play")}}catch(e){}`;
+const DECIDE = `try{var d=document.documentElement;if(/^\\/(zh|en)?\\/?$/.test(location.pathname)&&!sessionStorage.getItem("${SEEN_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("intro-play")}}catch(e){}`;
 
 export function Intro() {
   const ref = useRef<HTMLDivElement>(null);
@@ -32,6 +36,15 @@ export function Intro() {
     }
 
     const finish = () => root.classList.remove("intro-play");
+    // The overlay starts animating at first paint, before hydration. On a slow load the
+    // lift may already be over by now, and its animationend would never be seen.
+    const done = el
+      .getAnimations()
+      .some((a) => (a as CSSAnimation).animationName === "intro-lift" && a.playState === "finished");
+    if (done) {
+      finish();
+      return;
+    }
     const skip = () => {
       if (el.dataset.skip) return;
       el.dataset.skip = "true";
@@ -52,7 +65,7 @@ export function Intro() {
       window.removeEventListener("keydown", skip);
       window.removeEventListener("wheel", skip);
       window.removeEventListener("touchmove", skip);
-      // Leaving the page mid-intro: drop the flag so other pages are not delayed.
+      // Unmounted mid-intro: drop the flag so pages are not left delayed.
       // (StrictMode's simulated unmount keeps the node connected, so it is left alone.)
       if (!el.isConnected) finish();
     };

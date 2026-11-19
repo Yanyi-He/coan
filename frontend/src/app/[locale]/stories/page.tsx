@@ -6,6 +6,7 @@ import { GuideList } from "@/components/resources/GuideList";
 import { Art } from "@/components/ui/Art";
 import { PageHead } from "@/components/ui/PageHead";
 import { RetryButton } from "@/components/ui/RetryButton";
+import { PhotoBand } from "@/components/ui/PhotoBand";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
 import { listStoriesState, mediaUrl } from "@/server/cms";
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StoriesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, tr, tc, data] = await Promise.all([getTranslations("stories"), getTranslations("resources"), getTranslations("common"), listStoriesState(locale)]);
+  const [t, tr, tc, tb, data] = await Promise.all([getTranslations("stories"), getTranslations("resources"), getTranslations("common"), getTranslations("bands.stories"), listStoriesState(locale)]);
   return <>
     <PageHead title={t("title")} lead={t("lead")} />
     <div className="l-container">
@@ -28,5 +29,6 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
         {data.items.length ? <div className="stories" style={{ marginTop: 28 }}>{data.items.map((story) => <Link key={story.id} href={`/stories/${story.meta.slug}`} className="story"><Art kind="story" src={mediaUrl(story.cover_thumb?.url)} ratio="16 / 9" /><span className="t-meta">{formatDate(story.published_on, locale)}</span><span className="story__title">{story.title}</span><span className="t-meta">{story.excerpt}</span></Link>)}</div> : null}
       </section>
     </div>
+    <PhotoBand photo="yukon-aurora" locale={locale} title={tb("title")} cta={{ href: "/volunteer", label: tb("cta") }} />
   </>;
 }

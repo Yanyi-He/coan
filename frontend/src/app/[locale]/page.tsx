@@ -1,8 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { LogoEngraving } from "@/components/brand/Logo";
+import { BookOfMonth } from "@/components/home/BookOfMonth";
 import { HeroSlideshow, type Slide } from "@/components/home/HeroSlideshow";
 import { EarthLights } from "@/components/home/EarthLights";
-import { Intro } from "@/components/home/Intro";
 import { ScrollScene } from "@/components/home/ScrollScene";
 import { PlantingFeature } from "@/components/events/PlantingFeature";
 import { ArrowDot, Cta } from "@/components/ui/Cta";
@@ -43,7 +44,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <Intro />
       <ScrollScene />
 
       {/* Scenes: the page background and text colour follow the section in view (ScrollScene) */}
@@ -62,7 +62,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {t("hero.lead")}
           </p>
           {nextEvent ? (
-            <Link href={`/events/${nextEvent.slug}`} className="hero__feature" data-reveal style={{ ["--i" as string]: 3 }}>
+            <Link href={`/events/${nextEvent.slug}`} className="hero__feature glass glass--dark" data-reveal style={{ ["--i" as string]: 3 }}>
               <span>
                 <span className="hero__feature-label">{t("hero.nextEvent")}</span>
                 <span className="hero__feature-title">{nextEvent.title}</span>
@@ -71,12 +71,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <Photo id="thousand-islands" sizes="160px" className="hero__feature-img" />
             </Link>
           ) : (
-            <Link href="/about" className="hero__feature" data-reveal style={{ ["--i" as string]: 3 }}>
+            <Link href="/about" className="hero__feature glass glass--dark" data-reveal style={{ ["--i" as string]: 3 }}>
               <span>
                 <span className="hero__feature-label">{t("hero.aboutLabel")}</span>
                 <span className="hero__feature-title">{t("hero.aboutTitle")}</span>
               </span>
-              <Photo id="coan-canada-goose" sizes="160px" className="hero__feature-img" />
+              <Photo id="coan-planting-volunteers" sizes="160px" className="hero__feature-img" />
             </Link>
           )}
         </div>
@@ -149,7 +149,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
 
-      {/* 5. Programs: a mixed grid of photo and colour cards (live content where we have it) */}
+      {/* 5. Programs: a mixed grid of photo and tinted glass cards over a dot grid and soft light */}
       <section className="home-section programs" data-scene="mist" aria-labelledby="programs-h">
         <div className="g-wrap">
           <div className="section-intro">
@@ -161,8 +161,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <Link href={nextEvent ? `/events/${nextEvent.slug}` : "/events"} className="card card--photo card--wide">
             <Photo id="thousand-islands" sizes="(max-width: 900px) 100vw, 50vw" className="card__bg" />
             {nextEvent ? <time className="card__date" dateTime={nextEvent.starts_at}>{formatDate(nextEvent.starts_at, locale, { weekday: "long" })}</time> : null}
-            <span className="card__title">{nextEvent?.title ?? t("programs.events.fallback")}</span>
-            <span className="card__tags"><span className="tag">{t("programs.events.tag")}</span>{nextEvent ? <span className="tag">{nextEvent.is_online ? t("programs.online") : nextEvent.city}</span> : null}</span>
+            <span className="card__glass">
+              <span className="card__title">{nextEvent?.title ?? t("programs.events.fallback")}</span>
+              <span className="card__tags"><span className="tag">{t("programs.events.tag")}</span>{nextEvent ? <span className="tag">{nextEvent.is_online ? t("programs.online") : nextEvent.city}</span> : null}</span>
+            </span>
           </Link>
           <Link href="/employment" className="card card--slate">
             <span className="card__title">{t("programs.employment.title")}</span>
@@ -187,8 +189,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </Link>
           <Link href="/volunteer" className="card card--photo card--wide">
             <Photo id="chikanishing" sizes="(max-width: 900px) 100vw, 50vw" className="card__bg" />
-            <span className="card__title">{t("programs.volunteer.title")}</span>
-            <span className="card__tags"><span className="tag">{t("programs.volunteer.tag")}</span></span>
+            <span className="card__glass">
+              <span className="card__title">{t("programs.volunteer.title")}</span>
+              <span className="card__tags"><span className="tag">{t("programs.volunteer.tag")}</span></span>
+            </span>
           </Link>
         </div>
         <div className="g-wrap section-foot">
@@ -224,16 +228,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       ) : null}
 
-      {/* 7. Join: three white cards on lake blue */}
-      <section className="join-band" data-tone="dark" aria-labelledby="join-h">
+      {/* 7. Join: three glass cards on lake blue, over the logo's contour lines */}
+      <section className="join-band lake-field" data-tone="dark" aria-labelledby="join-h">
+        <LogoEngraving className="lake-field__lines" />
         <div className="join-band__inner">
           <h2 id="join-h" className="join-band__title">
             {t("join.titleLight")}<b>{t("join.titleBold")}</b>
           </h2>
           <p className="join-band__lead">{t("join.lead")}</p>
           <ul className="join-cards">
-            <li className="join-card">
-              <Photo id="coan-autumn-lake" sizes="160px" className="join-card__img" />
+            <li className="join-card glass glass--dark">
+              <div className="join-card__media">
+                <Photo id="coan-autumn-lake" sizes="(max-width: 1080px) 92vw, 400px" className="join-card__img" />
+              </div>
               <h3>{t("join.participate.title")}</h3>
               <p>{t("join.participate.body")}</p>
               <ul className="join-card__links">
@@ -242,16 +249,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <li><Link href="/mentorship"><ArrowDot />{t("join.participate.mentorship")}</Link></li>
               </ul>
             </li>
-            <li className="join-card">
-              <Photo id="toronto-dusk" sizes="160px" className="join-card__img" />
+            <li className="join-card glass glass--dark">
+              <div className="join-card__media">
+                <Photo id="toronto-dusk" sizes="(max-width: 1080px) 92vw, 400px" className="join-card__img" />
+              </div>
               <h3>{t("join.volunteer.title")}</h3>
               <p>{t("join.volunteer.body")}</p>
               <ul className="join-card__links">
                 <li><Link href="/volunteer"><ArrowDot />{t("join.volunteer.cta")}</Link></li>
               </ul>
             </li>
-            <li className="join-card">
-              <Photo id="coan-cherry-blossoms" sizes="160px" className="join-card__img" />
+            <li className="join-card glass glass--dark">
+              <div className="join-card__media">
+                <Photo id="coan-cherry-blossoms" sizes="(max-width: 1080px) 92vw, 400px" className="join-card__img" />
+              </div>
               <h3>{t("join.updates.title")}</h3>
               <p>{t("join.updates.body")}</p>
               <ul className="join-card__links">
@@ -261,6 +272,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </ul>
         </div>
       </section>
+
+      {/* 8. Book of the month, on warm paper before the footer */}
+      <BookOfMonth locale={locale} />
       </div>
     </>
   );

@@ -8,6 +8,7 @@ import "@/styles/editorial.css";
 import "@/styles/mentorship.css";
 import "@/styles/community.css";
 import "@/styles/interaction.css";
+import "@/styles/glass.css";
 
 import type { Metadata, Viewport } from "next";
 import { Albert_Sans, Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
@@ -16,6 +17,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { Intro } from "@/components/home/Intro";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Providers } from "@/components/Providers";
@@ -86,6 +88,8 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body>
+        {/* First in <body>: the home intro must cover the page before anything streams in. */}
+        <Intro />
         <a className="skip-link" href="#main">
           {t("skip")}
         </a>

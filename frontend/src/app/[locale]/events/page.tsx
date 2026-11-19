@@ -8,6 +8,7 @@ import { PlantingFeature } from "@/components/events/PlantingFeature";
 import { LoadState } from "@/components/ui/LoadState";
 import { PageHead } from "@/components/ui/PageHead";
 import { RetryButton } from "@/components/ui/RetryButton";
+import { PhotoBand } from "@/components/ui/PhotoBand";
 import { Link } from "@/i18n/navigation";
 import type { EventSummary, Paginated } from "@/lib/types";
 import { backend } from "@/server/backend";
@@ -58,7 +59,7 @@ export default async function EventsPage({ params, searchParams }: {
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [sp, t, te, tc] = await Promise.all([searchParams, getTranslations("events"), getTranslations("events.editorial"), getTranslations("common")]);
+  const [sp, t, te, tc, tb] = await Promise.all([searchParams, getTranslations("events"), getTranslations("events.editorial"), getTranslations("common"), getTranslations("bands.events")]);
   const tab = TABS.find((x) => x.key === sp.tab) ?? TABS[0];
   const category = sp.category && CATEGORIES.includes(sp.category) ? sp.category : undefined;
   const page = Math.max(1, Math.trunc(Number(sp.page)) || 1);
@@ -103,5 +104,6 @@ export default async function EventsPage({ params, searchParams }: {
         <div className="event-archive__copy"><h2>{te("archiveTitle")}</h2><p>{te("archiveBody")}</p><Link className="c-btn c-btn--action" href="/volunteer">{te("joinNext")}</Link></div>
       </section>
     </div>
+    <PhotoBand photo="toronto-night-dvp" locale={locale} title={tb("title")} cta={{ href: "/events/new", label: tb("cta") }} />
   </>;
 }

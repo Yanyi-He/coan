@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { LogoEngraving } from "@/components/brand/Logo";
 import { ArrowDot } from "@/components/ui/Cta";
 import { Photo } from "@/components/ui/Photo";
 import { ApplyForm } from "@/components/volunteer/ApplyForm";
@@ -13,8 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Volunteer recruitment, laid out after The Ocean Cleanup's "Join the cleanup" band:
- * white role cards with a round photo on a blue field, then how it works and the form.
+ * Volunteer recruitment. Three glass role cards stand on a lake-blue band whose contour lines
+ * and light the glass frosts; the band's light follows the card under the pointer. Below, on a
+ * pale field, how it works runs down the left beside the application form on a white glass sheet.
  */
 export default async function VolunteerPage({
   params,
@@ -31,34 +33,34 @@ export default async function VolunteerPage({
 
   return (
     <>
-      <section className="vol-band" data-tone="dark" aria-labelledby="vol-h">
-        <div className="join-band__inner">
-          <p className="t-label vol-band__label">{t("label")}</p>
+      <section className="vol-band lake-field" data-tone="dark" aria-labelledby="vol-h">
+        <LogoEngraving className="lake-field__lines" />
+        <div className="l-container vol-band__inner">
           <h1 id="vol-h" className="join-band__title">
             {t("titleLight")}<b>{t("titleBold")}</b>
           </h1>
           <p className="join-band__lead">{t("lead")}</p>
-          <ul className="join-cards role-cards">
+          <ul className="role-grid">
             {VOLUNTEER_ROLES.map((r) => (
-              <li key={r} className="join-card" id={`role-${r}`}>
-                <Photo id={ROLE_PHOTOS[r]} sizes="160px" className="join-card__img" />
-                <h2>{t(`roles.${r}.title`)}</h2>
-                <p className="role-card__other" lang={locale === "zh" ? "en" : "zh-CN"}>
-                  {t(`roles.${r}.other`)}
-                </p>
-                <p>{t(`roles.${r}.body`)}</p>
-                <p className="role-card__tags">
-                  <span className="tag">{t("tags.volunteer")}</span>
-                  {r === "web_developer" ? <span className="tag">{t("tags.leadInPlace")}</span> : null}
-                </p>
-                <ul className="join-card__links">
-                  <li>
-                    <Link href={`/volunteer?role=${r}#apply`}>
-                      <ArrowDot />
-                      {t("apply")}
-                    </Link>
-                  </li>
-                </ul>
+              <li key={r} className="role-card glass glass--dark glass--lift" id={`role-${r}`}>
+                <div className="role-card__media">
+                  <Photo id={ROLE_PHOTOS[r]} sizes="(max-width: 860px) 92vw, 400px" className="role-card__img" />
+                </div>
+                <div className="role-card__body">
+                  <h2>{t(`roles.${r}.title`)}</h2>
+                  <p className="role-card__other" lang={locale === "zh" ? "en" : "zh-CN"}>
+                    {t(`roles.${r}.other`)}
+                  </p>
+                  <p className="role-card__desc">{t(`roles.${r}.body`)}</p>
+                  <p className="role-card__tags">
+                    <span>{t("tags.volunteer")}</span>
+                    {r === "web_developer" ? <span>{t("tags.leadInPlace")}</span> : null}
+                  </p>
+                </div>
+                <Link className="role-card__go" href={`/volunteer?role=${r}#apply`}>
+                  {t("apply")}
+                  <ArrowDot />
+                </Link>
               </li>
             ))}
           </ul>
@@ -66,29 +68,23 @@ export default async function VolunteerPage({
         </div>
       </section>
 
-      <section className="g-wrap ed-section" aria-labelledby="how-h">
-        <div className="g-12">
-          <h2 id="how-h" className="t-label ed-label ed-aside-label">{t("how.label")}</h2>
-          <ol className="ed-main how-steps">
-            {steps.map((s, i) => (
-              <li key={s.title}>
-                <span className="pillars__num" aria-hidden="true">0{i + 1}</span>
-                <h3 className="t-h2">{s.title}</h3>
-                <p>{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="apply" className="g-wrap ed-section ed-section--rule apply" aria-labelledby="apply-h">
-        <div className="g-12">
-          <div className="ed-aside-label">
-            <p className="t-label ed-label">{t("form.label")}</p>
-          </div>
-          <div className="ed-main">
+      <section id="apply" className="daylight apply-field" aria-labelledby="apply-h">
+        <div className="l-container apply-layout">
+          <div className="apply-intro">
             <h2 id="apply-h" className="t-h1">{t("form.title")}</h2>
             <p className="apply__lead">{t("form.lead")}</p>
+            <h3 className="apply-intro__how">{t("how.label")}</h3>
+            <ol className="step-rail step-rail--down">
+              {steps.map((s, i) => (
+                <li key={s.title}>
+                  <span className="step-rail__node" aria-hidden="true">{i + 1}</span>
+                  <h4>{s.title}</h4>
+                  <p>{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="apply-sheet glass glass--light">
             <ApplyForm key={role ?? "none"} initialRole={isVolunteerRole(role) ? role : undefined} />
           </div>
         </div>

@@ -42,3 +42,11 @@ Keep the existing red/lake identity and opening animation. Compact solid lake-co
 ## Night-time map
 
 The home page map is drawn from GeoNames city populations (CC BY 4.0, via geonamescache) and the global-land-mask package (MIT; NOAA GLOBE data). `frontend/scripts/earth-lights.py` regenerates the compressed data in `frontend/src/content/earth-lights.ts`. The credits page names both sources.
+
+## Photography added in 2026-11
+
+New landscape and object photographs come from Unsplash (Unsplash License) and are registered in `frontend/src/content/photos.json` with author, source page and focal point; `/credits` lists them. Locations in captions come from the photographers' own descriptions. A trail photograph from outside Canada was rejected in favour of Algonquin Park so the landscapes stay Canadian.
+
+## Book of the month
+
+The cover of *Co-Intelligence* (Ethan Mollick, Portfolio 2024) is the publisher's cover image from Penguin Random House, shown only to identify the book being recommended. The summary and the reason for recommending it are COAN's own words. The Traditional Chinese edition (《工作者的AI共智模式》, CommonWealth Magazine / 天下雜誌) is named as published; no Simplified Chinese edition was found, so none is claimed. Library and publisher links were checked when the entry was added.

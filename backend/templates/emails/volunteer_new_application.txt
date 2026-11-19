@@ -3,6 +3,8 @@
 Name: {{ name }}
 Email: {{ email }}
 Roles: {{ roles }}
+Résumé: {{ resume }}
 
-Review it in the admin under Volunteer recruitment.
+Review it and download the résumé in the admin:
+{{ admin_url }}
 {% endautoescape %}

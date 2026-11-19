@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const TARGETS = ".card, .night-card, .day-card, .c-btn, .c-cta, .join-card, .person-card, .employment-actions a, .header-cta";
+const TARGETS = ".card, .night-card, .day-card, .glass, .c-btn, .c-cta, .join-card, .person-card, .employment-actions a, .header-cta";
 
 /**
  * Tells cards and buttons where the pointer is (`--mx`, `--my` in px), so CSS can light

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { PostRow } from "@/components/forum/PostRow";
+import { CareerNetwork } from "@/components/employment/CareerNetwork";
 import { PrepCards } from "@/components/employment/PrepCards";
 import { LoadState } from "@/components/ui/LoadState";
 import { PageHead } from "@/components/ui/PageHead";
@@ -51,6 +52,7 @@ export default async function EmploymentPage({ params }: { params: Promise<{ loc
       {/* The night carries on below the first photograph, under the job boards */}
       <div className="night" data-tone="dark">
         <div className="l-container">
+          <CareerNetwork />
           <section className="community-section employment-sources" aria-labelledby="sources-h">
             <div className="section-row"><h2 id="sources-h" className="t-h2">{t("sourcesTitle")}</h2></div>
             <div className="board-grid">

@@ -1,0 +1,737 @@
+/* ==========================================================================
+   Glass cards: volunteer and mentorship pages
+   After Apple's product cards. A frosted pane over a field that has something to
+   frost (contour lines, a dot grid, coloured light); a 1px rim that is brighter on
+   the top left, like glass catching light, and brightest next to the pointer;
+   Apple's offset soft shadow; a 1% lift on hover for cards that lead somewhere.
+   Corners are 20px (--r-glass): softer than the 12px cards, firmer than the 28px
+   tiles. Panels inside follow the curve (20 - 8 = 12).
+   ========================================================================== */
+
+.glass {
+  --glint: 0;
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  transition:
+    transform 300ms cubic-bezier(0, 0, 0.5, 1),
+    box-shadow 300ms cubic-bezier(0, 0, 0.5, 1),
+    --glint 400ms var(--ease-out);
+}
+
+.glass:hover {
+  --glint: 1;
+}
+
+/* Light from the pointer, inside the pane */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms;
+}
+
+.glass:hover::before {
+  opacity: 1;
+}
+
+/* The rim */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* White glass, on pale fields */
+.glass--light {
+  color: var(--ink);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.66));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(20, 38, 45, 0.05), 2px 4px 12px rgba(13, 26, 31, 0.08);
+}
+
+.glass--light::before {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(124, 196, 214, 0.12), transparent 60%);
+}
+
+.glass--light::after {
+  background:
+    radial-gradient(200px circle at var(--mx, 50%) var(--my, 0%), rgba(47, 95, 111, calc(var(--glint) * 0.35)), transparent 70%),
+    linear-gradient(160deg, #fff, rgba(255, 255, 255, 0.5) 35%, rgba(20, 38, 45, 0.05) 70%, rgba(20, 38, 45, 0.1));
+}
+
+/* Clear glass, on the lake */
+.glass--dark {
+  color: #fff;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 4px rgba(4, 16, 22, 0.14), 0 12px 32px rgba(4, 16, 22, 0.22);
+}
+
+.glass--dark::before {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.09), transparent 60%);
+}
+
+.glass--dark::after {
+  background:
+    radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, calc(var(--glint) * 0.65)), transparent 70%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.12) 28%, rgba(255, 255, 255, 0.05) 58%, rgba(255, 255, 255, 0.2));
+}
+
+/* Cards that lead somewhere lift 1% and their shadow deepens */
+.glass--lift:hover {
+  transform: scale3d(1.01, 1.01, 1);
+}
+
+.glass--light.glass--lift:hover {
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(20, 38, 45, 0.06), 2px 4px 16px rgba(13, 26, 31, 0.16);
+}
+
+.glass--dark.glass--lift:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 8px rgba(4, 16, 22, 0.18), 0 24px 52px rgba(4, 16, 22, 0.34);
+}
+
+/* Home: the small card on the hero photograph, frosting the photo behind it */
+.hero__feature.glass {
+  align-items: center;
+  padding: 8px 8px 8px 16px;
+  border: 0;
+  border-radius: 16px;
+}
+
+.hero__feature.glass:hover {
+  border-color: transparent;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1) 45%, rgba(255, 255, 255, 0.14));
+}
+
+.hero__feature .hero__feature-img {
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.hero__feature:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 3px;
+}
+
+/* A second pale field, warmer, for the lower half of the mentorship page */
+.daylight--warm {
+  background:
+    radial-gradient(860px 520px at 4% 4%, rgba(255, 210, 122, 0.2), transparent 64%),
+    radial-gradient(760px 460px at 98% 36%, rgba(124, 196, 214, 0.24), transparent 66%),
+    radial-gradient(700px 420px at 28% 98%, rgba(232, 120, 127, 0.12), transparent 70%),
+    #f0efeb;
+}
+
+/* Lake field ------------------------------------------------------------------------------
+ * Lake blue with the logo's contour lines and three pools of light for the glass to frost.
+ * A fourth, softer light sits under the cards and slides to the one under the pointer.
+ * Used by the volunteer band and the home page's join band.
+ */
+@property --vx {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+
+.lake-field {
+  --vx: 50%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(560px 380px at var(--vx) 74%, rgba(207, 226, 231, 0.3), transparent 70%),
+    radial-gradient(900px 540px at 6% 8%, rgba(124, 196, 214, 0.3), transparent 64%),
+    radial-gradient(760px 480px at 98% 26%, rgba(255, 196, 120, 0.15), transparent 66%),
+    radial-gradient(720px 420px at 70% 104%, rgba(232, 120, 127, 0.16), transparent 70%),
+    linear-gradient(180deg, var(--lake), var(--lake-deep));
+  transition: --vx 900ms var(--ease-out);
+}
+
+.lake-field:has(li.glass:nth-child(1):hover) {
+  --vx: 18%;
+}
+
+.lake-field:has(li.glass:nth-child(3):hover) {
+  --vx: 82%;
+}
+
+.lake-field__lines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  color: #cfe3e8;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to left, #000, rgba(0, 0, 0, 0.6) 40%, transparent 85%);
+  mask-image: linear-gradient(to left, #000, rgba(0, 0, 0, 0.6) 40%, transparent 85%);
+}
+
+.lake-field__lines .engraving__lines {
+  stroke-width: 1px;
+  opacity: 0.26;
+}
+
+/* The volunteer band runs up under the transparent header */
+.vol-band {
+  margin-top: calc(-1 * var(--header-h));
+  padding-top: var(--header-h);
+}
+
+.vol-band__inner {
+  padding-block: clamp(64px, 7vw, 104px) clamp(72px, 8vw, 112px);
+  text-align: center;
+}
+
+.vol-band__note {
+  max-width: 62ch;
+  margin: var(--s-12) auto 0;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Role cards: the photograph in an inset panel, then the role and the way in */
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: clamp(48px, 6vw, 72px) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.role-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  scroll-margin-top: calc(var(--header-h) + 32px);
+}
+
+.role-card__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: calc(var(--r-glass) - 8px);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.role-card__img {
+  position: absolute !important;
+  inset: 0;
+}
+
+.role-card__img img {
+  transition: transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.role-card:hover .role-card__img img {
+  transform: scale(1.045);
+}
+
+.role-card__body {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 22px 16px 8px;
+}
+
+.role-card h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.25rem + 0.6vw, 1.875rem);
+  font-weight: 400;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.role-card__other {
+  font-size: var(--fs-sm);
+  color: rgba(225, 238, 241, 0.92);
+}
+
+.role-card__desc {
+  margin-top: 8px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.role-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.role-card__tags span {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  font-size: var(--fs-xs);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* The way in. Its ::before covers the card, so the whole card is the link. */
+.role-card__go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: auto 16px 8px;
+  padding: 16px 0 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.role-card__go::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--r-glass);
+}
+
+.role-card__go .arrow-dot {
+  transition: transform 300ms cubic-bezier(0, 0, 0.5, 1);
+}
+
+.role-card__go .arrow-dot circle {
+  fill: rgba(255, 255, 255, 0.14);
+  transition: fill 300ms;
+}
+
+.role-card__go .arrow-dot path {
+  transition: stroke 300ms;
+}
+
+.role-card:hover .role-card__go .arrow-dot {
+  transform: translateX(4px);
+}
+
+.role-card:hover .role-card__go .arrow-dot circle {
+  fill: #fff;
+}
+
+.role-card:hover .role-card__go .arrow-dot path {
+  stroke: var(--lake);
+}
+
+.role-card:has(.role-card__go:focus-visible) {
+  outline: 2px solid var(--sun);
+  outline-offset: 3px;
+}
+
+.role-card__go:focus-visible {
+  outline: none;
+}
+
+/* Application: how it works down the left, the form on a white glass sheet ----------- */
+.apply-field {
+  padding-block: clamp(64px, 8vw, 120px);
+  scroll-margin-top: var(--header-h);
+}
+
+/* Clip rather than hide, so the intro can stay in view beside the form */
+.daylight.apply-field {
+  overflow: clip;
+}
+
+.apply-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+.apply-intro {
+  position: sticky;
+  top: calc(var(--header-h) + 32px);
+}
+
+.apply-intro__how {
+  margin: var(--s-12) 0 var(--s-5);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.apply-sheet {
+  padding: clamp(24px, 3.5vw, 48px);
+}
+
+.apply-sheet .apply__done {
+  margin: 0;
+}
+
+/* Step rail ------------------------------------------------------------------------------
+ * Numbered nodes on a hairline. Pointing at a step lights it and every step before it, and
+ * the line fills up to it; on the volunteer page the first step lights while you fill in
+ * the form.
+ */
+.step-rail {
+  display: grid;
+  grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr));
+  margin: 0;
+  padding: 28px 8px 30px;
+  list-style: none;
+}
+
+.step-rail li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 0 20px;
+}
+
+.step-rail h3,
+.step-rail h4 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.step-rail p {
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--granite-700);
+}
+
+.step-rail__node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(20, 38, 45, 0.2);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--granite-600);
+  transition: background 300ms, color 300ms, box-shadow 300ms;
+}
+
+/* The line to the next step, and the light that fills it */
+.step-rail li::before,
+.step-rail li::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 56px;
+  right: -12px;
+  height: 1px;
+  background: rgba(20, 38, 45, 0.16);
+}
+
+.step-rail li::after {
+  background: linear-gradient(90deg, var(--lake), #7cc4d6);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 500ms var(--ease-out);
+}
+
+.step-rail li:last-child::before,
+.step-rail li:last-child::after {
+  display: none;
+}
+
+.step-rail:has(li:hover) .step-rail__node,
+.apply-layout:has(.apply-sheet:focus-within) .step-rail li:first-child .step-rail__node {
+  background: var(--lake);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--lake), 0 0 0 5px rgba(47, 95, 111, 0.12);
+}
+
+.step-rail li:hover ~ li .step-rail__node {
+  background: #fff;
+  color: var(--granite-600);
+  box-shadow: inset 0 0 0 1px rgba(20, 38, 45, 0.2);
+}
+
+.step-rail:has(li:hover) li::after {
+  transform: scaleX(1);
+}
+
+.step-rail li:hover::after,
+.step-rail li:hover ~ li::after {
+  transform: scaleX(0);
+}
+
+/* Down the page instead of across it */
+.step-rail--down {
+  grid-template-columns: 1fr;
+  padding: 0;
+}
+
+.step-rail--down li {
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 4px;
+  padding: 0 0 28px;
+}
+
+.step-rail--down li:last-child {
+  padding-bottom: 0;
+}
+
+.step-rail--down .step-rail__node {
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+
+.step-rail--down h4 {
+  align-self: center;
+  min-height: 28px;
+  padding-top: 3px;
+}
+
+.step-rail--down li::before,
+.step-rail--down li::after {
+  top: 36px;
+  bottom: 8px;
+  left: 13.5px;
+  right: auto;
+  width: 1px;
+  height: auto;
+}
+
+.step-rail--down li::after {
+  background: linear-gradient(180deg, var(--lake), #7cc4d6);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.step-rail--down:has(li:hover) li::after {
+  transform: scaleY(1);
+}
+
+.step-rail--down li:hover::after,
+.step-rail--down li:hover ~ li::after {
+  transform: scaleY(0);
+}
+
+/* Mentorship fields ---------------------------------------------------------------------- */
+.mentor-field > .dir.ed-section:first-child {
+  padding-top: clamp(48px, 6vw, 80px);
+}
+
+.mentor-field > .ed-section:last-child {
+  padding-bottom: clamp(64px, 8vw, 112px);
+}
+
+.mentor-field > .dir--page {
+  padding-top: clamp(32px, 4vw, 56px);
+}
+
+/* Mentors / mentees: a segmented control rather than underlined tabs */
+.mentor-field .dir-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(20, 38, 45, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.mentor-field .dir-tabs a {
+  padding: 8px 16px;
+  border-radius: 9px;
+  transition: background 200ms, color 200ms, box-shadow 200ms;
+}
+
+.mentor-field .dir-tabs a:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.mentor-field .dir-tabs [aria-current="page"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(20, 38, 45, 0.1), 0 2px 8px -2px rgba(20, 38, 45, 0.14);
+}
+
+.mentor-field .dir-tabs [aria-current="page"]::after {
+  display: none;
+}
+
+.mentor-field .dir-empty {
+  border-radius: var(--r-glass);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.mentor-field .demo-note,
+.mentor-field .load-state {
+  border-radius: 12px;
+}
+
+.mentor-field .step-rail {
+  --steps: 4;
+}
+
+/* The census map between the two fields takes the same corners */
+.community-atlas {
+  border-radius: var(--r-glass);
+  box-shadow: 2px 4px 16px rgba(13, 26, 31, 0.14);
+}
+
+/* Responsive ------------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .role-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 12px);
+  }
+
+  .mentor-field .step-rail {
+    --steps: 2;
+    row-gap: 28px;
+  }
+
+  .mentor-field .step-rail li:nth-child(2)::before,
+  .mentor-field .step-rail li:nth-child(2)::after {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .apply-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .apply-intro {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .role-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .role-grid > :last-child:nth-child(odd) {
+    width: auto;
+    justify-self: stretch;
+  }
+
+  .lake-field:has(li.glass:nth-child(n):hover) {
+    --vx: 50%;
+  }
+
+  .apply-sheet {
+    margin-inline: calc(-1 * var(--edge) + 8px);
+    padding: 20px 18px 24px;
+  }
+}
+
+/* Phones: the mentorship steps run down the panel, like the volunteer page */
+@media (max-width: 680px) {
+  .mentor-field .step-rail {
+    --steps: 1;
+    row-gap: 0;
+    padding: 24px 20px;
+  }
+
+  .mentor-field .step-rail li {
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 4px;
+    padding: 0 0 24px;
+  }
+
+  .mentor-field .step-rail li:last-child {
+    padding-bottom: 0;
+  }
+
+  .mentor-field .step-rail .step-rail__node {
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  .mentor-field .step-rail h3 {
+    padding-top: 3px;
+  }
+
+  .mentor-field .step-rail li:not(:last-child)::before,
+  .mentor-field .step-rail li:not(:last-child)::after {
+    display: block;
+    top: 36px;
+    bottom: 8px;
+    left: 13.5px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .mentor-field .step-rail li::after {
+    background: linear-gradient(180deg, var(--lake), #7cc4d6);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  .mentor-field .step-rail:has(li:hover) li::after {
+    transform: scaleY(1);
+  }
+
+  .mentor-field .step-rail li:hover::after,
+  .mentor-field .step-rail li:hover ~ li::after {
+    transform: scaleY(0);
+  }
+
+  .privacy-block--mail {
+    margin-top: 4px;
+  }
+
+  .privacy-block + .privacy-block--mail {
+    box-shadow: none;
+  }
+}
+
+/* Touch screens have no hover: keep cards still so a tap doesn't leave one raised */
+@media (hover: none) {
+  .glass--lift:hover,
+  .role-card:hover .role-card__img img {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass,
+  .lake-field,
+  .role-card__img img,
+  .step-rail li::after,
+  .step-rail__node {
+    transition: none;
+  }
+
+  .glass--lift:hover,
+  .role-card:hover .role-card__img img {
+    transform: none;
+  }
+}
