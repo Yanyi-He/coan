@@ -27,6 +27,8 @@ SUBJECTS: dict[str, dict[str, str]] = {
     "donation_accepted": {"en": "Thank you for your donation", "zh": "感谢你的捐赠"},
     "volunteer_received": {"en": "We received your volunteer application", "zh": "我们已收到你的志愿者申请"},
     "volunteer_new_application": {"en": "New volunteer application: {name}", "zh": "新的志愿者申请：{name}"},
+    "contact_received": {"en": "We received your message", "zh": "我们已收到你的留言"},
+    "contact_new_message": {"en": "New contact message: {name}", "zh": "新的联系留言：{name}"},
 }
 
 

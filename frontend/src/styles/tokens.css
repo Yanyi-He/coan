@@ -135,3 +135,11 @@
     --t-slow: 0ms;
   }
 }
+
+/* Wide screens show the full nav and a second header row (Donate, Contact); the bar grows to fit.
+   The breakpoint matches the nav collapse in community.css. */
+@media (min-width: 1281px) {
+  :root {
+    --header-h: 72px;
+  }
+}

@@ -36,7 +36,11 @@
     "menuShort": "菜单",
     "closeShort": "关闭",
     "employment": "就业帮助",
-    "register": "注册"
+    "register": "注册",
+    "languageLearning": "语言",
+    "donate": "捐赠",
+    "contact": "联系我们",
+    "more": "COAN"
   },
   "common": {
     "optional": "（选填）",
@@ -135,7 +139,16 @@
     "privacy": "隐私",
     "terms": "条款",
     "accessibility": "无障碍",
-    "credits": "图片来源"
+    "credits": "图片来源",
+    "donate": "捐赠",
+    "social": {
+      "label": "关注 COAN",
+      "x": "X",
+      "instagram": "Instagram",
+      "xiaohongshu": "小红书",
+      "linkedin": "LinkedIn",
+      "notYet": "{name}（尚未开通）"
+    }
   },
   "home": {
     "hero": {
@@ -1384,7 +1397,8 @@
       "mentor_declined": "你的结伴申请被婉拒了",
       "order_updated": "你的订单状态有更新",
       "donation_accepted": "你的捐赠已被接收",
-      "volunteer_application": "新的志愿者申请：{title}"
+      "volunteer_application": "新的志愿者申请：{title}",
+      "contact_message": "新的联系留言：{title}"
     },
     "loadError": "通知加载失败，请重试。",
     "markError": "未能将通知标记为已读，请重试。",
@@ -1753,6 +1767,56 @@
     },
     "shop": {
       "title": "每一份帮助，都会被记住。"
+    }
+  },
+  "language": {
+    "title": "语言学习",
+    "description": "以 AI 为主的新移民英语练习：每周一文、地道表达和口语练习。",
+    "comingSoon": "即将开放"
+  },
+  "donate": {
+    "title": "捐赠",
+    "description": "支持 COAN 的方式：捐物品、捐时间，资金捐赠开放后也可以捐款。",
+    "waysTitle": "支持的方式",
+    "items": {
+      "title": "捐物品",
+      "status": "需登录"
+    },
+    "time": {
+      "title": "捐时间",
+      "status": "志愿岗位"
+    },
+    "money": {
+      "title": "资金捐赠",
+      "status": "筹备中"
+    }
+  },
+  "contact": {
+    "title": "联系我们",
+    "description": "给 COAN 留言，我们会通过邮件回复。",
+    "formTitle": "给我们留言",
+    "emailLabel": "邮箱",
+    "form": {
+      "name": "称呼",
+      "email": "邮箱",
+      "topic": "主题",
+      "topics": {
+        "general": "一般问题",
+        "employment": "就业帮助",
+        "language": "语言学习",
+        "volunteer": "志愿参与",
+        "partnership": "合作",
+        "media": "媒体",
+        "other": "其他"
+      },
+      "message": "留言内容",
+      "messageHint": "10 到 4,000 字。",
+      "website": "此栏请留空",
+      "consent": "我同意 COAN 保存这条留言和我的邮箱，用于回复我。",
+      "submit": "发送留言",
+      "sending": "正在发送…",
+      "success": "谢谢，我们已收到你的留言，会通过邮件回复。",
+      "invalid": "请检查这一项。"
     }
   }
 }

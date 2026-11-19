@@ -20,7 +20,8 @@ function hrefFor(n: Notification): string {
     case "match": case "match_request": return "/mentorship/matches";
     case "redemption": case "donation": return "/account/orders";
     // Staff notice: the application opens in the Django admin, where the résumé is downloaded
-    case "volunteer_application": return typeof data.admin_url === "string" && /^https?:\/\//.test(data.admin_url) ? data.admin_url : "/account";
+    case "volunteer_application":
+    case "contact_message": return typeof data.admin_url === "string" && /^https?:\/\//.test(data.admin_url) ? data.admin_url : "/account";
     default: return "/account";
   }
 }

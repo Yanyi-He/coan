@@ -255,7 +255,7 @@ body:has(.hero) .site-footer { min-height: min(100svh, 940px); }
   .atlas-detail .c-btn { margin-top: 10px; grid-column: 1/-1; justify-self: start; }
   .atlas-foot { padding: 18px 16px; }
   .site-header__inner { gap: 12px; }
-  .header-actions { gap: 10px; }
+  .header-actions__row { gap: 10px; }
   .header-cta { padding-inline: 10px; min-height: 34px; font-size: 12px; }
   .brand { gap: 7px; }
   .brand__name { font-size: 1rem; }

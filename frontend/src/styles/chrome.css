@@ -90,7 +90,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 14px;
+  bottom: calc(50% - 16px);
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
@@ -103,11 +103,52 @@
   transform: scaleX(1);
 }
 
+/* Account controls; on wide screens a second, smaller row (Donate, Contact) sits underneath */
 .header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+}
+
+.header-actions__row {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--s-4);
+}
+
+.header-utility {
+  display: flex;
+  gap: 8px;
+}
+
+/* Small outlined pills: quieter than the yellow Register button, never yellow themselves */
+.header-utility__link {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  border-radius: var(--r-pill);
+  color: inherit;
+  font-size: 0.75rem;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease;
+}
+
+.header-utility__link:hover,
+.header-utility__link[aria-current="page"] {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.header-utility__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .header-link {
@@ -413,7 +454,7 @@ html:has(.menu-sheet[open]) {
 }
 
 @media (max-width: 680px) {
-  .header-actions {
+  .header-actions__row {
     gap: var(--s-3);
   }
 
@@ -421,7 +462,7 @@ html:has(.menu-sheet[open]) {
     display: none;
   }
 
-  .header-actions > .lang-switch {
+  .header-actions__row > .lang-switch {
     gap: 10px;
   }
 
@@ -687,4 +728,46 @@ html:has(.menu-sheet[open]) {
   .site-footer__ack {
     margin-top: 0;
   }
+}
+
+/* Footer social icons: single colour, lighter until hovered; accounts not yet open stay dim */
+.social-links {
+  display: flex;
+  gap: 14px;
+  margin: var(--s-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social-links a,
+.social-links__pending {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 50%;
+  color: inherit;
+}
+
+.social-links a {
+  opacity: 0.85;
+  transition: opacity var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+
+.social-links a:hover,
+.social-links a:focus-visible {
+  opacity: 1;
+  border-color: currentColor;
+}
+
+.social-links__pending {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.social-links svg {
+  width: 18px;
+  height: 18px;
 }

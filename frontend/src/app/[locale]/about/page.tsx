@@ -46,7 +46,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <aside className="note-card" aria-labelledby="partners-h">
             <h3 id="partners-h">{t("who.partners.label")}</h3>
             <p>{t("who.partners.body")}</p>
-            <a href="mailto:hello@coan.ca">{t("who.partners.cta")}</a>
+            <Link href="/contact">{t("who.partners.cta")}</Link>
           </aside>
         </div>
       </section>

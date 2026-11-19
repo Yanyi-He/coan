@@ -1,0 +1,10 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+我们已收到你通过 COAN 网站发来的留言。负责的同事会阅读并通过这个邮箱回复你。
+
+如需补充信息，直接回复这封邮件即可。{% else %}Hi {{ name }},
+
+We received the message you sent through the COAN website. The person who handles it will read it and reply to this address.
+
+To add anything, just reply to this email.{% endif %}
+{% endautoescape %}

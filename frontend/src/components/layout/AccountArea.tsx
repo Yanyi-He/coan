@@ -188,6 +188,11 @@ export function AccountArea({ items }: { items: { href: string; label: string }[
                 </>
               )}
             </ul>
+            <h2 className="t-label">{t("more")}</h2>
+            <ul className="menu-sheet__list">
+              <li><Link href="/donate">{t("donate")}</Link></li>
+              <li><Link href="/contact">{t("contact")}</Link></li>
+            </ul>
             <h2 className="t-label">{t("language")}</h2>
             <Suspense fallback={null}>
               <LocaleSwitch className="lang-switch lang-switch--sheet" />

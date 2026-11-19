@@ -67,6 +67,7 @@ LOCAL_APPS = [
     "apps.shop",
     "apps.agent",
     "apps.volunteers",
+    "apps.contact",
     "apps.cms",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + WAGTAIL_APPS + LOCAL_APPS
@@ -184,6 +185,7 @@ REST_FRAMEWORK = {
         "write": "30/min",
         "translate": "30/min",
         "volunteer": "5/hour",
+        "contact": "5/hour",
     },
 }
 
@@ -245,6 +247,8 @@ EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", False)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "COAN <hello@coan.ca>")
 # Where new volunteer applications are announced (Volunteer Management Department); empty = admin only.
 VOLUNTEER_INBOX = env("VOLUNTEER_INBOX", "")
+# Where contact-form messages are announced; empty = VOLUNTEER_INBOX, and if that is empty too, admin only.
+CONTACT_INBOX = env("CONTACT_INBOX", "")
 
 # ---------------------------------------------------------------------------
 # Domain configuration

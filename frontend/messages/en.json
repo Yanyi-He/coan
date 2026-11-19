@@ -36,7 +36,11 @@
     "menuShort": "Menu",
     "closeShort": "Close",
     "employment": "Employment",
-    "register": "Register"
+    "register": "Register",
+    "languageLearning": "Language",
+    "donate": "Donate",
+    "contact": "Contact us",
+    "more": "COAN"
   },
   "common": {
     "optional": "(optional)",
@@ -135,7 +139,16 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "accessibility": "Accessibility",
-    "credits": "Photo credits"
+    "credits": "Photo credits",
+    "donate": "Donate",
+    "social": {
+      "label": "Follow COAN",
+      "x": "X",
+      "instagram": "Instagram",
+      "xiaohongshu": "Xiaohongshu",
+      "linkedin": "LinkedIn",
+      "notYet": "{name} (not open yet)"
+    }
   },
   "home": {
     "hero": {
@@ -1384,7 +1397,8 @@
       "mentor_declined": "Your mentorship request was declined",
       "order_updated": "Your order was updated",
       "donation_accepted": "Your donation was accepted",
-      "volunteer_application": "New volunteer application from {title}"
+      "volunteer_application": "New volunteer application from {title}",
+      "contact_message": "New contact message from {title}"
     },
     "loadError": "We could not load your notifications. Please try again.",
     "markError": "We could not mark these notifications as read. Please try again.",
@@ -1753,6 +1767,56 @@
     },
     "shop": {
       "title": "Every bit of help is remembered."
+    }
+  },
+  "language": {
+    "title": "Language learning",
+    "description": "AI-guided English practice for newcomers: weekly readings, everyday expressions and speaking practice.",
+    "comingSoon": "Opening soon"
+  },
+  "donate": {
+    "title": "Donate",
+    "description": "Ways to support COAN: donate items, give your time, or donate money once it opens.",
+    "waysTitle": "Ways to give",
+    "items": {
+      "title": "Donate items",
+      "status": "Sign-in required"
+    },
+    "time": {
+      "title": "Give your time",
+      "status": "Volunteer roles"
+    },
+    "money": {
+      "title": "Donate money",
+      "status": "In preparation"
+    }
+  },
+  "contact": {
+    "title": "Contact us",
+    "description": "Send COAN a message. We reply by email.",
+    "formTitle": "Write to us",
+    "emailLabel": "Email",
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "topic": "Topic",
+      "topics": {
+        "general": "General question",
+        "employment": "Employment help",
+        "language": "Language learning",
+        "volunteer": "Volunteering",
+        "partnership": "Partnership",
+        "media": "Media",
+        "other": "Other"
+      },
+      "message": "Message",
+      "messageHint": "10 to 4,000 characters.",
+      "website": "Leave this field empty",
+      "consent": "I agree that COAN stores this message and my email address to reply to me.",
+      "submit": "Send message",
+      "sending": "Sending…",
+      "success": "Thank you. We've received your message and will reply by email.",
+      "invalid": "Please check this field."
     }
   }
 }

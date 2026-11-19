@@ -14,6 +14,7 @@ export const NAV_ITEMS = [
   { href: "/forum", key: "forum" },
   { href: "/events", key: "events" },
   { href: "/employment", key: "employment" },
+  { href: "/language", key: "languageLearning" },
   { href: "/assistant", key: "assistant" },
   { href: "/mentorship", key: "mentorship" },
   { href: "/shop", key: "shop" },
@@ -21,7 +22,7 @@ export const NAV_ITEMS = [
 ] as const;
 
 /**
- * Fixed 56px bar. It is transparent with light text over photographs and red/slate panels
+ * Fixed bar: 56px, or 72px on wide screens where Donate and Contact sit under the account controls. It is transparent with light text over photographs and red/slate panels
  * (anything marked data-tone="dark"), and paper-coloured with ink text elsewhere.
  */
 export async function SiteHeader() {
@@ -39,10 +40,17 @@ export async function SiteHeader() {
         </Link>
         <MainNav items={items} label={t("primary")} />
         <div className="header-actions">
-          <Suspense fallback={null}>
-            <LocaleSwitch />
-          </Suspense>
-          <AccountArea items={items} />
+          <div className="header-actions__row">
+            <Suspense fallback={null}>
+              <LocaleSwitch />
+            </Suspense>
+            <AccountArea items={items} />
+          </div>
+          {/* Second row on wide screens; inside the menu sheet when the nav collapses */}
+          <div className="header-utility hide-mobile">
+            <Link href="/donate" className="header-utility__link">{t("donate")}</Link>
+            <Link href="/contact" className="header-utility__link">{t("contact")}</Link>
+          </div>
         </div>
       </div>
       <HeaderTone />

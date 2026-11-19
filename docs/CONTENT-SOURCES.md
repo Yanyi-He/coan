@@ -50,3 +50,20 @@ New landscape and object photographs come from Unsplash (Unsplash License) and a
 ## Book of the month
 
 The cover of *Co-Intelligence* (Ethan Mollick, Portfolio 2024) is the publisher's cover image from Penguin Random House, shown only to identify the book being recommended. The summary and the reason for recommending it are COAN's own words. The Traditional Chinese edition (《工作者的AI共智模式》, CommonWealth Magazine / 天下雜誌) is named as published; no Simplified Chinese edition was found, so none is claimed. Library and publisher links were checked when the entry was added.
+
+## Social icons (footer)
+
+Checked 2026-11-18. The glyphs are small, single-colour "follow COAN" links, drawn in the footer's text colour.
+
+- X, Instagram, Xiaohongshu: SVG paths from [Simple Icons](https://simpleicons.org/) 16.38.0. The icon data is CC0 1.0; the marks remain trademarks of their owners.
+  - X: [brand toolkit](https://about.x.com/en/who-we-are/brand-toolkit). Use is subject to X's trademark guidelines.
+  - Instagram: [brand resources](https://about.meta.com/brand/resources/instagram/instagram-brand/). The guidance allows a general "Follow us on…" call to action alongside other networks and says the brand must not be the most prominent element.
+  - Xiaohongshu: no public brand guidelines were found; Simple Icons lists the source as [pro.xiaohongshu.com](https://pro.xiaohongshu.com).
+- LinkedIn: Simple Icons no longer ships it, so the path comes from [Bootstrap Icons](https://icons.getbootstrap.com/) 1.13.2 (MIT). LinkedIn's official [in] logo is at [brand.linkedin.com/downloads](https://brand.linkedin.com/en-us/downloads).
+
+None of the guidance read so far forbids a single-colour glyph used as a profile link. When the accounts open, replace these paths with each platform's own downloadable asset if its guidelines require it.
+
+## Contact details
+
+The site shows no hard-coded email address. `/contact` lists an address only when `CONTACT_EMAIL` is set, and messages are stored and routed by the backend.
+

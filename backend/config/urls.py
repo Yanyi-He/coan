@@ -20,6 +20,7 @@ api_v1 = [
     path("shop/", include("apps.shop.urls")),
     path("agent/", include("apps.agent.urls")),
     path("volunteers/", include("apps.volunteers.urls")),
+    path("contact/", include("apps.contact.urls")),
 ]
 
 urlpatterns = [

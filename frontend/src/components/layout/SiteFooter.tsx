@@ -4,6 +4,7 @@ import { LogoOutline } from "@/components/brand/Logo";
 import { Link } from "@/i18n/navigation";
 
 import { NewsletterForm } from "./NewsletterForm";
+import { SocialLinks } from "./SocialLinks";
 
 /** Full-height red panel: link columns top right, the slogan large at the bottom left. */
 export async function SiteFooter() {
@@ -21,7 +22,8 @@ export async function SiteFooter() {
             <li><Link href="/about">{nav("about")}</Link></li>
             <li><Link href="/volunteer">{t("volunteer")}</Link></li>
             <li><Link href="/stories">{t("stories")}</Link></li>
-            <li><a href="mailto:hello@coan.ca">{t("contact")}</a></li>
+            <li><Link href="/contact">{t("contact")}</Link></li>
+            <li><Link href="/donate">{t("donate")}</Link></li>
           </ul>
         </nav>
         <nav className="site-footer__col" aria-labelledby="f-programs">
@@ -40,6 +42,7 @@ export async function SiteFooter() {
           <h2 className="t-label">{t("newsletterTitle")}</h2>
           <p className="site-footer__note">{t("newsletterLead")}</p>
           <NewsletterForm />
+          <SocialLinks />
         </div>
 
         <p className="site-footer__slogan">{t("slogan")}</p>

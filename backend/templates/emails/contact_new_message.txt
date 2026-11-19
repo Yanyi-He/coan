@@ -1,0 +1,11 @@
+{% autoescape off %}New contact message #{{ id }}
+
+Name: {{ name }}
+Email: {{ email }}
+Topic: {{ topic }}
+
+{{ message }}
+
+Reply to the sender directly, then mark it as replied in the admin:
+{{ admin_url }}
+{% endautoescape %}

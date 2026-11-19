@@ -735,3 +735,151 @@
     transform: none;
   }
 }
+
+/* Donate: three ways to give on the daylight band ------------------------------------------
+ * White glass cards; the symbol sits in a concentric inset panel (outer 20, padding 8, inner 12).
+ * Cards that lead somewhere lift on hover; "in preparation" stays still and has no link.
+ */
+.give-band {
+  padding-block: clamp(56px, 7vw, 96px);
+}
+
+.give-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.give-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  color: var(--ink);
+}
+
+.give-card__media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--r-glass) - 8px);
+  background: linear-gradient(160deg, rgba(47, 95, 111, 0.08), rgba(47, 95, 111, 0.02));
+  color: var(--lake);
+}
+
+.give-card__symbol {
+  width: min(60%, 180px);
+  height: auto;
+}
+
+.give-card h3 {
+  padding: 22px 16px 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.2rem + 0.5vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.give-card__go,
+.give-card__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: auto 16px 8px;
+  padding: 24px 0 6px;
+  border-top: 1px solid rgba(20, 38, 45, 0.1);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.give-card__go {
+  margin-top: var(--s-8);
+}
+
+/* The whole card is the link */
+.give-card__go::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--r-glass);
+}
+
+.give-card__go:focus-visible {
+  outline: none;
+}
+
+.give-card:has(.give-card__go:focus-visible) {
+  outline: 2px solid var(--lake);
+  outline-offset: 3px;
+}
+
+.give-card__go .arrow-dot circle {
+  fill: rgba(47, 95, 111, 0.12);
+  transition: fill 300ms;
+}
+
+.give-card__go .arrow-dot path {
+  stroke: var(--lake);
+}
+
+.give-card:hover .give-card__go .arrow-dot {
+  transform: translateX(4px);
+}
+
+.give-card__go .arrow-dot {
+  transition: transform 300ms cubic-bezier(0, 0, 0.5, 1);
+}
+
+.give-card__status {
+  margin-top: var(--s-8);
+  color: var(--ink-2);
+  opacity: 0.75;
+}
+
+.give-card--pending .give-card__media {
+  color: color-mix(in srgb, var(--lake) 55%, transparent);
+}
+
+@media (max-width: 860px) {
+  .give-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .give-card__go .arrow-dot {
+    transition: none;
+  }
+}
+
+/* Contact page: the address (when configured) under the heading; the honeypot is off-screen */
+.contact-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: var(--s-8) 0 0;
+}
+
+.contact-facts dt {
+  color: var(--ink-2);
+  opacity: 0.7;
+}
+
+.contact-facts dd {
+  margin: 0;
+}
+
+.contact-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
