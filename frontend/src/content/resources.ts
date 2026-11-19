@@ -86,4 +86,8 @@ export const JOB_SOURCES = [
   { name: "Job Bank", url: "https://www.jobbank.gc.ca/findajob", scope: { en: "Canada · Government job board", zh: "全国 · 加拿大政府招聘平台" }, body: { en: "Search openings by occupation and location, and explore labour-market information.", zh: "按职业和地区查找招聘信息，也能查看劳动力市场资料。" } },
   { name: "Eluta", url: "https://www.eluta.ca/", scope: { en: "Canada · Employer listings", zh: "全国 · 雇主招聘信息" }, body: { en: "Look for opportunities published on employers' own careers pages.", zh: "寻找由雇主官网发布的招聘机会。" } },
   { name: "CharityVillage", url: "https://charityvillage.com/", scope: { en: "Canada · Community and non-profit work", zh: "全国 · 社区与非营利行业" }, body: { en: "Explore work and volunteer opportunities in the non-profit sector.", zh: "了解非营利行业的工作和志愿机会。" } },
+  // Search pages only: these sites' terms don't allow collecting their listings, so COAN links out
+  { name: "LinkedIn", url: "https://www.linkedin.com/jobs/search/?location=Canada", scope: { en: "Canada · Professional network", zh: "全国 · 职业社交平台" }, body: { en: "Search jobs and see who you know at each employer.", zh: "搜索岗位，看看每家雇主里有没有认识的人。" } },
+  { name: "Indeed", url: "https://ca.indeed.com/", scope: { en: "Canada · Job search engine", zh: "全国 · 招聘搜索引擎" }, body: { en: "Search a wide range of postings by title and city.", zh: "按职位和城市搜索各类招聘信息。" } },
+  { name: "Jobright", url: "https://jobright.ai/", scope: { en: "US and Canada · AI job matching", zh: "美国和加拿大 · AI 岗位匹配" }, body: { en: "Match your résumé to openings, mostly in tech.", zh: "按简历匹配岗位，以科技行业为主。" } },
 ];

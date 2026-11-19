@@ -85,3 +85,14 @@ Not used, with the reason:
 - **Job Bank open data** ([dataset](https://open.canada.ca/data/en/dataset/ea639e28-c0fc-48bf-b5dd-b8899bd43072), Open Government Licence – Canada): monthly CSVs with job titles, NOC codes, places and wages, but no employer names and no links to postings, so they can't become job cards. Job Bank stays a search link on the employment page.
 - **LinkedIn, Indeed, Jobright**: their terms forbid automated collection; the employment page links to their own search pages instead.
 
+## Employment page links and the wellbeing card
+
+Checked 2026-11-18 by opening each page.
+
+- Bridging programs card: [Ontario Bridge Training Program](https://www.ontario.ca/page/adult-learning-ontario-bridge-training-program) (Government of Ontario). Ontario only, matching COAN's Toronto base.
+- Students and youth card: [Youth and student employment](https://www.canada.ca/en/services/jobs/youth.html) (Government of Canada).
+- LinkedIn, Indeed and Jobright appear only as links to their own search pages.
+- Wellbeing card: [9-8-8: Suicide Crisis Helpline](https://988.ca/) — call or text 9-8-8, 24 hours a day; the site says to call 9-1-1 if safety is at risk. COAN offers no wellbeing service; the card lists these two numbers only.
+
+The sample résumé review on `/assistant/career` is invented for illustration, describes no real person and is labelled "Sample / 示例".
+

@@ -788,6 +788,75 @@
       "ope": "Estimated value (doubly robust)",
       "vsLogged": "logged {v}",
       "privacy": "Questions are stored with phone numbers, emails and ID-like numbers removed, and are used only to improve the assistant."
+    },
+    "hub": {
+      "title": "AI assistants",
+      "description": "COAN's assistants for settling in, finding work and learning English.",
+      "settlement": {
+        "title": "Settlement advisor",
+        "status": "Available"
+      },
+      "career": {
+        "title": "Career advisor",
+        "status": "Opening soon"
+      },
+      "language": {
+        "title": "Language coach",
+        "status": "Opening soon"
+      },
+      "wellbeing": {
+        "title": "Wellbeing support",
+        "status": "Not available",
+        "crisis": "If you need to talk now, call or text 9-8-8 (Suicide Crisis Helpline), 24 hours a day.",
+        "emergency": "If your safety is at risk, call 9-1-1."
+      },
+      "howItWorks": "How the settlement advisor learns"
+    },
+    "back": "AI assistants",
+    "career": {
+      "title": "Career advisor",
+      "description": "A panel of AI reviewers and rule-based checks reads your résumé against a job, then suggests changes you approve one by one.",
+      "steps": [
+        "Your résumé",
+        "Fit check",
+        "Review panel",
+        "Rewrite and checks",
+        "You approve each change",
+        "Download"
+      ],
+      "status": "Opening soon",
+      "start": "Review my résumé",
+      "forJob": "For {title} · {company}",
+      "sampleTitle": "A sample review",
+      "sampleBadge": "Sample",
+      "before": "Before",
+      "after": "After",
+      "why": "Why",
+      "sample": [
+        {
+          "before": "Responsible for the monthly sales report.",
+          "after": "Built the monthly sales report in Power BI, replacing three spreadsheets the team updated by hand.",
+          "why": "Hiring manager: shows the tool and the result. Every fact comes from your original résumé."
+        },
+        {
+          "before": "Helped with customer issues.",
+          "after": "Resolved billing questions for business customers by phone and email.",
+          "why": "Recruiter: a clear verb and who you served. The panel asks you for a number instead of inventing one."
+        }
+      ],
+      "sampleQuestion": "How many customers did you support each week?"
+    },
+    "language": {
+      "title": "Language coach",
+      "description": "Practise everyday conversations in English and get corrections and more natural ways to say it.",
+      "flow": [
+        "Speak",
+        "Transcript",
+        "Corrections",
+        "More natural"
+      ],
+      "status": "Opening soon",
+      "toLanguage": "Go to Language learning"
     }
   },
   "mentorship": {
@@ -1721,6 +1790,118 @@
       "mentor": "Mentors",
       "mentee": "Mentees",
       "core": "About COAN"
+    },
+    "heroTitle": "We're here to help you find work in Canada.",
+    "heroReview": "Review my résumé",
+    "heroJobs": "See the latest jobs",
+    "help": {
+      "title": "How we can help",
+      "resume": "Résumé and cover letter",
+      "jobs": "Find openings",
+      "interview": "Interview practice with a mentor",
+      "network": "Build your network",
+      "credentials": "Bridging programs for your profession",
+      "youth": "Students and youth",
+      "employers": "For employers"
+    },
+    "panelTitle": "Let a review panel read your résumé first.",
+    "panelCta": "Meet the review panel",
+    "panel": {
+      "label": "Résumé review panel",
+      "resume": "Your résumé",
+      "final": "Revised draft",
+      "chair": "Chair",
+      "modelSeat": "AI reviewer",
+      "codeSeat": "Rule-based check",
+      "listTitle": "What each reviewer looks at",
+      "seats": {
+        "hr": "Recruiter",
+        "hm": "Hiring manager",
+        "peer": "Peer in your field",
+        "coach": "Newcomer career coach",
+        "ats": "ATS check",
+        "writing": "Writing rules"
+      },
+      "focus": {
+        "hr": [
+          "Six-second scan",
+          "Format"
+        ],
+        "hm": [
+          "Impact",
+          "Depth"
+        ],
+        "peer": [
+          "Credibility",
+          "Terms of the trade"
+        ],
+        "coach": [
+          "Overseas experience",
+          "Gaps"
+        ],
+        "ats": [
+          "Keywords",
+          "Parsing"
+        ],
+        "writing": [
+          "Verbs",
+          "Results"
+        ]
+      }
+    },
+    "jobs": {
+      "title": "Latest jobs",
+      "viewAll": "View all jobs",
+      "updated": "Updated {date}",
+      "tabsLabel": "Job categories",
+      "categories": {
+        "it": "IT",
+        "engineering": "Engineering",
+        "business": "Business & finance",
+        "admin": "Administrative",
+        "other": "Other"
+      },
+      "empty": "No jobs in this category right now.",
+      "noneYet": "Job listings appear after the first update.",
+      "review": "Review my résumé for this job",
+      "via": "via {source}",
+      "opensNew": "opens the employer's site in a new tab",
+      "remote": {
+        "remote": "Remote",
+        "hybrid": "Hybrid",
+        "onsite": "On site",
+        "unknown": ""
+      },
+      "page": {
+        "title": "All jobs",
+        "description": "Jobs in Canada and the US from employers' public job boards, updated every six hours.",
+        "filtersTitle": "Filters",
+        "category": "Category",
+        "allCategories": "All categories",
+        "country": "Country",
+        "anyCountry": "Canada and the US",
+        "canada": "Canada",
+        "us": "United States",
+        "province": "Province or state",
+        "provinceHint": "Two letters, e.g. ON or BC",
+        "city": "City",
+        "remote": "Work mode",
+        "anyRemote": "Any",
+        "posted": "Posted",
+        "anyTime": "Any time",
+        "lastDays": "Last {n} days",
+        "q": "Keyword",
+        "qPlaceholder": "Title or employer",
+        "apply": "Show jobs",
+        "clear": "Clear filters",
+        "count": "{n, plural, one {# job} other {# jobs}}",
+        "prev": "Previous page",
+        "next": "Next page",
+        "pageOf": "Page {page}",
+        "noResults": "No jobs match these filters.",
+        "sourcesTitle": "Where these listings come from",
+        "sourcesBody": "Employers' public job boards (Greenhouse, Lever, Ashby and Workday career sites). Apply on the employer's site."
+      }
     }
   },
   "communityMap": {

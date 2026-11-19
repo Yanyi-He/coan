@@ -10,7 +10,7 @@ export default async function NotFound() {
       <p className="t-lead" style={{ margin: "12px 0 28px" }}>{t("body")}</p>
       <div className="l-cluster">
         <Link className="c-btn" href="/">{t("home")}</Link>
-        <Link className="c-btn c-btn--secondary" href="/assistant">{t("ask")}</Link>
+        <Link className="c-btn c-btn--secondary" href="/assistant/settlement">{t("ask")}</Link>
       </div>
     </div>
   );

@@ -788,6 +788,75 @@
       "ope": "离线估计价值（双重稳健）",
       "vsLogged": "历史 {v}",
       "privacy": "提问在保存前会去除电话、邮箱和类似证件号的数字，仅用于改进助手。"
+    },
+    "hub": {
+      "title": "AI 助手",
+      "description": "COAN 的落地、求职和英语学习助手。",
+      "settlement": {
+        "title": "落地顾问",
+        "status": "可用"
+      },
+      "career": {
+        "title": "求职顾问",
+        "status": "即将开放"
+      },
+      "language": {
+        "title": "语言教练",
+        "status": "即将开放"
+      },
+      "wellbeing": {
+        "title": "心理支持",
+        "status": "未开放",
+        "crisis": "如果现在就需要找人谈谈，可以拨打或发短信到 9-8-8（自杀危机求助热线），全天 24 小时。",
+        "emergency": "如果有人身安全危险，请拨打 9-1-1。"
+      },
+      "howItWorks": "落地顾问如何学习"
+    },
+    "back": "AI 助手",
+    "career": {
+      "title": "求职顾问",
+      "description": "由多位 AI 评审和规则检查对照岗位阅读你的简历，给出修改建议，由你逐条确认。",
+      "steps": [
+        "你的简历",
+        "匹配判断",
+        "评审团",
+        "改写与把关",
+        "逐条确认",
+        "下载"
+      ],
+      "status": "即将开放",
+      "start": "评审我的简历",
+      "forJob": "岗位：{title} · {company}",
+      "sampleTitle": "示例评审",
+      "sampleBadge": "示例",
+      "before": "原文",
+      "after": "修改后",
+      "why": "理由",
+      "sample": [
+        {
+          "before": "Responsible for the monthly sales report.",
+          "after": "Built the monthly sales report in Power BI, replacing three spreadsheets the team updated by hand.",
+          "why": "用人经理：写出工具和结果。每个事实都来自你的原始简历。"
+        },
+        {
+          "before": "Helped with customer issues.",
+          "after": "Resolved billing questions for business customers by phone and email.",
+          "why": "招聘专员：动词清楚，写明服务对象。缺的数字由评审团问你，不会编造。"
+        }
+      ],
+      "sampleQuestion": "你每周大约服务多少位客户？"
+    },
+    "language": {
+      "title": "语言教练",
+      "description": "用英语练习日常对话，得到纠正和更地道的说法。",
+      "flow": [
+        "说",
+        "转写",
+        "纠正",
+        "更地道"
+      ],
+      "status": "即将开放",
+      "toLanguage": "前往语言学习"
     }
   },
   "mentorship": {
@@ -1721,6 +1790,118 @@
       "mentor": "导师",
       "mentee": "学员",
       "core": "关于 COAN"
+    },
+    "heroTitle": "在加拿大找工作，我们陪你。",
+    "heroReview": "评审我的简历",
+    "heroJobs": "看最新岗位",
+    "help": {
+      "title": "我们怎么帮你",
+      "resume": "简历与求职信",
+      "jobs": "找岗位",
+      "interview": "和导师练面试",
+      "network": "建立人脉",
+      "credentials": "专业对口的桥梁项目",
+      "youth": "学生与青年",
+      "employers": "雇主合作"
+    },
+    "panelTitle": "让评审团先读一遍你的简历。",
+    "panelCta": "了解简历评审团",
+    "panel": {
+      "label": "简历评审团",
+      "resume": "你的简历",
+      "final": "修改稿",
+      "chair": "主席",
+      "modelSeat": "AI 评审",
+      "codeSeat": "规则检查",
+      "listTitle": "每位评审看什么",
+      "seats": {
+        "hr": "招聘专员",
+        "hm": "用人经理",
+        "peer": "同行从业者",
+        "coach": "新移民职业教练",
+        "ats": "ATS 检查",
+        "writing": "写作规则"
+      },
+      "focus": {
+        "hr": [
+          "六秒扫读",
+          "版式"
+        ],
+        "hm": [
+          "影响力",
+          "深度"
+        ],
+        "peer": [
+          "专业可信度",
+          "行业用语"
+        ],
+        "coach": [
+          "海外经历",
+          "空档期"
+        ],
+        "ats": [
+          "关键词",
+          "可解析性"
+        ],
+        "writing": [
+          "动词",
+          "结果"
+        ]
+      }
+    },
+    "jobs": {
+      "title": "最新岗位",
+      "viewAll": "查看全部岗位",
+      "updated": "更新于 {date}",
+      "tabsLabel": "岗位类别",
+      "categories": {
+        "it": "IT",
+        "engineering": "传统工程",
+        "business": "商务金融",
+        "admin": "文员行政",
+        "other": "其他"
+      },
+      "empty": "这一类暂时没有岗位。",
+      "noneYet": "岗位会在第一次更新后出现。",
+      "review": "用这个岗位评审简历",
+      "via": "来自 {source}",
+      "opensNew": "在新标签页打开雇主网站",
+      "remote": {
+        "remote": "远程",
+        "hybrid": "混合",
+        "onsite": "现场",
+        "unknown": ""
+      },
+      "page": {
+        "title": "全部岗位",
+        "description": "来自雇主公开招聘页面的加拿大和美国岗位，每六小时更新。",
+        "filtersTitle": "筛选",
+        "category": "类别",
+        "allCategories": "全部类别",
+        "country": "国家",
+        "anyCountry": "加拿大和美国",
+        "canada": "加拿大",
+        "us": "美国",
+        "province": "省 / 州",
+        "provinceHint": "两个字母，如 ON、BC",
+        "city": "城市",
+        "remote": "工作方式",
+        "anyRemote": "不限",
+        "posted": "发布时间",
+        "anyTime": "不限",
+        "lastDays": "最近 {n} 天",
+        "q": "关键词",
+        "qPlaceholder": "职位或雇主",
+        "apply": "查看岗位",
+        "clear": "清除筛选",
+        "count": "{n} 个岗位",
+        "prev": "上一页",
+        "next": "下一页",
+        "pageOf": "第 {page} 页",
+        "noResults": "没有符合筛选条件的岗位。",
+        "sourcesTitle": "岗位从哪里来",
+        "sourcesBody": "雇主公开的招聘页面（Greenhouse、Lever、Ashby 和 Workday 招聘站）。请到雇主网站投递。"
+      }
     }
   },
   "communityMap": {

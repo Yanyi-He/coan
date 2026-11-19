@@ -87,7 +87,7 @@ export default async function PostPage({ params }: { params: Promise<{ locale: s
         <div className="c-card c-card--pad">
           <h2 className="t-h4">{t("askAssistant.title")}</h2>
           <p className="t-meta" style={{ marginTop: 8 }}>{t("askAssistant.body")}</p>
-          <Link className="c-link" style={{ display: "inline-block", marginTop: 12 }} href={`/assistant?q=${encodeURIComponent(post.title)}`}>
+          <Link className="c-link" style={{ display: "inline-block", marginTop: 12 }} href={`/assistant/settlement?q=${encodeURIComponent(post.title)}`}>
             {t("askAssistant.cta")}
           </Link>
         </div>

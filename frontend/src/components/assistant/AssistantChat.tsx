@@ -249,7 +249,7 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
           ) : (
             <div className="c-notice" style={{ maxWidth: 820, margin: "0 auto" }}>
               {t("signInPrompt")}{" "}
-              <Link className="c-link" href={`/login?next=${encodeURIComponent(`/assistant${draft ? `?q=${encodeURIComponent(draft)}` : ""}`)}`}>
+              <Link className="c-link" href={`/login?next=${encodeURIComponent(`/assistant/settlement${draft ? `?q=${encodeURIComponent(draft)}` : ""}`)}`}>
                 {t("signIn")}
               </Link>
             </div>

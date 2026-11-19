@@ -23,7 +23,7 @@ export async function PrepCards() {
   const flow = ["flowAsk", "flowSearch", "flowCheck", "flowCite"] as const;
   return (
     <div className="prep-grid">
-      <Link className="day-card prep-card prep-card--resume" href="/stories/a-resume-that-fits">
+      <Link className="day-card prep-card prep-card--resume" href="/assistant/career">
         <div className="prep-art" aria-hidden="true">
           <svg className="prep-match" viewBox="0 0 280 160">
             <g className="prep-sheet prep-sheet--resume">
@@ -52,7 +52,7 @@ export async function PrepCards() {
         <h3>{t("prepResumeTitle")}</h3>
       </Link>
 
-      <Link className="day-card prep-card prep-card--agent" href="/assistant">
+      <Link className="day-card prep-card prep-card--agent" href="/assistant/settlement">
         <div className="prep-art" aria-hidden="true">
           <ol className="prep-flow">
             {flow.map((key, i) => (

@@ -4,6 +4,8 @@ import { LogoMark } from "@/components/brand/Logo";
 import { JOB_SOURCES } from "@/content/resources";
 import { Link } from "@/i18n/navigation";
 
+import { type Pt, railPath } from "./rails";
+
 /**
  * The employment network: industries along the top, COAN in the middle, and the places it
  * connects people to around it (job boards, the careers forum, networking events, the
@@ -15,7 +17,6 @@ import { Link } from "@/i18n/navigation";
  * coordinates. Hovering or focusing a node lights its rails (CSS :has, no JavaScript).
  */
 
-type Pt = [number, number];
 type Layout = { w: number; h: number; at: Record<string, Pt>; rails: { chain: string; pts: Pt[]; delay: number }[] };
 
 const SECTORS = ["tech", "finance", "health", "trades", "education", "business"] as const;
@@ -86,32 +87,6 @@ const NARROW: Layout = {
     { chain: "ghost", pts: [[232, 648], [320, 648], [320, 690]], delay: 0 },
   ],
 };
-
-/** A polyline with rounded corners, as SVG path data. */
-function railPath(pts: Pt[], r = 10): string {
-  const [first, ...rest] = pts;
-  if (!first) return "";
-  let d = `M${first[0]} ${first[1]}`;
-  let prev = first;
-  rest.forEach(([x, y], i) => {
-    const next = rest[i + 1];
-    if (!next) {
-      d += ` L${x} ${y}`;
-      return;
-    }
-    const [px, py] = prev;
-    const inLen = Math.hypot(x - px, y - py);
-    const outLen = Math.hypot(next[0] - x, next[1] - y);
-    const k = Math.min(r, inLen / 2, outLen / 2);
-    const ax = x - ((x - px) / inLen) * k;
-    const ay = y - ((y - py) / inLen) * k;
-    const bx = x + ((next[0] - x) / outLen) * k;
-    const by = y + ((next[1] - y) / outLen) * k;
-    d += ` L${ax} ${ay} Q${x} ${y} ${bx} ${by}`;
-    prev = [x, y];
-  });
-  return d;
-}
 
 function Rails({ layout, className }: { layout: Layout; className: string }) {
   return (

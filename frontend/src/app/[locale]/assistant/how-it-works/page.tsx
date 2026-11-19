@@ -21,7 +21,7 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
 
   return (
     <>
-      <PageHead title={t("title")} lead={t("lead")} crumbs={<Link href="/assistant">{ta("back")}</Link>} />
+      <PageHead title={t("title")} lead={t("lead")} crumbs={<Link href="/assistant/settlement">{ta("back")}</Link>} />
       <section className="l-section">
         <div className="l-container">
           <ol className="steps">

@@ -432,3 +432,45 @@ export interface Dashboard {
   orders: Redemption[];
   unread_notifications: number;
 }
+
+// ---------------------------------------------------------------------------
+// Jobs (apps.jobs)
+// ---------------------------------------------------------------------------
+export type JobCategory = "it" | "engineering" | "business" | "admin" | "other";
+export type JobRemote = "onsite" | "hybrid" | "remote" | "unknown";
+
+export interface JobSourceRef {
+  key: string;
+  kind: "greenhouse" | "lever" | "ashby" | "workday" | "adzuna";
+  label: string;
+  /** Present for aggregator listings whose terms require a linked label (Adzuna) */
+  attribution_url?: string;
+}
+
+export interface JobCard {
+  id: number;
+  title: string;
+  company: string;
+  location: string;
+  city: string;
+  province: string;
+  country: "CA" | "US" | "";
+  remote: JobRemote;
+  category: JobCategory;
+  employment_type: string;
+  posted_at: string | null;
+  url: string;
+  source: JobSourceRef;
+}
+
+export interface JobDetail extends JobCard {
+  description_excerpt: string;
+}
+
+export interface JobSummary {
+  updated_at: string | null;
+  total: number;
+  categories: { key: JobCategory; count: number; latest: JobCard[] }[];
+}
+
+export const JOB_CATEGORIES: JobCategory[] = ["it", "engineering", "business", "admin", "other"];

@@ -3,7 +3,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { PostRow } from "@/components/forum/PostRow";
 import { CareerNetwork } from "@/components/employment/CareerNetwork";
+import { EmploymentHero } from "@/components/employment/EmploymentHero";
+import { HelpLanes } from "@/components/employment/HelpLanes";
 import { PrepCards } from "@/components/employment/PrepCards";
+import { ReviewPanelDiagram } from "@/components/employment/ReviewPanelDiagram";
+import { JobsModule } from "@/components/jobs/JobsModule";
 import { LoadState } from "@/components/ui/LoadState";
 import { PageHead } from "@/components/ui/PageHead";
 import { Photo, photoCredit } from "@/components/ui/Photo";
@@ -11,7 +15,7 @@ import { RetryButton } from "@/components/ui/RetryButton";
 import { Icon } from "@/components/ui/Icon";
 import { JOB_SOURCES } from "@/content/resources";
 import { Link } from "@/i18n/navigation";
-import type { Paginated, Post } from "@/lib/types";
+import type { JobSummary, Paginated, Post } from "@/lib/types";
 import { backend } from "@/server/backend";
 
 // One accent per job board, used by its monogram and the glow behind it
@@ -22,36 +26,50 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title"), description: t("lead") };
 }
 
+/**
+ * Employment: a workplace photograph → seven ways COAN helps → the review panel under the night
+ * sky → latest jobs by category, the career network and job boards on the night ground → the
+ * community's own opportunities and preparation cards in daylight → the closing Milky Way.
+ * Each live block (jobs, forum) fails on its own; the rest of the page always renders.
+ */
 export default async function EmploymentPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, tc, th, feed] = await Promise.all([
+  const [t, tc, th, feed, jobs] = await Promise.all([
     getTranslations("employment"), getTranslations("common"), getTranslations("home"),
     backend<Paginated<Post>>("/forum/posts?community=careers&sort=new&page_size=5", { auth: false, revalidate: 60 }).catch(() => null),
+    backend<JobSummary>("/jobs/summary", { auth: false, revalidate: 300 }).catch(() => null),
   ]);
-  const actions = [
-    { key: "resume", href: "/mentorship/people?role=mentor&topic=resume" },
-    { key: "network", href: "/events?category=networking" },
-    { key: "discuss", href: "/forum/c/careers" },
-  ] as const;
   const sky = photoCredit("tremblant-night-sky", locale, th("hero.photoBy"));
   const milkyWay = photoCredit("jasper-milky-way", locale, th("hero.photoBy"));
   return (
     <>
       <PageHead title={t("title")}
         actions={<Link className="c-btn c-btn--primary" href="/forum/submit?community=careers">{t("share")}</Link>} />
-      {/* Under the night sky: what helps, and three ways to start */}
-      <section className="star-band star-band--intro" data-tone="dark" aria-labelledby="employment-intro-h">
+      <EmploymentHero />
+      <div className="daylight">
+        <div className="l-container">
+          <HelpLanes />
+        </div>
+      </div>
+      {/* Under the night sky: the review panel */}
+      <section className="star-band star-band--intro" data-tone="dark" aria-labelledby="employment-panel-h">
         <Photo id="tremblant-night-sky" sizes="100vw" className="star-band__bg" />
         <div className="l-container star-band__inner employment-intro">
-          <h2 id="employment-intro-h">{t("introTitle")}</h2>
-          <div className="employment-actions">{actions.map((a) => <Link key={a.key} href={a.href}><strong>{t(`${a.key}Title`)}</strong><Icon name="external" size={20} /></Link>)}</div>
+          <h2 id="employment-panel-h">{t("panelTitle")}</h2>
+          <div className="employment-actions">
+            <Link href="/assistant/career"><strong>{t("panelCta")}</strong><Icon name="external" size={20} /></Link>
+          </div>
         </div>
         <p className="star-band__credit"><span>{sky.caption}</span><span>{sky.credit}</span></p>
       </section>
-      {/* The night carries on below the first photograph, under the job boards */}
+      {/* The night carries on below the photograph: the panel, latest jobs, the network, job boards */}
       <div className="night" data-tone="dark">
         <div className="l-container">
+          <section className="community-section" aria-labelledby="employment-panel-h">
+            <ReviewPanelDiagram headingId="employment-panel-h" />
+          </section>
+          <JobsModule summary={jobs} retry={<RetryButton label={tc("retry")} pendingLabel={tc("retrying")} />} />
           <CareerNetwork />
           <section className="community-section employment-sources" aria-labelledby="sources-h">
             <div className="section-row"><h2 id="sources-h" className="t-h2">{t("sourcesTitle")}</h2></div>
