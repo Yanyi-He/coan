@@ -68,6 +68,7 @@ LOCAL_APPS = [
     "apps.agent",
     "apps.volunteers",
     "apps.contact",
+    "apps.jobs",
     "apps.cms",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + WAGTAIL_APPS + LOCAL_APPS
@@ -134,6 +135,10 @@ CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_TIME_LIMIT = 120
 CELERY_TIMEZONE = "America/Toronto"
+# Long-running work gets its own queues and workers so it never delays email and reminders
+CELERY_TASK_ROUTES = {
+    "jobs.*": {"queue": "crawl"},
+}
 
 # ---------------------------------------------------------------------------
 # Auth
@@ -249,6 +254,13 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "COAN <hello@coan.ca>")
 VOLUNTEER_INBOX = env("VOLUNTEER_INBOX", "")
 # Where contact-form messages are announced; empty = VOLUNTEER_INBOX, and if that is empty too, admin only.
 CONTACT_INBOX = env("CONTACT_INBOX", "")
+
+# ---------------------------------------------------------------------------
+# Job aggregation (apps.jobs)
+# ---------------------------------------------------------------------------
+# Adzuna API keys; the Adzuna source stays inactive until COAN has agreed Adzuna's terms
+ADZUNA_APP_ID = env("ADZUNA_APP_ID", "")
+ADZUNA_APP_KEY = env("ADZUNA_APP_KEY", "")
 
 # ---------------------------------------------------------------------------
 # Domain configuration

@@ -53,7 +53,12 @@ services:
 
   worker:
     <<: *backend
-    command: celery -A config worker -l info --concurrency 2
+    command: celery -A config worker -l info --concurrency 2 -Q celery
+
+  # Job-board crawling runs on its own queue so slow sites never delay email or reminders
+  worker-crawl:
+    <<: *backend
+    command: celery -A config worker -l info --concurrency 2 -Q crawl -n crawl@%h
 
   beat:
     <<: *backend

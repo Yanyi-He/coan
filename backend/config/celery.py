@@ -22,6 +22,10 @@ app.conf.beat_schedule = {
         "task": "agent.flush_policy",
         "schedule": crontab(minute="*/5"),
     },
+    "jobs-crawl-all": {
+        "task": "jobs.crawl_all",
+        "schedule": crontab(minute=20, hour="*/6"),
+    },
     "agent-flag-stale-knowledge": {
         "task": "agent.flag_stale_knowledge",
         "schedule": crontab(hour=6, minute=0),

@@ -67,3 +67,21 @@ None of the guidance read so far forbids a single-colour glyph used as a profile
 
 The site shows no hard-coded email address. `/contact` lists an address only when `CONTACT_EMAIL` is set, and messages are stored and routed by the backend.
 
+## Job postings (apps.jobs)
+
+Checked 2026-11-18. Listings link back to the employer's own posting; COAN stores the title, employer, location, dates and a plain-text copy of the description for search and classification.
+
+| Source | Interface | Documentation | Terms that apply |
+| --- | --- | --- | --- |
+| Greenhouse | `boards-api.greenhouse.io/v1/boards/{token}/jobs` | [Job Board API](https://developers.greenhouse.io/job-board.html) | Public, no key; robots.txt disallows only `/embed/` |
+| Lever | `api.lever.co/v0/postings/{site}` | [Postings API](https://github.com/lever/postings-api) | Public, no key; robots.txt asks for a 1-second crawl delay |
+| Ashby | `api.ashbyhq.com/posting-api/job-board/{name}` | [Public job posting API](https://developers.ashbyhq.com/docs/public-job-posting-api) | Public, no key; no robots.txt is served |
+| Workday | `{host}/wday/cxs/{tenant}/{site}/jobs` | No public documentation; this is the search the career site's own page calls | Each tenant's robots.txt is read first. RBC's disallows its career site, so RBC is excluded. TD, CIBC, Manulife and Sun Life answered 429 to every check and are not listed. |
+| Adzuna | `api.adzuna.com/v1/api/jobs/{country}/search/{page}` | [Search](https://developer.adzuna.com/docs/search) | [Terms](https://developer.adzuna.com/docs/terms_of_service): each displayed listing needs an "Adzuna" label linked to the local Adzuna site; organisations need a licence after a 14-day trial. The source is inactive until COAN agrees terms with Adzuna. |
+
+Not used, with the reason:
+
+- **SmartRecruiters**: robots.txt on `api.smartrecruiters.com` disallows every crawler except LinkedInBot.
+- **Job Bank open data** ([dataset](https://open.canada.ca/data/en/dataset/ea639e28-c0fc-48bf-b5dd-b8899bd43072), Open Government Licence – Canada): monthly CSVs with job titles, NOC codes, places and wages, but no employer names and no links to postings, so they can't become job cards. Job Bank stays a search link on the employment page.
+- **LinkedIn, Indeed, Jobright**: their terms forbid automated collection; the employment page links to their own search pages instead.
+

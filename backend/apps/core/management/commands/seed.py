@@ -402,7 +402,7 @@ class Command(BaseCommand):
     help = "Seed demo content: knowledge base, CMS pages, forum, events, shop and mentors."
 
     def add_arguments(self, parser: Any) -> None:
-        parser.add_argument("--only", choices=["kb", "cms", "forum", "events", "shop", "mentorship"])
+        parser.add_argument("--only", choices=["kb", "cms", "forum", "events", "shop", "mentorship", "jobs"])
 
     def handle(self, *args: Any, **opts: Any) -> None:
         steps = {
@@ -412,6 +412,7 @@ class Command(BaseCommand):
             "events": self.seed_events,
             "shop": self.seed_shop,
             "mentorship": self.seed_mentorship,
+            "jobs": self.seed_jobs,
         }
         self.admin = self.seed_users()
         for name, fn in steps.items():
@@ -419,6 +420,13 @@ class Command(BaseCommand):
                 with transaction.atomic():
                     fn()
                 self.stdout.write(self.style.SUCCESS(f"✓ {name}"))
+
+    def seed_jobs(self) -> None:
+        """Job boards to crawl (real employers, checked by hand); postings come from the crawler."""
+        from apps.jobs.seeding import seed_sources
+
+        created, updated = seed_sources()
+        self.stdout.write(f"  job sources: {created} new, {updated} updated")
 
     # ------------------------------------------------------------------
     def seed_users(self) -> Any:

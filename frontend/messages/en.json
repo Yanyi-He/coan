@@ -1398,7 +1398,8 @@
       "order_updated": "Your order was updated",
       "donation_accepted": "Your donation was accepted",
       "volunteer_application": "New volunteer application from {title}",
-      "contact_message": "New contact message from {title}"
+      "contact_message": "New contact message from {title}",
+      "job_source_disabled": "Job source turned off: {title}"
     },
     "loadError": "We could not load your notifications. Please try again.",
     "markError": "We could not mark these notifications as read. Please try again.",

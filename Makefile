@@ -13,7 +13,7 @@ logs:
 	$(COMPOSE) logs -f backend worker frontend
 
 migrations:    ## Generate migrations (first run on a fresh checkout)
-	$(MANAGE) makemigrations accounts points notifications forum messaging events mentorship shop agent volunteers contact cms
+	$(MANAGE) makemigrations accounts points notifications forum messaging events mentorship shop agent volunteers contact jobs cms
 
 migrate:
 	$(MANAGE) migrate

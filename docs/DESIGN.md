@@ -175,6 +175,24 @@ agent
   KnowledgeDocument(slug*, title{en,zh}, body{en,zh}, topic, source_url, reviewed_at)
   BanditState(policy_name*, version, params JSON)
 
+contact
+  ContactMessage(name, email, topic[general|employment|language|volunteer|partnership|media|other],
+        message(10–4000), lang, status[new|replied|closed], notes, user?)
+  匿名可提交，限流 5 次 / 小时，蜜罐字段 website 非空时返回 201 但不落库。
+
+jobs
+  JobSource(key*, kind[greenhouse|lever|ashby|workday|adzuna], company, config JSON, country,
+        is_active, verified_at, last_run_at, last_status, consecutive_failures)
+  JobPosting(source, external_id, title, company, location_raw, city, province, country,
+        remote[onsite|hybrid|remote|unknown], category[it|engineering|business|admin|other],
+        category_source[rule|model|pending|default|staff], employment_type, posted_at,
+        first_seen_at, last_seen_at, missed_runs, url, description_text, content_hash,
+        dedupe_key, canonical→JobPosting?, status[active|expired|hidden], is_pinned)
+        UNIQUE(source, external_id)；title、company 上有 pg_trgm 索引
+  CrawlRun(source, started_at, finished_at, status[running|ok|error|skipped|blocked],
+        fetched, kept, created, updated, expired, error)
+  见 §4.5。
+
 cms (Wagtail, TranslatableMixin)
   HomePage, StandardPage, StoryIndexPage, StoryPage
 ```
@@ -221,6 +239,18 @@ with transaction.atomic():
 ### 4.4 商城兑换
 
 同一事务内：条件扣库存（`stock >= qty`）→ 条件扣积分 → 写订单。任意一步失败整体回滚；`UNIQUE(user, idempotency_key)` 防止双击。取消订单时退回库存与积分（冲正流水）。
+
+### 4.5 岗位聚合
+
+- **来源**：只读雇主公开的招聘接口（Greenhouse、Lever、Ashby、Workday 招聘站）和 Adzuna 官方 API。不抓 LinkedIn、Indeed、Jobright，不请求需要登录的页面。名单在 `apps/jobs/seeds/sources.yaml`，每条都人工请求过并记下 `verified_at`；被排除的来源和原因写在文件开头。
+- **礼貌**：`PoliteClient` 每个主机读一次 robots.txt（RFC 9309：4xx 视为无限制；429、5xx、网络错误视为暂时不可读，本次运行失败、不抓取）；同一主机请求间隔 ≥1 秒；429 / 5xx 带抖动指数退避并遵守 Retry-After；User-Agent 写明站点和联系页。robots.txt 不允许时来源自动停用并通知管理员。
+- **只留加拿大和美国**：`parse_location` 把地点解析成城市、省 / 州代码、国家和远程方式，解析不出国家的不收（不猜）。来源可用 `config.countries` 收窄。
+- **幂等写入**：`(source, external_id)` 唯一；内容哈希没变只更新 `last_seen_at`。本次没见到的岗位 `missed_runs + 1`，连续 3 次成功抓取都没见到才下线；抓取失败不计入。
+- **去重**：`dedupe_key = 规范化雇主 + 规范化职位 + 城市`。同一键只展示一条：雇主自己的招聘系统优先于聚合站，其次是最早见到的；其余指向它（`canonical`），主条目下线后由下一条接替。
+- **分类**：先用职位关键词规则（销售类 engineer → IT → 传统工程 → 文员 → 商务，按序匹配；只有 "Engineer"、"Associate" 这类说不清的不判）。判不出的标为 `pending`，由 `jobs.classify_pending` 用 fast 档位模型补判，按内容哈希复用结果；没有模型时记为「其他」。管理员手动改的类别（`staff`）不会被抓取覆盖。
+- **熔断**：连续失败 5 次自动停用并通知有权限的管理员；后台可一键恢复。
+- **调度**：beat 每 6 小时触发 `jobs.crawl_all`，按来源扇出 `jobs.crawl_source`（`crawl` 队列，单任务 300 秒），由独立的 `worker-crawl` 消费。
+- **缓存**：`/jobs/summary` 的序列化结果缓存 30 分钟，抓取写入或后台改动后立即清除。
 
 ## 5. 积分规则
 
@@ -335,6 +365,10 @@ POST   /mentorship/requests  /mentorship/requests/{id}/accept|decline  GET /ment
 GET    /shop/products  /shop/products/{slug}  POST /shop/redemptions  GET /shop/redemptions
 POST   /shop/donations  GET /shop/donations
 POST   /agent/sessions  GET /agent/sessions  POST /agent/sessions/{id}/ask (SSE)  POST /agent/turns/{id}/feedback
+POST   /contact/messages                       联系表单（匿名，限流）
+GET    /jobs?category=&q=&country=&province=&city=&remote=&posted_within=&page=&page_size=
+GET    /jobs/summary                           各类数量与最新 6 条（就业页）
+GET    /jobs/{id}                              岗位卡片 + 描述摘录
 POST   /translate                              UGC 按需翻译
 GET    /cms/api/v2/pages/?type=cms.StoryPage&locale=zh   (Wagtail)
 ```

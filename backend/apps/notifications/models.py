@@ -20,6 +20,7 @@ class Notification(models.Model):
         DONATION_ACCEPTED = "donation_accepted"
         VOLUNTEER_APPLICATION = "volunteer_application"
         CONTACT_MESSAGE = "contact_message"
+        JOB_SOURCE_DISABLED = "job_source_disabled"
 
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
     actor = models.ForeignKey(

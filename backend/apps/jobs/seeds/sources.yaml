@@ -1,0 +1,318 @@
+# Employer job boards the crawler reads. Every entry was requested by hand and returned live
+# postings on the date in verified_at; boards that 404ed or blocked automated access are not listed.
+# Excluded on 2026-11-18: RBC (robots.txt disallows its Workday site), SmartRecruiters (robots.txt
+# disallows all crawlers except LinkedInBot), TD / CIBC / Manulife / Sun Life Workday sites
+# (rate-limited every request during checking; add them once a request succeeds),
+# Job Bank open data (monthly statistics without employer names or posting links).
+#
+# key: unique slug · kind: adapter · company: shown on cards · country: employer's main market
+# config: per kind (greenhouse board_token · lever site · ashby board · workday host/tenant/site)
+sources:
+  - key: greenhouse-coinbase
+    kind: greenhouse
+    company: "Coinbase"
+    country: US
+    config: {board_token: coinbase}
+    verified_at: 2026-11-18
+  - key: greenhouse-stripe
+    kind: greenhouse
+    company: "Stripe"
+    country: US
+    config: {board_token: stripe}
+    verified_at: 2026-11-18
+  - key: greenhouse-airbnb
+    kind: greenhouse
+    company: "Airbnb"
+    country: US
+    config: {board_token: airbnb}
+    verified_at: 2026-11-18
+  - key: greenhouse-dropbox
+    kind: greenhouse
+    company: "Dropbox"
+    country: US
+    config: {board_token: dropbox}
+    verified_at: 2026-11-18
+  - key: greenhouse-databricks
+    kind: greenhouse
+    company: "Databricks"
+    country: US
+    config: {board_token: databricks}
+    verified_at: 2026-11-18
+  - key: greenhouse-robinhood
+    kind: greenhouse
+    company: "Robinhood"
+    country: US
+    config: {board_token: robinhood}
+    verified_at: 2026-11-18
+  - key: greenhouse-lyft
+    kind: greenhouse
+    company: "Lyft"
+    country: US
+    config: {board_token: lyft}
+    verified_at: 2026-11-18
+  - key: greenhouse-pinterest
+    kind: greenhouse
+    company: "Pinterest"
+    country: US
+    config: {board_token: pinterest}
+    verified_at: 2026-11-18
+  - key: greenhouse-reddit
+    kind: greenhouse
+    company: "Reddit"
+    country: US
+    config: {board_token: reddit}
+    verified_at: 2026-11-18
+  - key: greenhouse-instacart
+    kind: greenhouse
+    company: "Instacart"
+    country: US
+    config: {board_token: instacart}
+    verified_at: 2026-11-18
+  - key: greenhouse-twilio
+    kind: greenhouse
+    company: "Twilio"
+    country: US
+    config: {board_token: twilio}
+    verified_at: 2026-11-18
+  - key: greenhouse-okta
+    kind: greenhouse
+    company: "Okta"
+    country: US
+    config: {board_token: okta}
+    verified_at: 2026-11-18
+  - key: greenhouse-gitlab
+    kind: greenhouse
+    company: "GitLab"
+    country: US
+    config: {board_token: gitlab}
+    verified_at: 2026-11-18
+  - key: greenhouse-affirm
+    kind: greenhouse
+    company: "Affirm"
+    country: US
+    config: {board_token: affirm}
+    verified_at: 2026-11-18
+  - key: greenhouse-brex
+    kind: greenhouse
+    company: "Brex"
+    country: US
+    config: {board_token: brex}
+    verified_at: 2026-11-18
+  - key: greenhouse-datadog
+    kind: greenhouse
+    company: "Datadog"
+    country: US
+    config: {board_token: datadog}
+    verified_at: 2026-11-18
+  - key: greenhouse-mongodb
+    kind: greenhouse
+    company: "MongoDB"
+    country: US
+    config: {board_token: mongodb}
+    verified_at: 2026-11-18
+  - key: greenhouse-elastic
+    kind: greenhouse
+    company: "Elastic"
+    country: US
+    config: {board_token: elastic}
+    verified_at: 2026-11-18
+  - key: greenhouse-hootsuite
+    kind: greenhouse
+    company: "Hootsuite"
+    country: CA
+    config: {board_token: hootsuite}
+    verified_at: 2026-11-18
+  - key: greenhouse-faire
+    kind: greenhouse
+    company: "Faire"
+    country: US
+    config: {board_token: faire}
+    verified_at: 2026-11-18
+  - key: greenhouse-ritual
+    kind: greenhouse
+    company: "Ritual"
+    country: CA
+    config: {board_token: ritual}
+    verified_at: 2026-11-18
+  - key: greenhouse-anthropic
+    kind: greenhouse
+    company: "Anthropic"
+    country: US
+    config: {board_token: anthropic}
+    verified_at: 2026-11-18
+  - key: greenhouse-scaleai
+    kind: greenhouse
+    company: "Scale AI"
+    country: US
+    config: {board_token: scaleai}
+    verified_at: 2026-11-18
+  - key: greenhouse-discord
+    kind: greenhouse
+    company: "Discord"
+    country: US
+    config: {board_token: discord}
+    verified_at: 2026-11-18
+  - key: greenhouse-duolingo
+    kind: greenhouse
+    company: "Duolingo"
+    country: US
+    config: {board_token: duolingo}
+    verified_at: 2026-11-18
+  - key: greenhouse-roblox
+    kind: greenhouse
+    company: "Roblox"
+    country: US
+    config: {board_token: roblox}
+    verified_at: 2026-11-18
+  - key: greenhouse-squarespace
+    kind: greenhouse
+    company: "Squarespace"
+    country: US
+    config: {board_token: squarespace}
+    verified_at: 2026-11-18
+  - key: greenhouse-asana
+    kind: greenhouse
+    company: "Asana"
+    country: US
+    config: {board_token: asana}
+    verified_at: 2026-11-18
+  - key: greenhouse-carta
+    kind: greenhouse
+    company: "Carta"
+    country: US
+    config: {board_token: carta}
+    verified_at: 2026-11-18
+  - key: greenhouse-chime
+    kind: greenhouse
+    company: "Chime"
+    country: US
+    config: {board_token: chime}
+    verified_at: 2026-11-18
+  - key: greenhouse-gusto
+    kind: greenhouse
+    company: "Gusto"
+    country: US
+    config: {board_token: gusto}
+    verified_at: 2026-11-18
+  - key: greenhouse-geotab
+    kind: greenhouse
+    company: "Geotab"
+    country: CA
+    config: {board_token: geotab}
+    verified_at: 2026-11-18
+  - key: greenhouse-figma
+    kind: greenhouse
+    company: "Figma"
+    country: US
+    config: {board_token: figma}
+    verified_at: 2026-11-18
+  - key: greenhouse-cloudflare
+    kind: greenhouse
+    company: "Cloudflare"
+    country: US
+    config: {board_token: cloudflare}
+    verified_at: 2026-11-18
+  - key: ashby-cohere
+    kind: ashby
+    company: "Cohere"
+    country: CA
+    config: {board: cohere}
+    verified_at: 2026-11-18
+  - key: ashby-1password
+    kind: ashby
+    company: "1Password"
+    country: CA
+    config: {board: 1password}
+    verified_at: 2026-11-18
+  - key: ashby-wealthsimple
+    kind: ashby
+    company: "Wealthsimple"
+    country: CA
+    config: {board: wealthsimple}
+    verified_at: 2026-11-18
+  - key: ashby-koho
+    kind: ashby
+    company: "KOHO"
+    country: CA
+    config: {board: koho}
+    verified_at: 2026-11-18
+  - key: ashby-hopper
+    kind: ashby
+    company: "Hopper"
+    country: CA
+    config: {board: hopper}
+    verified_at: 2026-11-18
+  - key: ashby-ramp
+    kind: ashby
+    company: "Ramp"
+    country: US
+    config: {board: ramp}
+    verified_at: 2026-11-18
+  - key: ashby-openai
+    kind: ashby
+    company: "OpenAI"
+    country: US
+    config: {board: openai}
+    verified_at: 2026-11-18
+  - key: ashby-notion
+    kind: ashby
+    company: "Notion"
+    country: US
+    config: {board: notion}
+    verified_at: 2026-11-18
+  - key: ashby-linear
+    kind: ashby
+    company: "Linear"
+    country: US
+    config: {board: linear}
+    verified_at: 2026-11-18
+  - key: ashby-replit
+    kind: ashby
+    company: "Replit"
+    country: US
+    config: {board: replit}
+    verified_at: 2026-11-18
+  - key: ashby-snowflake
+    kind: ashby
+    company: "Snowflake"
+    country: US
+    config: {board: snowflake}
+    verified_at: 2026-11-18
+  - key: lever-palantir
+    kind: lever
+    company: "Palantir"
+    country: US
+    config: {site: palantir}
+    verified_at: 2026-11-18
+  - key: lever-spotify
+    kind: lever
+    company: "Spotify"
+    country: US
+    config: {site: spotify}
+    verified_at: 2026-11-18
+  - key: lever-zoox
+    kind: lever
+    company: "Zoox"
+    country: US
+    config: {site: zoox}
+    verified_at: 2026-11-18
+  - key: workday-bmo
+    kind: workday
+    company: "BMO"
+    country: CA
+    config: {host: bmo.wd3.myworkdayjobs.com, tenant: bmo, site: External, max_pages: 5}
+    verified_at: 2026-11-18
+  - key: workday-nvidia
+    kind: workday
+    company: "NVIDIA"
+    country: US
+    config: {host: nvidia.wd5.myworkdayjobs.com, tenant: nvidia, site: NVIDIAExternalCareerSite, max_pages: 5}
+    verified_at: 2026-11-18
+  - key: adzuna-ca
+    kind: adzuna
+    company: "Adzuna"
+    country: CA
+    config: {country: ca, max_pages: 3, max_days_old: 14, countries: [CA]}
+    verified_at: null
+    is_active: false
+    note: "Off until COAN confirms Adzuna's terms for organisations and sets ADZUNA_APP_ID / ADZUNA_APP_KEY"
