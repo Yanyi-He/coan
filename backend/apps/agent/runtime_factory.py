@@ -35,18 +35,42 @@ def policy_version_key(name: str) -> str:
 # ---------------------------------------------------------------------------
 # LLM
 # ---------------------------------------------------------------------------
-def get_llm() -> LLM:
+PROFILES = ("fast", "strong", "judge")
+
+
+def get_llm(profile: str | None = None) -> LLM:
+    """The process-wide client. No argument: the default model (LLM_MODEL), as before profiles existed.
+
+    `profile` picks a named model from settings.AGENT["PROFILES"]; each profile gets its own cached client.
+    """
+    if profile is not None and profile not in PROFILES:
+        raise ValueError(f"Unknown LLM profile {profile!r}; expected one of {', '.join(PROFILES)}")
+    key = f"llm:{profile or 'default'}"
     with _lock:
-        if "llm" not in _local:
+        if key not in _local:
             cfg = settings.AGENT
-            _local["llm"] = build_llm(
+            model, extra_body = cfg["MODEL"], cfg.get("EXTRA_BODY") or {}
+            if profile is not None:
+                spec = cfg.get("PROFILES", {}).get(profile, {})
+                model = spec.get("model") or model
+                if spec.get("extra_body") is not None:
+                    extra_body = spec["extra_body"]
+            _local[key] = build_llm(
                 cfg["PROVIDER"],
-                model=cfg["MODEL"],
+                model=model,
                 anthropic_key=cfg["ANTHROPIC_API_KEY"],
                 openai_base_url=cfg["OPENAI_BASE_URL"],
                 openai_key=cfg["OPENAI_API_KEY"],
+                extra_body=extra_body,
             )
-        return _local["llm"]
+        return _local[key]
+
+
+def reset_llm_cache() -> None:
+    """Drop cached clients (tests, or after changing settings at runtime)."""
+    with _lock:
+        for key in [k for k in _local if k.startswith("llm:")]:
+            del _local[key]
 
 
 # ---------------------------------------------------------------------------

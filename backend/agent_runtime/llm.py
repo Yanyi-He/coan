@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, ClassVar, Protocol
 
 from . import prompts
 from .retrieval import best_sentences
@@ -39,6 +39,21 @@ class LLM(Protocol):
     ) -> Iterator[str]: ...
 
     def translate(self, text: str, target: str) -> str: ...
+
+
+class StructuredLLM(LLM, Protocol):
+    """Providers that can constrain a reply to JSON. `complete_json` falls back to `complete` otherwise."""
+
+    def complete_structured(
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        schema_name: str,
+        json_schema: dict[str, Any],
+        max_tokens: int = 2000,
+        temperature: float | None = None,
+    ) -> LLMResponse: ...
 
 
 def _as_dicts(messages: Sequence[ChatMessage | dict[str, Any]]) -> list[dict[str, Any]]:
@@ -83,6 +98,33 @@ class AnthropicLLM:
         ]
         return LLMResponse(text, calls, resp.usage.input_tokens, resp.usage.output_tokens)
 
+    def complete_structured(
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        schema_name: str,
+        json_schema: dict[str, Any],
+        max_tokens: int = 2000,
+        temperature: float | None = None,
+    ) -> LLMResponse:
+        """Forces a single tool call whose input schema is the target schema; returns its input as JSON text."""
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "max_tokens": max_tokens,
+            "system": system,
+            "messages": _as_dicts(messages),
+            "tools": [{"name": schema_name, "description": "Return the result.", "input_schema": json_schema}],
+            "tool_choice": {"type": "tool", "name": schema_name},
+        }
+        if temperature is not None:
+            kwargs["temperature"] = temperature
+        resp = self.client.messages.create(**kwargs)
+        payload = next((dict(b.input) for b in resp.content if b.type == "tool_use"), None)
+        text = json.dumps(payload, ensure_ascii=False) if payload is not None else ""
+        finish = "length" if resp.stop_reason == "max_tokens" else "stop"
+        return LLMResponse(text, [], resp.usage.input_tokens, resp.usage.output_tokens, finish)
+
     def stream(
         self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], *, max_tokens: int = 1200
     ) -> Iterator[str]:
@@ -117,14 +159,20 @@ class AnthropicLLM:
 class OpenAICompatibleLLM:
     available = True
 
-    def __init__(self, *, base_url: str, api_key: str, model: str) -> None:
+    def __init__(
+        self, *, base_url: str, api_key: str, model: str, extra_body: dict[str, Any] | None = None, timeout: float = 60
+    ) -> None:
         import httpx
 
         self.http = httpx.Client(
-            base_url=base_url.rstrip("/"), timeout=60, headers={"Authorization": f"Bearer {api_key}"} if api_key else {}
+            base_url=base_url.rstrip("/"),
+            timeout=timeout,
+            headers={"Authorization": f"Bearer {api_key}"} if api_key else {},
         )
         self.model = model
         self.name = f"openai:{model}"
+        # Provider-specific request fields, e.g. DeepSeek's {"thinking": {"type": "disabled"}}
+        self.extra_body = dict(extra_body or {})
 
     def _payload(self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], max_tokens: int) -> dict:
         return {
@@ -132,6 +180,7 @@ class OpenAICompatibleLLM:
             "max_tokens": max_tokens,
             "temperature": 0.2,
             "messages": [{"role": "system", "content": system}, *_as_dicts(messages)],
+            **self.extra_body,
         }
 
     def complete(
@@ -159,7 +208,36 @@ class OpenAICompatibleLLM:
         ]
         usage = data.get("usage", {})
         return LLMResponse(
-            msg.get("content") or "", calls, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
+            msg.get("content") or "",
+            calls,
+            usage.get("prompt_tokens", 0),
+            usage.get("completion_tokens", 0),
+            data["choices"][0].get("finish_reason") or "",
+        )
+
+    def complete_structured(
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        schema_name: str,
+        json_schema: dict[str, Any],
+        max_tokens: int = 2000,
+        temperature: float | None = None,
+    ) -> LLMResponse:
+        """JSON mode. The schema itself travels in the system prompt (see structured.schema_instructions)."""
+        payload = {**self._payload(system, messages, max_tokens), "response_format": {"type": "json_object"}}
+        if temperature is not None:
+            payload["temperature"] = temperature
+        data = self.http.post("/chat/completions", json=payload).raise_for_status().json()
+        choice = data["choices"][0]
+        usage = data.get("usage", {})
+        return LLMResponse(
+            choice["message"].get("content") or "",
+            [],
+            usage.get("prompt_tokens", 0),
+            usage.get("completion_tokens", 0),
+            choice.get("finish_reason") or "",
         )
 
     def stream(
@@ -210,6 +288,20 @@ class OfflineLLM:
     name = "offline"
     available = False  # signals callers (e.g. translation) that no generative model is configured
 
+    # Deterministic structured replies, keyed by schema: factory(system, messages) -> dict or model instance.
+    # Registered by the module that defines the schema, so every pipeline runs end to end without a key.
+    _fixtures: ClassVar[dict[type, Callable[[str, Sequence[ChatMessage | dict[str, Any]]], Any]]] = {}
+
+    @classmethod
+    def register_fixture(
+        cls, schema: type, factory: Callable[[str, Sequence[ChatMessage | dict[str, Any]]], Any]
+    ) -> None:
+        cls._fixtures[schema] = factory
+
+    @classmethod
+    def fixture_for(cls, schema: type) -> Callable[[str, Sequence[ChatMessage | dict[str, Any]]], Any] | None:
+        return cls._fixtures.get(schema)
+
     def complete(
         self,
         system: str,
@@ -220,9 +312,7 @@ class OfflineLLM:
     ) -> LLMResponse:
         query = _last_user(messages)
         if '"subquestions"' in system:
-            parts = [p.strip(" ,，。.;；") for p in _SPLIT.split(query)]
-            subs = [p for p in parts if len(p) >= 4][:3] or [query]
-            return LLMResponse(json.dumps({"subquestions": subs}, ensure_ascii=False))
+            return LLMResponse(json.dumps({"subquestions": split_subquestions(query)}, ensure_ascii=False))
         return LLMResponse(self._compose(system, query))
 
     def stream(
@@ -270,6 +360,12 @@ class OfflineLLM:
         return intro + "\n\n" + "\n\n".join(lines) + "\n\n" + outro
 
 
+def split_subquestions(query: str) -> list[str]:
+    """Offline stand-in for decomposition: split on question marks and conjunctions."""
+    parts = [p.strip(" ,，。.;；") for p in _SPLIT.split(query)]
+    return [p for p in parts if len(p) >= 4][:3] or [query]
+
+
 def _last_user(messages: Sequence[ChatMessage | dict[str, Any]]) -> str:
     for m in reversed(_as_dicts(messages)):
         if m["role"] == "user" and isinstance(m["content"], str):
@@ -278,10 +374,16 @@ def _last_user(messages: Sequence[ChatMessage | dict[str, Any]]) -> str:
 
 
 def build_llm(
-    provider: str, *, model: str, anthropic_key: str = "", openai_base_url: str = "", openai_key: str = ""
+    provider: str,
+    *,
+    model: str,
+    anthropic_key: str = "",
+    openai_base_url: str = "",
+    openai_key: str = "",
+    extra_body: dict[str, Any] | None = None,
 ) -> LLM:
     if provider in {"auto", "anthropic"} and anthropic_key:
         return AnthropicLLM(api_key=anthropic_key, model=model)
     if provider in {"auto", "openai"} and openai_base_url:
-        return OpenAICompatibleLLM(base_url=openai_base_url, api_key=openai_key, model=model)
+        return OpenAICompatibleLLM(base_url=openai_base_url, api_key=openai_key, model=model, extra_body=extra_body)
     return OfflineLLM()

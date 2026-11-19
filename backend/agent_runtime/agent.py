@@ -8,7 +8,6 @@ learning and off-policy evaluation.
 
 from __future__ import annotations
 
-import json
 import re
 import time
 from collections.abc import Iterator, Sequence
@@ -21,6 +20,8 @@ from .features import featurize, top_intents
 from .llm import LLM
 from .policy import _BasePolicy
 from .retrieval import HybridRetriever, rrf_fuse
+from .schemas import SubQuestions
+from .structured import StructuredOutputError, complete_json
 from .tools import INTENT_TOOLS, TOOL_DESCRIPTIONS, ToolRegistry
 from .types import AgentEvent, ChatMessage, Citation, Passage, TurnResult, UserContext
 
@@ -153,15 +154,17 @@ class SettlementAgent:
 
     # ------------------------------------------------------------------
     def _decompose(self, query: str, usage: dict[str, int]) -> list[str]:
-        resp = self.llm.complete(prompts.DECOMPOSE, [ChatMessage("user", query)], max_tokens=300)
-        usage["in"] += resp.input_tokens
-        usage["out"] += resp.output_tokens
         try:
-            match = re.search(r"\{.*\}", resp.text, re.S)
-            items = json.loads(match.group(0))["subquestions"] if match else []
-        except (ValueError, KeyError, TypeError):
-            items = []
-        subqs = [str(q).strip() for q in items if str(q).strip()][:3]
+            result = complete_json(
+                self.llm, SubQuestions, prompts.DECOMPOSE, [ChatMessage("user", query)], max_tokens=300, max_repairs=1
+            )
+        except StructuredOutputError as exc:
+            usage["in"] += exc.input_tokens
+            usage["out"] += exc.output_tokens
+            return [query]
+        usage["in"] += result.input_tokens
+        usage["out"] += result.output_tokens
+        subqs = [q.strip() for q in result.value.subquestions if q.strip()][:3]
         return subqs or [query]
 
     def _use_tools(

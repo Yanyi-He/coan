@@ -6,7 +6,7 @@ from pathlib import Path
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
-from config.env import env, env_bool, env_list
+from config.env import env, env_bool, env_json, env_list
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -261,6 +261,17 @@ AGENT = {
     "OPENAI_BASE_URL": env("OPENAI_BASE_URL", ""),
     "OPENAI_API_KEY": env("OPENAI_API_KEY", ""),
     "MAX_TOKENS": int(env("LLM_MAX_TOKENS", "1200")),
+    # Extra request fields for OpenAI-compatible endpoints, as JSON (e.g. DeepSeek's thinking switch)
+    "EXTRA_BODY": env_json("LLM_EXTRA_BODY", {}),
+    # Named model profiles, chosen per call: fast (classification, scoring), strong (writing, review),
+    # judge (verification). Each falls back to LLM_MODEL / LLM_EXTRA_BODY when not set.
+    "PROFILES": {
+        name: {
+            "model": env(f"LLM_MODEL_{name.upper()}", "") or env("LLM_MODEL", "claude-sonnet-5-5"),
+            "extra_body": env_json(f"LLM_EXTRA_BODY_{name.upper()}", None),
+        }
+        for name in ("fast", "strong", "judge")
+    },
     "POLICY": env("AGENT_POLICY", "linear_ts"),  # linear_ts | linucb | epsilon_greedy
     "CRITIC_THRESHOLD": float(env("AGENT_CRITIC_THRESHOLD", "0.55")),
     "KNOWLEDGE_STALE_DAYS": 180,

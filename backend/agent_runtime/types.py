@@ -52,6 +52,8 @@ class LLMResponse:
     tool_calls: list[ToolCall] = field(default_factory=list)
     input_tokens: int = 0
     output_tokens: int = 0
+    # Why generation stopped, normalised: "stop", "length" (hit max_tokens), "tool_calls" or "" if unknown
+    finish_reason: str = ""
 
 
 @dataclass
