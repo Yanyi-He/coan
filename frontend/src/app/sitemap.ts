@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { GUIDES } from "@/content/resources";
 import { TREE_EVENT_SLUG } from "@/content/community-events";
 
-const PATHS = ["", "/forum", "/events", "/employment", "/assistant", "/assistant/settlement", "/assistant/career", "/assistant/language", "/assistant/how-it-works", "/employment/jobs", "/mentorship", "/mentorship/people", "/shop", "/stories", "/about", "/volunteer", "/credits", "/language", "/donate", "/contact", `/events/${TREE_EVENT_SLUG}`, ...GUIDES.map((g) => `/stories/${g.slug}`)];
+const PATHS = ["", "/forum", "/events", "/employment", "/assistant", "/assistant/settlement", "/assistant/career", "/assistant/language", "/assistant/how-it-works", "/employment/jobs", "/mentorship", "/mentorship/people", "/shop", "/stories", "/about", "/volunteer", "/credits", "/language", "/language/weekly", "/donate", "/contact", `/events/${TREE_EVENT_SLUG}`, ...GUIDES.map((g) => `/stories/${g.slug}`)];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = process.env.SITE_URL ?? "http://localhost:3000";

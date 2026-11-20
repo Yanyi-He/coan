@@ -17,8 +17,13 @@ _WS = re.compile(r"\s+")
 # Lines that belong to the publisher's furniture, not the story
 _SKIP = re.compile(
     r"^(read more|related|this (post|story|article) (was|is) (originally|first)|originally published|"
-    r"photo:|image:|screenshot|subscribe|support global voices|click here)",
+    r"photo:|image:|screenshot|subscribe|support global voices|click here|"
+    r"(photo|image|picture|screenshot|featured image)s? (by|from|via|courtesy)\b)",
     re.I,
+)
+# Image credits ("… Used with permission", "… (CC BY 2.0)") are captions, not story text
+_CAPTION = re.compile(
+    r"(used with permission\.?|courtesy of [^.]+\.?|\(cc by[^)]*\)|via (flickr|wikimedia)[^.]*\.?)\s*$", re.I
 )
 _ABBREV = (
     "Mr.",
@@ -49,7 +54,7 @@ def html_to_paragraphs(body: str, *, min_words: int = 6) -> list[str]:
     paragraphs = []
     for _, inner in _BLOCK.findall(body or ""):
         text = clean(inner)
-        if len(text.split()) < min_words or _SKIP.match(text):
+        if len(text.split()) < min_words or _SKIP.match(text) or _CAPTION.search(text):
             continue
         paragraphs.append(text)
     return paragraphs

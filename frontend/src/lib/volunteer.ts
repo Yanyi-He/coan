@@ -1,10 +1,13 @@
 /** Open volunteer roles; keys match OPEN_ROLES in apps.volunteers.models on the backend. */
-export const VOLUNTEER_ROLES = ["platform_operator", "web_developer", "video_producer"] as const;
+export const VOLUNTEER_ROLES = ["platform_operator", "web_developer", "video_producer", "conversation_partner"] as const;
+
+/** Roles shown as cards on the lake band (three fit the layout); every role can be chosen in the form. */
+export const CARD_ROLES = ["platform_operator", "web_developer", "video_producer"] as const;
 
 export type VolunteerRole = (typeof VOLUNTEER_ROLES)[number];
 
 /** Photo per role card (registered in src/content/photos.json). */
-export const ROLE_PHOTOS: Record<VolunteerRole, string> = {
+export const ROLE_PHOTOS: Record<(typeof CARD_ROLES)[number], string> = {
   platform_operator: "desk-phone-notes",
   web_developer: "laptop-code",
   video_producer: "camera-lens",

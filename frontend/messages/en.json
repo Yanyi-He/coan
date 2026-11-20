@@ -105,7 +105,11 @@
       "unavailable": "This item is no longer available.",
       "network": "We couldn't reach the server. Check your connection and try again.",
       "already_applied": "We already have an open application from this email address. We'll be in touch soon.",
-      "public_consent_required": "Please agree to your card being shown in the directory. Contact details stay private."
+      "public_consent_required": "Please agree to your card being shown in the directory. Contact details stay private.",
+      "slots_full": "This week's speaking slots are taken. New slots open on Monday.",
+      "already_requested": "You already have a speaking session this week.",
+      "not_cancellable": "This request can't be cancelled here any more. Reply to the coordinator's email instead.",
+      "idempotency_key_required": "Something went wrong. Please try again."
     },
     "notFound": {
       "title": "We can't find that page",
@@ -1629,6 +1633,11 @@
         "title": "Photographer / Videographer",
         "other": "摄影摄像",
         "body": "Photograph and film our events, then edit, subtitle and deliver the footage for community stories and our platforms."
+      },
+      "conversation_partner": {
+        "title": "Conversation Partner",
+        "other": "口语伙伴",
+        "body": "Spend an hour now and then helping a newcomer practise everyday English. Local English speakers welcome."
       }
     },
     "how": {
@@ -1958,7 +1967,164 @@
   "language": {
     "title": "Language learning",
     "description": "AI-guided English practice for newcomers: weekly readings, everyday expressions and speaking practice.",
-    "comingSoon": "Opening soon"
+    "comingSoon": "Opening soon",
+    "heroTitle": "Learn the English you'll use here.",
+    "heroRead": "Read this week's article",
+    "heroSpeak": "Practise speaking",
+    "entries": {
+      "title": "Ways to learn",
+      "words": {
+        "title": "Vocabulary",
+        "status": "Word Atlas · opens in a new tab"
+      },
+      "coach": {
+        "title": "Speaking coach",
+        "status": "Opening soon"
+      },
+      "weekly": {
+        "title": "Weekly reading"
+      },
+      "daily": {
+        "title": "Everyday expressions",
+        "status": "{n} today"
+      }
+    },
+    "coach": {
+      "title": "Speak, then hear it said more naturally.",
+      "flow": [
+        "Speak",
+        "Transcript",
+        "Corrections",
+        "More natural"
+      ],
+      "status": "Opening soon",
+      "more": "About the language coach"
+    },
+    "weekly": {
+      "label": "Weekly reading",
+      "start": "Start reading",
+      "archive": "Past readings",
+      "minutes": "{n} min read",
+      "words": "{n} words",
+      "level": "Level {cefr} (estimate)",
+      "none": "This week's reading isn't ready yet.",
+      "seal": "COAN · WEEKLY READING · COAN · WEEKLY READING · ",
+      "weekOf": "Week of {date}",
+      "guided": "Guided picks"
+    },
+    "expressions": {
+      "title": "Everyday expressions",
+      "origin": "Where it comes from",
+      "maybe": "One theory:",
+      "source": "Source",
+      "pause": "Pause",
+      "play": "Play",
+      "prev": "Previous expression",
+      "next": "Next expression",
+      "go": "Show expression {n}",
+      "carousel": "Everyday expressions",
+      "categories": {
+        "idiom": "Idiom",
+        "slang": "Slang",
+        "workplace": "Workplace",
+        "canadianism": "Canadian English",
+        "culture": "Culture"
+      },
+      "register": {
+        "casual": "Casual",
+        "neutral": "Neutral",
+        "formal": "Formal",
+        "coarse": "Coarse"
+      }
+    },
+    "speaking": {
+      "title": "Practise with a local",
+      "remaining": "{remaining} of {capacity} left this week",
+      "price": "{n} points",
+      "apply": "Apply",
+      "login": "Log in to apply",
+      "full": "This week is full",
+      "reopens": "New slots open {date}",
+      "short": "You need {n} more points",
+      "earn": "How to earn points",
+      "status": {
+        "requested": "Waiting for a partner",
+        "matched": "Partner: {name}",
+        "completed": "Completed"
+      },
+      "cancel": "Cancel and get my points back",
+      "confirmCancel": "Cancel this request? Your 30 points will be returned.",
+      "cancelled": "Cancelled. Your points are back.",
+      "form": {
+        "topic": "What would you like to talk about?",
+        "topicHint": "For example: small talk at work, a job interview",
+        "level": "Your English level",
+        "levels": {
+          "beginner": "Beginner",
+          "intermediate": "Intermediate",
+          "advanced": "Advanced"
+        },
+        "availability": "When are you free?",
+        "availabilityHint": "Days and times, Toronto time",
+        "confirm": "Applying spends {n} points. You get them back if you cancel before a partner is assigned, or if nobody is assigned within a week.",
+        "submit": "Spend {n} points and apply",
+        "sending": "Applying…",
+        "close": "Close",
+        "invalid": "Please check this field.",
+        "done": "Applied. A coordinator will email you when your partner is assigned."
+      }
+    },
+    "courses": {
+      "title": "Free classes and tests",
+      "classes": "Classes",
+      "tests": "Tests",
+      "linc": "Language classes funded by the Government of Canada (LINC / CLIC)",
+      "clb": "CLB online self-assessment"
+    },
+    "closing": "Ten minutes a day adds up.",
+    "closingCta": "Today's expressions",
+    "reader": {
+      "back": "Language learning",
+      "view": "View",
+      "viewEn": "English",
+      "viewZh": "中文",
+      "viewBoth": "Side by side",
+      "panels": "Study notes",
+      "tabs": {
+        "long": "Long sentences",
+        "vocab": "Vocabulary",
+        "idioms": "Idioms",
+        "ielts": "IELTS",
+        "discussion": "Discussion",
+        "quiz": "Quiz"
+      },
+      "writing": "Writing",
+      "speaking": "Speaking",
+      "original": "Read the original",
+      "by": "By {author}",
+      "close": "Close",
+      "score": "{n} of {total} correct",
+      "correct": "Correct.",
+      "wrong": "Not quite.",
+      "noIdioms": "No idioms in this article.",
+      "guidedNote": "The full article is on the publisher's site.",
+      "background": "Background",
+      "preReading": "Before you read",
+      "watchFor": "Watch for",
+      "collocations": "Collocations",
+      "example": "Example",
+      "progress": "Reading progress",
+      "summary": "Summary",
+      "function": "Use",
+      "topic": "Topic",
+      "longMark": "Long sentence"
+    },
+    "archive": {
+      "title": "Past readings",
+      "empty": "No past readings yet.",
+      "prev": "Newer",
+      "next": "Older"
+    }
   },
   "donate": {
     "title": "Donate",

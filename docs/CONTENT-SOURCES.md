@@ -96,8 +96,6 @@ Checked 2026-11-18 by opening each page.
 
 The sample résumé review on `/assistant/career` is invented for illustration, describes no real person and is labelled "Sample / 示例".
 
-
-
 ## Language learning
 
 ### Daily expressions
@@ -128,4 +126,13 @@ The guided mode stays in the code for a source whose terms allow it.
 ### Test fixture
 
 `backend/apps/language/tests/fixtures/sample_feed.xml` contains an article written for the test suite; it describes no real people.
+
+### Language page links
+
+Checked 2026-11-19 by opening each page.
+
+- Classes: [Language classes funded by the Government of Canada (LINC / CLIC)](https://www.canada.ca/en/immigration-refugees-citizenship/services/settle-canada/language-skills/classes.html); [CLB online self-assessment](https://www.clb-osa.ca/), which now redirects to ClearPath (Achēv).
+- Tests: [IELTS](https://ielts.org/), [CELPIP](https://www.celpip.ca/), [TEF Canada](https://www.lefrancaisdesaffaires.fr/candidat/test-evaluation-francais/tef-canada/presentation/).
+- An Ontario page for adult ESL classes was looked for and not found, so none is listed.
+- Vocabulary links out to [词光 Word Atlas](https://0xlei.tech/words/) ([repository](https://github.com/designfuchen/word-atlas): app code MIT, word data CC BY 4.0, "Word Atlas contributors"). Only a link is used today; when its data is brought into COAN (sprint S4b), credit it on `/credits` and on the vocabulary page.
 

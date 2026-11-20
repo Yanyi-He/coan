@@ -105,7 +105,11 @@
       "unavailable": "该商品已下架。",
       "network": "无法连接服务器，请检查网络后重试。",
       "already_applied": "这个邮箱已有一份正在处理的申请，我们会尽快与你联系。",
-      "public_consent_required": "请先同意在名录中公开你的卡片。联系方式不会公开。"
+      "public_consent_required": "请先同意在名录中公开你的卡片。联系方式不会公开。",
+      "slots_full": "本周的口语练习名额已满，新名额每周一开放。",
+      "already_requested": "你本周已经申请过口语练习了。",
+      "not_cancellable": "这条申请已不能在这里取消，请直接回复协调员的邮件。",
+      "idempotency_key_required": "出了点问题，请再试一次。"
     },
     "notFound": {
       "title": "找不到这个页面",
@@ -1629,6 +1633,11 @@
         "title": "摄影摄像",
         "other": "Photographer / Videographer",
         "body": "负责活动现场的拍照与摄像，并完成剪辑、字幕和成片，为社区故事和各平台内容提供素材。"
+      },
+      "conversation_partner": {
+        "title": "口语伙伴",
+        "other": "Conversation Partner",
+        "body": "不定期花一小时，陪新移民练习日常英语。欢迎母语或熟练使用英语的本地朋友。"
       }
     },
     "how": {
@@ -1958,7 +1967,164 @@
   "language": {
     "title": "语言学习",
     "description": "以 AI 为主的新移民英语练习：每周一文、地道表达和口语练习。",
-    "comingSoon": "即将开放"
+    "comingSoon": "即将开放",
+    "heroTitle": "学在这里用得上的英语。",
+    "heroRead": "读本周文章",
+    "heroSpeak": "练口语",
+    "entries": {
+      "title": "学习方式",
+      "words": {
+        "title": "背单词",
+        "status": "词光 · 在新标签页打开"
+      },
+      "coach": {
+        "title": "口语教练",
+        "status": "即将开放"
+      },
+      "weekly": {
+        "title": "每周一文"
+      },
+      "daily": {
+        "title": "每日表达",
+        "status": "今日 {n} 条"
+      }
+    },
+    "coach": {
+      "title": "先说出来，再听更地道的说法。",
+      "flow": [
+        "说",
+        "转写",
+        "纠正",
+        "更地道"
+      ],
+      "status": "即将开放",
+      "more": "了解语言教练"
+    },
+    "weekly": {
+      "label": "每周一文",
+      "start": "开始阅读",
+      "archive": "往期",
+      "minutes": "约 {n} 分钟",
+      "words": "{n} 词",
+      "level": "难度 {cefr}（估计）",
+      "none": "本周文章还没准备好。",
+      "seal": "COAN · 每周一文 · COAN · 每周一文 · COAN · 每周一文 · ",
+      "weekOf": "{date} 这一周",
+      "guided": "名刊导读"
+    },
+    "expressions": {
+      "title": "每日表达",
+      "origin": "词源",
+      "maybe": "一说：",
+      "source": "出处",
+      "pause": "暂停",
+      "play": "播放",
+      "prev": "上一条",
+      "next": "下一条",
+      "go": "显示第 {n} 条",
+      "carousel": "每日表达",
+      "categories": {
+        "idiom": "习语",
+        "slang": "俚语",
+        "workplace": "职场",
+        "canadianism": "加拿大用语",
+        "culture": "文化"
+      },
+      "register": {
+        "casual": "口语",
+        "neutral": "中性",
+        "formal": "正式",
+        "coarse": "粗俗"
+      }
+    },
+    "speaking": {
+      "title": "和本地人练口语",
+      "remaining": "本周还剩 {remaining} / {capacity}",
+      "price": "{n} 积分",
+      "apply": "申请",
+      "login": "登录后申请",
+      "full": "本周已满",
+      "reopens": "{date} 开放新名额",
+      "short": "还差 {n} 积分",
+      "earn": "怎么赚积分",
+      "status": {
+        "requested": "等待指派伙伴",
+        "matched": "伙伴：{name}",
+        "completed": "已完成"
+      },
+      "cancel": "取消并退回积分",
+      "confirmCancel": "确定取消吗？30 积分会退回。",
+      "cancelled": "已取消，积分已退回。",
+      "form": {
+        "topic": "想聊什么话题？",
+        "topicHint": "例如：职场闲聊、面试",
+        "level": "你的英语水平",
+        "levels": {
+          "beginner": "初级",
+          "intermediate": "中级",
+          "advanced": "高级"
+        },
+        "availability": "你什么时候有空？",
+        "availabilityHint": "日期和时间（多伦多时间）",
+        "confirm": "申请会花费 {n} 积分。在指派伙伴之前取消，或一周内没有指派，积分都会退回。",
+        "submit": "花 {n} 积分申请",
+        "sending": "正在申请…",
+        "close": "关闭",
+        "invalid": "请检查这一项。",
+        "done": "已申请。协调员指派伙伴后会发邮件给你。"
+      }
+    },
+    "courses": {
+      "title": "免费课程与考试",
+      "classes": "课程",
+      "tests": "考试",
+      "linc": "加拿大政府资助的语言课（LINC / CLIC）",
+      "clb": "CLB 在线自测"
+    },
+    "closing": "每天十分钟，积少成多。",
+    "closingCta": "看今日表达",
+    "reader": {
+      "back": "语言学习",
+      "view": "视图",
+      "viewEn": "English",
+      "viewZh": "中文",
+      "viewBoth": "对照",
+      "panels": "学习笔记",
+      "tabs": {
+        "long": "长难句",
+        "vocab": "词汇",
+        "idioms": "俚语习语",
+        "ielts": "雅思表达",
+        "discussion": "讨论",
+        "quiz": "小测"
+      },
+      "writing": "写作",
+      "speaking": "口语",
+      "original": "阅读原文",
+      "by": "作者 {author}",
+      "close": "关闭",
+      "score": "答对 {n} / {total}",
+      "correct": "答对了。",
+      "wrong": "不对。",
+      "noIdioms": "这篇文章没有俚语习语。",
+      "guidedNote": "全文请到原站阅读。",
+      "background": "背景",
+      "preReading": "读前词汇",
+      "watchFor": "留意这些表达",
+      "collocations": "常见搭配",
+      "example": "例句",
+      "progress": "阅读进度",
+      "summary": "摘要",
+      "function": "用途",
+      "topic": "话题",
+      "longMark": "长难句"
+    },
+    "archive": {
+      "title": "往期阅读",
+      "empty": "还没有往期文章。",
+      "prev": "较新",
+      "next": "较早"
+    }
   },
   "donate": {
     "title": "捐赠",

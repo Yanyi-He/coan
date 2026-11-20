@@ -52,8 +52,13 @@ def test_paragraphs_sentences_and_difficulty():
     assert text.estimate_difficulty(paragraphs).cefr in {"B1", "B2", "C1"}
 
 
-def test_html_cleanup_drops_publisher_furniture():
-    body = "<p>Read more: another story about something else</p><p>A real paragraph with enough words here.</p>"
+def test_html_cleanup_drops_publisher_furniture_and_captions():
+    body = (
+        "<p>Read more: another story about something else</p>"
+        "<p>Photo from the Facebook page of a local choir. Used with permission.</p>"
+        "<p>Image via Wikimedia Commons of the old harbour at dusk</p>"
+        "<p>A real paragraph with enough words here.</p>"
+    )
     assert text.html_to_paragraphs(body) == ["A real paragraph with enough words here."]
 
 

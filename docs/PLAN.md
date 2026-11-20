@@ -34,7 +34,7 @@
 
 | 版本 | Sprint | 状态 |
 | --- | --- | --- |
-| V1 | K · S0 · S1a · S1b · S2a · S2b | K、S0、S1a 已完成 |
+| V1 | K · S0 · S1a · S1b · S2a · S2b | 已完成（待选定照片；生产构建受 Google Fonts 问题阻塞，见 CLAUDE.md） |
 | V2 | S3a · S3b · S3c | 未开始 |
 | V3 | S4a · S4b | 只定了范围 |
 | V4 | S5 | 只定了范围 |

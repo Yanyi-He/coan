@@ -6,7 +6,7 @@ import { ArrowDot } from "@/components/ui/Cta";
 import { Photo } from "@/components/ui/Photo";
 import { ApplyForm } from "@/components/volunteer/ApplyForm";
 import { Link } from "@/i18n/navigation";
-import { ROLE_PHOTOS, VOLUNTEER_ROLES, isVolunteerRole } from "@/lib/volunteer";
+import { CARD_ROLES, ROLE_PHOTOS, isVolunteerRole } from "@/lib/volunteer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("volunteer");
@@ -41,7 +41,7 @@ export default async function VolunteerPage({
           </h1>
           <p className="join-band__lead">{t("lead")}</p>
           <ul className="role-grid">
-            {VOLUNTEER_ROLES.map((r) => (
+            {CARD_ROLES.map((r) => (
               <li key={r} className="role-card glass glass--dark glass--lift" id={`role-${r}`}>
                 <div className="role-card__media">
                   <Photo id={ROLE_PHOTOS[r]} sizes="(max-width: 860px) 92vw, 400px" className="role-card__img" />

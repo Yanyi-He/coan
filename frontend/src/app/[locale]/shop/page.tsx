@@ -99,7 +99,7 @@ export default async function ShopPage({
         )}
       </div>
 
-      <section className="l-section l-section--frost">
+      <section id="earn" className="l-section l-section--frost">
         <div className="l-container with-aside">
           <div>
             <h2 className="t-h2">{t("earnTitle")}</h2>
