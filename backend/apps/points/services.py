@@ -129,7 +129,7 @@ def _apply(
     """
     if rule_code == "reversal":
         earned = delta  # an award that is taken back was never really earned
-    elif rule_code == "redemption_refund":
+    elif rule_code in REFUND_CODES:
         earned = 0
     else:
         earned = max(delta, 0)
@@ -193,8 +193,16 @@ def spend(
         raise Conflict("This request was already processed.", code="duplicate_request") from exc
 
 
-def refund(user: Any, original: PointTransaction, *, note: str = "") -> PointTransaction | None:
-    """Return points from a spend transaction (e.g. a cancelled redemption)."""
+# Ledger codes that give back spent points; they never count towards lifetime_earned (levels)
+REFUND_CODES = frozenset({"redemption_refund", "speaking_refund"})
+
+
+def refund(
+    user: Any, original: PointTransaction, *, note: str = "", rule_code: str = "redemption_refund"
+) -> PointTransaction | None:
+    """Return points from a spend transaction (e.g. a cancelled redemption or speaking session)."""
+    if rule_code not in REFUND_CODES:
+        raise ValueError(f"{rule_code!r} is not a refund code")
     if original.delta >= 0:
         return None
     with transaction.atomic():
@@ -202,7 +210,7 @@ def refund(user: Any, original: PointTransaction, *, note: str = "") -> PointTra
         key = f"refund:{original.idempotency_key}"
         if PointTransaction.objects.filter(user=user, idempotency_key=key).exists():
             return None
-        return _apply(account, "redemption_refund", -original.delta, key, original.ref_type, original.ref_id, note)
+        return _apply(account, rule_code, -original.delta, key, original.ref_type, original.ref_id, note)
 
 
 def reverse(user: Any, rule_code: str, *, ref_type: str, ref_id: Any, note: str = "") -> PointTransaction | None:

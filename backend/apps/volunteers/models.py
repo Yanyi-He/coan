@@ -22,11 +22,12 @@ class Role(models.TextChoices):
     PLATFORM_OPERATOR = "platform_operator", "Social Media / Platform Operator"
     WEB_DEVELOPER = "web_developer", "Web Designer / Web Developer"
     VIDEO_PRODUCER = "video_producer", "Photographer / Videographer"
+    CONVERSATION_PARTNER = "conversation_partner", "Conversation Partner"
     VISUAL_DESIGNER = "visual_designer", "Visual Designer (closed)"
     TRANSLATOR = "translator", "Content Translator (closed)"
 
 
-OPEN_ROLES = (Role.PLATFORM_OPERATOR, Role.WEB_DEVELOPER, Role.VIDEO_PRODUCER)
+OPEN_ROLES = (Role.PLATFORM_OPERATOR, Role.WEB_DEVELOPER, Role.VIDEO_PRODUCER, Role.CONVERSATION_PARTNER)
 
 
 class VolunteerApplication(TimeStampedModel):

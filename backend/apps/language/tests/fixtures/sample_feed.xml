@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sample feed for tests. The article was written for COAN's test suite and describes no real people. -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+<title>Sample feed</title>
+<item>
+<title>Why neighbourhood gardens are growing in winter cities</title>
+<link>https://example.test/stories/neighbourhood-gardens</link>
+<dc:creator>Sample Writer</dc:creator>
+<pubDate>Mon, 16 Nov 2026 09:00:00 +0000</pubDate>
+<category>Environment</category>
+<description>Community gardens are spreading across cold cities.</description>
+<content:encoded><![CDATA[
+<p>Every spring, a small parking lot behind a library in a northern city turns green. Volunteers carry soil in old buckets, build wooden boxes and plant tomatoes, beans and herbs. By August, the lot feeds dozens of families who had never grown anything before.</p>
+<p>Community gardens like this one have become surprisingly popular in places with long winters. City planners once assumed that a short growing season made shared gardens impractical, but residents have proved them wrong. Waiting lists for a single plot can now stretch for two or three years.</p>
+<p>Part of the appeal is practical. Food prices have risen steadily, and fresh vegetables are expensive during the months when they must be shipped from far away. A well-managed plot can produce more than its owner can eat, so neighbours often share the extra harvest.</p>
+<p>However, the gardeners themselves usually describe something less tangible. Many say that the garden is the first place where they actually spoke to the people living on their street. Newcomers in particular find that kneeling beside a stranger to pull weeds is an easier introduction than knocking on a door.</p>
+<p>Researchers who study urban communities have noticed the same pattern. Shared projects with a clear purpose, they argue, give people a reason to return regularly, and regular contact is what slowly turns acquaintances into friends. A garden needs watering every few days, which creates exactly that rhythm.</p>
+<p>The gardens also face real obstacles. Land in the centre of a city is valuable, and owners may decide to sell a lot that volunteers have spent years improving. Water connections, insurance and tools all cost money, and small groups often depend on a handful of committed organisers who eventually burn out.</p>
+<p>To survive, successful gardens tend to share responsibilities widely. Some divide the work into simple tasks that anyone can sign up for, such as opening the gate on Saturday mornings or checking the compost. Others hold a short meeting at the start of each season so that new members understand the rules before they plant anything.</p>
+<p>Winter does not stop everything. Several groups now run indoor workshops on planning a garden, saving seeds and cooking with preserved vegetables. These sessions keep the community together during the darkest months and help newcomers prepare for their first season.</p>
+<p>City governments have started to take notice. A number of municipalities offer small grants, temporary access to unused land and free compost, on the condition that gardens stay open to the public. Critics point out that such support can disappear when budgets tighten, so organisers are wise not to rely on it entirely.</p>
+<p>For most participants, though, the measure of success is simple. When the first tomatoes ripen and a neighbour asks how to cook them, the garden has done its job. It has fed people, and it has given them a reason to talk.</p>
+]]></content:encoded>
+</item>
+<item>
+<title>Election campaign enters its final week</title>
+<link>https://example.test/stories/election</link>
+<pubDate>Sun, 15 Nov 2026 09:00:00 +0000</pubDate>
+<category>Politics</category>
+<description>Short.</description>
+</item>
+</channel>
+</rss>

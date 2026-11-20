@@ -26,6 +26,14 @@ app.conf.beat_schedule = {
         "task": "jobs.crawl_all",
         "schedule": crontab(minute=20, hour="*/6"),
     },
+    "language-weekly-read": {
+        "task": "language.weekly_read",
+        "schedule": crontab(day_of_week="mon", hour=6, minute=0),
+    },
+    "language-expire-speaking": {
+        "task": "language.expire_speaking",
+        "schedule": crontab(hour=7, minute=10),
+    },
     "agent-flag-stale-knowledge": {
         "task": "agent.flag_stale_knowledge",
         "schedule": crontab(hour=6, minute=0),

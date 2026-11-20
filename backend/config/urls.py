@@ -7,6 +7,7 @@ from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
 from apps.cms.api import api_router
+from apps.jobs.views import JobListView
 
 api_v1 = [
     path("", include("apps.core.urls")),
@@ -21,7 +22,9 @@ api_v1 = [
     path("agent/", include("apps.agent.urls")),
     path("volunteers/", include("apps.volunteers.urls")),
     path("contact/", include("apps.contact.urls")),
-    path("jobs", include("apps.jobs.urls")),
+    path("jobs", JobListView.as_view(), name="job-list"),
+    path("jobs/", include("apps.jobs.urls")),
+    path("language/", include("apps.language.urls")),
 ]
 
 urlpatterns = [

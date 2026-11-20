@@ -29,6 +29,9 @@ SUBJECTS: dict[str, dict[str, str]] = {
     "volunteer_new_application": {"en": "New volunteer application: {name}", "zh": "新的志愿者申请：{name}"},
     "contact_received": {"en": "We received your message", "zh": "我们已收到你的留言"},
     "contact_new_message": {"en": "New contact message: {name}", "zh": "新的联系留言：{name}"},
+    "speaking_new_request": {"en": "New speaking practice request #{id}", "zh": "新的口语练习申请 #{id}"},
+    "speaking_matched": {"en": "Your speaking partner is confirmed", "zh": "你的口语练习伙伴已安排好"},
+    "speaking_expired": {"en": "Your speaking practice request has expired", "zh": "你的口语练习申请已过期"},
 }
 
 

@@ -22,7 +22,10 @@ function hrefFor(n: Notification): string {
     // Staff notice: the application opens in the Django admin, where the résumé is downloaded
     case "volunteer_application":
     case "contact_message":
-    case "job_source": return typeof data.admin_url === "string" && /^https?:\/\//.test(data.admin_url) ? data.admin_url : "/account";
+    // Members get the same target for their own request; it opens the Language page instead
+    case "speaking_request": return typeof data.admin_url === "string" && /^https?:\/\//.test(data.admin_url) ? data.admin_url : "/language";
+    case "job_source":
+    case "weekly_read": return typeof data.admin_url === "string" && /^https?:\/\//.test(data.admin_url) ? data.admin_url : "/account";
     default: return "/account";
   }
 }

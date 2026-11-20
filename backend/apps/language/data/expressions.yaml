@@ -1,0 +1,725 @@
+# Daily expressions shown on /language. Seeded by `manage.py seed --only language`.
+# Every origin note is a short summary of the cited Wiktionary entry (CC BY-SA 4.0), read on
+# 2026-11-19; origin_certainty follows the source's own wording ("possibly", "uncertain"...).
+# Wording is COAN's own. Entries added later in the admin start unreviewed.
+expressions:
+- phrase: cloud your judgment
+  category: idiom
+  register: neutral
+  meaning_en: To stop you from thinking clearly or deciding fairly.
+  meaning_zh: 影响你的判断力，让你想不清楚。
+  example_en: Don't let one bad interview cloud your judgment about the whole industry.
+  example_zh: 别因为一次糟糕的面试，就影响你对整个行业的判断。
+  origin_en: 'From the verb cloud, which Wiktionary lists both as ''to overspread with clouds'' and, figuratively, ''to make less acute or perceptive'': a clouded mind, like a clouded sky, can''t see clearly.'
+  origin_zh: 来自动词 cloud。词典同时收录了「被云遮住」和引申的「使不敏锐、使迟钝」两个义项：被云遮住的天空看不清，被「遮住」的判断也一样。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/cloud
+  origin_certainty: probable
+- phrase: break the ice
+  category: idiom
+  register: neutral
+  meaning_en: To make people who don't know each other feel more relaxed and start talking.
+  meaning_zh: 打破僵局，让陌生人放松下来开始交谈。
+  example_en: We played a quick name game to break the ice at the newcomer meetup.
+  example_zh: 新移民聚会开始时，我们玩了个记名字的小游戏来破冰。
+  origin_en: 'A metaphor: strangers are pictured as separated by a layer of ice, and talking breaks it.'
+  origin_zh: 一个比喻：陌生人之间像隔着一层冰，开口交谈就是把冰打破。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/break_the_ice
+  origin_certainty: probable
+- phrase: bite the bullet
+  category: idiom
+  register: neutral
+  meaning_en: To make yourself do something unpleasant that can't be avoided.
+  meaning_zh: 硬着头皮去做不得不做的难事。
+  example_en: I finally bit the bullet and booked my driving test.
+  example_zh: 我终于硬着头皮约了路考。
+  origin_en: Possibly from soldiers reportedly biting a bullet to keep from crying out in pain during surgery or punishment; Wiktionary notes several competing explanations.
+  origin_zh: 一说来自士兵在手术或受罚时咬住子弹忍痛、不叫出声的做法；词源说法不止一种。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/bite_the_bullet
+  origin_certainty: disputed
+- phrase: spill the beans
+  category: idiom
+  register: casual
+  meaning_en: To tell a secret, often by accident.
+  meaning_zh: 说漏嘴，泄露秘密。
+  example_en: Don't spill the beans about the surprise party.
+  example_zh: 别把惊喜派对的事说漏了。
+  origin_en: First attested in 20th-century American English. One suggested origin is ancient Greek voting with coloured beans, where knocking over the jar revealed the result, but this may be folk etymology.
+  origin_zh: 最早见于 20 世纪的美国英语。一说源自古希腊用不同颜色的豆子投票，打翻豆罐就提前暴露了结果，但这可能是民间附会。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/spill_the_beans
+  origin_certainty: disputed
+- phrase: under the weather
+  category: idiom
+  register: casual
+  meaning_en: Slightly ill.
+  meaning_zh: 身体不太舒服。
+  example_en: I'm a bit under the weather, so I'll join the call with my camera off.
+  example_zh: 我有点不舒服，开会时就不开摄像头了。
+  origin_en: From the sailing phrase 'under the weather bow', the side of a ship exposed to bad weather.
+  origin_zh: 来自航海用语 under the weather bow，指船上迎着恶劣天气的一侧。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/under_the_weather
+  origin_certainty: probable
+- phrase: piece of cake
+  category: idiom
+  register: casual
+  meaning_en: Something very easy to do.
+  meaning_zh: 小菜一碟，非常容易。
+  example_en: Once you know the bus routes, getting downtown is a piece of cake.
+  example_zh: 熟悉公交线路之后，去市中心就是小菜一碟。
+  origin_en: Attested since 1936 in American English; possibly from 'cakewalk', or simply because cake is easy and pleasant to eat. French has similar phrases ('c'est du gâteau').
+  origin_zh: 1936 年起见于美国英语。可能来自 cakewalk，也可能只是因为蛋糕吃起来又容易又愉快。法语也有类似说法（c'est du gâteau）。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/piece_of_cake
+  origin_certainty: probable
+- phrase: let the cat out of the bag
+  category: idiom
+  register: casual
+  meaning_en: To reveal a secret.
+  meaning_zh: 泄露秘密。
+  example_en: My colleague let the cat out of the bag about the new office before the announcement.
+  example_zh: 公司还没宣布，同事就把搬新办公室的事说出去了。
+  origin_en: 'First recorded around the 1750s–1770s. The reverse of buying ''a pig in a poke'': if a dishonest seller''s bag held a cat instead of a pig, letting the cat out exposed the trick.'
+  origin_zh: 约 1750–1770 年代首次出现，与 a pig in a poke（隔着袋子买猪）相反：不良商贩把猫当猪装进袋里卖，猫一跑出来，骗局就露馅了。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/let_the_cat_out_of_the_bag
+  origin_certainty: probable
+- phrase: the ball is in your court
+  category: idiom
+  register: neutral
+  meaning_en: It is your turn to act or decide.
+  meaning_zh: 现在轮到你做决定了。
+  example_en: I've sent the offer letter back with my changes, so the ball is in their court.
+  example_zh: 我已经把改过的录用信寄回去了，现在轮到对方表态。
+  origin_en: 'From tennis: when the ball is in your court, it''s your turn to play.'
+  origin_zh: 来自网球：球在你这边的场地上，就该你击球了。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/the_ball_is_in_someone's_court
+  origin_certainty: attested
+- phrase: beat around the bush
+  category: idiom
+  register: neutral
+  meaning_en: To avoid saying something directly.
+  meaning_zh: 拐弯抹角，不直说。
+  example_en: Please don't beat around the bush; tell me what you think of my résumé.
+  example_zh: 别绕弯子了，直接告诉我你觉得我的简历怎么样。
+  origin_en: A change from the older British form 'beat about the bush', with 'around' replacing 'about'.
+  origin_zh: 由更早的英式说法 beat about the bush 演变而来，把 about 换成了 around。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/beat_around_the_bush
+  origin_certainty: attested
+- phrase: once in a blue moon
+  category: idiom
+  register: casual
+  meaning_en: Very rarely.
+  meaning_zh: 极少，难得一次。
+  example_en: We only eat out once in a blue moon.
+  example_zh: 我们难得出去吃一次饭。
+  origin_en: From 'blue moon', meaning a rare event; the phrase is first recorded around 1833.
+  origin_zh: 来自 blue moon（罕见之事），这个短语约在 1833 年首次出现。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/once_in_a_blue_moon
+  origin_certainty: attested
+- phrase: burn the midnight oil
+  category: idiom
+  register: neutral
+  meaning_en: To work or study late into the night.
+  meaning_zh: 熬夜工作或学习。
+  example_en: She burned the midnight oil before her CELPIP test.
+  example_zh: 考 CELPIP 之前她熬了好几个夜。
+  origin_en: Originally the oil burned in lamps for light at night; 'midnight oil' in its literal sense is recorded from the mid-1600s.
+  origin_zh: 原指夜里点油灯照明所烧的灯油；字面意义的 midnight oil 在 17 世纪中叶就有记载。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/burn_the_midnight_oil
+  origin_certainty: attested
+- phrase: call it a day
+  category: idiom
+  register: casual
+  meaning_en: To stop working for the day.
+  meaning_zh: 今天就到这里，收工。
+  example_en: We've fixed the main bug, so let's call it a day.
+  example_zh: 主要的问题修好了，今天就到这吧。
+  origin_en: From the earlier 'call it half a day', recorded around 1834, meaning to leave before the working day was over.
+  origin_zh: 来自更早的 call it half a day（约 1834 年），意思是工作日没结束就先走。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/call_it_a_day
+  origin_certainty: attested
+- phrase: by the skin of your teeth
+  category: idiom
+  register: neutral
+  meaning_en: Only just; by a very narrow margin.
+  meaning_zh: 险险地，差一点就没成。
+  example_en: I caught the last GO train by the skin of my teeth.
+  example_zh: 我险些没赶上最后一班 GO 火车。
+  origin_en: 'From the Bible, Job 19:20: ''I have escaped by the skin of my teeth.'''
+  origin_zh: 出自《圣经·约伯记》19:20：「我只剩牙皮逃脱了」。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/by_the_skin_of_one's_teeth
+  origin_certainty: attested
+- phrase: the elephant in the room
+  category: idiom
+  register: neutral
+  meaning_en: An obvious problem that everyone avoids talking about.
+  meaning_zh: 大家都心知肚明却避而不谈的问题。
+  example_en: The elephant in the room is that the project has no budget.
+  example_zh: 大家都不提的问题是：这个项目根本没有预算。
+  origin_en: Likely American in origin; one suggested source is Ivan Krylov's 1814 fable about a man in a museum who notices everything except an elephant.
+  origin_zh: 可能起源于美国；一说出自克雷洛夫 1814 年的寓言：一个人逛博物馆，什么都注意到了，唯独没看见一头大象。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/elephant_in_the_room
+  origin_certainty: disputed
+- phrase: get cold feet
+  category: idiom
+  register: casual
+  meaning_en: To become nervous and want to back out of something planned.
+  meaning_zh: 临阵退缩，打退堂鼓。
+  example_en: He got cold feet the night before his first presentation.
+  example_zh: 第一次做报告的前一晚，他打起了退堂鼓。
+  origin_en: Possibly a loan translation of a German or Lombard phrase said of gamblers who wanted to quit, supposedly because they were too poor to afford proper shoes. The origin is not settled.
+  origin_zh: 一说译自德语或意大利伦巴第方言，原指赌徒想收手、据说是穷得买不起鞋、脚冻得冷。来源尚无定论。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/cold_feet
+  origin_certainty: disputed
+- phrase: red herring
+  category: idiom
+  register: neutral
+  meaning_en: Something that distracts attention from the real issue.
+  meaning_zh: 转移注意力的东西，干扰项。
+  example_en: The salary question was a red herring; the real problem was the commute.
+  example_zh: 工资只是个幌子，真正的问题是通勤。
+  origin_en: Red (smoked) herring was used to train dogs to follow scents. The 'false trail' meaning may have been popularised around 1805 by journalist William Cobbett, who wrote of using one to mislead hounds.
+  origin_zh: 熏过的红鲱鱼曾被用来训练猎犬追踪气味。「误导线索」这个意思可能是 1805 年前后由记者 William Cobbett 推广的，他写过用红鲱鱼把猎犬引偏的故事。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/red_herring
+  origin_certainty: probable
+- phrase: pull someone's leg
+  category: idiom
+  register: casual
+  meaning_en: To tease someone by telling them something untrue as a joke.
+  meaning_zh: 开玩笑，逗人。
+  example_en: Relax, I'm just pulling your leg — the meeting isn't cancelled.
+  example_zh: 别紧张，逗你的，会议没取消。
+  origin_en: From Scotland, where it first meant to make a fool of someone; one theory is that it comes from tripping someone up by pulling their leg.
+  origin_zh: 源自苏格兰，最初是「愚弄某人」。一种说法是来自拽人腿把对方绊倒、让人出丑。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/pull_someone's_leg
+  origin_certainty: probable
+- phrase: bury the hatchet
+  category: idiom
+  register: neutral
+  meaning_en: To end a quarrel and become friendly again.
+  meaning_zh: 握手言和，冰释前嫌。
+  example_en: The two neighbours finally buried the hatchet over the fence.
+  example_zh: 两家邻居终于为了篱笆的事和好了。
+  origin_en: Refers to the Haudenosaunee (Iroquois) and other Indigenous peoples of the eastern United States putting away tomahawks when hostilities ended.
+  origin_zh: 指北美东部豪德诺索尼（易洛魁）等原住民在停战时把战斧埋起来的习俗。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/bury_the_hatchet
+  origin_certainty: attested
+- phrase: steal someone's thunder
+  category: idiom
+  register: neutral
+  meaning_en: To take attention or credit that someone else should get.
+  meaning_zh: 抢别人的风头。
+  example_en: I didn't want to steal her thunder, so I let her announce the results.
+  example_zh: 我不想抢她的风头，所以让她来公布结果。
+  origin_en: From a 1704 story about playwright John Dennis, who invented a stage effect for thunder. His play failed, then another production used his effect, and he complained, 'They will not have my play, yet steal my thunder.'
+  origin_zh: 出自 1704 年剧作家约翰·丹尼斯的故事：他发明了舞台上模拟雷声的方法，自己的戏却失败了；后来别的剧用了他的雷声，他抱怨说：「不演我的戏，却偷我的雷。」
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/steal_someone's_thunder
+  origin_certainty: attested
+- phrase: rule of thumb
+  category: idiom
+  register: neutral
+  meaning_en: A practical rule based on experience rather than exact measurement.
+  meaning_zh: 经验法则。
+  example_en: As a rule of thumb, keep your résumé to two pages.
+  example_zh: 按经验，简历控制在两页以内。
+  origin_en: Recorded since 1658 and of uncertain origin; it probably comes from using the thumb as a rough unit of measurement.
+  origin_zh: 1658 年起有记载，来源不确定，可能来自用拇指作粗略的度量单位。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/rule_of_thumb
+  origin_certainty: disputed
+- phrase: laugh my ass off
+  category: slang
+  register: coarse
+  meaning_en: To laugh very hard.
+  meaning_zh: 笑死我了，笑得不行。
+  example_en: That video of the goose chasing the mail carrier made me laugh my ass off.
+  example_zh: 那个大鹅追邮递员的视频把我笑死了。
+  origin_en: 'US slang, mildly vulgar: a cruder synonym of ''laugh one''s head off''. British English says ''laugh one''s arse off'', and online it is shortened to LMAO.'
+  origin_zh: 美式俚语，略粗俗，是 laugh one's head off 更粗的说法；英式英语说 laugh one's arse off，网上常缩写成 LMAO。正式场合别用。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/laugh_one's_ass_off
+  origin_certainty: probable
+- phrase: no cap
+  category: slang
+  register: casual
+  meaning_en: No lie; I'm being serious.
+  meaning_zh: 不骗你，说真的。
+  example_en: This is the best poutine in the city, no cap.
+  example_zh: 说真的，这是全城最好吃的肉汁薯条。
+  origin_en: From African American Vernacular English 'cap' (to lie or exaggerate), popularised by the rappers Future and Young Thug in their 2017 song 'No Cap'.
+  origin_zh: 来自非裔美国人英语中的 cap（说谎、夸大），2017 年因 Future 和 Young Thug 的歌曲 No Cap 走红。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/no_cap
+  origin_certainty: attested
+- phrase: low-key
+  category: slang
+  register: casual
+  meaning_en: Quietly, a little, or secretly (as in 'I low-key love it').
+  meaning_zh: 有点儿、暗暗地。
+  example_en: I low-key want to try the winter festival.
+  example_zh: 我其实还挺想去冬季节的。
+  origin_en: A compound of 'low' and 'key' (as in the pitch of a voice or music); the adverb sense 'somewhat, secretly' is recent slang.
+  origin_zh: 由 low 和 key（音调）组合而成；作副词表示「有点、偷偷地」是近年的俚语用法。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/low-key
+  origin_certainty: attested
+- phrase: FOMO
+  category: slang
+  register: casual
+  meaning_en: 'Fear of missing out: worry that others are having fun without you.'
+  meaning_zh: 错失恐惧，怕错过别人在享受的好事。
+  example_en: I signed up for three meetups this week out of pure FOMO.
+  example_zh: 这周我报了三个聚会，纯粹是怕错过。
+  origin_en: Coined around 2004 in the US by Patrick James McGinnis, in the same article as 'FOBO'.
+  origin_zh: 约 2004 年由 Patrick James McGinnis 在美国提出，同一篇文章里他还造了 FOBO。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/FOMO
+  origin_certainty: attested
+- phrase: hangry
+  category: slang
+  register: casual
+  meaning_en: Bad-tempered because you are hungry.
+  meaning_zh: 饿到发脾气。
+  example_en: Let's grab lunch before I get hangry.
+  example_zh: 赶紧吃午饭吧，不然我要饿到发火了。
+  origin_en: A blend of 'hungry' and 'angry'.
+  origin_zh: 由 hungry（饿）和 angry（生气）拼合而成。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/hangry
+  origin_certainty: attested
+- phrase: GOAT
+  category: slang
+  register: casual
+  meaning_en: The greatest of all time.
+  meaning_zh: 史上最强。
+  example_en: For a lot of Canadians, Gretzky is the GOAT.
+  example_zh: 在很多加拿大人心里，格雷茨基是史上最强的球员。
+  origin_en: An abbreviation of 'greatest of all time'.
+  origin_zh: greatest of all time 的首字母缩写。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/GOAT
+  origin_certainty: attested
+- phrase: salty
+  category: slang
+  register: casual
+  meaning_en: Annoyed or bitter, especially about something small.
+  meaning_zh: 不爽、酸溜溜的。
+  example_en: He's still salty about losing the trivia night.
+  example_zh: 知识竞赛输了，他到现在还不爽。
+  origin_en: The slang sense of being irritated is linked to salt's sharp flavour; the 'bitter, indignant' sense may also allude to salty tears.
+  origin_zh: 「恼火」的意思来自盐的刺激味道；「愤愤不平」的意思也可能暗指咸咸的眼泪。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/salty
+  origin_certainty: probable
+- phrase: bougie
+  category: slang
+  register: casual
+  meaning_en: Fancy or upper-middle-class, often said jokingly.
+  meaning_zh: 讲究、有点「小资」。
+  example_en: Oat milk and a croissant? That's very bougie for a Tuesday.
+  example_zh: 燕麦奶配可颂？周二这么小资啊。
+  origin_en: From 'bourgeoisie' (the middle class). It is unrelated to the older English word bougie meaning a wax candle.
+  origin_zh: 来自 bourgeoisie（资产阶级、中产）。和英语里表示蜡烛的旧词 bougie 无关。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/bougie
+  origin_certainty: attested
+- phrase: touch grass
+  category: slang
+  register: casual
+  meaning_en: Go outside and get away from the internet for a while.
+  meaning_zh: 别老上网了，出去走走。
+  example_en: You've been arguing in the comments all day — go touch grass.
+  example_zh: 你在评论区吵了一整天了，出去透透气吧。
+  origin_en: First attested in 2015 and widely used from 2020–2021.
+  origin_zh: 2015 年首次出现，2020–2021 年开始流行。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/touch_grass
+  origin_certainty: attested
+- phrase: spill the tea
+  category: slang
+  register: casual
+  meaning_en: To share gossip.
+  meaning_zh: 分享八卦。
+  example_en: Come on, spill the tea — how did the date go?
+  example_zh: 快说说，约会怎么样？
+  origin_en: Originally 'spill the T', with T standing for 'truth', later written as 'tea'; possibly blended with 'spill the beans'.
+  origin_zh: 最初写作 spill the T，T 代表 truth（真相），后来写成 tea；可能还混合了 spill the beans。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/spill_the_tea
+  origin_certainty: probable
+- phrase: stan
+  category: slang
+  register: casual
+  meaning_en: To be a very devoted fan of someone; such a fan.
+  meaning_zh: 死忠粉；狂热地喜欢。
+  example_en: I stan this bakery — their butter tarts are perfect.
+  example_zh: 我是这家面包店的死忠粉，他们的黄油挞太好吃了。
+  origin_en: After Eminem's 2000 song 'Stan', about an obsessive fan named Stan. It is sometimes explained as a blend of 'stalker' and 'fan', but that is not established.
+  origin_zh: 来自 Eminem 2000 年的歌曲 Stan，讲一个叫 Stan 的偏执歌迷。常有人说它是 stalker 和 fan 的合成词，但这一说法并无依据。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/stan
+  origin_certainty: attested
+- phrase: rizz
+  category: slang
+  register: casual
+  meaning_en: Charm, especially the ability to attract someone romantically.
+  meaning_zh: 魅力，撩人的本事。
+  example_en: He has zero rizz but a great sense of humour.
+  example_zh: 他一点都不会撩，但很有幽默感。
+  origin_en: Coined around 2021 by the streamer Kai Cenat or his friends, spread on TikTok in 2022, and chosen as Oxford's Word of the Year for 2023.
+  origin_zh: 约 2021 年由主播 Kai Cenat 或其朋友造出，2022 年在 TikTok 流行，并成为牛津 2023 年度词汇。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/rizz
+  origin_certainty: attested
+- phrase: circle back
+  category: workplace
+  register: neutral
+  meaning_en: To return to a topic later.
+  meaning_zh: 稍后再回到这个话题。
+  example_en: Let's circle back on the budget after we hear from finance.
+  example_zh: 等财务那边有消息，我们再回来谈预算。
+  origin_en: Alludes to physically making a circle to return to where you started.
+  origin_zh: 比喻绕一圈回到起点。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/circle_back
+  origin_certainty: attested
+- phrase: ballpark figure
+  category: workplace
+  register: neutral
+  meaning_en: A rough estimate.
+  meaning_zh: 大概的数字，粗略估计。
+  example_en: Can you give me a ballpark figure for the moving costs?
+  example_zh: 搬家费用你能给个大概数吗？
+  origin_en: 'From baseball: being ''in the ballpark'' means being within the right general area, even if not exactly on target.'
+  origin_zh: 来自棒球：in the ballpark 指在球场范围内，即大致在对的范围里，不一定精确。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/ballpark_figure
+  origin_certainty: attested
+- phrase: move the needle
+  category: workplace
+  register: neutral
+  meaning_en: To make a noticeable difference.
+  meaning_zh: 产生明显的影响。
+  example_en: A new logo won't move the needle; we need more customers.
+  example_zh: 换个标志没什么用，我们需要更多客户。
+  origin_en: From the needle on a measuring instrument such as a speedometer or gauge.
+  origin_zh: 来自速度表等仪表上的指针。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/move_the_needle
+  origin_certainty: attested
+- phrase: think outside the box
+  category: workplace
+  register: neutral
+  meaning_en: To think creatively, beyond the usual ways.
+  meaning_zh: 跳出常规思考。
+  example_en: We need to think outside the box to reach newcomers who don't use social media.
+  example_zh: 要接触那些不用社交媒体的新移民，我们得换个思路。
+  origin_en: Origin unclear. Attested since 1971 and often linked to the nine-dots puzzle, which is solved by drawing lines outside the square the dots form.
+  origin_zh: 来源不明。1971 年起有记载，常被认为与「九点连线」谜题有关：要把线画到点阵外面才能解开。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/outside_the_box
+  origin_certainty: disputed
+- phrase: cut to the chase
+  category: workplace
+  register: casual
+  meaning_en: To get to the main point without wasting time.
+  meaning_zh: 直奔主题。
+  example_en: 'Let me cut to the chase: we''d like to offer you the job.'
+  example_zh: 我直说吧：我们想给你这份工作。
+  origin_en: 'From film editing: cutting straight to the exciting chase scene.'
+  origin_zh: 来自电影剪辑：直接剪到精彩的追逐戏。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/cut_to_the_chase
+  origin_certainty: attested
+- phrase: the bottom line
+  category: workplace
+  register: neutral
+  meaning_en: The most important fact; also, a company's final profit or loss.
+  meaning_zh: 核心要点；也指最终盈亏。
+  example_en: The bottom line is that we need two more volunteers.
+  example_zh: 说到底，我们还需要两名志愿者。
+  origin_en: The literal bottom line of an income statement, where profit or loss is shown.
+  origin_zh: 指损益表最下面那一行，即最终的利润或亏损。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/bottom_line
+  origin_certainty: attested
+- phrase: red tape
+  category: workplace
+  register: neutral
+  meaning_en: Slow, complicated official rules and paperwork.
+  meaning_zh: 繁文缛节，官僚程序。
+  example_en: There's a lot of red tape before your foreign credentials are recognised.
+  example_zh: 外国学历要被认可，得走不少繁琐的程序。
+  origin_en: Government documents used to be tied with red tape; the phrase is recorded from around 1658.
+  origin_zh: 政府文件过去用红色带子捆扎；这一说法约 1658 年就有记载。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/red_tape
+  origin_certainty: attested
+- phrase: boilerplate
+  category: workplace
+  register: neutral
+  meaning_en: Standard text that is reused without much change.
+  meaning_zh: 套话、标准模板文字。
+  example_en: Most of the contract is boilerplate, but read the termination clause carefully.
+  example_zh: 合同大部分是标准条款，但解约条款要仔细看。
+  origin_en: A compound of 'boiler' and 'plate' (the rolled steel used to make boilers); the sense of standard, reusable text came later.
+  origin_zh: 由 boiler（锅炉）和 plate（钢板）组成；「可反复套用的标准文字」是后来的引申义。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/boilerplate
+  origin_certainty: probable
+- phrase: deadline
+  category: workplace
+  register: neutral
+  meaning_en: The latest time by which something must be done.
+  meaning_zh: 截止时间。
+  example_en: The deadline for the application is Friday at 5 p.m.
+  example_zh: 申请截止时间是周五下午五点。
+  origin_en: Early uses referred to lines that don't move, such as in fishing, and later to a boundary in a prison that prisoners must not cross. The link to the 'due date' sense is only indirectly evidenced.
+  origin_zh: 早期指不会移动的线（如钓鱼用语），后来指监狱里囚犯不得越过的界线。它和「截止日期」这个意思之间的联系，只有间接证据。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/deadline
+  origin_certainty: disputed
+- phrase: brainstorm
+  category: workplace
+  register: neutral
+  meaning_en: To come up with many ideas quickly, often in a group.
+  meaning_zh: 头脑风暴。
+  example_en: Let's brainstorm ways to welcome new members.
+  example_zh: 我们来头脑风暴一下怎么欢迎新会员。
+  origin_en: The group problem-solving sense was devised by advertising executive Alex F. Osborn, from the image of using 'the brain to storm a problem'; first used around 1945.
+  origin_zh: 「集体出主意」这个意思由广告人 Alex F. Osborn 提出，取「用大脑猛攻问题」之意，约 1945 年开始使用。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/brainstorm
+  origin_certainty: attested
+- phrase: bandwidth
+  category: workplace
+  register: casual
+  meaning_en: Time or energy available to take on more work.
+  meaning_zh: 精力、余力。
+  example_en: I don't have the bandwidth to take on another project this month.
+  example_zh: 这个月我没精力再接一个项目了。
+  origin_en: A compound of 'band' and 'width', first a technical word for the range of frequencies a channel carries; at work it is used figuratively for a person's capacity.
+  origin_zh: 由 band 和 width 组成，原是信道频宽的技术词，职场上引申为一个人的余力。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/bandwidth
+  origin_certainty: probable
+- phrase: toque
+  category: canadianism
+  register: casual
+  meaning_en: A knitted winter hat (also spelled tuque).
+  meaning_zh: 冬天戴的毛线帽。
+  example_en: Don't forget your toque; it's minus twenty today.
+  example_zh: 别忘了戴毛线帽，今天零下二十度。
+  origin_en: From Middle French toque (a kind of cap or headscarf), via Spanish and Italian words for a headdress.
+  origin_zh: 来自中古法语 toque（一种帽子或头巾），更早可追溯到西班牙语和意大利语中表示头饰的词。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/toque
+  origin_certainty: attested
+- phrase: loonie
+  category: canadianism
+  register: casual
+  meaning_en: The Canadian one-dollar coin.
+  meaning_zh: 加拿大一元硬币。
+  example_en: The parking meter only takes loonies and toonies.
+  example_zh: 这个停车计费器只收一元和两元硬币。
+  origin_en: From the loon, the bird shown on the back of the coin.
+  origin_zh: 因硬币背面印着潜鸟（loon）而得名。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/loonie
+  origin_certainty: attested
+- phrase: toonie
+  category: canadianism
+  register: casual
+  meaning_en: The Canadian two-dollar coin.
+  meaning_zh: 加拿大两元硬币。
+  example_en: A coffee costs about a toonie at the hockey arena.
+  example_zh: 冰球馆里一杯咖啡大约两块钱。
+  origin_en: A blend of 'two' and 'loonie'.
+  origin_zh: 由 two 和 loonie 拼合而成。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/toonie
+  origin_certainty: attested
+- phrase: two-four
+  category: canadianism
+  register: casual
+  meaning_en: A case of 24 bottles of beer.
+  meaning_zh: 一箱 24 瓶啤酒。
+  example_en: We picked up a two-four for the long weekend.
+  example_zh: 我们为长周末买了一箱啤酒。
+  origin_en: From the digits 2 and 4 in the number 24.
+  origin_zh: 来自数字 24 的两个数位。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/two-four
+  origin_certainty: attested
+- phrase: washroom
+  category: canadianism
+  register: neutral
+  meaning_en: A public toilet; in Canada, the usual polite word.
+  meaning_zh: 洗手间（加拿大最常用的说法）。
+  example_en: Excuse me, where's the washroom?
+  example_zh: 请问洗手间在哪？
+  origin_en: A compound of 'wash' and 'room', after its sinks; used as a polite word mainly in Canada and the United States.
+  origin_zh: 由 wash 和 room 组成，取其有洗手池；作为委婉说法主要用于加拿大和美国。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/washroom
+  origin_certainty: attested
+- phrase: eh
+  category: canadianism
+  register: casual
+  meaning_en: A tag at the end of a sentence asking for agreement, like 'right?'.
+  meaning_zh: 句尾语气词，类似「对吧？」。
+  example_en: Cold out today, eh?
+  example_zh: 今天挺冷的，是吧？
+  origin_en: A natural exclamation first recorded in the mid-16th century, perhaps an unstressed form of 'aye' (yes).
+  origin_zh: 一个自然的感叹词，16 世纪中叶首次记录，可能是 aye（是）的弱读形式。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/eh
+  origin_certainty: probable
+- phrase: parkade
+  category: canadianism
+  register: neutral
+  meaning_en: A multi-storey parking garage (used mainly in western Canada).
+  meaning_zh: 立体停车场（主要在加拿大西部）。
+  example_en: The hospital parkade is full by nine in the morning.
+  example_zh: 医院的停车楼早上九点就满了。
+  origin_en: A blend of 'park' and 'arcade'.
+  origin_zh: 由 park 和 arcade 拼合而成。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/parkade
+  origin_certainty: attested
+- phrase: hydro
+  category: canadianism
+  register: neutral
+  meaning_en: Electricity, or the electricity bill.
+  meaning_zh: 电费，电力。
+  example_en: Is hydro included in the rent?
+  example_zh: 房租包电费吗？
+  origin_en: From hydroelectricity, the main source of power in much of Canada, and the many power companies with 'Hydro' in their names.
+  origin_zh: 因加拿大很多地方以水电为主，许多电力公司名字里都有 Hydro。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/hydro
+  origin_certainty: attested
+- phrase: Canuck
+  category: canadianism
+  register: casual
+  meaning_en: A Canadian (informal).
+  meaning_zh: 加拿大人（非正式说法）。
+  example_en: The Canucks fans packed the bar for the playoff game.
+  example_zh: 季后赛那晚，酒吧里挤满了加人队球迷。
+  origin_en: Origin uncertain. Many scholars since 1975 have linked it to Hawaiian 'kanaka' (person), used by Hawaiian sailors working off the Pacific Northwest; other explanations exist.
+  origin_zh: 来源不确定。1975 年以来许多学者认为它与夏威夷语 kanaka（人）有关，曾被在太平洋西北岸工作的夏威夷水手使用；也有其他说法。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/Canuck
+  origin_certainty: disputed
+- phrase: hoser
+  category: canadianism
+  register: casual
+  meaning_en: A clumsy or uncouth person (a joking insult).
+  meaning_zh: 笨蛋、土老帽（开玩笑的骂人话）。
+  example_en: Take off, you hoser!
+  example_zh: 走开啦，你个笨蛋！
+  origin_en: Possibly from 'hose' meaning to siphon gasoline, or from losing hockey players who had to hose down the rink; popularised in the 1980s by Bob and Doug McKenzie on SCTV.
+  origin_zh: 可能来自「用软管偷抽汽油」，或来自冰球输家要用水管冲洗冰场；80 年代因 SCTV 节目里的 Bob 和 Doug McKenzie 走红。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/hoser
+  origin_certainty: probable
+- phrase: eavestrough
+  category: canadianism
+  register: neutral
+  meaning_en: The gutter along the edge of a roof.
+  meaning_zh: 屋檐下的排水槽。
+  example_en: We need to clean the eavestroughs before winter.
+  example_zh: 入冬前得把屋檐排水槽清理干净。
+  origin_en: From 'eaves' and 'trough'; recorded as 'eaves-trough' in 1813 and 'eavestrough' by 1870.
+  origin_zh: 由 eaves（屋檐）和 trough（槽）组成；1813 年写作 eaves-trough，1870 年已写作 eavestrough。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/eavestrough
+  origin_certainty: attested
+- phrase: Boxing Day
+  category: culture
+  register: neutral
+  meaning_en: December 26, a holiday in Canada known for big sales.
+  meaning_zh: 节礼日（12 月 26 日），以大减价闻名。
+  example_en: Some stores open at 6 a.m. on Boxing Day.
+  example_zh: 节礼日有的商店早上六点就开门。
+  origin_en: Perhaps from boxes placed outside churches to collect offerings for St Stephen's Day, or from the old British custom of tradespeople collecting 'Christmas boxes' after Christmas, mentioned by Samuel Pepys.
+  origin_zh: 一说来自教堂外为圣斯德望日募捐的箱子，一说来自英国旧俗：圣诞后商贩上门领取「圣诞礼盒」，佩皮斯的日记里提到过。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/Boxing_Day
+  origin_certainty: disputed
+- phrase: potluck
+  category: culture
+  register: casual
+  meaning_en: A meal where every guest brings a dish to share.
+  meaning_zh: 每人带一道菜的聚餐。
+  example_en: Our volunteer team is having a potluck on Saturday.
+  example_zh: 我们志愿者团队周六有个百家宴。
+  origin_en: A compound of 'pot' and 'luck'. The Oxford English Dictionary says the shared-meal sense is unlikely to come from 'potlatch'.
+  origin_zh: 由 pot 和 luck 组成。《牛津英语词典》认为「各带一菜的聚餐」这个意思不太可能来自 potlatch。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/potluck
+  origin_certainty: attested
+- phrase: take a rain check
+  category: culture
+  register: casual
+  meaning_en: To decline an invitation now but suggest doing it later.
+  meaning_zh: 改天再约。
+  example_en: I can't make dinner tonight — can I take a rain check?
+  example_zh: 今晚的饭我去不了，改天行吗？
+  origin_en: 'From American baseball: from about 1870, teams reissued tickets when games were postponed by rain. The figurative use appears in 1896.'
+  origin_zh: 来自美国棒球：大约 1870 年起，比赛因雨延期时球队会给观众补发票；1896 年出现比喻用法。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/rain_check
+  origin_certainty: attested
+- phrase: Hail Mary
+  category: culture
+  register: casual
+  meaning_en: A last, desperate attempt with little chance of success.
+  meaning_zh: 孤注一掷的最后一搏。
+  example_en: Sending my résumé to the CEO directly was a Hail Mary.
+  example_zh: 直接把简历发给 CEO，算是孤注一掷了。
+  origin_en: From the Catholic prayer; the figurative sense alludes to praying that a long-shot action will succeed (as in a last-second football pass).
+  origin_zh: 来自天主教祷文《圣母经》；引申义是祈祷一个希望渺茫的举动能成功（比如橄榄球比赛最后时刻的长传）。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/Hail_Mary
+  origin_certainty: attested
+- phrase: the whole nine yards
+  category: culture
+  register: casual
+  meaning_en: Everything; all of it.
+  meaning_zh: 全部、所有的一切。
+  example_en: 'For our first Thanksgiving, we did the whole nine yards: turkey, stuffing and pie.'
+  example_zh: 第一个感恩节，我们全套都做了：火鸡、填馅和派。
+  origin_en: No single origin. Researchers summarised by Dave Wilton found it grew from 'yard' meaning a vague quantity, later made 'whole' or 'full' and given numbers such as six and nine.
+  origin_zh: 没有单一来源。Dave Wilton 归纳的研究认为，它来自 yard 表示「一定数量」的模糊用法，后来加上 whole、full，又配上 six、nine 等数字。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/the_whole_nine_yards
+  origin_certainty: disputed
+- phrase: white elephant
+  category: culture
+  register: neutral
+  meaning_en: Something costly to keep but of little use; also a gift-swap game.
+  meaning_zh: 昂贵却无用的东西；也指交换礼物的游戏。
+  example_en: Our office is having a white elephant gift exchange.
+  example_zh: 我们办公室要搞一次交换礼物活动。
+  origin_en: In Siam, white elephants were sacred and could not be put to work, so owners fed them with no return; the King of Siam is said to have given them to courtiers he wanted to ruin.
+  origin_zh: 在暹罗，白象被视为神圣，不能干活，主人只能白养。据说暹罗国王会把白象送给想要搞垮的臣子。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/white_elephant
+  origin_certainty: probable

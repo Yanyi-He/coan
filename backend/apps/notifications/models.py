@@ -21,6 +21,10 @@ class Notification(models.Model):
         VOLUNTEER_APPLICATION = "volunteer_application"
         CONTACT_MESSAGE = "contact_message"
         JOB_SOURCE_DISABLED = "job_source_disabled"
+        SPEAKING_REQUEST = "speaking_request"
+        SPEAKING_MATCHED = "speaking_matched"
+        SPEAKING_EXPIRED = "speaking_expired"
+        WEEKLY_READ_DRAFT = "weekly_read_draft"
 
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
     actor = models.ForeignKey(

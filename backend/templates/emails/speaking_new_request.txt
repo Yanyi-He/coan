@@ -1,0 +1,9 @@
+{% autoescape off %}New speaking practice request #{{ id }} (week of {{ week }})
+
+Topic: {{ topic }}
+Level: {{ level }}
+Availability: {{ availability }}
+
+Assign a partner in the admin; the member is emailed when you save:
+{{ admin_url }}
+{% endautoescape %}

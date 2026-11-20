@@ -1468,7 +1468,11 @@
       "donation_accepted": "你的捐赠已被接收",
       "volunteer_application": "新的志愿者申请：{title}",
       "contact_message": "新的联系留言：{title}",
-      "job_source_disabled": "岗位来源已停用：{title}"
+      "job_source_disabled": "岗位来源已停用：{title}",
+      "speaking_request": "新的口语练习申请：{title}",
+      "speaking_matched": "你的口语练习伙伴已安排：{title}",
+      "speaking_expired": "口语练习申请已过期，积分已退回",
+      "weekly_read_draft": "本周阅读需要人工检查：{title}"
     },
     "loadError": "通知加载失败，请重试。",
     "markError": "未能将通知标记为已读，请重试。",

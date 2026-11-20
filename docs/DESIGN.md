@@ -193,6 +193,20 @@ jobs
         fetched, kept, created, updated, expired, error)
   见 §4.5。
 
+language
+  DailyExpression(phrase*(不区分大小写), category[idiom|slang|workplace|canadianism|culture],
+        register[casual|neutral|formal|coarse], meaning_en/zh, example_en/zh, origin_en/zh,
+        origin_source_name, origin_source_url, origin_certainty[attested|probable|disputed], reviewed, is_active)
+  ReadingSource(key*, name, feed_url, mode[full_text|guided], license, license_url, attribution, is_active, verified_at)
+  WeeklyRead(week(周一), mode, source, title, author, url, published_at, license,
+        status[draft|published|rejected], source_text, payload JSON, checks JSON, model, prompt_version,
+        input_tokens, output_tokens, published_on)                     UNIQUE(week, mode)
+  SpeakingWeek(week*, capacity, taken)                                  CHECK taken <= capacity
+  SpeakingRequest(user, week, topic, level, availability, status[requested|matched|completed|cancelled|expired],
+        partner_name, partner_user?, scheduled_for, notes, points_txn)
+        UNIQUE(user, week) WHERE status IN (requested, matched, completed)
+  见 §4.6。
+
 cms (Wagtail, TranslatableMixin)
   HomePage, StandardPage, StoryIndexPage, StoryPage
 ```
@@ -252,6 +266,20 @@ with transaction.atomic():
 - **调度**：beat 每 6 小时触发 `jobs.crawl_all`，按来源扇出 `jobs.crawl_source`（`crawl` 队列，单任务 300 秒），由独立的 `worker-crawl` 消费。
 - **缓存**：`/jobs/summary` 的序列化结果缓存 30 分钟，抓取写入或后台改动后立即清除。
 
+### 4.6 语言学习
+
+- **每日表达**：只展示已审核、启用的条目；以多伦多日期为种子对全部条目做确定性洗牌，取前 8 条，同一天所有人看到同一组。接口结果缓存到当天午夜，后台改动立即清除。首批 60 条的词源都概括自所注明的 Wiktionary 词条，`origin_certainty` 按来源原文的措辞（"possibly""uncertain"）设定，说法不一的前端加「一说」。
+- **每周一文**（`apps/language/pipeline/`）：beat 每周一 06:00（`crawl` 队列）运行 `language.weekly_read`。
+  1. 读取启用来源的 RSS（`PoliteClient`，间隔 10 秒，遵守 Global Voices 的 crawl-delay），标准库解析。
+  2. 打分：正文 350–1300 词可用、500–900 最佳；用 Flesch–Kincaid 年级粗估 CEFR，B1–C1 优先；26 周内用过的不用；标题或分类命中 `data/topics.yaml`（选举、战争、宗教争议等）的跳过。
+  3. **先由代码把文章切成编号的段落和句子**，模型只按句子编号补译文和注释，因此阅读器里每一句都是原文的一段。
+  4. 三次 `complete_json`（strong 档位）：逐句翻译（每批 30 句，缺的编号再要一次）→ 语言点（长难句分块、词汇、习语、雅思写作和口语表达）→ 摘要、讨论题、小测。
+  5. 校验（全部硬性）：句子按顺序出自原文且覆盖 95% 以上；每句有译文；长难句的分块连起来等于原句；词汇和习语出现在所引用的句子里；编号都存在；数量在范围内；小测答案在选项内。
+  6. 不过则只把相关问题反馈给对应的那次调用重做，至多 2 轮；全部通过才发布，否则存为草稿并通知有权限的管理员。后台编辑草稿时重新校验，不过不能发布。
+  - 「名刊导读」（`guided`）流程已实现：只用订阅源里的标题和导语，产出背景、读前词汇和留意的表达，不含正文与译文。目前没有启用的来源（原因见 CONTENT-SOURCES.md）。
+  - 离线模式下 `pipeline/offline.py` 根据文章本身生成确定的注释，整条流水线（含校验）不需要密钥也能跑通。
+- **真人口语**：每周名额默认 2（`LANGUAGE_SPEAKING_WEEKLY_SLOTS`，后台可按周改）。申请在一个事务里完成：条件更新占名额（`taken < capacity`）→ 扣 30 积分（`speaking_session`）→ 建申请；余额不足整体回滚、名额不被占；同一会员每周一条（部分唯一索引），`Idempotency-Key` 重放返回同一条。等待指派时会员可取消；7 天未指派自动过期。取消和过期都释放名额并退分（`speaking_refund`，不计入累计获得积分）。协调员在后台填伙伴即视为指派，系统发邮件和站内通知。
+
 ## 5. 积分规则
 
 | code | 触发 | 积分 | 限制 | 说明 |
@@ -279,6 +307,8 @@ with transaction.atomic():
 | `agent_feedback` | 给 Agent 回答打分 | +1 | 每日 5 次 | 同时为 RL 提供奖励信号 |
 | `referral` | 邀请的好友完成邮箱验证 | +30 | 每月 10 次 | |
 | `content_violation` | 内容因违规被删除 | −20 | — | 惩罚 |
+| `speaking_session` | 申请真人口语练习 | −30 | 每周 1 次 | 名额有限，先到先得 |
+| `speaking_refund` | 口语练习取消或过期 | +30 | 每次申请一次 | 退回，不计入累计获得 |
 
 等级（按累计获得积分，不因消费下降）：新来者 0 · 定居者 300 · 邻里 1,000 · 引路人 3,000 · 枫叶大使 8,000。
 
@@ -369,6 +399,13 @@ POST   /contact/messages                       联系表单（匿名，限流）
 GET    /jobs?category=&q=&country=&province=&city=&remote=&posted_within=&page=&page_size=
 GET    /jobs/summary                           各类数量与最新 6 条（就业页）
 GET    /jobs/{id}                              岗位卡片 + 描述摘录
+GET    /language/expressions/today             今日 8 条表达
+GET    /language/weekly                        本周阅读（full_text / guided 各一）
+GET    /language/weekly/{YYYY-MM-DD}?mode=     完整内容
+GET    /language/weekly/archive                往期
+GET    /language/speaking/slots                本周名额、价格、我的申请
+POST   /language/speaking/requests             申请（需登录、Idempotency-Key）
+DELETE /language/speaking/requests/{id}        取消（仅等待指派时）
 POST   /translate                              UGC 按需翻译
 GET    /cms/api/v2/pages/?type=cms.StoryPage&locale=zh   (Wagtail)
 ```

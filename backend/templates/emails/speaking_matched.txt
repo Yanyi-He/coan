@@ -1,0 +1,10 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+你的口语练习伙伴已经安排好了：{{ partner }}。{% if when %}时间：{{ when }}（多伦多时间）。{% endif %}
+
+协调员会通过这个邮箱和你确认见面方式。如需改期或取消，直接回复这封邮件即可。{% else %}Hi {{ name }},
+
+Your speaking practice partner is confirmed: {{ partner }}.{% if when %} Time: {{ when }} (Toronto time).{% endif %}
+
+The coordinator will confirm how you'll meet by email. To change or cancel, just reply to this email.{% endif %}
+{% endautoescape %}

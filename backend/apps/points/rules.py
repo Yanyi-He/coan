@@ -47,6 +47,8 @@ DEFAULT_RULES: tuple[RuleSpec, ...] = (
     RuleSpec("redemption_refund", 0, "Redemption refunded", "兑换退回"),
     RuleSpec("reversal", 0, "Reversal", "冲正"),
     RuleSpec("adjustment", 0, "Manual adjustment", "人工调整"),
+    RuleSpec("speaking_session", 0, "Speaking practice with a partner", "真人口语练习"),
+    RuleSpec("speaking_refund", 0, "Speaking practice refunded", "口语练习退回"),
 )
 
 RULES_BY_CODE = {r.code: r for r in DEFAULT_RULES}

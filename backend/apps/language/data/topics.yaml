@@ -1,0 +1,26 @@
+# Weekly reading: skip candidates whose title or category mentions any of these (lower case).
+# Learners should meet everyday language, not party politics, war or religious controversy.
+blocked:
+  - election
+  - elections
+  - campaign
+  - parliament
+  - president
+  - prime minister
+  - party
+  - protest
+  - war
+  - military
+  - killed
+  - attack
+  - bomb
+  - genocide
+  - terror
+  - religion
+  - religious
+  - church
+  - mosque
+  - censorship
+  - arrest
+  - prison
+  - sanctions

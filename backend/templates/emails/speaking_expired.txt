@@ -1,0 +1,10 @@
+{% autoescape off %}{% if lang == "zh" %}{{ name }}，你好：
+
+抱歉，这一周我们没能为你安排到口语练习伙伴。你的申请已过期，30 积分已经退回你的账户。
+
+新的名额每周一开放，欢迎下周再申请。{% else %}Hi {{ name }},
+
+Sorry — we couldn't find you a speaking partner this week. Your request has expired and the 30 points are back in your account.
+
+New slots open every Monday; please try again next week.{% endif %}
+{% endautoescape %}

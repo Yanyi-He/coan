@@ -1468,7 +1468,11 @@
       "donation_accepted": "Your donation was accepted",
       "volunteer_application": "New volunteer application from {title}",
       "contact_message": "New contact message from {title}",
-      "job_source_disabled": "Job source turned off: {title}"
+      "job_source_disabled": "Job source turned off: {title}",
+      "speaking_request": "New speaking practice request from {title}",
+      "speaking_matched": "Your speaking partner is confirmed: {title}",
+      "speaking_expired": "Your speaking practice request expired; your points are back",
+      "weekly_read_draft": "This week's reading needs a check: {title}"
     },
     "loadError": "We could not load your notifications. Please try again.",
     "markError": "We could not mark these notifications as read. Please try again.",

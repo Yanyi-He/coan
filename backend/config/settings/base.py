@@ -69,6 +69,7 @@ LOCAL_APPS = [
     "apps.volunteers",
     "apps.contact",
     "apps.jobs",
+    "apps.language",
     "apps.cms",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + WAGTAIL_APPS + LOCAL_APPS
@@ -138,6 +139,7 @@ CELERY_TIMEZONE = "America/Toronto"
 # Long-running work gets its own queues and workers so it never delays email and reminders
 CELERY_TASK_ROUTES = {
     "jobs.*": {"queue": "crawl"},
+    "language.weekly_read": {"queue": "crawl"},
 }
 
 # ---------------------------------------------------------------------------
@@ -261,6 +263,9 @@ CONTACT_INBOX = env("CONTACT_INBOX", "")
 # Adzuna API keys; the Adzuna source stays inactive until COAN has agreed Adzuna's terms
 ADZUNA_APP_ID = env("ADZUNA_APP_ID", "")
 ADZUNA_APP_KEY = env("ADZUNA_APP_KEY", "")
+
+# Language learning (apps.language): speaking practice with a local partner, slots per week
+LANGUAGE_SPEAKING_WEEKLY_SLOTS = int(env("LANGUAGE_SPEAKING_WEEKLY_SLOTS", "2"))
 
 # ---------------------------------------------------------------------------
 # Domain configuration

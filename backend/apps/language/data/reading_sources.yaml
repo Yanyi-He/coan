@@ -1,0 +1,47 @@
+# Feeds the weekly reading is chosen from. Checked 2026-11-19; licence notes in docs/CONTENT-SOURCES.md.
+#
+# full_text: the article is shown in full with a translation, so the licence must allow
+#            republishing and adaptation (translation). Global Voices: CC BY 3.0, "unless otherwise
+#            stated"; credit the author and link the original at the top.
+# guided:    headline, standfirst and link only, with COAN's own notes. No guided source is active:
+#            the Guardian's terms forbid using its content (metadata included) for AI purposes, and
+#            The Economist's terms could not be read from here, so neither is connected.
+#
+# Not used: VOA Learning English (public domain when produced by VOA, but its feeds stopped in
+# March 2025 and carry no article text).
+sources:
+  - key: global-voices-arts
+    name: Global Voices
+    feed_url: https://globalvoices.org/-/topics/arts-culture/feed/
+    mode: full_text
+    license: CC BY 3.0
+    license_url: https://creativecommons.org/licenses/by/3.0/
+    attribution: "This story by {author} was originally published on Global Voices ({url})."
+  - key: global-voices-environment
+    name: Global Voices
+    feed_url: https://globalvoices.org/-/topics/environment/feed/
+    mode: full_text
+    license: CC BY 3.0
+    license_url: https://creativecommons.org/licenses/by/3.0/
+    attribution: "This story by {author} was originally published on Global Voices ({url})."
+  - key: global-voices-education
+    name: Global Voices
+    feed_url: https://globalvoices.org/-/topics/education/feed/
+    mode: full_text
+    license: CC BY 3.0
+    license_url: https://creativecommons.org/licenses/by/3.0/
+    attribution: "This story by {author} was originally published on Global Voices ({url})."
+  - key: global-voices-technology
+    name: Global Voices
+    feed_url: https://globalvoices.org/-/topics/technology/feed/
+    mode: full_text
+    license: CC BY 3.0
+    license_url: https://creativecommons.org/licenses/by/3.0/
+    attribution: "This story by {author} was originally published on Global Voices ({url})."
+  - key: global-voices-food
+    name: Global Voices
+    feed_url: https://globalvoices.org/-/topics/food/feed/
+    mode: full_text
+    license: CC BY 3.0
+    license_url: https://creativecommons.org/licenses/by/3.0/
+    attribution: "This story by {author} was originally published on Global Voices ({url})."
