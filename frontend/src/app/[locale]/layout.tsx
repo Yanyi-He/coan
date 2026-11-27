@@ -1,3 +1,12 @@
+// Chinese faces are self-hosted from Fontsource (OFL-1.1). next/font/google fails the build
+// whenever Google Fonts answers with extensionless `/l/font?kit=` URLs for these families.
+import "@fontsource/noto-serif-sc/500.css";
+import "@fontsource/noto-serif-sc/600.css";
+import "@fontsource/noto-serif-sc/700.css";
+import "@fontsource/noto-sans-sc/300.css";
+import "@fontsource/noto-sans-sc/400.css";
+import "@fontsource/noto-sans-sc/500.css";
+import "@fontsource/noto-sans-sc/600.css";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 import "@/styles/components.css";
@@ -11,7 +20,7 @@ import "@/styles/interaction.css";
 import "@/styles/glass.css";
 
 import type { Metadata, Viewport } from "next";
-import { Albert_Sans, Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
+import { Albert_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -31,22 +40,6 @@ const albert = Albert_Sans({
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-albert",
   display: "swap",
-});
-
-// Chinese display type: Noto Serif SC (Source Han Serif) for large headings, so titles and
-// body text no longer share one face. Latin headings stay in Albert Sans.
-const notoSerifSC = Noto_Serif_SC({
-  weight: ["500", "600", "700"],
-  variable: "--font-noto-serif-sc",
-  display: "swap",
-  preload: false,
-});
-
-const notoSansSC = Noto_Sans_SC({
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-noto-sc",
-  display: "swap",
-  preload: false,
 });
 
 export function generateStaticParams() {
@@ -84,7 +77,7 @@ export default async function LocaleLayout({
     // suppressHydrationWarning: the intro script may add a class to <html> before hydration.
     <html
       lang={locale === "zh" ? "zh-CN" : "en-CA"}
-      className={`${albert.variable} ${notoSansSC.variable} ${notoSerifSC.variable}`}
+      className={albert.variable}
       suppressHydrationWarning
     >
       <body>

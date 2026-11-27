@@ -53,7 +53,7 @@
   --focus: #1a6f9a;
 
   /* Type: Albert Sans for Latin, the platform CJK stack for Chinese */
-  --font-sans: var(--font-albert), var(--font-noto-sc), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+  --font-sans: var(--font-albert), "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Large headings. Latin keeps Albert Sans; Chinese switches to a serif (see :lang(zh) below) */
   --font-display: var(--font-sans);
@@ -117,7 +117,8 @@
 }
 
 :lang(zh) {
-  --font-display: var(--font-noto-serif-sc, "Noto Serif SC"), "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  /* Noto Serif SC (Source Han Serif) is self-hosted from Fontsource; see app/[locale]/layout.tsx */
+  --font-display: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
 }
 
 @media (max-width: 680px) {
