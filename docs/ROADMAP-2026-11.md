@@ -1,12 +1,12 @@
 # 2026-11 路线图：就业页升级 · Language 板块 · Agent 平台 · Donate / Contact
 
-> 状态：负责人已批准，2026-11-13。每个 sprint 的任务书在 [briefs/](./briefs/)；Agent 平台的完整设计在 [AGENT-PLATFORM.md](./AGENT-PLATFORM.md)。
+> 状态：负责人已批准，2026-11-13。Agent 平台的完整设计在 [AGENT-PLATFORM.md](./AGENT-PLATFORM.md)。
 
 ## 1. 已确认的决定
 
 | 议题 | 决定 | 原因 |
 | --- | --- | --- |
-| 人物照片 | 只用 Unsplash / Pexels 授权的真实照片，登记 `photos.json`；不做 AI 人像，不改真人的脸 | CLAUDE.md「不编造、避免 AI 味、会员头像只用在代表真实会员的地方」 |
+| 人物照片 | 只用 Unsplash / Pexels 授权的真实照片，登记 `photos.json`；不做 AI 人像，不改真人的脸 | 项目原则：不编造；会员头像只用在代表真实会员的地方 |
 | Agent 形象 | 不做拟人形象图；每个角色用符号化细线图（圆环加点的变体） | DESIGN §8「插图」 |
 | 岗位来源 | 公开 ATS 接口（Greenhouse、Lever、Ashby、SmartRecruiters、Workday）、Job Bank 开放数据、Adzuna 官方 API；LinkedIn、Indeed、Jobright 只做搜索深链 | 三家的条款禁止抓取 |
 | 每周一文 | 全文对照只用可再发布的文本；《经济学人》《卫报》做「名刊导读」，只用 RSS 公开的标题、导语和链接 | 版权 |
@@ -23,15 +23,15 @@
 
 | 版本 | Sprint | 内容 | 体量 | 依赖 |
 | --- | --- | --- | --- | --- |
-| **V1** | [K](./briefs/K.md) | LLM 内核：结构化输出、模型档位、真实用量 | S | — |
-| | [S0](./briefs/S0.md) | 导航、页头小按钮、`/donate`、`/contact`、页脚社交图标、选片 | M | — |
-| | [S1a](./briefs/S1a.md) | 岗位聚合后端 `apps/jobs` | M–L | — |
-| | [S1b](./briefs/S1b.md) | 就业页改版、`/employment/jobs`、助手中心与展示页 | L | S0；S1a 的接口约定 |
-| | [S2a](./briefs/S2a.md) | `apps/language`：每日表达、每周一文、真人口语预约 | L | K |
-| | [S2b](./briefs/S2b.md) | `/language` 页面、阅读器、轮播、真人口语卡 | L | S0；S2a 的接口约定 |
-| **V2** | [S3a–c](./briefs/S3.md) | Agent 运行内核、简历评审团、评测与配额 | L × 2 + M | K |
-| **V3** | [S4](./briefs/S4-S5.md) | 口语教练雏形；词光移植 | M + M–L | K，S2b |
-| **V4** | [S5](./briefs/S4-S5.md) | RL 训练线、模拟面试、写作批改、心理支持范围评审、法语 | 研究性 | S3c |
+| **V1** | K | LLM 内核：结构化输出、模型档位、真实用量 | S | — |
+| | S0 | 导航、页头小按钮、`/donate`、`/contact`、页脚社交图标、选片 | M | — |
+| | S1a | 岗位聚合后端 `apps/jobs` | M–L | — |
+| | S1b | 就业页改版、`/employment/jobs`、助手中心与展示页 | L | S0；S1a 的接口约定 |
+| | S2a | `apps/language`：每日表达、每周一文、真人口语预约 | L | K |
+| | S2b | `/language` 页面、阅读器、轮播、真人口语卡 | L | S0；S2a 的接口约定 |
+| **V2** | S3a–c | Agent 运行内核、简历评审团、评测与配额 | L × 2 + M | K |
+| **V3** | S4 | 口语教练雏形；词光移植 | M + M–L | K，S2b |
+| **V4** | S5 | RL 训练线、模拟面试、写作批改、心理支持范围评审、法语 | 研究性 | S3c |
 
 执行顺序：
 

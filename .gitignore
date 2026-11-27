@@ -20,3 +20,15 @@ private_media/
 frontend/public/images/ontario/*.jpg
 
 .DS_Store
+
+# Local assistant context and working notes (kept on the developer's machine, not published)
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+PRODUCT.md
+.claude/
+.codex/
+.cursor/
+.cursorrules
+.github/copilot-instructions.md
+docs/briefs/

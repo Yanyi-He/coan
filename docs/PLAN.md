@@ -30,18 +30,18 @@
 
 ## 2026-11 路线图
 
-就业页升级、Language 板块、Agent 平台、Donate / Contact 的范围、决定和版本划分见 [ROADMAP-2026-11.md](./ROADMAP-2026-11.md)；Agent 平台的设计见 [AGENT-PLATFORM.md](./AGENT-PLATFORM.md) 与 [adr/0004-agent-orchestration.md](./adr/0004-agent-orchestration.md)；每个 sprint 的任务书在 [briefs/](./briefs/README.md)。
+就业页升级、Language 板块、Agent 平台、Donate / Contact 的范围、决定和版本划分见 [ROADMAP-2026-11.md](./ROADMAP-2026-11.md)；Agent 平台的设计见 [AGENT-PLATFORM.md](./AGENT-PLATFORM.md) 与 [adr/0004-agent-orchestration.md](./adr/0004-agent-orchestration.md)。
 
 | 版本 | Sprint | 状态 |
 | --- | --- | --- |
-| V1 | K · S0 · S1a · S1b · S2a · S2b | 已完成（待选定照片；生产构建受 Google Fonts 问题阻塞，见 CLAUDE.md） |
+| V1 | K · S0 · S1a · S1b · S2a · S2b | 已完成（待选定照片；生产构建受 Google Fonts 问题阻塞） |
 | V2 | S3a · S3b · S3c | 未开始 |
 | V3 | S4a · S4b | 只定了范围 |
 | V4 | S5 | 只定了范围 |
 
 ## 待办（下次交付）
 
-下面这条已经展开成任务书 [briefs/S1a.md](./briefs/S1a.md)（后端）与 [briefs/S1b.md](./briefs/S1b.md)（前端），以任务书为准；岗位展示位置从「社区分享的机会」改为就业页上独立的「最新岗位」模块。
+下面这条已拆成 S1a（后端）与 S1b（前端）两个 sprint 实现；岗位展示位置从「社区分享的机会」改为就业页上独立的「最新岗位」模块。
 
 - [x] **就业机会自动聚合（参考 JobRadar 一类网站）**（后端已完成，见 DESIGN.md §4.5；前端在 S1b），填充就业帮助页的「社区分享的机会」：
   - 来源优先用官方开放接口和订阅源：Job Bank 开放数据、雇主的公开招聘页 RSS/ATS 接口（Greenhouse、Lever、Workday 公开 JSON）；网页抓取只作补充，遵守 robots.txt、网站条款和频率限制，不抓需要登录的页面。
