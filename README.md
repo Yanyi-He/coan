@@ -40,8 +40,6 @@ Placeholder photography (Ontario landscapes from Wikimedia Commons under CC BY /
 
 Volunteer applications from `/volunteer` are stored by the `volunteers` app (`POST /api/v1/volunteers/applications`, 5 per hour per visitor, one open application per email) and appear in the Django admin under *Volunteer recruitment*; set `VOLUNTEER_INBOX` to also email the team.
 
-> **First run:** migrations were not generated in the authoring environment, so `make migrations` creates them. Commit the generated `backend/apps/*/migrations/0001_initial.py` files; CI then enforces that models and migrations stay in sync.
-
 Without an LLM key the assistant runs in **offline mode**: it still chooses strategies, retrieves, cites and logs rewards, but writes answers extractively from the knowledge base. Set `ANTHROPIC_API_KEY` (or any OpenAI-compatible endpoint) for generated answers and translation of forum posts.
 
 ## Architecture
