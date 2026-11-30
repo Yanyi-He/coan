@@ -9,7 +9,8 @@ __pycache__/
 .ruff_cache/
 .venv/
 staticfiles/
-media/
+/media/
+/backend/media/
 private_media/
 
 # local configuration
