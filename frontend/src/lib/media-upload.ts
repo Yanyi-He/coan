@@ -1,7 +1,6 @@
 "use client";
 
-import { api } from "./api";
-import { type UploadSession, validMediaFile } from "./media";
+import { mediaApi, type UploadSession, validMediaFile } from "./media";
 
 export interface UploadDraft { id?: string; fingerprint: string; key: string; request: UploadMetadata & { source_bytes: number; content_type: string } }
 export interface UploadMetadata { title: string; description: string; category: string; language: string; rights_confirmed: boolean }
@@ -49,11 +48,12 @@ export async function uploadVideo({ file, metadata, previous, signal, onSession,
   // Persist the request key before the API call: a lost start response must not create another upload.
   onSession(draft);
   const session = draft.id
-    ? await api<UploadSession>(`/media/uploads/${draft.id}`, { signal })
-    : await api<UploadSession>("/media/uploads", { method: "POST", signal, headers: { "Idempotency-Key": draft.key }, json: draft.request });
-  onSession({ ...draft, id: session.id });
-  if (session.completed) return session.id;
-  if (session.aborted || Date.parse(session.expires_at) <= Date.now()) throw new Error("upload_closed");
+    ? await mediaApi<UploadSession>(`/uploads/${draft.id}`, { signal })
+    : await mediaApi<UploadSession>("/uploads", { method: "POST", signal, headers: { "Idempotency-Key": draft.key }, json: draft.request });
+  const id = session.video_id;
+  onSession({ ...draft, id });
+  if (session.completed) return id;
+  if (session.aborted || session.expires_at_ms <= Date.now()) throw new Error("upload_closed");
   const completed = new Map((session.parts ?? []).map((p) => [p.number, p.etag]));
   const missing = Array.from({ length: session.part_count }, (_, i) => i + 1).filter((n) => !completed.has(n));
   onProgress(completed.size, session.part_count);
@@ -68,10 +68,13 @@ export async function uploadVideo({ file, metadata, previous, signal, onSession,
           while (next < missing.length) {
             group.signal.throwIfAborted();
             const number = missing[next++];
+            if (number === undefined) break;
             // Sign immediately before each transfer, so slow uploads do not use expired URLs.
-            const signed = await api<{ parts: { number: number; url: string }[] }>(`/media/uploads/${session.id}/parts`, { method: "POST", json: { numbers: [number] }, signal: group.signal });
+            const signed = await mediaApi<{ parts: { number: number; url: string }[] }>(`/uploads/${id}/parts`, { method: "POST", json: { numbers: [number] }, signal: group.signal });
             const start = (number - 1) * session.part_size;
-            const etag = await sendPart(signed.parts[0].url, file.slice(start, Math.min(start + session.part_size, file.size)), group.signal);
+            const url = signed.parts[0]?.url;
+            if (!url) throw new Error("part_failed");
+            const etag = await sendPart(url, file.slice(start, Math.min(start + session.part_size, file.size)), group.signal);
             completed.set(number, etag);
             onProgress(completed.size, session.part_count);
           }
@@ -81,8 +84,8 @@ export async function uploadVideo({ file, metadata, previous, signal, onSession,
       if (failed) throw failed.reason;
     } finally { signal.removeEventListener("abort", pause); }
   }
-  await api(`/media/uploads/${session.id}/complete`, { method: "POST", signal,
+  await mediaApi(`/uploads/${id}/complete`, { method: "POST", signal,
     json: { parts: [...completed].sort(([a], [b]) => a - b).map(([number, etag]) => ({ number, etag })) },
   });
-  return session.id;
+  return id;
 }

@@ -280,6 +280,15 @@ with transaction.atomic():
   - 离线模式下 `pipeline/offline.py` 根据文章本身生成确定的注释，整条流水线（含校验）不需要密钥也能跑通。
 - **真人口语**：每周名额默认 2（`LANGUAGE_SPEAKING_WEEKLY_SLOTS`，后台可按周改）。申请在一个事务里完成：条件更新占名额（`taken < capacity`）→ 扣 30 积分（`speaking_session`）→ 建申请；余额不足整体回滚、名额不被占；同一会员每周一条（部分唯一索引），`Idempotency-Key` 重放返回同一条。等待指派时会员可取消；7 天未指派自动过期。取消和过期都释放名额并退分（`speaking_refund`，不计入累计获得积分）。协调员在后台填伙伴即视为指派，系统发邮件和站内通知。
 
+### 4.7 社区视频（Shortloop）
+
+短视频由独立服务 Shortloop 提供（Go、CloudWeGo Kitex/Hertz、MySQL、Redis、Kafka，仓库 `shortloop`），COAN 只做身份提供方和前端：
+
+- **身份**：Shortloop 不接 COAN 的用户库。已登录会员由 BFF 调 `POST /api/v1/media/token` 换取 10 分钟、`aud=shortloop` 的委托 token（独立密钥 `SHORTLOOP_TOKEN_SECRET`，HS256；Shortloop 网关校验签发方、受众、有效期并拒绝长期 token）。token 缓存在 Redis 会话里，浏览器拿不到。COAN 的 access token 不能当 Shortloop token 用，反之亦然。
+- **代理**：浏览器只请求同源的 `/api/media/*`（`app/api/media/[...path]/route.ts`），由它附加委托 token、匿名设备 id（HttpOnly cookie `coan_did`，用于推荐去重）并拒绝跨站写请求。上传分片和视频文件直接走对象存储的签名 URL，不经过 COAN。
+- **页面**：`/media` 是沉浸式竖屏流（推荐 / 关注 / 最新 + 话题），首屏数据服务端渲染，信息流里直接带签名播放地址，客户端无需再请求播放接口；下一条预加载。`/media/studio` 断点续传上传和稿件状态，`/media/review` 版主审核。
+- **降级**：Shortloop 不可用时 `/media` 显示加载失败，站内其他页面不受影响。
+
 ## 5. 积分规则
 
 | code | 触发 | 积分 | 限制 | 说明 |

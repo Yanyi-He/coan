@@ -10,12 +10,6 @@ import { accessToken, backendUrl } from "@/server/backend";
 async function proxy(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const method = request.method.toUpperCase();
-  const mediaPlayback = path[0] === "media" && path[1] === "playback";
-
-  // Worker credentials and control endpoints are never reachable through the browser BFF.
-  if (path[0] === "media" && path[1] === "internal") {
-    return NextResponse.json({ error: { code: "not_found", message: "Not found." } }, { status: 404 });
-  }
 
   if (method !== "GET" && method !== "HEAD") {
     const origin = request.headers.get("origin");
@@ -40,14 +34,10 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
     // Required by Node's fetch when forwarding a ReadableStream body.
     ...(method === "GET" || method === "HEAD" ? {} : { duplex: "half" }),
     cache: "no-store",
-    ...(mediaPlayback ? { redirect: "manual" as const } : {}),
     signal: request.signal,
   } as RequestInit);
 
   const responseHeaders = new Headers();
-  if (mediaPlayback && upstream.headers.get("location")) {
-    responseHeaders.set("location", upstream.headers.get("location")!);
-  }
   for (const name of ["content-type", "cache-control", "x-request-id", "retry-after"]) {
     const value = upstream.headers.get(name);
     if (value) responseHeaders.set(name, value);

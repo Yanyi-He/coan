@@ -12,6 +12,7 @@ import { MainNav } from "./MainNav";
 export const NAV_ITEMS = [
   { href: "/about", key: "about" },
   { href: "/forum", key: "forum" },
+  { href: "/media", key: "media" },
   { href: "/events", key: "events" },
   { href: "/employment", key: "employment" },
   { href: "/language", key: "languageLearning" },

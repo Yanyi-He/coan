@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views
+from .media_token import MediaTokenView
 
 urlpatterns = [
     path("auth/register", views.RegisterView.as_view(), name="auth-register"),
@@ -13,6 +14,7 @@ urlpatterns = [
     path("auth/password/reset/confirm", views.PasswordResetConfirmView.as_view(), name="auth-password-reset-confirm"),
     path("auth/password/change", views.ChangePasswordView.as_view(), name="auth-password-change"),
     path("me", views.MeView.as_view(), name="me"),
+    path("media/token", MediaTokenView.as_view(), name="media-token"),
     path("me/avatar", views.AvatarView.as_view(), name="me-avatar"),
     path("me/dashboard", views.DashboardView.as_view(), name="me-dashboard"),
     path("users/<str:username>", views.PublicProfileView.as_view(), name="user-profile"),

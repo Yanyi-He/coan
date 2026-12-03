@@ -10,7 +10,6 @@ from apps.cms.api import api_router
 from apps.jobs.views import JobListView
 
 api_v1 = [
-    path("media/", include("apps.community_media.urls")),
     path("", include("apps.core.urls")),
     path("", include("apps.accounts.urls")),
     path("points/", include("apps.points.urls")),

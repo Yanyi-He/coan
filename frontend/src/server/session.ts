@@ -17,6 +17,8 @@ export interface Session {
   refresh: string;
   user: Me;
   createdAt: number;
+  /** Delegated Shortloop token (see app/api/media), cached until shortly before expiry. */
+  media?: { token: string; exp: number };
 }
 
 const key = (sid: string) => `bff:session:${sid}`;

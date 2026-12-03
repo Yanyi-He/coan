@@ -5,24 +5,23 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { LoadState } from "@/components/ui/LoadState";
-import { api } from "@/lib/api";
-import { type CreatorVideo, MEDIA_CATEGORIES, mediaPagePath, validMediaFile } from "@/lib/media";
+import { type ApiVideo, MEDIA_CATEGORIES, mediaApi, validMediaFile, type VideoPage } from "@/lib/media";
 import { type UploadDraft, uploadVideo } from "@/lib/media-upload";
-import type { Paginated } from "@/lib/types";
 
 import { MediaPlayer } from "./MediaPlayer";
 
-function StudioVideo({ video, review, onUpdate }: { video: CreatorVideo; review: boolean; onUpdate: () => void }) {
+function StudioVideo({ video, review, onUpdate }: { video: ApiVideo; review: boolean; onUpdate: () => void }) {
   const t = useTranslations("media");
   const [preview, setPreview] = useState(false);
   const [note, setNote] = useState("");
-  const mutation = useMutation({ mutationFn: (action: string) => api(`/media/videos/${video.id}/transition`, { method: "POST", json: { action, note } }), onSuccess: onUpdate });
+  const mutation = useMutation({ mutationFn: (action: string) => mediaApi(`/videos/${video.id}/transition`, { method: "POST", json: { action, note } }), onSuccess: onUpdate });
   const canPreview = ["ready", "pending_review", "published", "rejected"].includes(video.state);
   return <article className="studio-video">
-    <div className="studio-video__summary"><div><h3>{video.title}</h3><p>{t(`categories.${video.category}`)} · {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(video.created_at))}</p></div><span className={`studio-state studio-state--${video.state}`}>{t(`states.${video.state}`)}</span></div>
+    <div className="studio-video__summary"><div><h3>{video.title}</h3><p>{t(`categories.${video.category}`)} · {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(video.created_at_ms))}</p></div><span className={`studio-state studio-state--${video.state}`}>{t(`states.${video.state}`)}</span></div>
     {video.review_note ? <p className="studio-review-note">{video.review_note}</p> : null}
     {video.state === "failed" ? <p className="media-error">{t("processingFailed")}</p> : null}
-    {video.quality?.warnings?.length ? <p className="source-note">{t("qualityNote")}</p> : null}
+    {["queued", "processing"].includes(video.state) && video.job?.attempts ? <p className="source-note">{t("processingAttempt", { attempt: video.job.attempts })}</p> : null}
+    {video.quality_warnings?.length ? <p className="source-note">{t("qualityNote")}: {video.quality_warnings.map((w) => t(`warnings.${w}`)).join(" · ")}</p> : null}
     <div className="l-cluster">
       {canPreview ? <button type="button" className="c-btn c-btn--secondary c-btn--sm" aria-expanded={preview} onClick={() => setPreview(!preview)}>{preview ? t("closePreview") : t("preview")}</button> : null}
       {!review && ["ready", "rejected"].includes(video.state) ? <button className="c-btn c-btn--action c-btn--sm" disabled={mutation.isPending} onClick={() => mutation.mutate("submit")}>{t("submitReview")}</button> : null}
@@ -31,7 +30,7 @@ function StudioVideo({ video, review, onUpdate }: { video: CreatorVideo; review:
     </div>
     {review ? <label className="studio-moderation-note">{t("reviewNote")}<textarea className="c-textarea" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label> : null}
     {mutation.isPending ? <p role="status">{t("saving")}</p> : mutation.isError ? <p role="alert">{t("actionError")}</p> : null}
-    {preview && canPreview ? <div className="studio-preview"><MediaPlayer video={video} active preview /></div> : null}
+    {preview && canPreview ? <div className="studio-preview"><MediaPlayer video={video} active preview muted={false} /></div> : null}
   </article>;
 }
 
@@ -81,13 +80,13 @@ function UploadForm({ ownerId, onUploaded }: { ownerId: number; onUploaded: () =
     if (!current) return;
     setCancelling(true);
     try {
-      const id = current.id ?? (await api<{ id: string }>("/media/uploads", { method: "POST", json: current.request, headers: { "Idempotency-Key": current.key } })).id;
-      await api(`/media/uploads/${id}`, { method: "DELETE", json: {} });
+      const id = current.id ?? (await mediaApi<{ video_id: string }>("/uploads", { method: "POST", json: current.request, headers: { "Idempotency-Key": current.key } })).video_id;
+      await mediaApi(`/uploads/${id}`, { method: "DELETE" });
       remember(null); setProgress({ done: 0, total: 0 }); setMessage("cancelled"); onUploaded();
     } catch { setMessage("uploadFailed"); } finally { setCancelling(false); }
   };
   return <section className="studio-upload" aria-labelledby="upload-title">
-    <div><h2 id="upload-title">{t("uploadTitle")}</h2><p>{t("uploadLead")}</p>{draft ? <div className="studio-resume" role="status"><p>{t("resumeNotice")}</p>{draft.request.title ? <strong>{draft.request.title}</strong> : null}</div> : null}</div>
+    <div><h2 id="upload-title">{t("uploadTitle")}</h2>{draft ? <div className="studio-resume" role="status"><p>{t("resumeNotice")}</p>{draft.request.title ? <strong>{draft.request.title}</strong> : null}</div> : null}</div>
     <form ref={form} onSubmit={(e) => void submit(e)} className="studio-form">
       <div><label htmlFor="media-file">{t("chooseFile")}</label><input id="media-file" className="c-input" type="file" name="file" accept="video/mp4,video/webm,video/quicktime" required disabled={busy || cancelling} aria-describedby="file-help" /><p className="source-note" id="file-help">{t("fileHelp")}</p></div>
       <fieldset disabled={busy || cancelling || Boolean(draft)} className="studio-metadata">
@@ -107,17 +106,18 @@ function UploadForm({ ownerId, onUploaded }: { ownerId: number; onUploaded: () =
 export function CreatorStudio({ ownerId, review = false }: { ownerId: number; review?: boolean }) {
   const t = useTranslations("media");
   const client = useQueryClient();
-  const resource = review ? "review" : "mine";
-  const list = useInfiniteQuery({ queryKey: ["media-studio", resource, ownerId], initialPageParam: `/media/${resource}`,
-    queryFn: ({ pageParam }) => api<Paginated<CreatorVideo>>(pageParam), getNextPageParam: (page) => mediaPagePath(page.next, resource),
-    refetchInterval: (query) => query.state.data?.pages.some((page) => page.results.some((v) => ["initializing", "uploading", "queued", "processing"].includes(v.state))) ? 5000 : false,
+  const resource = review ? "/review" : "/me/videos";
+  const list = useInfiniteQuery({ queryKey: ["media-studio", resource, ownerId], initialPageParam: "",
+    queryFn: ({ pageParam }) => mediaApi<VideoPage>(`${resource}${pageParam ? `?cursor=${encodeURIComponent(pageParam)}` : ""}`),
+    getNextPageParam: (page) => page.next_cursor || undefined,
+    refetchInterval: (query) => query.state.data?.pages.some((page) => page.videos.some((v) => ["initializing", "uploading", "queued", "processing"].includes(v.state))) ? 3000 : false,
     retry: 1,
   });
   const update = () => { void client.invalidateQueries({ queryKey: ["media-studio"] }); void client.invalidateQueries({ queryKey: ["media-feed"] }); };
-  const videos = [...new Map((list.data?.pages.flatMap((p) => p.results) ?? []).map((video) => [video.id, video])).values()];
+  const videos = [...new Map((list.data?.pages.flatMap((p) => p.videos) ?? []).map((video) => [video.id, video])).values()];
   return <div className="l-container media-studio">
     {!review ? <UploadForm ownerId={ownerId} onUploaded={update} /> : null}
-    <section className="studio-library" aria-labelledby="library-title"><div className="section-row"><div><h2 id="library-title" className="t-h2">{review ? t("reviewTitle") : t("yourVideos")}</h2><p>{review ? t("reviewLead") : t("yourVideosLead")}</p></div><button className="media-text-button" disabled={list.isFetching} onClick={() => void list.refetch()}>{t("refresh")}</button></div>
+    <section className="studio-library" aria-labelledby="library-title"><div className="section-row"><h2 id="library-title" className="t-h2">{review ? t("reviewTitle") : t("yourVideos")}</h2><button className="media-text-button" disabled={list.isFetching} onClick={() => void list.refetch()}>{t("refresh")}</button></div>
       {list.isPending ? <p role="status">{t("loading")}</p> : null}
       {list.isError ? <LoadState title={t("studioError")} error><button className="c-btn c-btn--secondary" onClick={() => void list.refetch()}>{t("retry")}</button></LoadState> : null}
       {!list.isPending && !list.isError && !videos.length ? <LoadState title={review ? t("reviewEmpty") : t("studioEmpty")} /> : null}

@@ -1,3 +1,5 @@
+> **Superseded (2026-12-03).** The media backend now lives in the separate Shortloop service; COAN keeps only the identity bridge and the `/media` pages. See `docs/DESIGN.md` §4.7. This document is kept as the original design record.
+
 # Pre-implementation audit
 
 Date: 2026-11-30. Review object: `IMPLEMENTATION-PLAN.md`, before application edits.

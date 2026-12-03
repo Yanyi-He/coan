@@ -56,7 +56,6 @@ WAGTAIL_APPS = [
     "taggit",
 ]
 LOCAL_APPS = [
-    "apps.community_media",
     "apps.core",
     "apps.accounts",
     "apps.points",
@@ -164,6 +163,16 @@ SIMPLE_JWT = {
     "SIGNING_KEY": env("JWT_SIGNING_KEY", SECRET_KEY),
 }
 
+# Short-video platform (Shortloop, a separate service). COAN is its identity provider: a
+# signed-in member exchanges their session for a short-lived token scoped to Shortloop,
+# signed with a dedicated key so Shortloop never holds COAN's own signing key.
+SHORTLOOP = {
+    "TOKEN_SECRET": env("SHORTLOOP_TOKEN_SECRET", ""),
+    "ISSUER": "coan",
+    "AUDIENCE": "shortloop",
+    "TOKEN_TTL_SECONDS": 600,
+}
+
 # ---------------------------------------------------------------------------
 # REST framework
 # ---------------------------------------------------------------------------
@@ -194,6 +203,7 @@ REST_FRAMEWORK = {
         "translate": "30/min",
         "volunteer": "5/hour",
         "contact": "5/hour",
+        "media_token": "60/min",
     },
 }
 
@@ -311,27 +321,4 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json", "filters": ["request_id"]}},
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")},
     "loggers": {"django.db.backends": {"level": "WARNING"}},
-}
-
-# Community video: metadata stays here; bytes go directly to private object storage.
-COMMUNITY_MEDIA = {
-    "S3_ENDPOINT": env("MEDIA_S3_ENDPOINT", ""),
-    "S3_PUBLIC_ENDPOINT": env("MEDIA_S3_PUBLIC_ENDPOINT", ""),
-    "S3_REGION": env("MEDIA_S3_REGION", "us-east-1"),
-    "S3_BUCKET": env("MEDIA_S3_BUCKET", "coan-media"),
-    "S3_ACCESS_KEY": env("MEDIA_S3_ACCESS_KEY", ""),
-    "S3_SECRET_KEY": env("MEDIA_S3_SECRET_KEY", ""),
-    "WORKER_SECRET": env("MEDIA_WORKER_SECRET", ""),
-    "KAFKA_BROKERS": env("MEDIA_KAFKA_BROKERS", "localhost:19092"),
-    "KAFKA_SECURITY_PROTOCOL": env("MEDIA_KAFKA_SECURITY_PROTOCOL", "PLAINTEXT"),
-    "KAFKA_SASL_MECHANISM": env("MEDIA_KAFKA_SASL_MECHANISM", "PLAIN"),
-    "KAFKA_USERNAME": env("MEDIA_KAFKA_USERNAME", ""),
-    "KAFKA_PASSWORD": env("MEDIA_KAFKA_PASSWORD", ""),
-    "MAX_SOURCE_BYTES": int(env("MEDIA_MAX_SOURCE_BYTES", str(256 * 1024 * 1024))),
-    "PART_SIZE": 8 * 1024 * 1024,
-    "MAX_ACTIVE_UPLOADS": 5,
-    "MAX_ATTEMPTS": 3,
-    "LEASE_SECONDS": 90,
-    "RATE_LIMIT_ENABLED": env_bool("MEDIA_RATE_LIMIT_ENABLED", True),
-    "MAX_DURATION_MS": 180_000,
 }
