@@ -2,6 +2,8 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
+import { DEVICE_COOKIE, isDeviceId } from "@/lib/device";
+
 import { accessToken, backendUrl } from "./backend";
 import { getSession, updateSession } from "./session";
 
@@ -11,7 +13,7 @@ import { getSession, updateSession } from "./session";
  * /api/v1/media/token), cached in the Redis session and never sent to the browser.
  */
 export const SHORTLOOP_API_URL = process.env.SHORTLOOP_API_URL ?? "http://localhost:18080";
-export const DEVICE_COOKIE = "coan_did";
+export { DEVICE_COOKIE };
 
 export async function mediaToken(): Promise<string | null> {
   const session = await getSession();
@@ -28,7 +30,7 @@ export async function mediaToken(): Promise<string | null> {
 
 export async function deviceId(): Promise<string | undefined> {
   const value = (await cookies()).get(DEVICE_COOKIE)?.value;
-  return value && /^[0-9a-f-]{36}$/.test(value) ? value : undefined;
+  return isDeviceId(value) ? value : undefined;
 }
 
 /** GET from Shortloop during server rendering; null when the service is unreachable. */

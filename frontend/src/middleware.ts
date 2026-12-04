@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { routing } from "./i18n/routing";
 import { SESSION_COOKIE } from "./lib/constants";
+import { DEVICE_COOKIE, deviceCookieOptions, FEED_PAGE, isDeviceId } from "./lib/device";
 
 const intl = createMiddleware(routing);
 
@@ -25,7 +26,13 @@ export default function middleware(request: NextRequest) {
     url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
   }
-  return intl(request);
+  const response = intl(request);
+  // Issue the anonymous device id before the feed page renders: the page fetches its first
+  // feed page on the server, and Next passes cookies set here to that same render.
+  if (FEED_PAGE.test(pathname) && !isDeviceId(request.cookies.get(DEVICE_COOKIE)?.value)) {
+    response.cookies.set(DEVICE_COOKIE, crypto.randomUUID(), deviceCookieOptions());
+  }
+  return response;
 }
 
 export const config = {

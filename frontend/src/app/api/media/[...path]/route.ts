@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { DEVICE_COOKIE, mediaToken, SHORTLOOP_API_URL } from "@/server/media";
+import { DEVICE_COOKIE, deviceCookieOptions, isDeviceId } from "@/lib/device";
+import { mediaToken, SHORTLOOP_API_URL } from "@/server/media";
 
 /**
  * Same-origin proxy to Shortloop, the short-video platform (a separate service).
@@ -23,7 +24,7 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
   }
   const jar = await cookies();
   let device = jar.get(DEVICE_COOKIE)?.value;
-  const newDevice = !device || !/^[0-9a-f-]{36}$/.test(device);
+  const newDevice = !isDeviceId(device);
   if (newDevice) device = crypto.randomUUID();
 
   const headers = new Headers();
@@ -55,7 +56,7 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
   }
   const response = new NextResponse(upstream.status === 204 ? null : upstream.body, { status: upstream.status, headers: responseHeaders });
   if (newDevice) {
-    response.cookies.set(DEVICE_COOKIE, device!, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/api/media", maxAge: 60 * 60 * 24 * 365 });
+    response.cookies.set(DEVICE_COOKIE, device!, deviceCookieOptions());
   }
   return response;
 }
