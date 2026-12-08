@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -445,7 +446,7 @@ class Command(BaseCommand):
         admin, created = User.objects.get_or_create(
             username="coan_admin",
             defaults={
-                "email": "admin@coan.ca",
+                "email": f"admin@{settings.SITE_DOMAIN}",
                 "display_name": "COAN Team",
                 "is_staff": True,
                 "is_superuser": True,

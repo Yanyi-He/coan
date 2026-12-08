@@ -34,6 +34,10 @@ app.conf.beat_schedule = {
         "task": "language.expire_speaking",
         "schedule": crontab(hour=7, minute=10),
     },
+    "newsletter-deliver": {
+        "task": "newsletter.deliver_pending",
+        "schedule": crontab(hour=9, minute=30),
+    },
     "agent-flag-stale-knowledge": {
         "task": "agent.flag_stale_knowledge",
         "schedule": crontab(hour=6, minute=0),

@@ -1227,3 +1227,40 @@
 .resume__remove { justify-self: start; margin-top: 8px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sm); color: var(--red);
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .resume[aria-invalid="true"] .resume__drop { border-color: var(--red); }
+
+/* Stories written by COAN (content/stories.ts): photo card on /stories and the article page. */
+.story__photo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.story-article {
+  max-width: 880px;
+  padding-block: var(--s-8) var(--s-12);
+}
+.story-article__excerpt {
+  margin: var(--s-3) 0 var(--s-6);
+}
+.story-article__figure {
+  margin: var(--s-6) 0;
+}
+.story-article__photo {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+.story-article__figure figcaption {
+  margin-top: var(--s-2);
+}
+.story-article__body h2 {
+  margin-top: var(--s-8);
+}
+.story-article__note {
+  margin-top: var(--s-8);
+}
+.story-article__actions {
+  margin-top: var(--s-6);
+}

@@ -54,12 +54,15 @@ def test_only_active_canonical_postings_are_listed(board):
     ("params", "expected"),
     [
         ({"category": "business"}, {"b"}),
+        ({}, {"b", "bc", "remote"}),  # Canada by default
         ({"country": "US"}, {"us"}),
+        ({"country": "ALL"}, {"b", "us", "bc", "remote"}),
         ({"province": "bc"}, {"bc"}),
         ({"city": "vancouver"}, {"bc"}),
         ({"remote": "remote"}, {"remote"}),
         ({"q": "banker"}, {"b"}),
-        ({"q": "Globex"}, {"us"}),
+        ({"q": "Globex"}, set()),  # a US employer is hidden unless asked for
+        ({"q": "Globex", "country": "ALL"}, {"us"}),
         ({"posted_within": "3"}, {"remote", "b"}),
     ],
 )
@@ -96,22 +99,23 @@ def test_pagination(board):
 
 
 def test_summary_counts_latest_and_cache_invalidation(board):
-    for n in range(8):
+    for n in range(14):
         post(board, n)
     post(board, 20, category="admin", title="Receptionist")
+    post(board, 21, country="US", city="Seattle", province="WA")  # not on the Canadian summary
     CrawlRun.objects.create(source=board, status="ok", finished_at=datetime(2026, 11, 18, 15, tzinfo=UTC))
     data = get("/summary").json()
     cats = {c["key"]: c for c in data["categories"]}
-    assert data["total"] == 9 and list(cats) == ["it", "engineering", "business", "admin", "other"]
-    assert cats["it"]["count"] == 8 and len(cats["it"]["latest"]) == 6
+    assert data["total"] == 15 and list(cats) == ["it", "engineering", "business", "admin", "other"]
+    assert cats["it"]["count"] == 14 and len(cats["it"]["latest"]) == 12
     assert data["updated_at"].startswith("2026-11-18")
 
     post(board, 30, category="engineering", title="Civil Engineer")
-    assert get("/summary").json()["total"] == 9  # cached
+    assert get("/summary").json()["total"] == 15  # cached
     from apps.jobs.services import invalidate_summary
 
     invalidate_summary()
-    assert get("/summary").json()["total"] == 10
+    assert get("/summary").json()["total"] == 16
 
 
 def test_detail_has_excerpt_and_hides_inactive(board):

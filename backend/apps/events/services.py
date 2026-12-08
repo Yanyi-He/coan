@@ -382,7 +382,7 @@ def _email(reg: Registration, template: str, *, with_ics: bool = False, extra: d
     attachments = []
     if with_ics:
         ics = build_ics(
-            uid=f"event-{event.pk}-reg-{reg.pk}@coan.ca",
+            uid=f"event-{event.pk}-reg-{reg.pk}@{settings.SITE_DOMAIN}",
             title=ctx["title"],
             description=tr(event.summary, lang),
             location=ctx["where"],

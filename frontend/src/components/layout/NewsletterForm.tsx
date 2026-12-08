@@ -1,29 +1,53 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 
+import { initialFormState } from "@/lib/errors";
+import { subscribeNewsletterAction } from "@/server/actions/newsletter";
+
+/**
+ * Footer sign-up for the monthly newsletter. Double opt-in: after submitting, the person gets a
+ * confirmation email and is subscribed only once they click it. The consent box starts unticked
+ * and its wording is stored with the request (CASL).
+ */
 export function NewsletterForm() {
   const t = useTranslations("footer");
-  const [done, setDone] = useState(false);
+  const [state, action] = useActionState(subscribeNewsletterAction, initialFormState);
 
-  if (done) return <p role="status">{t("newsletterThanks")}</p>;
+  if (state.ok) return <p role="status" className="newsletter__done">{t("newsletterCheckEmail")}</p>;
+
+  const fieldError = state.fields?.email ? t("newsletterEmailInvalid") : state.fields?.consent ? t("newsletterConsentNeeded") : null;
+  const otherError = !state.ok && state.code && !state.fields?.email && !state.fields?.consent ? t("newsletterFailed") : null;
+
   return (
-    <form
-      className="newsletter"
-      onSubmit={(e) => {
-        e.preventDefault();
-        // Newsletter provider is configured by the operations team; until then we only acknowledge.
-        setDone(true);
-      }}
-    >
+    <form className="newsletter" action={action} noValidate>
       <label htmlFor="newsletter-email" className="u-visually-hidden">
         {t("email")}
       </label>
-      <input id="newsletter-email" className="c-input" type="email" required placeholder={t("email")} autoComplete="email" />
-      <button className="c-btn c-btn--on-dark" type="submit">
-        {t("subscribe")}
-      </button>
+      <input id="newsletter-email" name="email" className="c-input" type="email" required placeholder={t("email")}
+        autoComplete="email" aria-invalid={state.fields?.email ? true : undefined} />
+      {/* Honeypot: hidden from people and from assistive technology */}
+      <div className="contact-trap" aria-hidden="true">
+        <label htmlFor="newsletter-website">Website</label>
+        <input id="newsletter-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+      <label className="newsletter__consent">
+        <input type="checkbox" name="consent" required aria-invalid={state.fields?.consent ? true : undefined} />
+        <span>{t("newsletterConsent")}</span>
+      </label>
+      {fieldError || otherError ? <p className="newsletter__error" role="alert">{fieldError ?? otherError}</p> : null}
+      <Subscribe label={t("subscribe")} pending={t("subscribing")} />
     </form>
+  );
+}
+
+function Subscribe({ label, pending }: { label: string; pending: string }) {
+  const status = useFormStatus();
+  return (
+    <button type="submit" className="c-btn c-btn--on-dark" disabled={status.pending} aria-busy={status.pending}>
+      {status.pending ? pending : label}
+    </button>
   );
 }

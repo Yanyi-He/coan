@@ -6,13 +6,23 @@ from . import services
 from .models import JobSource
 
 
+# Workday tenants share data centres and rate limits (see adapters.base.SHARED_HOSTS), and two
+# crawl workers run at once, so Workday sources start this many seconds apart.
+WORKDAY_STAGGER = 120
+
+
 @shared_task(name="jobs.crawl_all", time_limit=60)
 def crawl_all() -> int:
-    """Fan out one crawl task per active source."""
-    ids = list(JobSource.objects.filter(is_active=True).values_list("pk", flat=True))
-    for pk in ids:
-        crawl_source.delay(pk)
-    return len(ids)
+    """Fan out one crawl task per active source; Workday sources are staggered."""
+    sources = list(JobSource.objects.filter(is_active=True).order_by("pk").values_list("pk", "kind"))
+    workday = 0
+    for pk, kind in sources:
+        if kind == "workday":
+            crawl_source.apply_async((pk,), countdown=workday * WORKDAY_STAGGER)
+            workday += 1
+        else:
+            crawl_source.delay(pk)
+    return len(sources)
 
 
 @shared_task(name="jobs.crawl_source", soft_time_limit=270, time_limit=300, acks_late=True)

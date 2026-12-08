@@ -1,0 +1,17 @@
+{% if lang == "zh" %}你好：
+
+有人用这个邮箱订阅了 COAN 的月报。如果是你，请点击下面的链接确认（7 天内有效）：
+
+{{ confirm_url }}
+
+如果不是你，忽略这封邮件即可，我们不会再给你发月报。
+
+COAN 团队{% else %}Hello,
+
+Someone asked to subscribe this address to COAN's monthly newsletter. If it was you, confirm here (the link works for 7 days):
+
+{{ confirm_url }}
+
+If it wasn't you, ignore this email and you won't hear from us again.
+
+The COAN team{% endif %}

@@ -301,5 +301,49 @@
     "position": "50% 50%",
     "tone": ["#d1bbd2", "#bcc2d2", "#ee805a"],
     "caption": { "en": "Empire of AI by Karen Hao (cover)", "zh": "郝珂灵《Empire of AI》封面" }
+  },
+  "story-dinner": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1761051970748-69bd236d7998?w=2560&q=82&fm=jpg",
+    "author": "Antony Hyson Seltran",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-table-laden-with-various-dishes-and-drinks-Y5WKQqWTvmM",
+    "position": "50% 55%",
+    "tone": ["#4f3f2c", "#4d3a23", "#3a2816"],
+    "caption": { "en": "A table of shared dishes at a home gathering", "zh": "家庭聚会上摆满菜肴的餐桌" }
+  },
+  "story-cafe": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1763343030530-d76455f7526f?w=2560&q=82&fm=jpg",
+    "author": "Joey Zhou",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/barista-preparing-drinks-behind-a-coffee-machine-c0nwj_lC9jk",
+    "position": "55% 50%",
+    "tone": ["#8e8784", "#544339", "#3e2b22"],
+    "caption": { "en": "A barista at work behind an espresso machine", "zh": "咖啡师在咖啡机后忙碌" }
+  },
+  "story-grocery": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=2560&q=82&fm=jpg",
+    "author": "Franki Chamaki",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/grocery-store-aisle-with-stocked-shelves-ivfp_yxZuYQ",
+    "position": "50% 50%",
+    "tone": ["#453f38", "#806e5f", "#8a7b68"],
+    "caption": { "en": "A supermarket aisle", "zh": "超市货架间的通道" }
+  },
+  "story-holiday": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1771161409360-e07e34e20c1b?w=2560&q=82&fm=jpg",
+    "author": "David Todd McCarty",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-thanksgiving-dinner-table-laden-with-food-EiL2KnuY0hc",
+    "position": "50% 50%",
+    "tone": ["#aa9376", "#a7926d", "#a68b69"],
+    "caption": { "en": "A Thanksgiving table seen from above", "zh": "从上方看感恩节的餐桌" }
   }
 }

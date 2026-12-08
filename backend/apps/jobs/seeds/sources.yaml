@@ -1,9 +1,12 @@
 # Employer job boards the crawler reads. Every entry was requested by hand and returned live
 # postings on the date in verified_at; boards that 404ed or blocked automated access are not listed.
 # Excluded on 2026-11-18: RBC (robots.txt disallows its Workday site), SmartRecruiters (robots.txt
-# disallows all crawlers except LinkedInBot), TD / CIBC / Manulife / Sun Life Workday sites
-# (rate-limited every request during checking; add them once a request succeeds),
-# Job Bank open data (monthly statistics without employer names or posting links).
+# disallows all crawlers except LinkedInBot), Job Bank open data (monthly statistics without employer
+# names or posting links).
+# Not yet added (2026-12-08): TD, Manulife, Sun Life, Loblaw, Scotiabank, Telus, Intact, Bombardier,
+# CAE, Ontario Teachers' on Workday. Their robots.txt answered 429 during checking because Workday
+# rate-limits by IP across every tenant in a data centre; the crawler now paces those as one host
+# (adapters.base.SHARED_HOSTS) and staggers Workday tasks. Add each once a check succeeds.
 #
 # key: unique slug · kind: adapter · company: shown on cards · country: employer's main market
 # config: per kind (greenhouse board_token · lever site · ashby board · workday host/tenant/site)
@@ -300,7 +303,7 @@ sources:
     kind: workday
     company: "BMO"
     country: CA
-    config: {host: bmo.wd3.myworkdayjobs.com, tenant: bmo, site: External, max_pages: 5}
+    config: {host: bmo.wd3.myworkdayjobs.com, tenant: bmo, site: External, max_pages: 25}
     verified_at: 2026-11-18
   - key: workday-nvidia
     kind: workday
@@ -308,6 +311,30 @@ sources:
     country: US
     config: {host: nvidia.wd5.myworkdayjobs.com, tenant: nvidia, site: NVIDIAExternalCareerSite, max_pages: 5}
     verified_at: 2026-11-18
+  - key: workday-cibc
+    kind: workday
+    company: "CIBC"
+    country: CA
+    config: {host: cibc.wd3.myworkdayjobs.com, tenant: cibc, site: search, max_pages: 25}
+    verified_at: 2026-12-08
+  - key: workday-canadian-tire
+    kind: workday
+    company: "Canadian Tire Corporation"
+    country: CA
+    config: {host: canadiantirecorporation.wd3.myworkdayjobs.com, tenant: canadiantirecorporation, site: Enterprise_External_Careers_Site, max_pages: 25}
+    verified_at: 2026-12-08
+  - key: greenhouse-questrade
+    kind: greenhouse
+    company: "Questrade"
+    country: CA
+    config: {board_token: questrade}
+    verified_at: 2026-12-08
+  - key: greenhouse-faire
+    kind: greenhouse
+    company: "Faire"
+    country: US
+    config: {board_token: faire}
+    verified_at: 2026-12-08
   - key: adzuna-ca
     kind: adzuna
     company: "Adzuna"

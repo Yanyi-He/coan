@@ -18,6 +18,9 @@ DEBUG = False
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:3000")
 SITE_URL = env("SITE_URL", "http://localhost:3000")
+# The organisation's own domain, used for mail addresses and identifiers. `coan.example` is a
+# reserved placeholder (RFC 2606) until the owner registers the real domain; coan.ca is not ours.
+SITE_DOMAIN = env("SITE_DOMAIN", "coan.example")
 
 # ---------------------------------------------------------------------------
 # Applications
@@ -70,6 +73,7 @@ LOCAL_APPS = [
     "apps.contact",
     "apps.jobs",
     "apps.language",
+    "apps.newsletter",
     "apps.cms",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + WAGTAIL_APPS + LOCAL_APPS
@@ -193,6 +197,8 @@ REST_FRAMEWORK = {
         "translate": "30/min",
         "volunteer": "5/hour",
         "contact": "5/hour",
+        "newsletter": "5/hour",
+        "newsletter_link": "30/hour",
     },
 }
 
@@ -251,11 +257,18 @@ EMAIL_PORT = int(env("EMAIL_PORT", "1025"))
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", False)
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "COAN <hello@coan.ca>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", f"COAN <noreply@{SITE_DOMAIN}>")
 # Where new volunteer applications are announced (Volunteer Management Department); empty = admin only.
 VOLUNTEER_INBOX = env("VOLUNTEER_INBOX", "")
 # Where contact-form messages are announced; empty = VOLUNTEER_INBOX, and if that is empty too, admin only.
 CONTACT_INBOX = env("CONTACT_INBOX", "")
+
+# Organisation details printed in every newsletter (from the certificate of incorporation).
+ORG_NAME = env("ORG_NAME", "Canadian Observers and Activists Network")
+ORG_MAILING_ADDRESS = env("ORG_MAILING_ADDRESS", "")
+# Newsletter emails sent per day; the email provider's free tier is a daily cap shared with
+# transactional mail, so issues to a long list go out over several days.
+NEWSLETTER_DAILY_LIMIT = int(env("NEWSLETTER_DAILY_LIMIT", "80"))
 
 # ---------------------------------------------------------------------------
 # Job aggregation (apps.jobs)

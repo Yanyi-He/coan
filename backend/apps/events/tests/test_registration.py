@@ -25,7 +25,7 @@ def make_event(organizer, capacity=2, **extra):
             "address": "Toronto",
             "city": "Toronto",
             "contact_name": "COAN",
-            "contact_email": "events@coan.ca",
+            "contact_email": "events@coan.example",
             **extra,
         },
     )

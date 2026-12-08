@@ -168,3 +168,38 @@ def test_robots_txt_server_error_stops_the_run():
     client = _client(lambda r: httpx.Response(503), max_attempts=1)
     with pytest.raises(RobotsUnavailable):
         client.ensure_allowed("https://example.test/jobs")
+
+
+# -- pacing shared hosts -------------------------------------------------------------------------
+def test_workday_tenants_share_one_pacing_bucket():
+    from apps.jobs.adapters.base import pace_key
+
+    assert pace_key("bmo.wd3.myworkdayjobs.com") == ("wd3.myworkdayjobs.com", 3.0)
+    assert pace_key("td.wd3.myworkdayjobs.com")[0] == pace_key("bmo.wd3.myworkdayjobs.com")[0]
+    assert pace_key("nvidia.wd5.myworkdayjobs.com")[0] == "wd5.myworkdayjobs.com"
+    assert pace_key("boards-api.greenhouse.io") == ("boards-api.greenhouse.io", 0.0)
+
+
+def test_requests_to_two_workday_tenants_are_spaced():
+    slept: list[float] = []
+    clock = [100.0]
+
+    def fake_sleep(seconds: float) -> None:
+        slept.append(seconds)
+        clock[0] += seconds
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={})
+
+    import apps.jobs.adapters.base as base
+
+    original = base.time.monotonic
+    base.time.monotonic = lambda: clock[0]
+    try:
+        client = PoliteClient(transport=httpx.MockTransport(handler), sleep=fake_sleep, min_interval=0, check_robots=False)
+        client.request("GET", "https://bmo.wd3.myworkdayjobs.com/a")
+        client.request("GET", "https://td.wd3.myworkdayjobs.com/b")
+        client.request("GET", "https://boards-api.greenhouse.io/c")  # different service: not delayed
+    finally:
+        base.time.monotonic = original
+    assert slept == [3.0]

@@ -132,8 +132,7 @@
     "contact": "Contact us",
     "donateItems": "Donate items",
     "newsletterTitle": "Newsletter",
-    "newsletterLead": "One email a month: new events, guides and stories.",
-    "newsletterThanks": "Thanks, we'll be in touch.",
+    "newsletterLead": "One email a month: new events, new guides and community stories.",
     "email": "Email address",
     "subscribe": "Subscribe",
     "slogan": "Together, We Grow",
@@ -152,7 +151,13 @@
       "xiaohongshu": "Xiaohongshu",
       "linkedin": "LinkedIn",
       "notYet": "{name} (not open yet)"
-    }
+    },
+    "newsletterConsent": "I agree to receive the monthly newsletter from Canadian Observers and Activists Network (COAN). I can unsubscribe at any time with the link in each email.",
+    "newsletterCheckEmail": "Check your inbox: you are subscribed once you click the link in our confirmation email.",
+    "newsletterEmailInvalid": "Enter a valid email address.",
+    "newsletterConsentNeeded": "Tick the box to agree to receive the newsletter.",
+    "newsletterFailed": "We couldn't subscribe you right now. Please try again later.",
+    "subscribing": "Sending…"
   },
   "home": {
     "hero": {
@@ -1497,7 +1502,10 @@
   "stories": {
     "title": "Guides & stories",
     "lead": "Practical starting points for life in Canada, and a few stories from the people we meet along the way.",
-    "empty": "Stories are on their way."
+    "empty": "Stories are on their way.",
+    "findCompanion": "Find a companion",
+    "becomeVolunteer": "Volunteer with us",
+    "readStory": "Read the story"
   },
   "about": {
     "title": "About us",
@@ -1599,7 +1607,7 @@
       },
       "accessibility": {
         "title": "Accessibility",
-        "body": "We design to WCAG 2.1 AA: keyboard access, visible focus, sufficient contrast and reduced motion. Tell us about any barrier at hello@coan.ca."
+        "body": "We design to WCAG 2.1 AA: keyboard access, visible focus, sufficient contrast and reduced motion. Tell us about any barrier through the Contact us page."
       }
     },
     "cta": {
@@ -1889,7 +1897,7 @@
       },
       "page": {
         "title": "All jobs",
-        "description": "Jobs in Canada and the US from employers' public job boards, updated every six hours.",
+        "description": "Jobs from employers' public careers pages, mostly in Canada, newest first, updated every six hours.",
         "filtersTitle": "Filters",
         "category": "Category",
         "allCategories": "All categories",
@@ -1910,6 +1918,7 @@
         "apply": "Show jobs",
         "clear": "Clear filters",
         "count": "{n, plural, one {# job} other {# jobs}}",
+        "sortedNewest": "Newest first",
         "prev": "Previous page",
         "next": "Next page",
         "pageOf": "Page {page}",
@@ -2171,6 +2180,26 @@
       "sending": "Sending…",
       "success": "Thank you. We've received your message and will reply by email.",
       "invalid": "Please check this field."
+    }
+  },
+  "newsletter": {
+    "confirm": {
+      "title": "Confirm your subscription",
+      "lead": "Press the button to confirm you'd like COAN's monthly newsletter at this address.",
+      "button": "Confirm subscription",
+      "pending": "Confirming…",
+      "done": "You're subscribed. One email a month; unsubscribe any time.",
+      "invalid": "This link is invalid or has expired. Please subscribe again from the site footer.",
+      "home": "Back to the home page"
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe",
+      "lead": "Press the button and this address won't receive COAN's newsletter any more.",
+      "button": "Unsubscribe",
+      "pending": "Unsubscribing…",
+      "done": "You're unsubscribed. We won't send you the newsletter again.",
+      "invalid": "This link is invalid. Please use the unsubscribe link at the bottom of a newsletter email.",
+      "home": "Back to the home page"
     }
   }
 }

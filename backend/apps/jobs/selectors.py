@@ -11,7 +11,9 @@ from django.utils import timezone
 
 from .models import CrawlRun, JobPosting
 
-SUMMARY_PER_CATEGORY = 6
+SUMMARY_PER_CATEGORY = 12
+# COAN serves newcomers to Canada: lists show Canadian postings unless a country is chosen.
+DEFAULT_COUNTRY = "CA"
 
 
 def visible() -> QuerySet[JobPosting]:
@@ -27,8 +29,9 @@ def search(params: dict[str, Any]) -> QuerySet[JobPosting]:
     qs = visible()
     if (category := params.get("category")) in JobPosting.Category.values:
         qs = qs.filter(category=category)
-    if (country := (params.get("country") or "").upper()) in {"CA", "US"}:
-        qs = qs.filter(country=country)
+    country = (params.get("country") or DEFAULT_COUNTRY).upper()
+    if country in {"CA", "US"}:
+        qs = qs.filter(country=country)  # "ALL" keeps both
     if province := (params.get("province") or "").upper():
         qs = qs.filter(province=province[:2])
     if city := (params.get("city") or "").strip():
@@ -49,8 +52,8 @@ def last_updated() -> Any:
 
 
 def summary() -> dict[str, Any]:
-    """Counts per category and the newest few in each, for the employment page (uncached)."""
-    base = visible()
+    """Counts per category and the newest in each (Canadian postings), for the employment page."""
+    base = visible().filter(country=DEFAULT_COUNTRY)
     counts = dict(base.values_list("category").annotate(n=Count("id")).values_list("category", "n"))
     categories = [
         {

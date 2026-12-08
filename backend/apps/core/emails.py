@@ -32,6 +32,8 @@ SUBJECTS: dict[str, dict[str, str]] = {
     "speaking_new_request": {"en": "New speaking practice request #{id}", "zh": "新的口语练习申请 #{id}"},
     "speaking_matched": {"en": "Your speaking partner is confirmed", "zh": "你的口语练习伙伴已安排好"},
     "speaking_expired": {"en": "Your speaking practice request has expired", "zh": "你的口语练习申请已过期"},
+    "newsletter_confirm": {"en": "Confirm your COAN newsletter subscription", "zh": "请确认订阅 COAN 月报"},
+    "newsletter_issue": {"en": "{subject}", "zh": "{subject}"},
 }
 
 
@@ -49,6 +51,7 @@ class EmailMessage:
     lang: str = "en"
     context: dict[str, Any] = field(default_factory=dict)
     attachments: list[Attachment] = field(default_factory=list)
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 def render(message: EmailMessage) -> EmailMultiAlternatives:
@@ -57,7 +60,7 @@ def render(message: EmailMessage) -> EmailMultiAlternatives:
     subject = SUBJECTS[message.template][lang].format(**{k: v for k, v in ctx.items() if isinstance(v, str)})
     text = render_to_string(f"emails/{message.template}.txt", ctx).strip()
     html = render_to_string("emails/base.html", {**ctx, "body_text": text, "subject": subject})
-    email = EmailMultiAlternatives(subject=subject, body=text, to=message.to)
+    email = EmailMultiAlternatives(subject=subject, body=text, to=message.to, headers=message.headers or None)
     email.attach_alternative(html, "text/html")
     for att in message.attachments:
         email.attach(att.filename, att.content, att.mimetype)

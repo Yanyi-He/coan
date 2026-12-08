@@ -771,3 +771,26 @@ html:has(.menu-sheet[open]) {
   width: 18px;
   height: 18px;
 }
+
+/* Newsletter sign-up: the consent line sits under the address, in the footer's light text. */
+.site-footer .newsletter__consent {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.82);
+}
+.site-footer .newsletter__consent input {
+  margin-top: 0.2em;
+  flex: none;
+}
+.site-footer .newsletter__error {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: #ffd7cf;
+}
+.site-footer .newsletter__done {
+  margin-top: var(--s-4);
+  color: #fff;
+}

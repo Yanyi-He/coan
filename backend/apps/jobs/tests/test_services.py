@@ -191,3 +191,19 @@ def test_runs_are_recorded(fake, source):
     fake.pages.append([raw("1")])
     crawl(source)
     assert CrawlRun.objects.get().finished_at is not None
+
+
+def test_crawl_all_staggers_workday_sources(db, monkeypatch):
+    from apps.jobs import tasks
+    from apps.jobs.models import JobSource
+
+    JobSource.objects.all().delete()
+    for i, kind in enumerate(["greenhouse", "workday", "workday", "lever", "workday"]):
+        JobSource.objects.create(key=f"s{i}", kind=kind, company=f"C{i}", country="CA", config={})
+    delayed: list[int] = []
+    scheduled: list[tuple[int, int]] = []
+    monkeypatch.setattr(tasks.crawl_source, "delay", lambda pk: delayed.append(pk))
+    monkeypatch.setattr(tasks.crawl_source, "apply_async", lambda args, countdown: scheduled.append((args[0], countdown)))
+    assert tasks.crawl_all() == 5
+    assert len(delayed) == 2
+    assert [c for _, c in scheduled] == [0, tasks.WORKDAY_STAGGER, 2 * tasks.WORKDAY_STAGGER]

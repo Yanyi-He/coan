@@ -48,7 +48,7 @@ export default async function JobsPage({
   ]);
   const filters = clean(raw);
   const page = Math.max(1, Number.parseInt(filters.page ?? "1", 10) || 1);
-  const query = new URLSearchParams({ ...filters, page: String(page), page_size: "24" });
+  const query = new URLSearchParams({ ...filters, page: String(page), page_size: "48" });
   const data = await backend<Paginated<Job>>(`/jobs?${query}`, { auth: false, revalidate: 300 }).catch(() => null);
   const link = (p: number) => {
     const next = new URLSearchParams({ ...filters, page: String(p) });
@@ -77,9 +77,9 @@ export default async function JobsPage({
             <div className="c-field">
               <label className="c-label" htmlFor="f-country">{t("country")}</label>
               <select id="f-country" className="c-input" name="country" defaultValue={filters.country ?? ""}>
-                <option value="">{t("anyCountry")}</option>
-                <option value="CA">{t("canada")}</option>
+                <option value="">{t("canada")}</option>
                 <option value="US">{t("us")}</option>
+                <option value="ALL">{t("anyCountry")}</option>
               </select>
             </div>
             <div className="c-field">
@@ -126,7 +126,7 @@ export default async function JobsPage({
               <>
                 <div className="jobs-results__bar">
                   <p className="t-meta" role="status">{t("count", { n: data.count ?? data.results.length })}</p>
-                  <p className="t-meta">{t("pageOf", { page })}</p>
+                  <p className="t-meta">{t("sortedNewest")} · {t("pageOf", { page })}</p>
                 </div>
                 <ul className="job-grid">
                   {data.results.map((job) => (

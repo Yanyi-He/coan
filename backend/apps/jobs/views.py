@@ -18,7 +18,7 @@ SUMMARY_TTL = 60 * 30
 FILTERS = [
     OpenApiParameter("category", str, enum=["it", "engineering", "business", "admin", "other"]),
     OpenApiParameter("q", str, description="Searches titles and employers"),
-    OpenApiParameter("country", str, enum=["CA", "US"]),
+    OpenApiParameter("country", str, enum=["CA", "US", "ALL"], description="Default CA; ALL includes the US."),
     OpenApiParameter("province", str, description="Two-letter province or state code"),
     OpenApiParameter("city", str),
     OpenApiParameter("remote", str, enum=["onsite", "hybrid", "remote", "unknown"]),

@@ -25,6 +25,7 @@ api_v1 = [
     path("jobs", JobListView.as_view(), name="job-list"),
     path("jobs/", include("apps.jobs.urls")),
     path("language/", include("apps.language.urls")),
+    path("newsletter/", include("apps.newsletter.urls")),
 ]
 
 urlpatterns = [

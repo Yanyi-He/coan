@@ -133,7 +133,6 @@
     "donateItems": "捐赠物品",
     "newsletterTitle": "订阅月报",
     "newsletterLead": "每月一封：新活动、新指南和社区故事。",
-    "newsletterThanks": "谢谢订阅，我们会保持联系。",
     "email": "邮箱地址",
     "subscribe": "订阅",
     "slogan": "携手同行，共同成长",
@@ -152,7 +151,13 @@
       "xiaohongshu": "小红书",
       "linkedin": "LinkedIn",
       "notYet": "{name}（尚未开通）"
-    }
+    },
+    "newsletterConsent": "我同意接收加拿大观察者与行动者网络（COAN）的月报。可以随时通过邮件里的链接退订。",
+    "newsletterCheckEmail": "请查收确认邮件，点击里面的链接后才算订阅成功。",
+    "newsletterEmailInvalid": "请填写有效的邮箱地址。",
+    "newsletterConsentNeeded": "请勾选同意接收月报。",
+    "newsletterFailed": "暂时无法订阅，请稍后再试。",
+    "subscribing": "正在提交…"
   },
   "home": {
     "hero": {
@@ -1497,7 +1502,10 @@
   "stories": {
     "title": "指南与故事",
     "lead": "在加拿大生活的实用起点，以及一路上遇见的人和事。",
-    "empty": "故事即将上线。"
+    "empty": "故事即将上线。",
+    "findCompanion": "找一位结伴伙伴",
+    "becomeVolunteer": "成为志愿者",
+    "readStory": "阅读故事"
   },
   "about": {
     "title": "关于我们",
@@ -1599,7 +1607,7 @@
       },
       "accessibility": {
         "title": "无障碍",
-        "body": "我们按照 WCAG 2.1 AA 标准设计：支持键盘操作、可见的焦点、足够的对比度，并尊重减少动态效果的设置。如遇到使用障碍，请联系 hello@coan.ca。"
+        "body": "我们按照 WCAG 2.1 AA 标准设计：支持键盘操作、可见的焦点、足够的对比度，并尊重减少动态效果的设置。如遇到使用障碍，请通过「联系我们」页面告诉我们。"
       }
     },
     "cta": {
@@ -1889,7 +1897,7 @@
       },
       "page": {
         "title": "全部岗位",
-        "description": "来自雇主公开招聘页面的加拿大和美国岗位，每六小时更新。",
+        "description": "来自雇主公开招聘页面的岗位，以加拿大为主，最新发布的排在前面，每六小时更新。",
         "filtersTitle": "筛选",
         "category": "类别",
         "allCategories": "全部类别",
@@ -1910,6 +1918,7 @@
         "apply": "查看岗位",
         "clear": "清除筛选",
         "count": "{n} 个岗位",
+        "sortedNewest": "最新发布在前",
         "prev": "上一页",
         "next": "下一页",
         "pageOf": "第 {page} 页",
@@ -2171,6 +2180,26 @@
       "sending": "正在发送…",
       "success": "谢谢，我们已收到你的留言，会通过邮件回复。",
       "invalid": "请检查这一项。"
+    }
+  },
+  "newsletter": {
+    "confirm": {
+      "title": "确认订阅月报",
+      "lead": "点击下面的按钮，确认用这个邮箱接收 COAN 的月报。",
+      "button": "确认订阅",
+      "pending": "正在确认…",
+      "done": "订阅成功。每月一封，可以随时退订。",
+      "invalid": "这个链接无效或已过期。请回到网站页脚重新订阅。",
+      "home": "返回首页"
+    },
+    "unsubscribe": {
+      "title": "退订月报",
+      "lead": "点击下面的按钮，这个邮箱将不再收到 COAN 的月报。",
+      "button": "确认退订",
+      "pending": "正在退订…",
+      "done": "已退订。以后不会再给你发送月报。",
+      "invalid": "这个链接无效。请使用月报邮件底部的退订链接。",
+      "home": "返回首页"
     }
   }
 }

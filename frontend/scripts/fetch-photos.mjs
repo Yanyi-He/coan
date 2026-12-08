@@ -21,7 +21,7 @@ const force = process.argv.includes("--force");
 const quiet = process.argv.includes("--quiet");
 const WIDTH = 2560;
 // Wikimedia asks automated clients to identify themselves.
-const UA = "COAN-website/1.0 (https://coan.ca; photo setup script)";
+const UA = "COAN-website/1.0 (photo setup script)";
 
 const registry = JSON.parse(readFileSync(join(root, "src", "content", "photos.json"), "utf8"));
 const wanted = Object.entries(registry).filter(

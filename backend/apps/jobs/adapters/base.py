@@ -17,7 +17,32 @@ from urllib.parse import urlsplit
 
 import httpx
 
-USER_AGENT = "COANJobsBot/1.0 (+https://coan.ca/contact; aggregates public job boards for newcomers)"
+def _user_agent() -> str:
+    """Identify the crawler; the contact link appears only once the site has a public https URL."""
+    try:
+        from django.conf import settings
+
+        site = (getattr(settings, "SITE_URL", "") or "").rstrip("/")
+    except Exception:  # adapters are also used without Django configured
+        site = ""
+    contact = f"+{site}/contact; " if site.startswith("https://") else ""
+    return f"COANJobsBot/1.0 ({contact}aggregates public job boards for newcomers)"
+
+
+USER_AGENT = _user_agent()
+
+# Hosts that are one service behind many tenant names. Workday serves every employer from shared
+# data centres (bmo.wd3…, td.wd3…): requests to different tenants count against the same rate
+# limit, so they are paced as one host and more slowly. Seconds between requests.
+SHARED_HOSTS: dict[str, float] = {"myworkdayjobs.com": 3.0}
+
+
+def pace_key(host: str) -> tuple[str, float]:
+    """The bucket a host is paced in and that bucket's minimum interval (0 = the client default)."""
+    for suffix, interval in SHARED_HOSTS.items():
+        if host == suffix or host.endswith("." + suffix):
+            return ".".join(host.split(".")[-3:]), interval  # bmo.wd3.myworkdayjobs.com -> wd3.myworkdayjobs.com
+    return host, 0.0
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 
 
@@ -136,10 +161,11 @@ class PoliteClient:
 
     # -- requests -------------------------------------------------------------------------
     def _pace(self, host: str) -> None:
-        wait = self._last.get(host, 0) + self.min_interval - time.monotonic()
+        key, interval = pace_key(host)
+        wait = self._last.get(key, 0) + max(self.min_interval, interval) - time.monotonic()
         if wait > 0:
             self.sleep(wait)
-        self._last[host] = time.monotonic()
+        self._last[key] = time.monotonic()
 
     def request(self, method: str, url: str, *, raise_for_status: bool = True, **kwargs: Any) -> httpx.Response:
         host = urlsplit(url).netloc

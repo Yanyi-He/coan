@@ -1013,3 +1013,20 @@ ul.rd__list { list-style: none; padding: 0; }
 }
 .speak > .c-btn, .speak__mine > .c-btn { justify-self: start; }
 .lang-links .link-list a { width: 100%; }
+
+/* Newsletter confirm / unsubscribe: one short sentence and one button on the daylight band. */
+.newsletter-page {
+  display: grid;
+  gap: var(--s-5);
+  max-width: 40rem;
+  padding-block: var(--s-8) var(--s-10);
+}
+.newsletter-page__lead {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.newsletter-page__result {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}

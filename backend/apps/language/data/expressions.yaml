@@ -1,6 +1,7 @@
 # Daily expressions shown on /language. Seeded by `manage.py seed --only language`.
 # Every origin note is a short summary of the cited Wiktionary entry (CC BY-SA 4.0), read on
-# 2026-11-19; origin_certainty follows the source's own wording ("possibly", "uncertain"...).
+# 2026-11-19 (entries added on 2026-12-08: Wiktionary or the cited government page);
+# origin_certainty follows the source's own wording ("possibly", "uncertain"...).
 # Wording is COAN's own. Entries added later in the admin start unreviewed.
 expressions:
 - phrase: cloud your judgment
@@ -243,30 +244,6 @@ expressions:
   origin_source_name: Wiktionary
   origin_source_url: https://en.wiktionary.org/wiki/rule_of_thumb
   origin_certainty: disputed
-- phrase: laugh my ass off
-  category: slang
-  register: coarse
-  meaning_en: To laugh very hard.
-  meaning_zh: 笑死我了，笑得不行。
-  example_en: That video of the goose chasing the mail carrier made me laugh my ass off.
-  example_zh: 那个大鹅追邮递员的视频把我笑死了。
-  origin_en: 'US slang, mildly vulgar: a cruder synonym of ''laugh one''s head off''. British English says ''laugh one''s arse off'', and online it is shortened to LMAO.'
-  origin_zh: 美式俚语，略粗俗，是 laugh one's head off 更粗的说法；英式英语说 laugh one's arse off，网上常缩写成 LMAO。正式场合别用。
-  origin_source_name: Wiktionary
-  origin_source_url: https://en.wiktionary.org/wiki/laugh_one's_ass_off
-  origin_certainty: probable
-- phrase: no cap
-  category: slang
-  register: casual
-  meaning_en: No lie; I'm being serious.
-  meaning_zh: 不骗你，说真的。
-  example_en: This is the best poutine in the city, no cap.
-  example_zh: 说真的，这是全城最好吃的肉汁薯条。
-  origin_en: From African American Vernacular English 'cap' (to lie or exaggerate), popularised by the rappers Future and Young Thug in their 2017 song 'No Cap'.
-  origin_zh: 来自非裔美国人英语中的 cap（说谎、夸大），2017 年因 Future 和 Young Thug 的歌曲 No Cap 走红。
-  origin_source_name: Wiktionary
-  origin_source_url: https://en.wiktionary.org/wiki/no_cap
-  origin_certainty: attested
 - phrase: low-key
   category: slang
   register: casual
@@ -339,18 +316,6 @@ expressions:
   origin_source_name: Wiktionary
   origin_source_url: https://en.wiktionary.org/wiki/bougie
   origin_certainty: attested
-- phrase: touch grass
-  category: slang
-  register: casual
-  meaning_en: Go outside and get away from the internet for a while.
-  meaning_zh: 别老上网了，出去走走。
-  example_en: You've been arguing in the comments all day — go touch grass.
-  example_zh: 你在评论区吵了一整天了，出去透透气吧。
-  origin_en: First attested in 2015 and widely used from 2020–2021.
-  origin_zh: 2015 年首次出现，2020–2021 年开始流行。
-  origin_source_name: Wiktionary
-  origin_source_url: https://en.wiktionary.org/wiki/touch_grass
-  origin_certainty: attested
 - phrase: spill the tea
   category: slang
   register: casual
@@ -363,30 +328,6 @@ expressions:
   origin_source_name: Wiktionary
   origin_source_url: https://en.wiktionary.org/wiki/spill_the_tea
   origin_certainty: probable
-- phrase: stan
-  category: slang
-  register: casual
-  meaning_en: To be a very devoted fan of someone; such a fan.
-  meaning_zh: 死忠粉；狂热地喜欢。
-  example_en: I stan this bakery — their butter tarts are perfect.
-  example_zh: 我是这家面包店的死忠粉，他们的黄油挞太好吃了。
-  origin_en: After Eminem's 2000 song 'Stan', about an obsessive fan named Stan. It is sometimes explained as a blend of 'stalker' and 'fan', but that is not established.
-  origin_zh: 来自 Eminem 2000 年的歌曲 Stan，讲一个叫 Stan 的偏执歌迷。常有人说它是 stalker 和 fan 的合成词，但这一说法并无依据。
-  origin_source_name: Wiktionary
-  origin_source_url: https://en.wiktionary.org/wiki/stan
-  origin_certainty: attested
-- phrase: rizz
-  category: slang
-  register: casual
-  meaning_en: Charm, especially the ability to attract someone romantically.
-  meaning_zh: 魅力，撩人的本事。
-  example_en: He has zero rizz but a great sense of humour.
-  example_zh: 他一点都不会撩，但很有幽默感。
-  origin_en: Coined around 2021 by the streamer Kai Cenat or his friends, spread on TikTok in 2022, and chosen as Oxford's Word of the Year for 2023.
-  origin_zh: 约 2021 年由主播 Kai Cenat 或其朋友造出，2022 年在 TikTok 流行，并成为牛津 2023 年度词汇。
-  origin_source_name: Wiktionary
-  origin_source_url: https://en.wiktionary.org/wiki/rizz
-  origin_certainty: attested
 - phrase: circle back
   category: workplace
   register: neutral
@@ -627,18 +568,6 @@ expressions:
   origin_source_name: Wiktionary
   origin_source_url: https://en.wiktionary.org/wiki/Canuck
   origin_certainty: disputed
-- phrase: hoser
-  category: canadianism
-  register: casual
-  meaning_en: A clumsy or uncouth person (a joking insult).
-  meaning_zh: 笨蛋、土老帽（开玩笑的骂人话）。
-  example_en: Take off, you hoser!
-  example_zh: 走开啦，你个笨蛋！
-  origin_en: Possibly from 'hose' meaning to siphon gasoline, or from losing hockey players who had to hose down the rink; popularised in the 1980s by Bob and Doug McKenzie on SCTV.
-  origin_zh: 可能来自「用软管偷抽汽油」，或来自冰球输家要用水管冲洗冰场；80 年代因 SCTV 节目里的 Bob 和 Doug McKenzie 走红。
-  origin_source_name: Wiktionary
-  origin_source_url: https://en.wiktionary.org/wiki/hoser
-  origin_certainty: probable
 - phrase: eavestrough
   category: canadianism
   register: neutral
@@ -723,3 +652,157 @@ expressions:
   origin_source_name: Wiktionary
   origin_source_url: https://en.wiktionary.org/wiki/white_elephant
   origin_certainty: probable
+- phrase: touch base
+  category: workplace
+  register: neutral
+  meaning_en: To check in with someone briefly to share updates.
+  meaning_zh: 简单联系一下，互通近况。
+  example_en: Let's touch base on Friday about the volunteer schedule.
+  example_zh: 我们周五再碰一下志愿者排班的事。
+  origin_en: Wiktionary lists the literal baseball sense first, where a runner must touch a base; the office sense of making brief contact grew from it.
+  origin_zh: 词典把棒球里的本义列在前面：跑垒员要碰触垒包。职场里「简单联系一下」的意思就是从这里来的。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/touch_base
+  origin_certainty: probable
+- phrase: heads-up
+  category: workplace
+  register: casual
+  meaning_en: An advance warning or notice about something that is going to happen.
+  meaning_zh: 提前打个招呼，事先提醒。
+  example_en: Thanks for the heads-up about the road closure on my way to the interview.
+  example_zh: 谢谢你提前告诉我去面试的路上有封路。
+  origin_en: From the shouted warning "Heads up!", telling people to look up and pay attention; Wiktionary defines the noun as a warning or advance notice.
+  origin_zh: 来自喊出来的提醒 "Heads up!"，意思是「抬头看、注意」。词典把名词义解释为提醒、预先通知。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/heads-up
+  origin_certainty: probable
+- phrase: keep me posted
+  category: workplace
+  register: neutral
+  meaning_en: Tell me about any new developments as they happen.
+  meaning_zh: 有进展随时告诉我。
+  example_en: Good luck with the second interview, and keep me posted.
+  example_zh: 二面加油，有消息随时告诉我。
+  origin_en: Uses post in the sense of informing someone of the latest news, so someone who is "well posted" is well informed.
+  origin_zh: 这里的 post 是「告知最新消息」的意思，所以说一个人 well posted，就是消息灵通。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/keep_someone_posted
+  origin_certainty: probable
+- phrase: loop someone in
+  category: workplace
+  register: casual
+  meaning_en: To add someone to a conversation or email thread so they stay informed.
+  meaning_zh: 把某人拉进讨论或邮件里，让他了解情况。
+  example_en: I'll loop in our coordinator so she can book the room.
+  example_zh: 我把协调员也拉进来，让她订会议室。
+  origin_en: Related to being "in the loop", included in the circle of people who receive information.
+  origin_zh: 和 in the loop（在信息圈里）有关：被拉进那个互通消息的圈子。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/in_the_loop
+  origin_certainty: probable
+- phrase: on the same page
+  category: workplace
+  register: neutral
+  meaning_en: Sharing the same understanding of a plan or situation.
+  meaning_zh: 理解一致，想法同步。
+  example_en: Before we start, let's make sure we're all on the same page about the deadline.
+  example_zh: 开始之前，先确认大家对截止时间的理解是一致的。
+  origin_en: Pictures people reading the same page of a document; Wiktionary notes the phrase is common in office settings.
+  origin_zh: 画面是大家在看同一页文件。词典注明这个说法在办公室里很常用。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/on_the_same_page
+  origin_certainty: probable
+- phrase: small talk
+  category: culture
+  register: neutral
+  meaning_en: Light, friendly conversation about everyday topics such as the weather or the weekend.
+  meaning_zh: 闲聊，寒暄，比如聊天气、周末。
+  example_en: In Canada, a little small talk about the weather is a normal way to start a meeting.
+  example_zh: 在加拿大，开会前聊两句天气是很常见的开场。
+  origin_en: Small here means trivial or unimportant; Wiktionary defines it as idle conversation on innocuous subjects.
+  origin_zh: 这里的 small 是「不重要、琐碎」的意思。词典解释为谈论无关紧要话题的闲聊。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/small_talk
+  origin_certainty: attested
+- phrase: go Dutch
+  category: culture
+  register: casual
+  meaning_en: To each pay for yourself when eating or going out together.
+  meaning_zh: 各付各的，AA 制。
+  example_en: We went Dutch on lunch after the job fair.
+  example_zh: 招聘会后我们一起吃午饭，各付各的。
+  origin_en: From "Dutch treat"; Wiktionary notes Dutch was once used in English as a slighting word, and dates the phrase to 1914.
+  origin_zh: 来自 Dutch treat。词典提到，英语里的 Dutch 过去曾带贬义，这个短语最早见于 1914 年。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/go_Dutch
+  origin_certainty: attested
+- phrase: rain or shine
+  category: idiom
+  register: neutral
+  meaning_en: Whatever happens; no matter the weather.
+  meaning_zh: 无论如何，风雨无阻。
+  example_en: The community garden meets every Saturday, rain or shine.
+  example_zh: 社区菜园每周六都活动，风雨无阻。
+  origin_en: Literally regardless of whether it rains or the sun shines, then extended to any circumstances.
+  origin_zh: 字面意思是不管下雨还是晴天，后来引申为不管什么情况。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/rain_or_shine
+  origin_certainty: attested
+- phrase: double-double
+  category: canadianism
+  register: casual
+  meaning_en: A coffee with two creams and two sugars, especially at Tim Hortons.
+  meaning_zh: 加两份奶油、两份糖的咖啡（Tim Hortons 的叫法）。
+  example_en: I'll grab a double-double before my shift.
+  example_zh: 上班前我去买杯 double-double。
+  origin_en: Canadian usage that grew up around the Tim Hortons coffee chain; Wiktionary records it as a Canadian term.
+  origin_zh: 加拿大特有的说法，和连锁咖啡店 Tim Hortons 一起流行起来。词典把它列为加拿大用语。
+  origin_source_name: Wiktionary
+  origin_source_url: https://en.wiktionary.org/wiki/double-double
+  origin_certainty: attested
+- phrase: SIN
+  category: canadianism
+  register: neutral
+  meaning_en: Social Insurance Number, the 9-digit number you need to work in Canada or get government benefits.
+  meaning_zh: 社会保险号，在加拿大工作或申请政府福利都要用的 9 位号码。
+  example_en: Your new employer will ask for your SIN, but don't give it to anyone else who asks.
+  example_zh: 新雇主会要你的 SIN，但别随便给其他人。
+  origin_en: The Government of Canada describes the SIN as a private 9-digit identifier needed to work or access programs and benefits, and says you are responsible for protecting it.
+  origin_zh: 加拿大政府的说明：SIN 是工作和申请政府项目、福利所需的 9 位号码，属于个人隐私，要自己保管好。
+  origin_source_name: Government of Canada
+  origin_source_url: https://www.canada.ca/en/employment-social-development/services/sin.html
+  origin_certainty: attested
+- phrase: pay stub
+  category: canadianism
+  register: neutral
+  meaning_en: The statement that comes with each pay, showing your hours, pay and deductions.
+  meaning_zh: 工资单，每次发工资时附带的明细，列出工时、工资和扣款。
+  example_en: Check your pay stub to make sure your overtime was paid.
+  example_zh: 看看工资单，确认加班费有没有算进去。
+  origin_en: Ontario's employment standards guide says employers must give a wage statement on or before each pay day, showing the pay period, wage rate and gross wages, among other items.
+  origin_zh: 安省就业标准指南规定，雇主必须在每个发薪日或之前给员工工资明细，写明工资周期、工资标准、税前工资等。
+  origin_source_name: Government of Ontario
+  origin_source_url: https://www.ontario.ca/document/your-guide-employment-standards-act-0/payment-wages
+  origin_certainty: attested
+- phrase: first and last month's rent
+  category: canadianism
+  register: neutral
+  meaning_en: Paying the first month's rent plus a rent deposit, which is used for the last month, when you sign a lease.
+  meaning_zh: 签租约时先付第一个月房租，外加一笔用作最后一个月房租的押金。
+  example_en: The landlord asked for first and last month's rent before giving us the keys.
+  example_zh: 房东要我们先付首月和末月房租才给钥匙。
+  origin_en: Ontario's guide to the standard lease says the law limits the amount of a rent deposit and how it is used, that it cannot be used as a damage deposit, and that damage or pet deposits are not allowed.
+  origin_zh: 安省标准租约指南说明：法律限制租金押金的数额和用法，它不能当损坏押金用，房东也不能收损坏押金或宠物押金。
+  origin_source_name: Government of Ontario
+  origin_source_url: https://www.ontario.ca/page/guide-ontarios-standard-lease
+  origin_certainty: attested
+
+# Taken off the site on 2026-12-08 (coarse, insulting or too narrow for an official site).
+# The seed command deactivates these if they are already in the database.
+retired:
+- laugh my ass off
+- hoser
+- rizz
+- stan
+- no cap
+- touch grass

@@ -1,0 +1,8 @@
+{{ body }}
+
+--
+{% if lang == "zh" %}你收到这封邮件，是因为你订阅了 COAN 的月报。
+退订：{{ unsubscribe_url }}
+{{ org_name }}{% if org_address %} · {{ org_address }}{% endif %} · {{ site_url }}{% else %}You are receiving this because you subscribed to COAN's monthly newsletter.
+Unsubscribe: {{ unsubscribe_url }}
+{{ org_name }}{% if org_address %} · {{ org_address }}{% endif %} · {{ site_url }}{% endif %}
