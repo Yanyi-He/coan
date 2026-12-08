@@ -1250,10 +1250,12 @@
   color: var(--granite-600);
 }
 
+/* Label and value columns, so editions, honours and any later facts line up. */
 .book__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: baseline;
+  gap: 6px 14px;
   font-size: var(--fs-sm);
 }
 

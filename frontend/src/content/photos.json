@@ -291,15 +291,15 @@
     "tone": ["#0a090c", "#160f10", "#4f1f0d"],
     "caption": { "en": "A camera lens on a wooden table", "zh": "木桌上的相机镜头" }
   },
-  "book-co-intelligence": {
+  "book-empire-of-ai": {
     "commons": null,
-    "src": "/images/books/co-intelligence.jpg",
-    "author": "Portfolio / Penguin Random House",
+    "src": "/images/books/empire-of-ai.jpg",
+    "author": "Penguin Press / Penguin Random House",
     "license": "Book cover, shown to identify the book",
     "licenseUrl": "",
-    "source": "https://www.penguinrandomhouse.com/books/741805/co-intelligence-by-ethan-mollick/",
+    "source": "https://www.penguinrandomhouse.com/books/743569/empire-of-ai-by-karen-hao/",
     "position": "50% 50%",
-    "tone": ["#5d6747", "#a59161", "#c1b281"],
-    "caption": { "en": "Co-Intelligence by Ethan Mollick (cover)", "zh": "伊森·莫里克《Co-Intelligence》封面" }
+    "tone": ["#d1bbd2", "#bcc2d2", "#ee805a"],
+    "caption": { "en": "Empire of AI by Karen Hao (cover)", "zh": "郝珂灵《Empire of AI》封面" }
   }
 }

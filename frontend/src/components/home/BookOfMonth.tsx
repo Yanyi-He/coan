@@ -31,8 +31,8 @@ export async function BookOfMonth({ locale }: { locale: string }) {
               <Image
                 src={cover.src}
                 alt={t("coverAlt")}
-                width={1200}
-                height={1813}
+                width={BOOK.coverSize.width}
+                height={BOOK.coverSize.height}
                 sizes="(max-width: 900px) 60vw, 360px"
                 className="book__cover"
               />
@@ -50,6 +50,12 @@ export async function BookOfMonth({ locale }: { locale: string }) {
             <dl className="book__facts">
               <dt>{t("editionLabel")}</dt>
               <dd>{t("edition")}</dd>
+              {t.has("honours") ? (
+                <>
+                  <dt>{t("honoursLabel")}</dt>
+                  <dd>{t("honours")}</dd>
+                </>
+              ) : null}
             </dl>
             <div className="book__text">
               <h4>{t("aboutTitle")}</h4>
@@ -61,7 +67,7 @@ export async function BookOfMonth({ locale }: { locale: string }) {
               <p>{t("where")}</p>
               <ul>
                 <li>
-                  <a href={BOOK.links.library} target="_blank" rel="noopener noreferrer">
+                  <a href={BOOK.library} target="_blank" rel="noopener noreferrer">
                     <span className="book__chip-mark book__chip-mark--library" aria-hidden="true">
                       <svg viewBox="0 0 24 24"><path d="M4 5.5h5a3 3 0 0 1 3 3V19a2.5 2.5 0 0 0-2.5-2.5H4zM20 5.5h-5a3 3 0 0 0-3 3V19a2.5 2.5 0 0 1 2.5-2.5H20z" /></svg>
                     </span>
@@ -69,9 +75,9 @@ export async function BookOfMonth({ locale }: { locale: string }) {
                   </a>
                 </li>
                 <li>
-                  <a href={BOOK.links.publisher} target="_blank" rel="noopener noreferrer">
-                    <span className="book__chip-mark" aria-hidden="true">P</span>
-                    Penguin Random House
+                  <a href={BOOK.publisher.url} target="_blank" rel="noopener noreferrer">
+                    <span className="book__chip-mark" aria-hidden="true">{BOOK.publisher.name.charAt(0)}</span>
+                    {BOOK.publisher.name}
                   </a>
                 </li>
               </ul>
