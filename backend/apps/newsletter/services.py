@@ -1,8 +1,8 @@
 """Newsletter: double opt-in subscription, confirmation, unsubscribe and batched sending.
 
-Tokens are signed email addresses (django.core.signing), so links need no table lookups and
-cannot be guessed. The confirmation link expires after CONFIRM_MAX_AGE; the unsubscribe link
-never expires, because it is in every issue.
+Links carry the subscriber's random token, never the email address. The confirmation link is
+that token signed with a timestamp and expires after CONFIRM_MAX_AGE; the unsubscribe link is
+the bare token and never expires, because it is in every issue.
 """
 
 from __future__ import annotations
@@ -20,7 +20,6 @@ from apps.core.tasks import queue_email
 from .models import Delivery, Issue, Subscriber
 
 CONFIRM_SALT = "newsletter.confirm"
-UNSUBSCRIBE_SALT = "newsletter.unsubscribe"
 CONFIRM_MAX_AGE = timedelta(days=7)
 # Don't send a second confirmation email to the same address within this window.
 CONFIRM_RESEND_AFTER = timedelta(minutes=10)
@@ -30,12 +29,12 @@ def normalise(email: str) -> str:
     return email.strip().lower()
 
 
-def confirm_token(email: str) -> str:
-    return signing.TimestampSigner(salt=CONFIRM_SALT).sign(normalise(email))
+def confirm_token(sub: Subscriber) -> str:
+    return signing.TimestampSigner(salt=CONFIRM_SALT).sign(sub.token)
 
 
-def unsubscribe_token(email: str) -> str:
-    return signing.Signer(salt=UNSUBSCRIBE_SALT).sign(normalise(email))
+def unsubscribe_token(sub: Subscriber) -> str:
+    return sub.token
 
 
 def _url(lang: str, path: str, token: str) -> str:
@@ -63,7 +62,9 @@ def subscribe(*, email: str, lang: str, consent_text: str, source: str = "footer
     sub.consented_at = now
     sub.confirm_sent_at = now
     sub.save()
-    queue_email("newsletter_confirm", email, lang, {"confirm_url": _url(lang, "/newsletter/confirm", confirm_token(email))})
+    queue_email(
+        "newsletter_confirm", email, lang, {"confirm_url": _url(lang, "/newsletter/confirm", confirm_token(sub))}
+    )
 
 
 class InvalidToken(Exception):
@@ -72,10 +73,10 @@ class InvalidToken(Exception):
 
 def confirm(token: str) -> Subscriber:
     try:
-        email = signing.TimestampSigner(salt=CONFIRM_SALT).unsign(token, max_age=CONFIRM_MAX_AGE)
+        raw = signing.TimestampSigner(salt=CONFIRM_SALT).unsign(token, max_age=CONFIRM_MAX_AGE)
     except signing.BadSignature as exc:  # includes SignatureExpired
         raise InvalidToken from exc
-    sub = Subscriber.objects.filter(email=email).first()
+    sub = Subscriber.objects.filter(token=raw).first()
     if sub is None or sub.status == Subscriber.Status.UNSUBSCRIBED:
         raise InvalidToken
     if sub.status != Subscriber.Status.CONFIRMED:
@@ -86,11 +87,7 @@ def confirm(token: str) -> Subscriber:
 
 
 def unsubscribe(token: str) -> Subscriber:
-    try:
-        email = signing.Signer(salt=UNSUBSCRIBE_SALT).unsign(token)
-    except signing.BadSignature as exc:
-        raise InvalidToken from exc
-    sub = Subscriber.objects.filter(email=email).first()
+    sub = Subscriber.objects.filter(token=token).first() if token else None
     if sub is None:
         raise InvalidToken
     if sub.status != Subscriber.Status.UNSUBSCRIBED:
@@ -123,7 +120,7 @@ def sent_today() -> int:
 
 def issue_message(issue: Issue, sub: Subscriber) -> emails.EmailMessage:
     lang = sub.lang
-    unsubscribe_url = _url(lang, "/newsletter/unsubscribe", unsubscribe_token(sub.email))
+    unsubscribe_url = _url(lang, "/newsletter/unsubscribe", unsubscribe_token(sub))
     return emails.EmailMessage(
         template="newsletter_issue",
         to=[sub.email],

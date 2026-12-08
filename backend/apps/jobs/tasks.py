@@ -5,7 +5,6 @@ from celery import shared_task
 from . import services
 from .models import JobSource
 
-
 # Workday tenants share data centres and rate limits (see adapters.base.SHARED_HOSTS), and two
 # crawl workers run at once, so Workday sources start this many seconds apart.
 WORKDAY_STAGGER = 120

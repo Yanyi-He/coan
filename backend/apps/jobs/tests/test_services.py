@@ -203,7 +203,31 @@ def test_crawl_all_staggers_workday_sources(db, monkeypatch):
     delayed: list[int] = []
     scheduled: list[tuple[int, int]] = []
     monkeypatch.setattr(tasks.crawl_source, "delay", lambda pk: delayed.append(pk))
-    monkeypatch.setattr(tasks.crawl_source, "apply_async", lambda args, countdown: scheduled.append((args[0], countdown)))
+    monkeypatch.setattr(
+        tasks.crawl_source, "apply_async", lambda args, countdown: scheduled.append((args[0], countdown))
+    )
     assert tasks.crawl_all() == 5
     assert len(delayed) == 2
     assert [c for _, c in scheduled] == [0, tasks.WORKDAY_STAGGER, 2 * tasks.WORKDAY_STAGGER]
+
+
+def test_metered_source_runs_at_most_once_per_window(db):
+    from django.utils import timezone
+
+    from apps.jobs.models import CrawlRun, JobSource
+    from apps.jobs.services import crawl_source
+
+    src = JobSource.objects.create(
+        key="adzuna-test",
+        kind="adzuna",
+        company="Adzuna",
+        country="CA",
+        config={"min_hours_between_runs": 20},
+        last_status="ok",
+        last_run_at=timezone.now(),
+    )
+    run = crawl_source(src)
+    assert run.status == CrawlRun.Status.SKIPPED and "20 h" in run.error
+    src.refresh_from_db()
+    assert src.last_status == "ok"  # the next six-hourly run is still measured from the real one
+    assert crawl_source(src).status == CrawlRun.Status.SKIPPED

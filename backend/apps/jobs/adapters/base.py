@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+
 def _user_agent() -> str:
     """Identify the crawler; the contact link appears only once the site has a public https URL."""
     try:
@@ -43,6 +44,8 @@ def pace_key(host: str) -> tuple[str, float]:
         if host == suffix or host.endswith("." + suffix):
             return ".".join(host.split(".")[-3:]), interval  # bmo.wd3.myworkdayjobs.com -> wd3.myworkdayjobs.com
     return host, 0.0
+
+
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 
 

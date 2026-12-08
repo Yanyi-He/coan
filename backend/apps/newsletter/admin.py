@@ -14,7 +14,14 @@ class SubscriberAdmin(admin.ModelAdmin):
     list_display = ["email", "lang", "status", "consent_source", "consented_at", "confirmed_at", "unsubscribed_at"]
     list_filter = ["status", "lang", "consent_source"]
     search_fields = ["email"]
-    readonly_fields = ["consent_text", "consent_source", "consented_at", "confirm_sent_at", "confirmed_at", "unsubscribed_at"]
+    readonly_fields = [
+        "consent_text",
+        "consent_source",
+        "consented_at",
+        "confirm_sent_at",
+        "confirmed_at",
+        "unsubscribed_at",
+    ]
     actions = ["export_csv"]
 
     @admin.action(description="Export selected as CSV (with consent records)")
@@ -24,7 +31,9 @@ class SubscriberAdmin(admin.ModelAdmin):
         writer = csv.writer(response)
         writer.writerow(["email", "lang", "status", "consent_source", "consented_at", "confirmed_at", "consent_text"])
         for s in queryset:
-            writer.writerow([s.email, s.lang, s.status, s.consent_source, s.consented_at, s.confirmed_at, s.consent_text])
+            writer.writerow(
+                [s.email, s.lang, s.status, s.consent_source, s.consented_at, s.confirmed_at, s.consent_text]
+            )
         return response
 
 
@@ -55,4 +64,6 @@ class IssueAdmin(admin.ModelAdmin):
 
         total = sum(services.queue_issue(issue) for issue in queryset)
         deliver_pending.delay()
-        messages.success(request, f"Queued {total} deliveries. Up to the daily limit go out now; the rest follow each day.")
+        messages.success(
+            request, f"Queued {total} deliveries. Up to the daily limit go out now; the rest follow each day."
+        )

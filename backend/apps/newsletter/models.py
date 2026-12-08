@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import secrets
+
 from django.conf import settings
 from django.db import models
 
 from apps.core.models import TimeStampedModel
+
+
+def new_token() -> str:
+    return secrets.token_urlsafe(24)
 
 
 class Subscriber(TimeStampedModel):
@@ -17,6 +23,9 @@ class Subscriber(TimeStampedModel):
         UNSUBSCRIBED = "unsubscribed", "Unsubscribed"
 
     email = models.EmailField(unique=True)
+    # Random, so links in emails never contain the address. The unsubscribe link is this token;
+    # the confirmation link is this token signed with a timestamp.
+    token = models.CharField(max_length=40, unique=True, default=new_token, editable=False)
     lang = models.CharField(max_length=2, default="zh")
     status = models.CharField(max_length=14, choices=Status.choices, default=Status.PENDING, db_index=True)
     consent_text = models.TextField(help_text="The consent wording the person agreed to, as shown.")
@@ -73,4 +82,6 @@ class Delivery(TimeStampedModel):
     error = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["issue", "subscriber"], name="newsletter_one_delivery_per_issue")]
+        constraints = [
+            models.UniqueConstraint(fields=["issue", "subscriber"], name="newsletter_one_delivery_per_issue")
+        ]

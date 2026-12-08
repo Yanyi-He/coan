@@ -196,7 +196,9 @@ def test_requests_to_two_workday_tenants_are_spaced():
     original = base.time.monotonic
     base.time.monotonic = lambda: clock[0]
     try:
-        client = PoliteClient(transport=httpx.MockTransport(handler), sleep=fake_sleep, min_interval=0, check_robots=False)
+        client = PoliteClient(
+            transport=httpx.MockTransport(handler), sleep=fake_sleep, min_interval=0, check_robots=False
+        )
         client.request("GET", "https://bmo.wd3.myworkdayjobs.com/a")
         client.request("GET", "https://td.wd3.myworkdayjobs.com/b")
         client.request("GET", "https://boards-api.greenhouse.io/c")  # different service: not delayed

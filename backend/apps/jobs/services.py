@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterable
+from datetime import timedelta
 from typing import Any
 
 from django.conf import settings
@@ -44,6 +45,22 @@ def invalidate_summary() -> None:
 def crawl_source(source: JobSource, *, client: PoliteClient | None = None) -> CrawlRun:
     """Fetch and store one source. Never raises for a source problem: the run records it."""
     run = CrawlRun.objects.create(source=source)
+    # Metered APIs (Adzuna's free plan) run less often than the six-hourly schedule.
+    min_hours = float(source.config.get("min_hours_between_runs") or 0)
+    if (
+        min_hours
+        and source.last_status == CrawlRun.Status.OK
+        and source.last_run_at
+        and (timezone.now() - source.last_run_at < timedelta(hours=min_hours))
+    ):
+        # Recorded on the run only: the source keeps the time of its last real run.
+        run.status, run.error, run.finished_at = (
+            CrawlRun.Status.SKIPPED,
+            f"ran less than {min_hours:g} h ago",
+            timezone.now(),
+        )
+        run.save()
+        return run
     adapter = ADAPTERS[source.kind]
     own_client = client is None
     client = client or PoliteClient(min_interval=float(source.config.get("min_interval", 1.0)))

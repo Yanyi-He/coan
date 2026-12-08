@@ -25,9 +25,20 @@ def test_seed_loads_sourced_expressions_and_retires_unsuitable_ones():
         assert DailyExpression.objects.filter(phrase=phrase, is_active=True).exists()
     # an entry seeded before it was retired is hidden, not deleted
     DailyExpression.objects.create(
-        phrase="laugh my ass off", category="slang", register="coarse", meaning_en="x", meaning_zh="x",
-        example_en="x", example_zh="x", origin_en="x", origin_zh="x", origin_source_name="Wiktionary",
-        origin_source_url="https://en.wiktionary.org/", origin_certainty="probable", reviewed=True, is_active=True,
+        phrase="laugh my ass off",
+        category="slang",
+        register="coarse",
+        meaning_en="x",
+        meaning_zh="x",
+        example_en="x",
+        example_zh="x",
+        origin_en="x",
+        origin_zh="x",
+        origin_source_name="Wiktionary",
+        origin_source_url="https://en.wiktionary.org/",
+        origin_certainty="probable",
+        reviewed=True,
+        is_active=True,
     )
     seed_language()  # idempotent
     assert DailyExpression.objects.count() == 67

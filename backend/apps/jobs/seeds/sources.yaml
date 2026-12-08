@@ -339,7 +339,8 @@ sources:
     kind: adzuna
     company: "Adzuna"
     country: CA
-    config: {country: ca, max_pages: 3, max_days_old: 14, countries: [CA]}
-    verified_at: null
-    is_active: false
-    note: "Off until COAN confirms Adzuna's terms for organisations and sets ADZUNA_APP_ID / ADZUNA_APP_KEY"
+    # Free plan: every page is one API call. 20 calls once a day, 3.5 s apart (under 25 a minute).
+    # Skipped without ADZUNA_APP_ID / ADZUNA_APP_KEY. Raise max_pages only if the plan allows it.
+    config: {country: ca, max_pages: 20, max_days_old: 7, countries: [CA], min_interval: 3.5, min_hours_between_runs: 20}
+    verified_at: 2026-12-08
+    is_active: true

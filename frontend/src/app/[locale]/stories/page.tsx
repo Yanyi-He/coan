@@ -28,7 +28,7 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
     <div className="l-container">
       <section className="community-section"><div className="section-row"><div><h2 className="t-h2">{tr("guidesTitle")}</h2><p>{tr("guidesLead")}</p></div></div><GuideList locale={locale} /></section>
       <section className="community-section" data-scroll-story><div className="section-row"><h2 className="t-h2">{tr("storiesTitle")}</h2></div><PlantingFeature />
-        {data.unavailable ? <div className="load-state" style={{ marginTop: 24 }}><p>{tr("cmsError")}</p><RetryButton label={tc("retry")} pendingLabel={tc("retrying")} /></div> : null}
+        {data.unavailable && STATIC_STORIES.length === 0 ? <div className="load-state" style={{ marginTop: 24 }}><p>{tr("cmsError")}</p><RetryButton label={tc("retry")} pendingLabel={tc("retrying")} /></div> : null}
         <div className="stories" style={{ marginTop: 28 }}>
           {STATIC_STORIES.map((story) => (
             <Link key={story.slug} href={`/stories/${story.slug}`} className="story">
