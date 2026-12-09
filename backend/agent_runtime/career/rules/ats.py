@@ -59,16 +59,20 @@ def analyse(ir: ResumeIR, jd: JDAnalysis) -> ATSReport:
     kinds = {s.kind for s in ir.sections}
     section_completeness = sum(1 for k in ("experience", "education", "skills") if k in kinds) / 3
 
-    entry_lines = [
-        f"{e.heading} {e.org}" for s in ir.sections if s.kind in ("experience", "education") for e in s.entries
-    ]
-    styles = set()
-    for line in entry_lines:
-        for name, pattern in DATE_STYLES.items():
-            if pattern.search(line):
-                styles.add(name)
-                break
-    date_consistency = (1.0 if len(styles) <= 1 else max(0.0, 1 - 0.5 * (len(styles) - 1))) if entry_lines else None
+    # Each section is checked on its own: "Jun 2025 - Present" for jobs next to a bare graduation year is
+    # the usual layout, while "Jun 2025" and "06/2019" in the same list are not.
+    per_section: list[float] = []
+    for s in ir.sections:
+        if s.kind not in ("experience", "projects", "education") or not s.entries:
+            continue
+        styles = set()
+        for e in s.entries:
+            for name, pattern in DATE_STYLES.items():
+                if pattern.search(f"{e.heading} {e.org}"):
+                    styles.add(name)
+                    break
+        per_section.append(1.0 if len(styles) <= 1 else max(0.0, 1 - 0.5 * (len(styles) - 1)))
+    date_consistency = min(per_section) if per_section else None
 
     parts = {
         "keyword_match": keyword_match,

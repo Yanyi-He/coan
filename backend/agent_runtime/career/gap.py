@@ -39,6 +39,18 @@ _STOP = frozenset(
     "strong excellent good knowledge working work using use team teams".split()
 )
 
+# Words that name the same industry. Used only by the semantic check below, so that "fintech company"
+# can support "background in financial services"; keyword matching (ATS) stays literal.
+INDUSTRY_WORDS: tuple[frozenset[str], ...] = (
+    frozenset(
+        "financial finance fintech bank banks banking insurance insurer lending loan loans credit payments "
+        "payment trading brokerage wealth investment investments capital".split()
+    ),
+    frozenset("health healthcare hospital hospitals clinical clinic medical patient patients pharmacy".split()),
+    frozenset("government public sector ministry municipal federal provincial".split()),
+    frozenset("retail ecommerce e-commerce store stores merchandising".split()),
+)
+
 FIT_THRESHOLDS = {"fit": 0.75, "stretch": 0.4}  # share of must-haves covered (has = 1, partial = 0.5)
 
 
@@ -66,6 +78,10 @@ def _present(keyword: str, haystack: str) -> tuple[bool, str]:
     for v in sorted(_variants(keyword), key=lambda v: (v != exact, -len(v))):
         if re.search(rf"(?<![\w+#]){re.escape(v)}(?![\w+#])", haystack):
             return True, "exact" if v == exact else "alias"
+    # Another form of the same words ("data engineering" in the posting, "data engineer" in the résumé)
+    stemmed = _stem_phrase(exact)
+    if re.search(rf"(?<![\w+#]){re.escape(stemmed)}(?![\w+#])", _stem_phrase(haystack)):
+        return True, "alias"
     return False, ""
 
 
@@ -89,8 +105,34 @@ def keyword_gap(ir: ResumeIR, jd: JDAnalysis) -> GapAnalysis:
     return GapAnalysis(items=items)
 
 
+def _stem(word: str) -> str:
+    """A light English stem: engineering/engineer, pipelines/pipeline, managed/manage end up equal."""
+    if word.endswith("ing") and len(word) >= 7:
+        word = word[:-3]
+    elif word.endswith("ed") and len(word) >= 6:
+        word = word[:-2]
+    elif word.endswith("s") and not word.endswith("ss") and len(word) >= 5:
+        word = word[:-1]
+    if word.endswith("e") and len(word) >= 5:
+        word = word[:-1]
+    return word
+
+
+def _stem_phrase(text: str) -> str:
+    return " ".join(_stem(w) for w in text.split())
+
+
 def _content_words(text: str) -> set[str]:
-    return {w for w in norm(text).split() if len(w) > 2 and w not in _STOP}
+    return {_stem(w) for w in norm(text).split() if len(w) > 2 and w not in _STOP}
+
+
+def _with_industry(words: set[str]) -> set[str]:
+    out = set(words)
+    for group in INDUSTRY_WORDS:
+        stems = {_stem(w) for w in group}
+        if stems & words:
+            out |= stems
+    return out
 
 
 def apply_semantic(
@@ -109,13 +151,12 @@ def apply_semantic(
             rejected.append(f"{m.requirement_id}: unknown requirement")
             continue
         if rank[m.bucket] <= rank[item.bucket]:
-            rejected.append(f"{m.requirement_id}: not an upgrade")
-            continue
+            continue  # the model restated what the keyword pass already found: nothing to apply
         cited = [p for p in m.support if p in bullets]
         if not cited:
             rejected.append(f"{m.requirement_id}: cites no existing bullet")
             continue
-        want = _content_words(req.text + " " + req.quote + " " + " ".join(req.keywords))
+        want = _with_industry(_content_words(req.text + " " + req.quote + " " + " ".join(req.keywords)))
         related = [p for p in cited if _content_words(bullets[p]) & want]
         if not related:
             rejected.append(f"{m.requirement_id}: cited bullets share no words with the requirement")

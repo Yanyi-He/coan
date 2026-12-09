@@ -19,7 +19,12 @@ DATA_RULE = (
 
 
 def language(lang: str) -> str:
-    return "Simplified Chinese" if lang == "zh" else "English"
+    if lang == "zh":
+        return (
+            "Simplified Chinese, with a space between Chinese characters and Latin letters or digits "
+            "(使用 Python 处理 4000 万行)"
+        )
+    return "English"
 
 
 ANALYZE_JD = """You analyse a job posting from a Canadian employer so that a résumé can be checked against it.
@@ -31,7 +36,8 @@ List the requirements a screener would check, at most 15, most important first:
 - text: the requirement in a few plain words.
 - quote: the exact words from the posting that state it, copied character for character.
 - keywords: one to five short terms a résumé would contain if the person meets it (tools, skills,
-  credentials, job titles), in the posting's own wording.
+  credentials, job titles), in the posting's own wording. Only terms a recruiter would search for: leave
+  out generic phrases such as "end to end", "production pipelines" or the name of the field itself.
 - weight from 1 to 3, and weight_basis: "wording" when the posting signals importance ("must",
   "required", "strong"), "structure" when its section or position signals it, "estimate" otherwise.
   An estimated weight is at most 2.
@@ -94,7 +100,8 @@ checks in <panel> into one revision plan for the member.
   member for it, at most six; id: m1, m2, ... Never invent numbers.
 - summary: two or three sentences for the member: how well the résumé fits this job and the single most
   important change.
-Write the summary, rationales and questions in {language}."""
+Finding ids and reviewer codes (hr-1, peer-3) go in finding_ids only; never write them in text the member
+reads. Write the summary, rationales and questions in {language}."""
 
 
 def analyze_jd(lang: str) -> str:

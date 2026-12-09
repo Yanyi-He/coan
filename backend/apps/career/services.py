@@ -18,6 +18,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from agent_runtime.career.pipeline import STAGES, report
+from agent_runtime.career.text import for_member
 from agent_runtime.harness import Budget, BudgetExceeded, RunContext, StageFailed, execute
 from apps.agent.runtime_factory import get_llm
 from apps.core.exceptions import DomainError
@@ -171,7 +172,7 @@ def result_for(review: ResumeReview) -> dict[str, Any]:
     artifacts = {
         s.name: s.output.model_validate(review.artifacts[s.name]) for s in STAGES if s.name in review.artifacts
     }
-    return report(artifacts)
+    return for_member(report(artifacts), lang=review.lang)
 
 
 def purge() -> dict[str, int]:

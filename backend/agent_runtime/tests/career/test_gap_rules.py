@@ -53,6 +53,15 @@ def test_keyword_buckets_and_aliases(ir):
     assert analysis.items[1].matched_by == "alias"  # Postgres found as PostgreSQL
 
 
+def test_keywords_match_other_forms_of_the_same_words(ir):
+    # The résumé says "Wrote SQL reports"; the posting asks for "SQL reporting"
+    analysis = keyword_gap(ir, jd([("must", "SQL reporting", ["SQL reporting"])]))
+    assert analysis.items[0].bucket == "has" and analysis.items[0].matched_by == "alias"
+    # Different words still do not match
+    analysis = keyword_gap(ir, jd([("must", "Report design", ["report designer"])]))
+    assert analysis.items[0].bucket == "gap"
+
+
 def test_semantic_upgrades_follow_the_rules(ir):
     job = jd(
         [
@@ -83,7 +92,9 @@ def test_semantic_upgrades_follow_the_rules(ir):
     buckets = {i.requirement_id: i.bucket for i in analysis.items}
     assert buckets["r2"] == "gap" and buckets["r3"] == "has"
     reasons = " ".join(rejected)
-    assert "cites no existing bullet" in reasons and "not an upgrade" in reasons and "unknown requirement" in reasons
+    assert "cites no existing bullet" in reasons and "unknown requirement" in reasons
+    # r3 restates what keywords already found: ignored, and not reported as a rejection
+    assert not any(r.startswith("r3") for r in rejected)
     # r1 cites a bullet that shares no content word with "stakeholder management": rejected too
     assert buckets["r1"] == "gap"
 
@@ -98,6 +109,29 @@ def test_semantic_upgrade_accepted_when_bullet_is_related(ir):
     analysis, rejected = apply_semantic(analysis, matches, ir, job)
     assert not rejected
     assert analysis.items[0].bucket == "partial" and analysis.items[0].matched_by == "semantic"
+
+
+def test_semantic_upgrade_accepts_the_same_industry_in_other_words(ir):
+    job = jd([("nice", "Background in financial services", ["financial services"])])
+    analysis = keyword_gap(ir, job)
+    assert analysis.items[0].bucket == "gap"
+    # "the finance team" shares no word with "financial services" until industry words are counted
+    matches = SemanticMatches(
+        matches=[{"requirement_id": "r1", "bucket": "partial", "support": ["experience[1].entries[1].bullets[0]"]}]
+    )
+    analysis, rejected = apply_semantic(analysis, matches, ir, job)
+    assert not rejected
+    assert analysis.items[0].bucket == "partial"
+
+
+def test_semantic_upgrade_still_rejects_an_unrelated_industry(ir):
+    job = jd([("nice", "Hospital or clinical setting", ["healthcare"])])
+    analysis = keyword_gap(ir, job)
+    matches = SemanticMatches(
+        matches=[{"requirement_id": "r1", "bucket": "has", "support": ["experience[1].entries[1].bullets[0]"]}]
+    )
+    analysis, rejected = apply_semantic(analysis, matches, ir, job)
+    assert rejected and analysis.items[0].bucket == "gap"
 
 
 @pytest.mark.parametrize(
@@ -117,6 +151,14 @@ def test_fit_thresholds(ir, buckets, verdict):
     assert result.verdict == verdict
     assert result.must_total == 4
     assert len(result.missing_must) == buckets.count("gap")
+
+
+def test_dates_are_compared_within_each_section(ir, resume_text):
+    job = jd([("must", "Python", ["Python"])])
+    # Month-year jobs and a year-only degree: the usual layout, fully consistent
+    assert ats.analyse(ir, job).date_consistency == 1.0
+    mixed = parse(redact(resume_text.replace("Mar 2020 – Dec 2022", "03/2020 – 12/2022")))
+    assert ats.analyse(mixed, job).date_consistency == 0.5
 
 
 def test_ats_parts_and_weight_redistribution(ir):

@@ -113,7 +113,10 @@ def gap(ctx: RunContext) -> GapAnalysis:
         return result
     result, rejected = apply_semantic(result, matches, ir, jd)
     if rejected:
-        ctx.emit("guardrail", {"rule": "semantic_upgrade", "action": "rejected", "count": len(rejected)})
+        ctx.emit(
+            "guardrail",
+            {"rule": "semantic_upgrade", "action": "rejected", "count": len(rejected), "reasons": rejected[:15]},
+        )
     return result
 
 
