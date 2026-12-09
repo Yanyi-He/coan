@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from agent_runtime.career.gap import apply_semantic, fit, keyword_gap
+from agent_runtime.career.gap import _present, apply_semantic, fit, keyword_gap, norm
 from agent_runtime.career.parse import parse
 from agent_runtime.career.redact import redact
 from agent_runtime.career.rules import ats, writing
@@ -194,3 +194,28 @@ def test_writing_flags_first_person_and_length():
     ir = parse("EXPERIENCE\nClerk, Example 2020 - 2022\n- I managed the front desk\n- " + "word " * 40 + "\n")
     rules = {f.rule for f in writing.check(ir).findings}
     assert {"first_person", "too_long"} <= rules
+
+
+MYSQL_RESUME = """Sam Sample
+EXPERIENCE
+Python Developer, Pinecrest Clinics    Feb 2021 - Present
+- Wrote MySQL queries and reports for the billing team
+SKILLS
+Python, Flask, MySQL"""
+
+
+def test_a_specific_database_shows_sql():
+    # Found by the real-model evaluation (docs/evals): MySQL work counted for nothing against "Strong SQL"
+    ir = parse(redact(MYSQL_RESUME))
+    item = keyword_gap(ir, jd([("must", "Strong SQL and PostgreSQL", ["SQL", "PostgreSQL"])])).items[0]
+    assert (item.bucket, item.matched_by) == ("partial", "alias")
+    assert any("MySQL" in text for path, text in ir.bullets() if path in item.support)
+
+
+def test_sql_does_not_show_a_specific_database():
+    ir = parse(redact(MYSQL_RESUME.replace("MySQL", "SQL")))
+    assert keyword_gap(ir, jd([("must", "MySQL", ["MySQL"])])).items[0].bucket == "gap"
+
+
+def test_ats_keyword_matching_stays_literal():
+    assert not _present("SQL", norm("Wrote MySQL queries"))[0]

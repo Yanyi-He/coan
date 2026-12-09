@@ -13,6 +13,9 @@ const securityHeaders = [
 
 const config: NextConfig = {
   output: "standalone",
+  // Caddy compresses every response (deploy/Caddyfile, `encode`). Compressing here as well ran gzip
+  // in the single Node process: 7.8 of the 10.2 ms of CPU a cached page cost (docs/OPERATIONS.md, Capacity).
+  compress: false,
   poweredByHeader: false,
   reactStrictMode: true,
   // Volunteer applications carry a résumé of up to 5 MB through a server action.

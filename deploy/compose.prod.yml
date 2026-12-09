@@ -1,0 +1,213 @@
+# Production stack for one fixed-price VPS (docs/DEPLOY.md, docs/OPERATIONS.md).
+#
+# No service publishes a port. The only way in is the Cloudflare tunnel: cloudflared dials out, and
+# hands requests to Caddy on the `edge` network. Postgres and Redis sit on `data`, an internal network
+# with no route out. Memory limits add up to 3,040 MiB, under 3 GiB, leaving the rest of a 4 GB host to
+# the system. Images are built by CI and pulled by tag; nothing is compiled on the server.
+#
+#   TAG=<git sha> docker compose -f compose.prod.yml --env-file .env up -d     (deploy.sh does this)
+name: coan-prod  # distinct from the development stack (project "coan") on a developer machine
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+x-app: &app
+  image: ${BACKEND_IMAGE:-ghcr.io/yanyi-he/coan-backend}:${TAG:?set TAG to the image tag to deploy}
+  # deploy.sh refuses to run without it; optional here so the rehearsal can supply its own
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-env
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    DATABASE_URL: postgres://coan:${POSTGRES_PASSWORD:?}@postgres:5432/coan
+    REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis:6379/0
+    CELERY_BROKER_URL: redis://:${REDIS_PASSWORD:?}@redis:6379/0
+    HOME: /tmp  # the root filesystem is read-only; gunicorn and celery keep small state files in $HOME
+    MEDIA_ROOT: /app/media
+    PRIVATE_MEDIA_ROOT: /app/private_media
+    TRUSTED_PROXY_COUNT: "1"
+  networks: [app, data]
+  restart: unless-stopped
+  logging: *logging
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  volumes:
+    - media:/app/media
+    - private:/app/private_media
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_DB: coan
+      POSTGRES_USER: coan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    # 60 connections: gunicorn 3 x 8 threads, three workers, review threads, beat and a margin
+    # (docs/OPERATIONS.md, "Connections"). shared_buffers sized for a 512 MiB limit.
+    command: ["postgres", "-c", "max_connections=60", "-c", "shared_buffers=128MB", "-c", "work_mem=4MB",
+              "-c", "idle_in_transaction_session_timeout=60s", "-c", "log_min_duration_statement=1000"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [data]
+    shm_size: 128mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coan -d coan"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    deploy: { resources: { limits: { cpus: "1.0", memory: 512M } } }
+    restart: unless-stopped
+    logging: *logging
+    security_opt: ["no-new-privileges:true"]
+
+  redis:
+    image: redis:7.4-alpine
+    # One instance, three roles: Celery broker (db 0, lists without TTL), Django cache (db 0, keys with
+    # TTL) and BFF sessions (db 1, TTL). volatile-lru evicts only keys that expire, so a full Redis drops
+    # cache entries first and never a queued task. Splitting roles is the first scaling step (OPERATIONS.md).
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --maxmemory 128mb --maxmemory-policy volatile-lru"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+    volumes: [redisdata:/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    deploy: { resources: { limits: { cpus: "0.5", memory: 160M } } }
+    restart: unless-stopped
+    logging: *logging
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+
+  backend:
+    <<: *app
+    environment:
+      <<: *app-env
+      PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      # A release starts every app container at once; on two CPUs the backend needs about 30 s
+      start_period: 60s
+    deploy: { resources: { limits: { cpus: "1.0", memory: 576M } } }
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-l", "info", "-c", "2", "--max-tasks-per-child", "200", "-Q", "celery", "-n", "celery@%h"]
+    # Beat sends a core.ping to every queue each minute; the worker that runs it touches this file.
+    # Healthy means beat, Redis and this worker's consumer all work, at the cost of a `find`.
+    healthcheck: &worker-health
+      test: ["CMD-SHELL", "find /tmp -maxdepth 1 -name worker-alive -mmin -3 | grep -q ."]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    deploy: { resources: { limits: { cpus: "0.75", memory: 320M } } }
+
+  # Job-board crawling: slow sites never delay email or reminders.
+  worker-crawl:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-l", "info", "-c", "2", "--max-tasks-per-child", "50", "-Q", "crawl", "-n", "crawl@%h"]
+    healthcheck: *worker-health
+    deploy: { resources: { limits: { cpus: "0.5", memory: 320M } } }
+
+  # Résumé reviews, up to ten minutes each. Concurrency 2 is the most reviews that run at once.
+  worker-agents:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-l", "info", "-c", "2", "--max-tasks-per-child", "10", "-Q", "agents", "-n", "agents@%h"]
+    healthcheck: *worker-health
+    deploy: { resources: { limits: { cpus: "0.75", memory: 400M } } }
+
+  beat:
+    <<: *app
+    command: ["celery", "-A", "config", "beat", "-l", "info", "-s", "/tmp/celerybeat-schedule"]
+    healthcheck:
+      test: ["CMD-SHELL", "find /tmp -maxdepth 1 -name 'celerybeat-schedule*' -mmin -10 | grep -q ."]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy: { resources: { limits: { cpus: "0.25", memory: 160M } } }
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-ghcr.io/yanyi-he/coan-frontend}:${TAG:?}
+    environment:
+      BACKEND_URL: http://backend:8000
+      REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis:6379/1
+      SITE_URL: https://${SITE_HOST:?}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      DEMO_DATA: "0"
+      TRUST_PROXY_HEADERS: "1"
+    networks: [app, data]
+    depends_on:
+      backend: { condition: service_healthy }
+    deploy: { resources: { limits: { cpus: "1.0", memory: 448M } } }
+    restart: unless-stopped
+    logging: *logging
+    # Not read-only: Next.js writes regenerated pages (ISR) next to the build output.
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  caddy:
+    image: caddy:2.8.4-alpine
+    environment:
+      SITE_HOST: ${SITE_HOST:?}
+      ADMIN_HOST: ${ADMIN_HOST:?}
+      GOMEMLIMIT: 100MiB  # Go collects harder before the container limit; compression peaked at 74 MiB
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [edge, app]
+    depends_on: [frontend]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/caddy-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+    # Caddy compresses every response, so it is the first limit for cached pages (docs/OPERATIONS.md,
+    # Capacity). Half a CPU keeps a flood of cached pages from starving the API.
+    deploy: { resources: { limits: { cpus: "0.5", memory: 128M } } }
+    restart: unless-stopped
+    logging: *logging
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]  # the caddy binary carries this file capability; without it exec fails
+
+  # The image has no shell, so no healthcheck: Caddy's and the external uptime check cover the path.
+  cloudflared:
+    image: cloudflare/cloudflared:2024.12.2
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?}
+    networks: [edge]
+    depends_on: [caddy]
+    deploy: { resources: { limits: { cpus: "0.25", memory: 64M } } }
+    restart: unless-stopped
+    logging: *logging
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  edge: {}
+  app: {}
+  data: { internal: true }
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  media: {}
+  private: {}
+  caddydata: {}
+  caddyconfig: {}

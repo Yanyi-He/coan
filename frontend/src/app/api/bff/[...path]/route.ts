@@ -1,55 +1,66 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { accessToken, backendUrl } from "@/server/backend";
+import { MAX_BODY_BYTES, fetchWithDeadline, forwardedHeaders, isTimeout, readCapped } from "@/server/upstream";
 
-/** Largest request body forwarded: a 5 MB résumé plus multipart overhead. */
-const MAX_BODY_BYTES = 6 * 1024 * 1024;
-
-function tooLarge() {
-  return NextResponse.json({ error: { code: "too_large", message: "The request is too large." } }, { status: 413 });
+function error(status: number, code: string, message: string) {
+  return NextResponse.json({ error: { code, message } }, { status });
 }
+
+const tooLarge = () => error(413, "too_large", "The request is too large.");
 
 /**
  * Same-origin proxy for client components: /api/bff/<path> → Django /api/v1/<path>.
- * Attaches the bearer token server-side, streams responses (including SSE) straight through,
- * and rejects cross-site writes.
+ * Attaches the bearer token server-side, forwards the visitor's address only from the trusted proxy
+ * (server/upstream.ts), caps request bodies while reading them, streams responses (including SSE)
+ * straight through, and rejects cross-site writes.
  */
 async function proxy(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const method = request.method.toUpperCase();
+  const writes = method !== "GET" && method !== "HEAD";
 
-  if (method !== "GET" && method !== "HEAD") {
+  if (writes) {
     const origin = request.headers.get("origin");
     if (!origin || new URL(origin).host !== request.headers.get("host")) {
-      return NextResponse.json({ error: { code: "bad_origin", message: "Cross-site request blocked." } }, { status: 403 });
+      return error(403, "bad_origin", "Cross-site request blocked.");
     }
   }
 
-  const headers = new Headers();
-  for (const name of ["content-type", "accept", "accept-language", "idempotency-key"]) {
+  const headers = forwardedHeaders(request.headers);
+  for (const name of ["content-type", "accept", "accept-language", "idempotency-key", "last-event-id"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
-  headers.set("x-request-id", crypto.randomUUID());
   const token = await accessToken();
   if (token) headers.set("authorization", `Bearer ${token}`);
 
-  // Request bodies are buffered: Django needs a Content-Length to parse multipart uploads, and a
-  // cap here stops oversized bodies before they reach the API.
+  // Request bodies are buffered: Django needs a Content-Length to parse multipart uploads. The cap is
+  // enforced while reading, so a chunked body without Content-Length cannot fill the server's memory.
   let body: ArrayBuffer | undefined;
-  if (method !== "GET" && method !== "HEAD") {
-    if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return tooLarge();
-    body = await request.arrayBuffer();
-    if (body.byteLength > MAX_BODY_BYTES) return tooLarge();
+  if (writes) {
+    const declared = Number(request.headers.get("content-length") ?? 0);
+    if (declared > MAX_BODY_BYTES) return tooLarge();
+    const read = await readCapped(request.body);
+    if (read === null) return tooLarge();
+    body = read;
   }
 
-  const upstream = await fetch(`${backendUrl(`/${path.join("/")}`)}${request.nextUrl.search}`, {
-    method,
-    headers,
-    body,
-    cache: "no-store",
-    signal: request.signal,
-  });
+  let upstream: Response;
+  try {
+    upstream = await fetchWithDeadline(`${backendUrl(`/${path.join("/")}`)}${request.nextUrl.search}`, {
+      method,
+      headers,
+      body,
+      cache: "no-store",
+      signal: request.signal,
+    });
+  } catch (err) {
+    if (request.signal.aborted) return new Response(null, { status: 499 });
+    return isTimeout(err)
+      ? error(504, "upstream_timeout", "The service took too long to answer. Please try again.")
+      : error(502, "upstream_unavailable", "The service is unavailable. Please try again shortly.");
+  }
 
   const responseHeaders = new Headers();
   for (const name of ["content-type", "cache-control", "x-request-id", "retry-after"]) {

@@ -50,10 +50,12 @@ class ToolCall:
 class LLMResponse:
     text: str
     tool_calls: list[ToolCall] = field(default_factory=list)
-    input_tokens: int = 0
+    input_tokens: int = 0  # every prompt token, cached or not
     output_tokens: int = 0
     # Why generation stopped, normalised: "stop", "length" (hit max_tokens), "tool_calls" or "" if unknown
     finish_reason: str = ""
+    # Prompt tokens the provider served from its prompt cache (billed at the cached rate); part of input_tokens
+    cached_input_tokens: int = 0
 
 
 @dataclass

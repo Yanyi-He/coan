@@ -1,0 +1,18 @@
+# The build context is the source tree only. Packages come from requirements/*.lock inside the image;
+# uploads, local environments and secrets never go into an image.
+.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage*
+htmlcov
+build
+*.egg-info
+media
+private_media
+staticfiles
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,85 @@
+{
+  "run_at": "2026-12-09T07:24:37+00:00",
+  "models": {
+    "fast": "deepseek-flash",
+    "strong": "deepseek-flash"
+  },
+  "scoring_runs": 3,
+  "warm_cache": true,
+  "cases": 2,
+  "succeeded": 2,
+  "checks": {
+    "fit_matches": "2/2",
+    "in_language": "2/2",
+    "no_new_numbers": "2/2",
+    "panel_complete": "2/2",
+    "plan_size": "2/2"
+  },
+  "ordered": true,
+  "mean_requests": 17,
+  "mean_cost": 0.01851,
+  "mean_seconds": 29.8,
+  "cache_hit_ratio": 0.802,
+  "results": [
+    {
+      "case": "backend-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.91,
+      "requests": 17,
+      "input_tokens": 35718,
+      "cached_input_tokens": 29184,
+      "output_tokens": 13391,
+      "cost": 0.018205,
+      "seconds": 28.9,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "musts": [
+        "has (exact): 3+ years building REST APIs in Python",
+        "has (semantic): Strong SQL and PostgreSQL, including query tuning",
+        "has (exact): Running services on AWS with Docker",
+        "has (semantic): Automated tests and CI pipelines"
+      ],
+      "error": ""
+    },
+    {
+      "case": "analyst-to-backend",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.45,
+      "requests": 17,
+      "input_tokens": 35653,
+      "cached_input_tokens": 28032,
+      "output_tokens": 13640,
+      "cost": 0.018822,
+      "seconds": 30.7,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "2/4",
+      "musts": [
+        "partial (exact): 3+ years building REST APIs in Python",
+        "partial (exact): Strong SQL and PostgreSQL, including query tuning",
+        "gap (none): Running services on AWS with Docker",
+        "gap (none): Automated tests and CI pipelines"
+      ],
+      "error": ""
+    }
+  ]
+}

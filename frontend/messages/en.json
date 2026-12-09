@@ -939,6 +939,8 @@
             "budget_call": "This review ran too long and was stopped. Please try again later.",
             "budget_token": "This review ran too long and was stopped. Please try again later.",
             "budget_time": "This review ran too long and was stopped. Please try again later.",
+            "budget_spend": "Today's reviews are used up. Please try again tomorrow.",
+            "model_unavailable": "The review service is busy right now. Please try again in a few minutes.",
             "timeout": "This review ran too long and was stopped. Please try again later.",
             "stalled": "The review was interrupted. Please start again.",
             "internal_error": "Something went wrong. Please try again later."

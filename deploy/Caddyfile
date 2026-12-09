@@ -1,0 +1,82 @@
+# Caddy behind the Cloudflare tunnel (docs/DEPLOY.md). TLS ends at Cloudflare; cloudflared hands
+# requests to Caddy over the internal `edge` network, so Caddy listens on plain port 80 only.
+{
+	admin off
+	auto_https off
+	servers {
+		# Only cloudflared (a private Docker address) can reach Caddy; it passes on Cloudflare's
+		# CF-Connecting-IP, which becomes {client_ip}.
+		trusted_proxies static private_ranges
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+(security) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), geolocation=(), microphone=(self)"
+		-Server
+		-X-Powered-By
+		# The id every log line of this request carries; the API sets the same value itself.
+		?X-Request-Id {http.request.uuid}
+	}
+}
+
+(upstream) {
+	# Overwrite what the visitor sent: the app trusts these only because Caddy sets them.
+	header_up X-Real-IP {client_ip}
+	header_up X-Forwarded-For {client_ip}
+	header_up X-Forwarded-Proto https
+	header_up X-Request-Id {http.request.uuid}
+}
+
+:80 {
+	import security
+	encode zstd gzip
+
+	# The largest upload is a 5 MB résumé; bigger bodies stop here, before any app reads them.
+	request_body {
+		max_size 8MB
+	}
+
+	respond /caddy-health 200
+
+	@admin host {$ADMIN_HOST}
+	handle @admin {
+		# Behind Cloudflare Access (owner's email only): Django admin, Wagtail, metrics.
+		reverse_proxy backend:8000 {
+			import upstream
+		}
+	}
+
+	# Uptime checks: the whole path down to Postgres and Redis. Sent to Django as host `backend` (always
+	# allowed), so the check works whatever host it arrives on.
+	handle /healthz {
+		rewrite * /api/v1/readyz
+		reverse_proxy backend:8000 {
+			import upstream
+			header_up Host backend
+		}
+	}
+
+	handle_path /media/* {
+		root * /srv/media
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	# Admin paths exist only on the admin host.
+	@private path /django-admin* /cms* /api/v1/metrics*
+	handle @private {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy frontend:3000 {
+			import upstream
+		}
+	}
+}

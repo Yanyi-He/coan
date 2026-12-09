@@ -67,15 +67,31 @@ export async function destroySession(): Promise<Session | null> {
   return raw ? (JSON.parse(raw) as Session) : null;
 }
 
+/** Delete a session whose tokens are no longer valid (the cookie is cleared on the next sign-in or sign-out). */
+export async function dropSession(sid: string): Promise<void> {
+  await redis.del(key(sid)).catch(() => undefined);
+}
+
+/**
+ * Lock lifetime. The refresh request it guards times out sooner (REFRESH_TIMEOUT_MS), so a holder
+ * cannot outlive its lock and let a second refresh spend the rotating refresh token in parallel.
+ */
+export const REFRESH_LOCK_MS = 8_000;
+
+/** Delete the lock only if this holder still owns it: an expired holder must not free the next one's lock. */
+const RELEASE = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end`;
+
 /** Serialise refreshes per session so parallel requests don't burn the rotating refresh token twice. */
 export async function withRefreshLock<T>(sid: string, fn: () => Promise<T>): Promise<T | null> {
   const lock = `bff:refresh-lock:${sid}`;
-  for (let attempt = 0; attempt < 20; attempt++) {
-    if (await redis.set(lock, "1", "PX", 5000, "NX")) {
+  const owner = randomBytes(16).toString("base64url");
+  const deadline = Date.now() + REFRESH_LOCK_MS + 1_000;
+  while (Date.now() < deadline) {
+    if (await redis.set(lock, owner, "PX", REFRESH_LOCK_MS, "NX")) {
       try {
         return await fn();
       } finally {
-        await redis.del(lock);
+        await redis.eval(RELEASE, 1, lock, owner).catch(() => undefined);
       }
     }
     await new Promise((r) => setTimeout(r, 100));

@@ -113,3 +113,32 @@ class BanditState(models.Model):
 
     def __str__(self) -> str:
         return f"{self.policy_name} v{self.version}"
+
+
+class SpendDay(models.Model):
+    """Model spend per day and feature (docs/adr/0006-model-gateway.md).
+
+    The row whose feature is "*" carries the site-wide cap: every request first adds an upper bound of its
+    cost to `reserved_micros` with a conditional UPDATE, then swaps it for the real cost. One row and one
+    statement, so the cap holds across every web and worker process. Amounts are millionths of the
+    currency the provider bills in (settings.AGENT["PRICES"]).
+    """
+
+    TOTAL = "*"
+
+    day = models.DateField()
+    feature = models.CharField(max_length=32)
+    reserved_micros = models.BigIntegerField(default=0)
+    spent_micros = models.BigIntegerField(default=0)
+    requests = models.PositiveIntegerField(default=0)
+    input_tokens = models.BigIntegerField(default=0)
+    cached_input_tokens = models.BigIntegerField(default=0)
+    output_tokens = models.BigIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-day", "feature"]
+        constraints = [models.UniqueConstraint(fields=["day", "feature"], name="agent_spend_day_feature")]
+
+    def __str__(self) -> str:
+        return f"{self.day} {self.feature}: {self.spent_micros / 1e6:.4f}"

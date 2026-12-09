@@ -17,8 +17,9 @@ import { formatDate } from "@/lib/format";
 import type { LatestWeekly, SpeakingSlots, TodaysExpressions } from "@/lib/language";
 import { backend } from "@/server/backend";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("language");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "language" });
   return { title: t("title"), description: t("description") };
 }
 

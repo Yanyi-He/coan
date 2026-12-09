@@ -16,7 +16,7 @@ dependencies = [
     "wagtail>=7.0,<8.0",
     "psycopg[binary]>=3.2",
     "redis>=5.0",
-    "celery>=5.4",
+    "celery[redis]>=5.4",  # the redis extra brings kombu's transport dependencies (packaging)
     "dj-database-url>=2.2",
     "cryptography>=43",
     "segno>=1.6",
@@ -30,6 +30,7 @@ dependencies = [
     "gunicorn>=23.0",
     "whitenoise>=6.7",
     "sentry-sdk>=2.14",
+    "prometheus-client>=0.21",  # Apache-2.0: /metrics in the Prometheus text format
 ]
 
 [project.optional-dependencies]

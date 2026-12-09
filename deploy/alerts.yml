@@ -1,0 +1,98 @@
+# Alert rules for the metrics the backend exports at /api/v1/metrics (docs/OPERATIONS.md, "Alerts").
+# Prometheus rule format: import into Grafana Cloud alerting or load into any Prometheus.
+# Checked with: docker run --rm --entrypoint promtool -v "$PWD/alerts.yml:/alerts.yml:ro" prom/prometheus:v3.1.0 check rules /alerts.yml
+# Thresholds fit a small site on one VPS. "page" means look now; "ticket" means look today.
+groups:
+  - name: coan
+    rules:
+      - alert: CoanErrorRate
+        expr: |
+          sum(rate(coan_http_request_duration_seconds_count{status="5xx"}[5m]))
+            / sum(rate(coan_http_request_duration_seconds_count[5m])) > 0.02
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: "More than 2% of API requests fail with 5xx"
+          description: "Backend logs (level ERROR) for the routes in coan_http_request_duration_seconds{status=\"5xx\"}."
+
+      - alert: CoanSlowRequests
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(coan_http_request_duration_seconds_bucket{route!~".*(stream|events).*"}[10m]))) > 1
+        for: 15m
+        labels: { severity: ticket }
+        annotations:
+          summary: "p95 API latency above 1 s (streams excluded)"
+          description: "Saturation first: coan_db_connections, container CPU (docker stats), then slow routes."
+
+      - alert: CoanOutboxStuck
+        expr: coan_outbox_oldest_pending_seconds > 300
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "A task has waited more than 5 minutes to reach the broker"
+          description: "Redis health and worker logs for core.outbox_relay. Emails and reviews are waiting."
+
+      - alert: CoanOutboxDead
+        expr: coan_outbox_dead > 0
+        labels: { severity: ticket }
+        annotations:
+          summary: "{{ $value }} task(s) the outbox relay gave up on"
+          description: "Admin → Outbox messages: read last_error, fix the cause, then use “Send again”."
+
+      - alert: CoanQueueBacklog
+        expr: coan_queue_length{queue="celery"} > 50 or coan_queue_length{queue="agents"} > 10
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: "Queue {{ $labels.queue }} has a backlog of {{ $value }}"
+          description: "Is the worker for that queue healthy (docker compose ps)? A long task may hold both processes."
+
+      - alert: CoanReviewsWaiting
+        expr: coan_review_oldest_queued_seconds > 300
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "A résumé review has waited more than 5 minutes for a worker"
+          description: "worker-agents health and logs. The reconciler republishes after 5 minutes and fails it after an hour."
+
+      - alert: CoanReviewsFailing
+        expr: |
+          sum(coan_review_finished_24h{status="failed"}) / sum(coan_review_finished_24h) > 0.2
+            and sum(coan_review_finished_24h) >= 5
+        for: 30m
+        labels: { severity: ticket }
+        annotations:
+          summary: "More than 20% of reviews failed in the last 24 hours"
+          description: "coan_review_finished_24h by error: model_unavailable (provider), budget_* (limits), stalled (workers)."
+
+      - alert: CoanSpendNearLimit
+        expr: max(coan_llm_spend_today{feature="*"}) / max(coan_llm_spend_limit) > 0.8
+        labels: { severity: ticket }
+        annotations:
+          summary: "Model spend has reached 80% of today's limit"
+          description: "coan_llm_spend_today by feature shows who spends it. At the limit, features degrade until midnight (Toronto)."
+
+      - alert: CoanDatabaseConnections
+        expr: sum(coan_db_connections) / max(coan_db_max_connections) > 0.8
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Postgres connections above 80% of max_connections"
+          description: "Connection budget in docs/OPERATIONS.md; a stuck worker or a raised thread count is the usual cause."
+
+      - alert: CoanDiskLow
+        expr: coan_disk_free_bytes / coan_disk_size_bytes < 0.15
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: "Under 15% free on the disk that holds the database and uploads"
+          description: "Postgres stops when the disk fills. docs/OPERATIONS.md, Disk: remove old release images first."
+
+      - alert: CoanMetricsSourceDown
+        expr: coan_metrics_source_up == 0
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: "Metrics source {{ $labels.source }} has failed for 10 minutes"
+          description: "Backend logs for the failing source; its gauges are missing, so the alerts above cannot fire."

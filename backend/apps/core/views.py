@@ -6,7 +6,7 @@ from typing import Any
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.db import connection
+from django.db import connection, transaction
 from rest_framework import permissions, serializers
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -18,6 +18,19 @@ HOME_CACHE_VERSION = 3
 
 
 class HealthView(APIView):
+    """GET /healthz: the process answers. No dependencies, so a database outage does not restart it."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes: list[Any] = []
+    throttle_classes: list[Any] = []
+
+    def get(self, request: Request) -> Response:
+        return Response({"status": "ok"})
+
+
+class ReadyView(APIView):
+    """GET /readyz: can this process serve traffic? Postgres and Redis must answer within a second."""
+
     permission_classes = [permissions.AllowAny]
     authentication_classes: list[Any] = []
     throttle_classes: list[Any] = []
@@ -25,16 +38,19 @@ class HealthView(APIView):
     def get(self, request: Request) -> Response:
         checks = {"db": "ok", "cache": "ok"}
         try:
-            with connection.cursor() as cursor:
+            with transaction.atomic(), connection.cursor() as cursor:
+                cursor.execute("SET LOCAL statement_timeout = 1000")
                 cursor.execute("SELECT 1")
         except Exception:
             checks["db"] = "down"
         try:
             cache.set("health:ping", 1, 5)
+            if cache.get("health:ping") != 1:
+                raise RuntimeError("cache did not keep a value")
         except Exception:
             checks["cache"] = "down"
-        healthy = all(v == "ok" for v in checks.values())
-        return Response({"status": "ok" if healthy else "degraded", **checks}, status=200 if healthy else 503)
+        ready = all(v == "ok" for v in checks.values())
+        return Response({"status": "ok" if ready else "degraded", **checks}, status=200 if ready else 503)
 
 
 def build_home_payload(lang: str, request: Request) -> dict[str, Any]:
@@ -100,9 +116,14 @@ class TranslateView(APIView):
         cached = cache.get(key)
         if cached is not None:
             return Response({"text": cached, "cached": True})
-        llm = get_llm()
+        from agent_runtime.gateway import BudgetExceeded, ModelUnavailable
+
+        llm = get_llm(feature="translate")
         if not llm.available:
             return Response({"text": text, "available": False})
-        translated = llm.translate(text, target)
+        try:
+            translated = llm.translate(text, target)
+        except (BudgetExceeded, ModelUnavailable):  # the day's model budget is spent, or the provider is down
+            return Response({"text": text, "available": False})
         cache.set(key, translated, 60 * 60 * 24 * 30)
         return Response({"text": translated, "cached": False})

@@ -6,8 +6,9 @@ import { Photo } from "@/components/ui/Photo";
 import { AVATAR_CREDIT, AVATAR_PRESETS, avatarSrc } from "@/content/avatars";
 import { PHOTOS, sourceName } from "@/content/photos";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("credits");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "credits" });
   return { title: t("title") };
 }
 

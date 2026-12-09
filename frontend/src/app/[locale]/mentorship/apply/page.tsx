@@ -8,8 +8,9 @@ import type { Me, MentorshipProfile } from "@/lib/types";
 import { backendOrNull } from "@/server/backend";
 import { getSession } from "@/server/session";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("mentorship.form");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "mentorship.form" });
   return { title: t("pageTitle"), robots: { index: false } };
 }
 

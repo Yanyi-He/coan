@@ -43,6 +43,11 @@ const albert = Albert_Sans({
   display: "swap",
 });
 
+// Both locales are prerendered at build time, so the build sorts every page: static (no request data),
+// ISR (cached backend reads, e.g. the home page every 60 s) or rendered per request (session, query
+// string, uncached reads). Images are built without a backend, so ISR pages start from an
+// "unavailable" snapshot; deploy.sh requests them once after each release so the first regeneration
+// happens before visitors arrive (docs/DESIGN.md §2.2).
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }

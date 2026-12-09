@@ -5,8 +5,9 @@ import { TokenAction } from "@/components/newsletter/TokenAction";
 import { PageHead } from "@/components/ui/PageHead";
 import { confirmNewsletterAction } from "@/server/actions/newsletter";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("newsletter.confirm");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "newsletter.confirm" });
   return { title: t("title"), robots: { index: false, follow: false } };
 }
 

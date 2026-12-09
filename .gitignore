@@ -32,3 +32,9 @@ PRODUCT.md
 .cursorrules
 .github/copilot-instructions.md
 docs/briefs/
+
+# Production secrets and deploy state stay on the server
+deploy/.env
+deploy/rehearsal.env
+deploy/dumps/
+deploy/.deployed-tag

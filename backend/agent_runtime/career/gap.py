@@ -1,8 +1,9 @@
 """Gap (stage 3) and fit (stage 4).
 
 First pass, no model: each requirement's keywords are matched against the résumé after
-normalisation (case, punctuation, common aliases, simple plurals). A requirement whose keywords
-all appear is `has`, some appear `partial`, none `gap`.
+normalisation (case, punctuation, common aliases, simple plurals), and a few skills are implied by
+more specific ones (MySQL shows SQL). A requirement whose keywords all appear is `has`, some appear
+`partial`, none `gap`.
 Second pass, model (fast profile): only for partial and gap items, the model may point at bullets
 that support a requirement semantically. `apply_semantic` enforces the rules: upgrades only, every
 upgrade must cite bullets that exist, and the cited bullet must share at least one content word
@@ -34,6 +35,12 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "bilingual": ("english and mandarin", "english and french", "english and chinese"),
 }
 _CANON = {alias: canon for canon, aliases in ALIASES.items() for alias in (*aliases, canon)}
+
+# One-way: a résumé that names a term on the right shows the skill on the left ("MySQL" shows SQL), but a
+# posting that asks for MySQL is not met by "SQL". Used by the gap analysis only; ATS matching stays literal.
+IMPLIED_BY: dict[str, tuple[str, ...]] = {
+    "sql": ("mysql", "postgresql", "postgres", "sql server", "sqlite", "mariadb", "t-sql", "pl/sql"),
+}
 _STOP = frozenset(
     "a an and the of for to in on with at by from or as is are be experience years year skills ability "
     "strong excellent good knowledge working work using use team teams".split()
@@ -85,6 +92,16 @@ def _present(keyword: str, haystack: str) -> tuple[bool, str]:
     return False, ""
 
 
+def _implied(keyword: str, haystack: str) -> bool:
+    terms = IMPLIED_BY.get(_CANON.get(norm(keyword), norm(keyword)), ())
+    return any(re.search(rf"(?<![\w+#]){re.escape(norm(t))}(?![\w+#])", haystack) for t in terms)
+
+
+def _shows(keyword: str, haystack: str) -> tuple[bool, str]:
+    ok, by = _present(keyword, haystack)
+    return (ok, by) if ok else (True, "alias") if _implied(keyword, haystack) else (False, "")
+
+
 def keyword_gap(ir: ResumeIR, jd: JDAnalysis) -> GapAnalysis:
     bullets = ir.bullets()
     whole = norm(ir.text())
@@ -93,11 +110,11 @@ def keyword_gap(ir: ResumeIR, jd: JDAnalysis) -> GapAnalysis:
         keywords = req.keywords or [req.text]
         found, how, support = 0, "none", []
         for kw in keywords:
-            ok, by = _present(kw, whole)
+            ok, by = _shows(kw, whole)
             if ok:
                 found += 1
                 how = "exact" if how in ("none", "exact") and by == "exact" else "alias"
-                support += [p for p, t in bullets if _present(kw, norm(t))[0] and p not in support]
+                support += [p for p, t in bullets if _shows(kw, norm(t))[0] and p not in support]
         bucket = "has" if found == len(keywords) else "partial" if found else "gap"
         items.append(
             GapItem(requirement_id=req.id, bucket=bucket, support=support[:5], matched_by=how if found else "none")
@@ -107,7 +124,9 @@ def keyword_gap(ir: ResumeIR, jd: JDAnalysis) -> GapAnalysis:
 
 def _stem(word: str) -> str:
     """A light English stem: engineering/engineer, pipelines/pipeline, managed/manage end up equal."""
-    if word.endswith("ing") and len(word) >= 7:
+    if word.endswith("ies") and len(word) >= 5:  # queries/query: without this they never matched
+        word = word[:-3] + "y"
+    elif word.endswith("ing") and len(word) >= 7:
         word = word[:-3]
     elif word.endswith("ed") and len(word) >= 6:
         word = word[:-2]

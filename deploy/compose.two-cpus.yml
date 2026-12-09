@@ -1,0 +1,17 @@
+# Load tests on a bigger machine: pin every container to the same two CPUs, like the production VPS
+# (2 vCPU), so they compete for CPU the way they will there (docs/OPERATIONS.md, "Capacity").
+#   docker compose -f compose.prod.yml -f compose.rehearsal.yml -f compose.two-cpus.yml -p coan-rehearsal ...
+x-two-cpus: &two-cpus
+  cpuset: "0,1"
+
+services:
+  postgres: *two-cpus
+  redis: *two-cpus
+  backend: *two-cpus
+  worker: *two-cpus
+  worker-crawl: *two-cpus
+  worker-agents: *two-cpus
+  beat: *two-cpus
+  frontend: *two-cpus
+  caddy: *two-cpus
+  cloudflared: *two-cpus

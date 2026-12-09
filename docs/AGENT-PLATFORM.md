@@ -186,12 +186,16 @@ def execute(run_store: RunStore, stages: Sequence[Stage]) -> None: ...
 
 | 层级 | 限制 | 默认值 | 超限行为 |
 | --- | --- | --- | --- |
-| 单次运行 | 模型调用数 / token / 墙钟 | 40 / 200k / 8 分钟 | 运行失败，`error_code=budget_exceeded`，已完成的制品保留 |
-| 每人 | 每日次数 / 同时运行数 | 3 / 1 | 创建时返回 429 `quota_exceeded` 或 409 `run_in_progress` |
-| 全站 | 每日 token 上限、总开关 | settings 配置 | 创建时返回 503 `agent_paused` |
+| 单次运行 | 请求数 / token / 墙钟 | 24 / 120k / 8 分钟 | 运行失败，`error_code` 为 `budget_call`、`budget_token` 或 `budget_time`，已完成的制品保留 |
+| 每人 | 每日次数 / 同时运行数 | 3 / 1 | 创建时返回 429 `quota_exceeded` 或 409 `review_in_progress` |
+| 全站 | 每日评审次数 | 30 | 创建时返回 503 `reviews_paused`（一条条件 UPDATE 的原子计数，`apps/core/quota.py`） |
+| 全站 | 每日模型花费，所有功能合计 | 1.00 美元（`LLM_DAILY_SPEND_LIMIT`） | 新评审 503 `reviews_paused`；进行中的运行 `budget_spend`；助手、翻译等功能降级（ADR 0006） |
+| 全站 | 总开关 | `CAREER_REVIEWS_ENABLED` | 创建时返回 503 `reviews_paused` |
 
-- 数值放 `settings.AGENT_RUNS`，不写死在代码里。
-- 墙钟预算是一个截止时间，随 `RunContext` 向下传：每次模型调用的超时取「自己的默认超时」与「距截止时间的剩余」中较小的那个；嵌套阶段继承最早的截止时间，不重新起算。
+- 数值放 `settings.CAREER_REVIEWS` 与 `settings.AGENT`，不写死在代码里。
+- **每次请求都计量**，schema 修复和供应商重试也算：发送前按上界预估费用（输入按字符估 token，输出按 `max_tokens`），先占运行预算、再在全站花费上占位，返回后按真实用量（含缓存命中）结算。任何一层不够，请求就不发（`agent_runtime/gateway.py`）。
+- 墙钟预算是一个截止时间，随 `RunContext` 向下传：每次请求的超时取「自己的默认超时」与「距截止时间的剩余」中较小的那个。
+- 恢复运行从已花费的预算继续（`Budget.restore`），worker 崩溃不会让一次运行的上限翻倍。
 - 送给模型的提示有长度上限，超限在调用前就报错，不靠供应商返回错误。
 
 ### 5.4 结构化输出
@@ -231,7 +235,7 @@ def execute(run_store: RunStore, stages: Sequence[Stage]) -> None: ...
 
 ### 5.7 追踪与用量
 
-每次模型调用是一个 span，结束时写一条 `LLMUsage`。成本按 `settings.AGENT_RUNS["PRICES"]` 折算成微美元。OpenTelemetry / Langfuse 导出是 S3c 的可选项，默认关闭。
+每次模型请求经过 `agent_runtime.gateway.Meter`，每次调用写一条用量行：agent、提示词指纹（只含指令，不含会员数据）、模型、输入 / 缓存命中 / 输出 token、费用、尝试次数、修复错误。运行的汇总存在 `ResumeReview.usage`（只给 staff，接口不返回）。全站按天、按功能累计在 `SpendDay`，并导出为 `coan_llm_*` 指标（docs/OPERATIONS.md）。价格表是 `settings.AGENT["PRICES"]`（每百万 token，含缓存价；未登记的模型按偏高的默认价算）。OpenTelemetry / Langfuse 导出仍是可选项，未实现。
 
 ### 5.8 离线模式
 
@@ -239,11 +243,16 @@ def execute(run_store: RunStore, stages: Sequence[Stage]) -> None: ...
 
 ## 6. Celery 与部署
 
-- 新队列 `agents`，独立 worker 服务（`docker-compose.yml` 加一个 `worker-agents`，并发 2）。
-- 任务 `agent.execute_run(run_id)` 与 `agent.resume_run(run_id)`：`soft_time_limit=540`、`time_limit=600`（全局默认 120 秒）。
-- 没有结果后端，状态全部在 `AgentRun` 行上。
-- 入队前用 Redis 锁保证同一 run 不被两个 worker 同时执行；任务开头再用 `select_for_update(skip_locked=True)` 领取。
-- 清理任务 `agent.purge_expired_runs`（每日）。
+设计与取舍见 ADR 0005；部署与运维见 docs/DEPLOY.md、docs/OPERATIONS.md。
+
+- **队列**：`agents`，独立服务 `worker-agents`（并发 2、prefetch 1、每 10 个任务换一个子进程）。它的并发数就是全站同时运行的评审上限。
+- **任务**：`career.run_review(review_id)`，`soft_time_limit=540`、`time_limit=600`（全局默认 120 秒），`acks_late` 关闭。没有结果后端，状态全部在 `ResumeReview` 行上。
+- **入队走事务性 outbox**：评审行和待发消息在同一个事务里写入，提交后立即发送；没发出去的由每 30 秒一次的中继补发，指数退避，10 次后记为 dead，可在后台「Send again」。
+- **领取与 fencing**：在行锁下 `queued → running`，`attempt` 加一作为 fencing token。之后 worker 的每次写入（制品、用量、事件、最终状态）都带 `attempt` 条件，写不进去就停（`LeaseLost`），被判定失联的 worker 醒来也改不了运行。
+- **心跳与恢复**：心跳每 15 秒。`career.reconcile` 每 2 分钟一次：
+  - 心跳超过 90 秒的运行，预算有余时从最后完成的阶段恢复一次，否则失败（`stalled`）；
+  - 排队超过 5 分钟重新发布（重复消息领不到运行，无害），超过 1 小时失败。
+- **清理**：`career.purge` 每日删除过期评审及其文件。
 
 ## 7. 简历评审团（kind = `resume_panel`）
 
@@ -313,8 +322,8 @@ AttestedFact    user · kind[skill|metric|detail] · text · target(条目或 bu
 **让分数站得住**
 
 - 模型只做两件事：给档位（1–5）、给证据（指向具体的 bullet 或章节）。总分、加权、前后对比全部由代码算。
-- 每位模型评审的评分调用跑 3 次，取每个维度的中位数；三次里最高与最低相差 2 档及以上的维度标为「意见不一」，界面上如实显示。
-- 评分调用的温度设为 0。
+- 每位模型评审默认只评一次分，温度 0（`CAREER_REVIEWS_SCORING_RUNS=1`）。最初的设计是每位评审跑 3 次取中位数；首批真实运行里 22 组重复评分有 19 组三次完全相同，其余也只差一档，多出的两次调用几乎没有带来信息（§7.10）。
+- 多次采样保留为评测设置：k > 1 时温度 0.7，每个维度取中位数，最高与最低相差 2 档及以上的维度标为「意见不一」，界面上如实显示。
 - 不显示百分制。界面只显示档位和依据；ATS 分数因为是代码算的，可以显示百分比。
 
 ### 7.5 各阶段要点
@@ -456,6 +465,56 @@ Decisions                                     # 用户提交
 - 评审报告与改动摘要可下载。
 - rendercv YAML 导出放到 S3 之后。
 
+### 7.10 调用设计与成本（2026-12-09 实测）
+
+**这是固定流程，没有自治 agent。** 一次评审是一张固定的阶段图：提示链（analyze_jd → gap → fit）、并行（四位评审互不可见）、汇总（chair）。没有模型决定下一步调用什么，所以调用次数和成本有上界，结果可复现。
+
+**调用次数**
+
+| 调用 | 旧设计（f01f0ed） | 现在 |
+| --- | --- | --- |
+| 岗位分析 | 1 | 1（站内岗位 7 天内复用分析结果） |
+| gap 语义匹配 | 1 | 1（关键词全部命中时为 0） |
+| 缓存预热 | — | 只在 gap 没调用模型时发 1 次 |
+| 四位评审 | 4 × 3 次评分 = 12 | 4 |
+| 主席 | 1 | 1 |
+| 合计 | 15 | 7（schema 修复和重试另计，同样计入预算） |
+
+**为什么没有压成一次调用。** 把四位评审和主席合进一个请求能少发几遍上下文，代价是：
+- 评审互相看得见，会锚定在第一个意见上；独立评审的分歧本身是信号（§7.4）。
+- 一个请求要输出四份评分加汇总，长输出更容易截断或 schema 失败，失败要整份重来。
+- 并行变串行，等待更久。
+
+重复的上下文交给前缀缓存处理：gap、四位评审和主席用同一段开头（系统提示、岗位、要求、脱敏简历），各自的任务接在最后，重复部分按缓存价计费（DeepSeek 为原价的 2%）。优化目标是质量不变时 token 和时间更少，调用次数本身不是目标。
+
+**上下文与质量。** 每个角色只拿它需要的部分：岗位分析看不到简历，评审看不到别的评审，主席拿到的是评审的结构化结论，没有对话原文。每次请求的输入约 2–3k token，远低于长上下文开始明显退化的长度。
+
+**实测**（`manage.py career_eval --real`，6 个虚构案例，报告在 `docs/evals/`）
+
+| 配置 | 请求数 | 输入 token（缓存命中） | 输出 token | 费用 | 时长 | 检查 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 旧设计：2 次真实评审（另一份简历，中文） | 15 | 48.2k（未记录） | 18.4k | ≈ 0.0365 | 42.2 s | — |
+| 新设计，默认，两轮 | 8.5–8.8 | 17.9–19.9k（53–62%） | 5.9–6.4k | 0.0097–0.0100 | 18.6–24.6 s | 匹配结论 5/6，排序不符 |
+| 不预热 | 7.8 | 19.2k（56%） | 6.4k | 0.0103 | 19.8 s | 匹配结论 5/6，数字 5/6，排序不符 |
+| 每位评审 3 次（2 个案例） | 17 | 35.7k（80%） | 13.5k | 0.0185 | 29.8 s | 2/2 |
+| 按评测结果修正后 | 7.3 | 16.0k（60%） | 5.8k | 0.0090 | 15.8 s | 全部 6/6，分数排序正确 |
+
+- 费用按 DeepSeek 2026-12-09 的高峰标价折算，单位美元（`settings.AGENT["PRICES"]`）。旧设计的运行没有记录缓存命中，按全价算，是上界；它用的是另一份简历和岗位，同一输入下的对照看后四行。
+- 预热：gap 分析在评审之前用同一段开头发过请求，前缀已经进了缓存，单独的预热请求没有可测量的收益（53–62% 对 56%）。现在只在 gap 没调用模型、四位评审会同时冷启动时才预热，并且按模型记账（缓存不跨模型）。
+- 每位评审 3 次：费用是 1 次的 1.87 倍（80% 的输入命中缓存），时长多 40%；同一案例的平均分落在 1 次评分两轮之间的波动范围内。
+
+**评测发现并修好的问题**（都有单测）
+
+1. 两个案例的标签是凭感觉写的 stretch，按 fit 规则逐项计算应为 far，真实运行也判 far。改了标签，计算过程写在 `cases.py`。
+2. gap 提示词没定义 partial。现在定义为「只覆盖部分要素」或「年限更少、近似替代」。
+3. 轻量词干把 queries 和 query 处理成两个词，语义匹配的守卫因此拒掉了「Wrote MySQL queries」对「query tuning」的支持。
+4. 关键词层不知道 MySQL 属于 SQL。新增单向蕴含：简历写 MySQL 视为具备 SQL，反过来不成立；只用于 gap，ATS 匹配保持字面。
+5. 预热改为按需（见上）。
+
+修正后 Flask 案例从 far 回到 stretch（SQL 从缺口变为部分匹配），6 个案例全部通过。分数排序这一项不稳：stretch 案例和分析师转后端（far）的平均分在多轮之间互有重叠（2.45–2.64 与 2.36–2.64），修正后通过有运气成分；匹配结论按必备要求的覆盖计算，不受它影响。
+
+**成本上限。** 单次运行最多 24 次请求、120k token、8 分钟，按价格表最坏约 0.15 美元。全站每天 1.00 美元封顶（所有功能合计），约等于 100 次正常评审；每日 30 次的评审配额会先到。
+
 ## 8. 隐私与安全
 
 - 简历文件存私有存储，不提供公开 URL。校验与存储从 `apps/volunteers/resume.py` 提到 `apps/core/`，两处共用。
@@ -481,6 +540,20 @@ Decisions                                     # 用户提交
 - **judge 评测**（需要 key，`make eval`，不进 CI）：评审是否指出了标注的问题；改写是否保持事实；成对比较新旧版本的改写质量。
 - **线上指标**：逐条采纳率、技能确认的「有 / 没有」比例、事实守卫触发率、审读的通过率、每次运行的成本与时长、失败原因分布。
 - 提示词、评分表或流程的改动要附一份 `make eval` 的前后对比。
+
+**已实现（2026-12-09）**：
+- `agent_runtime/career/evals/`：6 个虚构案例（`cases.py`，含一个中文案例），覆盖 fit、stretch、far。
+- 每个案例的检查：
+  - `fit_matches`：匹配结论与标签相同；
+  - `no_new_numbers`：建议里没有简历和岗位里都没有的数字；
+  - `in_language`：输出语言正确；
+  - `plan_size`：修改计划 3–12 条；
+  - `panel_complete`：四位评审都返回了有效评审。
+- 跨案例的检查 `ordered`：英文案例里，每个 fit 案例的平均分高于每个 stretch 案例，stretch 高于 far。
+- 不用 judge 模型。
+- 离线版本进 CI（`agent_runtime/tests/career/test_evals.py`）。真实模型：`python manage.py career_eval --real [--cases a,b] [--scoring-runs 3] [--no-warm-cache] --out docs/evals/<name>.json`，6 个案例约 0.06 美元。
+- 报告与结论在 `docs/evals/README.md`。
+- 原计划的 20 条黄金集、judge 评测和稳定性测试仍待做。
 
 ## 10. 策略学习与 RL
 

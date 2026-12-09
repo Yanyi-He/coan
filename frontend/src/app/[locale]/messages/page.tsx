@@ -5,8 +5,9 @@ import { AccountNav } from "@/components/account/AccountNav";
 import { Inbox } from "@/components/messages/Inbox";
 import { getSession } from "@/server/session";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("messages");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "messages" });
   return { title: t("title"), robots: { index: false } };
 }
 

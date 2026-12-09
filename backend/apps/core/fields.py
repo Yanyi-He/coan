@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import logging
 from functools import lru_cache
 from typing import Any
 
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
 SUPPORTED_LANGS = ("en", "zh")
+log = logging.getLogger(__name__)
 
 
 def tr(value: dict[str, str] | None, lang: str) -> str:
@@ -55,17 +57,36 @@ class I18nField(models.JSONField):
 
 
 @lru_cache(maxsize=1)
-def _fernet() -> Fernet:
-    raw = settings.FIELD_ENCRYPTION_KEY
-    # Prefer a dedicated key; derive one from SECRET_KEY only as a development fallback.
-    key = raw.encode() if raw else base64.urlsafe_b64encode(hashlib.sha256(settings.SECRET_KEY.encode()).digest())
-    return Fernet(key)
+def _fernet() -> MultiFernet:
+    """All configured keys, newest first: new values use the first, old values decrypt with any.
+
+    FIELD_ENCRYPTION_KEYS rotates keys (see `manage.py rotate_field_key`); production refuses to start
+    without one (config/settings/prod.py). The SECRET_KEY-derived key exists for development only.
+    """
+    keys = list(settings.FIELD_ENCRYPTION_KEYS)
+    if not keys:
+        keys = [base64.urlsafe_b64encode(hashlib.sha256(settings.SECRET_KEY.encode()).digest()).decode()]
+    return MultiFernet([Fernet(k.encode()) for k in keys])
+
+
+class Undecryptable(str):
+    """A stored value no configured key can decrypt. It reads as empty; saving the row writes the
+    original ciphertext back, so a missing key can never turn into lost data."""
+
+    ciphertext: str
+
+    def __new__(cls, ciphertext: str) -> Undecryptable:
+        obj = super().__new__(cls, "")
+        obj.ciphertext = ciphertext
+        return obj
 
 
 class EncryptedTextField(models.TextField):
     """Transparently encrypts values at rest with Fernet (AES-128-CBC + HMAC)."""
 
     def get_prep_value(self, value: Any) -> Any:
+        if isinstance(value, Undecryptable):
+            return value.ciphertext
         value = super().get_prep_value(value)
         if value in (None, ""):
             return value
@@ -77,4 +98,5 @@ class EncryptedTextField(models.TextField):
         try:
             return _fernet().decrypt(value.encode()).decode()
         except InvalidToken:
-            return ""
+            log.error("encrypted_field.undecryptable", extra={"field": f"{self.model._meta.label}.{self.name}"})
+            return Undecryptable(value)

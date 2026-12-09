@@ -229,11 +229,12 @@ def _admin_url(source: JobSource) -> str:
 
 def classify_pending(limit: int = 200) -> int:
     """Ask the fast model about postings the rules couldn't place. Returns how many were updated."""
+    from agent_runtime.gateway import BudgetExceeded, ModelUnavailable
     from apps.agent.runtime_factory import get_llm
 
     from .classify import classify_with_model
 
-    llm = get_llm("fast")
+    llm = get_llm("fast", feature="jobs_classify")
     done = 0
     pending = JobPosting.objects.filter(category_source=JobPosting.CategorySource.PENDING)[:limit]
     for posting in pending:
@@ -249,7 +250,10 @@ def classify_pending(limit: int = 200) -> int:
         elif not getattr(llm, "available", True):
             category = JobPosting.Category.OTHER  # offline: settle on "other" without a model
         else:
-            category, _, _ = classify_with_model(llm, posting.title, posting.description_text)
+            try:
+                category, _, _ = classify_with_model(llm, posting.title, posting.description_text)
+            except (BudgetExceeded, ModelUnavailable):
+                break  # the rest stay pending until the next run
         source = (
             JobPosting.CategorySource.MODEL
             if (cached or getattr(llm, "available", True))

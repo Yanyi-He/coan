@@ -1,0 +1,28 @@
+# Local production rehearsal (docs/DEPLOY.md, "Rehearse locally"): the production stack with images
+# built from this checkout, Caddy on 127.0.0.1:8080 in place of the tunnel, Mailpit for email and the
+# offline model. The tunnel is off unless asked for (`--profile tunnel` gives a public trycloudflare URL).
+x-rehearsal: &rehearsal
+  image: coan-backend:${TAG}
+  env_file: rehearsal.env
+
+services:
+  backend:
+    <<: *rehearsal
+    build: { context: ../backend, target: runtime }
+  worker: *rehearsal
+  worker-crawl: *rehearsal
+  worker-agents: *rehearsal
+  beat: *rehearsal
+  frontend:
+    image: coan-frontend:${TAG}
+    build: { context: ../frontend }
+  caddy:
+    ports: ["127.0.0.1:8080:80"]
+  cloudflared:
+    profiles: [tunnel]
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:80"]
+  mailpit:
+    image: axllent/mailpit:v1.21
+    networks: [app]
+    ports: ["127.0.0.1:8026:8025"]
+    deploy: { resources: { limits: { memory: 64M } } }

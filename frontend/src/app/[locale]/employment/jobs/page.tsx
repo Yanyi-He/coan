@@ -9,8 +9,9 @@ import { Link } from "@/i18n/navigation";
 import { JOB_CATEGORIES, type JobCard as Job, type Paginated } from "@/lib/types";
 import { backend } from "@/server/backend";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("employment.jobs.page");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "employment.jobs.page" });
   return { title: t("title"), description: t("description") };
 }
 

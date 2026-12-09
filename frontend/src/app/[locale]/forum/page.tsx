@@ -5,8 +5,9 @@ import { type FeedParams, ForumFeed } from "@/components/forum/ForumFeed";
 import { PageHead } from "@/components/ui/PageHead";
 import { PhotoBand } from "@/components/ui/PhotoBand";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("forum");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "forum" });
   return { title: t("title"), description: t("lead") };
 }
 

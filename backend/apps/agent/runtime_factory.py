@@ -15,6 +15,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from agent_runtime.agent import SettlementAgent
+from agent_runtime.gateway import Meter, MeteredLLM, PriceTable
 from agent_runtime.llm import LLM, build_llm
 from agent_runtime.policy import build_policy
 from agent_runtime.retrieval import HybridRetriever
@@ -22,6 +23,7 @@ from agent_runtime.tools import QUERY_PARAM, TOOL_DESCRIPTIONS, TOPIC_PARAM, Too
 from agent_runtime.types import Document
 
 from .models import BanditState, KnowledgeDocument
+from .spend import DatabaseGovernor
 
 KB_VERSION_KEY = "agent:kb:version"
 _lock = threading.Lock()
@@ -36,12 +38,15 @@ def policy_version_key(name: str) -> str:
 # LLM
 # ---------------------------------------------------------------------------
 PROFILES = ("fast", "strong", "judge")
+FEATURES = ("assistant", "career", "translate", "weekly_read", "jobs_classify", "eval", "other")
 
 
-def get_llm(profile: str | None = None) -> LLM:
-    """The process-wide client. No argument: the default model (LLM_MODEL), as before profiles existed.
+def get_client(profile: str | None = None) -> LLM:
+    """The process-wide provider client, unmetered. Only agent runs use it directly: RunContext wraps it
+    in a meter of its own (run budget plus the site governor). Everything else calls get_llm.
 
-    `profile` picks a named model from settings.AGENT["PROFILES"]; each profile gets its own cached client.
+    No argument: the default model (LLM_MODEL). `profile` picks a named model from
+    settings.AGENT["PROFILES"]; each profile gets its own cached client.
     """
     if profile is not None and profile not in PROFILES:
         raise ValueError(f"Unknown LLM profile {profile!r}; expected one of {', '.join(PROFILES)}")
@@ -66,10 +71,32 @@ def get_llm(profile: str | None = None) -> LLM:
         return _local[key]
 
 
+def price_table() -> PriceTable:
+    with _lock:
+        if "prices" not in _local:
+            _local["prices"] = PriceTable.from_config(settings.AGENT["PRICES"])
+        return _local["prices"]
+
+
+def site_governor() -> DatabaseGovernor:
+    return DatabaseGovernor(settings.AGENT["DAILY_SPEND_LIMIT"])
+
+
+def get_llm(profile: str | None = None, *, feature: str = "other") -> MeteredLLM:
+    """A client for `feature` whose every request counts against the site's daily spend cap.
+
+    Raises agent_runtime.gateway.BudgetExceeded("spend") when the cap has no room; callers fall back to
+    their offline behaviour (the assistant answers from the knowledge base alone)."""
+    if feature not in FEATURES:
+        raise ValueError(f"Unknown feature {feature!r}; expected one of {', '.join(FEATURES)}")
+    meter = Meter(prices=price_table(), governor=site_governor(), feature=feature)
+    return MeteredLLM(get_client(profile), meter)
+
+
 def reset_llm_cache() -> None:
     """Drop cached clients (tests, or after changing settings at runtime)."""
     with _lock:
-        for key in [k for k in _local if k.startswith("llm:")]:
+        for key in [k for k in _local if isinstance(k, str) and (k.startswith("llm:") or k == "prices")]:
             del _local[key]
 
 
@@ -212,10 +239,14 @@ def get_tools() -> ToolRegistry:
     return registry
 
 
-def build_agent() -> SettlementAgent:
+def build_agent(*, offline: bool = False) -> SettlementAgent:
+    """The settlement assistant. `offline` answers from the knowledge base alone, without a model
+    (used when the site's daily model budget is spent)."""
+    from agent_runtime.llm import OfflineLLM
+
     cfg = settings.AGENT
     return SettlementAgent(
-        llm=get_llm(),
+        llm=OfflineLLM() if offline else get_llm(feature="assistant"),
         retriever=get_retriever(),
         policy=get_policy(),
         tools=get_tools(),

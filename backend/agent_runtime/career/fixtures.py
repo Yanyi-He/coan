@@ -34,8 +34,9 @@ def _block(name: str, text: str) -> str:
 
 
 def _user(convo: Sequence[Any]) -> str:
-    last = convo[-1]
-    return last["content"] if isinstance(last, dict) else last.content
+    """Every user turn: panel calls carry the résumé in the shared first turn and the task in the last."""
+    turns = [m for m in convo if (m["role"] if isinstance(m, dict) else m.role) == "user"]
+    return "\n\n".join(m["content"] if isinstance(m, dict) else m.content for m in turns)
 
 
 def _terms_in(line: str) -> list[str]:

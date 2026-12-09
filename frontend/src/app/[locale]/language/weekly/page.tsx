@@ -11,8 +11,9 @@ import type { WeeklyCard } from "@/lib/language";
 import type { Paginated } from "@/lib/types";
 import { backend } from "@/server/backend";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("language.archive");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "language.archive" });
   return { title: t("title") };
 }
 

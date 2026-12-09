@@ -1,0 +1,169 @@
+{
+  "run_at": "2026-12-09T06:53:50+00:00",
+  "models": {
+    "fast": "deepseek-flash",
+    "strong": "deepseek-flash"
+  },
+  "scoring_runs": 1,
+  "warm_cache": true,
+  "cases": 6,
+  "succeeded": 6,
+  "checks": {
+    "fit_matches": "5/6",
+    "in_language": "6/6",
+    "no_new_numbers": "6/6",
+    "panel_complete": "6/6",
+    "plan_size": "6/6"
+  },
+  "ordered": false,
+  "mean_requests": 8.83,
+  "mean_cost": 0.01004,
+  "mean_seconds": 24.6,
+  "cache_hit_ratio": 0.622,
+  "results": [
+    {
+      "case": "backend-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.82,
+      "requests": 9,
+      "input_tokens": 21248,
+      "cached_input_tokens": 16000,
+      "output_tokens": 6810,
+      "cost": 0.009842,
+      "seconds": 23.2,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "error": ""
+    },
+    {
+      "case": "backend-fit-zh",
+      "lang": "zh",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.82,
+      "requests": 8,
+      "input_tokens": 15758,
+      "cached_input_tokens": 10240,
+      "output_tokens": 5615,
+      "cost": 0.008455,
+      "seconds": 20.5,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "error": ""
+    },
+    {
+      "case": "flask-to-backend",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.64,
+      "requests": 9,
+      "input_tokens": 21350,
+      "cached_input_tokens": 15616,
+      "output_tokens": 6950,
+      "cost": 0.010154,
+      "seconds": 32.7,
+      "checks": {
+        "fit_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "2/4",
+      "error": ""
+    },
+    {
+      "case": "analyst-to-backend",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.64,
+      "requests": 9,
+      "input_tokens": 21331,
+      "cached_input_tokens": 12544,
+      "output_tokens": 6846,
+      "cost": 0.010927,
+      "seconds": 23.1,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "2/4",
+      "error": ""
+    },
+    {
+      "case": "developer-to-welder",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 1.91,
+      "requests": 9,
+      "input_tokens": 19308,
+      "cached_input_tokens": 9344,
+      "output_tokens": 5823,
+      "cost": 0.010033,
+      "seconds": 23.5,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "0/4",
+      "error": ""
+    },
+    {
+      "case": "junior-to-senior-frontend",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.45,
+      "requests": 9,
+      "input_tokens": 20194,
+      "cached_input_tokens": 10368,
+      "output_tokens": 6520,
+      "cost": 0.010834,
+      "seconds": 24.5,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "2/4",
+      "error": ""
+    }
+  ]
+}

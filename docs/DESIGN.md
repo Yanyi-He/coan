@@ -63,6 +63,8 @@
 
 **为什么 Django + Wagtail：** 编辑类内容（关于我们、项目介绍、新闻故事）交给 Wagtail，享受草稿/审核/定时发布与原生多语言（`WAGTAIL_I18N_ENABLED`）；业务域交给 DRF。两者共用一套用户与权限。
 
+**生产拓扑：** 一台固定价格的 VPS（2 vCPU / 4 GB），Docker Compose 运行 10 个服务。Cloudflare 终止 TLS，经出站隧道进入 Caddy，服务器不开放任何端口。Celery 按队列拆成三个 worker：`celery`（邮件、outbox 中继、对账）、`crawl`（岗位抓取）、`agents`（简历评审），长任务不会堵住邮件。部署、回滚与演练见 [DEPLOY.md](DEPLOY.md)，指标、告警与容量见 [OPERATIONS.md](OPERATIONS.md)。
+
 ### 2.1 后端分层
 
 每个 app 内部统一分层，避免 “fat view / fat model”：
@@ -94,6 +96,15 @@ src/
   styles/                # tokens.css / base.css / components.css
 messages/en.json, zh.json
 ```
+
+**页面渲染：** 构建时预渲染中英两种语言，由构建把每个页面分成三类。页头的登录状态由浏览器向 `/api/session` 读取，页面本身对所有访客相同。
+- 静态：不读请求数据的页面（关于、署名、捐赠等）。构建时生成，直到下次部署都直接返回。
+- ISR：只读带 `revalidate` 的后端数据（首页和就业页 60 秒，社区故事 300 秒），到期后在后台重新渲染。镜像构建时没有后端，这些页面的第一版是「暂时不可用」的快照；`deploy.sh` 上线后立即请求一遍，距构建已超过一个周期的页面随即用真实数据重新生成，不到一个周期的要等周期结束（最多在构建后 5 分钟）。
+- 逐请求渲染：读会话、查询参数或未缓存数据的页面（论坛、活动、语言、账户等）。
+- 服务端组件向 next-intl 要翻译时必须能拿到 locale：页面和布局先调用 `setRequestLocale`，`generateMetadata` 显式传 `locale`。`loading.tsx` 和 `not-found.tsx` 拿不到路由参数，写成客户端组件，从 `NextIntlClientProvider` 取文案。漏掉一处，next-intl 就会读请求头，相关页面退回逐请求渲染；`[locale]` 层的 `loading.tsx` 会连累其下全部页面（2026-12-09 的负载测试就是这样发现的）。
+- 压缩只在 Caddy 做（`encode zstd gzip`），Next 关掉了自带的 gzip。Node 是单进程，以前缓存页的 10.2 ms CPU 里有 7.8 ms 花在 gzip 上；交给 Caddy 后由它的多个线程分担。
+- 不存在的地址返回 200，页面带 `noindex`：`[locale]/loading.tsx` 让页面流式输出，`notFound()` 执行时状态码已经发出。这是 Next 流式渲染的既定行为，搜索引擎按 `noindex` 处理。
+- 实测见 [OPERATIONS.md](OPERATIONS.md)「Capacity」。
 
 ## 3. 领域模型（核心表）
 
@@ -279,6 +290,18 @@ with transaction.atomic():
   - 「名刊导读」（`guided`）流程已实现：只用订阅源里的标题和导语，产出背景、读前词汇和留意的表达，不含正文与译文。目前没有启用的来源（原因见 CONTENT-SOURCES.md）。
   - 离线模式下 `pipeline/offline.py` 根据文章本身生成确定的注释，整条流水线（含校验）不需要密钥也能跑通。
 - **真人口语**：每周名额默认 2（`LANGUAGE_SPEAKING_WEEKLY_SLOTS`，后台可按周改）。申请在一个事务里完成：条件更新占名额（`taken < capacity`）→ 扣 30 积分（`speaking_session`）→ 建申请；余额不足整体回滚、名额不被占；同一会员每周一条（部分唯一索引），`Idempotency-Key` 重放返回同一条。等待指派时会员可取消；7 天未指派自动过期。取消和过期都释放名额并退分（`speaking_refund`，不计入累计获得积分）。协调员在后台填伙伴即视为指派，系统发邮件和站内通知。
+
+### 4.7 任务投递：事务性 outbox
+
+业务写入和「要发的任务」在同一个事务里落库（`OutboxMessage`），提交后立即发送。Redis 不可用、或进程在提交后崩溃时，消息留在表里，由每 30 秒一次的中继用 `SELECT … FOR UPDATE SKIP LOCKED` 补发，指数退避，10 次后记为 dead（指标 `coan_outbox_dead`，后台可「Send again」）。投递是至少一次，消费者都是幂等的：评审只能从 `queued` 领取一次，邮件按 outbox id 去重，助手奖励按全部信号重算。详见 ADR 0005。
+
+### 4.8 长任务：租约、心跳与恢复
+
+简历评审要 15–30 秒并且花钱，走单独的 `agents` 队列。领取时 `attempt` 加一，作为 fencing token，worker 之后的每次写入都带这个条件，失联后再醒来的 worker 写不进去。心跳每 15 秒；对账任务每 2 分钟把失联超过 90 秒的运行从最后完成的阶段恢复一次（预算从已花费的继续），预算不够就判失败。详见 ADR 0005。
+
+### 4.9 模型费用上限
+
+所有功能的模型请求都经过同一个计量网关：发送前按上界在运行预算和全站每日花费上占位（Postgres 里一条条件 UPDATE，并发下也不会超），返回后按真实用量结算。到上限时各功能降级：助手改用知识库回答，翻译显示原文，新评审被拒绝并给出明确提示。每日评审次数等站内配额同样用条件 UPDATE 做原子计数。详见 ADR 0006。
 
 ## 5. 积分规则
 
@@ -504,6 +527,12 @@ GET    /cms/api/v2/pages/?type=cms.StoryPage&locale=zh   (Wagtail)
 - 权限：`IsAuthenticatedOrReadOnly` 默认；对象级 `IsAuthorOrModerator`；staff 操作写审计日志。
 - 内容：Markdown 渲染在前端使用白名单（不渲染原始 HTML）；上传文件校验 MIME 与尺寸。
 - 隐私：mentorship 联系方式加密存储、匹配后才可见；Agent 轨迹 PII 脱敏。
+- 访客地址：只信任 Caddy 从 cloudflared 收到的 `CF-Connecting-IP`。Caddy 覆盖 `X-Forwarded-For` 等请求头，BFF 转发给 Django，DRF 只数一层代理（`TRUSTED_PROXY_COUNT=1`），限流按真实访客计算。
+- 上传：Caddy 在 8 MB 处截断请求体，BFF 按上限读取（超出返回 413），Django 再校验类型和大小。
+- 后台：`/django-admin`、`/cms` 和指标只在 admin 域名上开放，由 Cloudflare Access 限定负责人；指标另需 bearer token。
+- 容器：只读根文件系统、去掉全部 capabilities、不发布端口。数据网络是 internal，Postgres 与 Redis 访问不了外网。镜像构建上下文排除 `.env`、虚拟环境和上传目录。
+- 加密字段支持密钥轮换（MultiFernet，`rotate_field_key`）；解不开的值原样保留，不会被空字符串覆盖。
+- BFF 刷新 token 用带随机 owner token 的 Redis 锁，只有持锁者能释放。
 
 ## 10. 测试策略
 
@@ -512,5 +541,9 @@ GET    /cms/api/v2/pages/?type=cms.StoryPage&locale=zh   (Wagtail)
 | 纯逻辑 | pytest | Bandit 后验、倾向分、OPE 无偏性、BM25/RRF、积分规则、热度排序 |
 | 服务层 | pytest-django（PostgreSQL） | 并发报名（多线程 + `transaction=True`）、积分幂等、mentee 唯一约束、兑换回滚 |
 | API | DRF APIClient | 权限、限流、错误格式 |
-| 前端 | Vitest + Testing Library；Playwright e2e | 双语切换、登录、发帖、报名流程；axe 可访问性扫描 |
+| 前端 | Vitest + Testing Library（11 个测试文件） | 组件（通知、岗位、评审报告、语言、地图）、BFF 代理的超时与大小上限、流式解析、Markdown 白名单。浏览器端到端测试（Playwright）和 axe 扫描尚未实现 |
+| 并发与恢复 | pytest-django | 全站花费上限在 40 个线程并发下恰好放行 16 个；评审只能领取一次；丢失租约后写不进；恢复从最后完成的阶段继续并沿用预算 |
+| 模型评测 | `manage.py career_eval` | 6 个虚构案例：匹配结论、不新增数字、输出语言、计划条数、评审齐全、分数排序（[docs/evals](evals/README.md)） |
+| 整栈 | `deploy/rehearse.sh`、`smoke.sh`、`restore-drill.sh`（CI job `stack`，两核约束） | 生产镜像用生产脚本部署，然后从外部检查：页面状态码与缓存、响应头与上限、后台隔离、指标、按访客限流、一次评审走完 outbox 和队列；迁移前的转储可以恢复 |
+| 容量 | `deploy/loadtest.py` + `compose.two-cpus.yml` | 两核约束下各类请求的吞吐与延迟（[OPERATIONS.md](OPERATIONS.md)） |
 | 文案 | `scripts/check-i18n.mjs` | en/zh key 完全一致，源码中用到的 key 都存在 |

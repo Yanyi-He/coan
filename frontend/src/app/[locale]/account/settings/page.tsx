@@ -6,8 +6,9 @@ import { AvatarSettings, PasswordSettings, ProfileSettings } from "@/components/
 import type { Me } from "@/lib/types";
 import { backend } from "@/server/backend";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("account.settings");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "account.settings" });
   return { title: t("title"), robots: { index: false } };
 }
 

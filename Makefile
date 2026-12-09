@@ -1,4 +1,4 @@
-.PHONY: up down logs migrations migrate seed bootstrap test test-backend test-agent test-frontend lint i18n ope shell
+.PHONY: up down logs migrations migrate seed bootstrap test test-backend test-agent test-frontend lint i18n ope shell lock lock-check
 
 COMPOSE := docker compose
 MANAGE := $(COMPOSE) exec backend python manage.py
@@ -47,3 +47,15 @@ ope:           ## Off-policy evaluation of candidate strategy policies
 
 shell:
 	$(MANAGE) shell
+
+# Backend dependencies are pinned with hashes. Edit pyproject.toml (or requirements/agent.in), then run
+# `make lock`; uv keeps every existing pin it can, so only what changed moves.
+LOCK := uv pip compile --universal --python-version 3.12 --generate-hashes -q
+
+lock:          ## Re-resolve backend dependencies into requirements/*.lock
+	cd backend && $(LOCK) pyproject.toml -o requirements/base.lock \
+		&& $(LOCK) pyproject.toml --extra dev -o requirements/dev.lock \
+		&& $(LOCK) requirements/agent.in -c requirements/dev.lock -o requirements/agent.lock
+
+lock-check:    ## Fail when pyproject.toml changed without `make lock`
+	$(MAKE) lock && git diff --exit-code -- backend/requirements

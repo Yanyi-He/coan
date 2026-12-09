@@ -27,7 +27,11 @@ class JsonFormatter(logging.Formatter):
         }
         if record.exc_info:
             payload["exc"] = self.formatException(record.exc_info)
-        for key in ("event", "user_id", "duration_ms", "arm", "reward"):
-            if hasattr(record, key):
-                payload[key] = getattr(record, key)
-        return json.dumps(payload, ensure_ascii=False)
+        # Everything passed as `extra=` (review ids, task names, durations...) becomes a field.
+        for key, value in record.__dict__.items():
+            if key not in _STANDARD and key not in payload and not key.startswith("_"):
+                payload[key] = value
+        return json.dumps(payload, ensure_ascii=False, default=str)
+
+
+_STANDARD = set(logging.LogRecord("", 0, "", 0, "", None, None).__dict__) | {"message", "asctime", "request_id"}

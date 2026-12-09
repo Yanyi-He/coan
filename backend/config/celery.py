@@ -42,6 +42,19 @@ app.conf.beat_schedule = {
         "task": "career.purge",
         "schedule": crontab(hour=3, minute=40),
     },
+    "career-reconcile": {
+        "task": "career.reconcile",
+        "schedule": 120.0,
+    },
+    "core-outbox-relay": {
+        "task": "core.outbox_relay",
+        "schedule": 30.0,
+    },
+    # One ping per queue per minute: each worker's healthcheck (deploy/compose.prod.yml) reads its age
+    **{
+        f"core-ping-{queue}": {"task": "core.ping", "schedule": 60.0, "options": {"queue": queue, "expires": 50}}
+        for queue in ("celery", "crawl", "agents")
+    },
     "agent-flag-stale-knowledge": {
         "task": "agent.flag_stale_knowledge",
         "schedule": crontab(hour=6, minute=0),

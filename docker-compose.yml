@@ -1,7 +1,7 @@
 name: coan
 
 x-backend: &backend
-  build: ./backend
+  build: { context: ./backend, target: dev }
   env_file: .env
   environment:
     DJANGO_SETTINGS_MODULE: config.settings.dev
@@ -59,6 +59,13 @@ services:
   worker-crawl:
     <<: *backend
     command: celery -A config worker -l info --concurrency 2 -Q crawl -n crawl@%h
+
+  # Résumé reviews run for up to ten minutes each; their own worker keeps them from delaying email.
+  # Its concurrency is how many reviews may run at once. Prefetch 1: a waiting review stays in Redis,
+  # where another agents worker can take it, instead of behind a long run in this one.
+  worker-agents:
+    <<: *backend
+    command: celery -A config worker -l info --concurrency 2 --prefetch-multiplier 1 -Q agents -n agents@%h
 
   beat:
     <<: *backend

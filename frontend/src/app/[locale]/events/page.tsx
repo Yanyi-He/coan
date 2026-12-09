@@ -22,8 +22,9 @@ const TABS = [
 const CATEGORIES = ["workshop", "info_session", "career", "networking", "social", "family", "wellness", "volunteering"];
 type Search = { tab?: string; category?: string; online?: string; page?: string };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("events");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "events" });
   return { title: t("title"), description: t("lead") };
 }
 

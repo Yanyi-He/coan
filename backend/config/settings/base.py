@@ -80,6 +80,7 @@ LOCAL_APPS = [
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + WAGTAIL_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
+    "apps.core.metrics.MetricsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -141,11 +142,21 @@ CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_TIME_LIMIT = 120
 CELERY_TIMEZONE = "America/Toronto"
-# Long-running work gets its own queues and workers so it never delays email and reminders
+# Long-running work gets its own queues and workers so it never delays email and reminders.
+# "agents" runs résumé reviews (up to 10 minutes each); its worker's concurrency is the site-wide cap on
+# reviews running at once.
 CELERY_TASK_ROUTES = {
     "jobs.*": {"queue": "crawl"},
     "language.weekly_read": {"queue": "crawl"},
+    "career.run_review": {"queue": "agents"},
 }
+# Workers log through Django's LOGGING (JSON, with the request id) instead of Celery's own format
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+CELERY_WORKER_SEND_TASK_EVENTS = False
+CELERY_TASK_SEND_SENT_EVENT = False
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+# A publish that cannot reach Redis fails fast instead of hanging the request; the outbox retries it.
+CELERY_BROKER_TRANSPORT_OPTIONS = {"max_retries": 2, "interval_start": 0, "interval_step": 0.5, "interval_max": 1}
 
 # ---------------------------------------------------------------------------
 # Auth
@@ -184,6 +195,9 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 20,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "apps.core.exceptions.exception_handler",
+    # The BFF passes the visitor's address as the one X-Forwarded-For entry (frontend/src/server/upstream.ts);
+    # Django is reachable only from the BFF and Caddy, so rate limits count per visitor, not per BFF.
+    "NUM_PROXIES": int(env("TRUSTED_PROXY_COUNT", "1")),
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
@@ -231,6 +245,7 @@ WAGTAIL_I18N_ENABLED = True
 WAGTAIL_CONTENT_LANGUAGES = LANGUAGES
 WAGTAILSEARCH_BACKENDS = {"default": {"BACKEND": "wagtail.search.backends.database"}}
 WAGTAILAPI_BASE_URL = env("WAGTAILAPI_BASE_URL", "http://localhost:8000")
+WAGTAILAPI_LIMIT_MAX = 24  # the stories page asks for 24 (frontend/src/server/cms.ts); Wagtail's default is 20
 WAGTAILIMAGES_EXTENSIONS = ["avif", "gif", "jpg", "jpeg", "png", "webp"]
 
 # ---------------------------------------------------------------------------
@@ -285,7 +300,12 @@ LANGUAGE_SPEAKING_WEEKLY_SLOTS = int(env("LANGUAGE_SPEAKING_WEEKLY_SLOTS", "2"))
 # ---------------------------------------------------------------------------
 # Domain configuration
 # ---------------------------------------------------------------------------
-FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY", "")
+# Fernet keys for EncryptedTextField, newest first and comma-separated. To rotate: put a new key in
+# front, deploy, run `manage.py rotate_field_key`, then drop the old key. FIELD_ENCRYPTION_KEY (one key)
+# is still read for existing deployments.
+# Bearer token for GET /api/v1/metrics (Prometheus or Grafana Alloy). Unset: the endpoint answers 404.
+METRICS_TOKEN = env("METRICS_TOKEN", "")
+FIELD_ENCRYPTION_KEYS = env_list("FIELD_ENCRYPTION_KEYS", env("FIELD_ENCRYPTION_KEY", ""))
 HOME_CACHE_SECONDS = int(env("HOME_CACHE_SECONDS", "60"))
 EVENT_HOSTED_MIN_ATTENDEES = 3
 MENTORSHIP_COMPLETION_DAYS = 90
@@ -297,8 +317,13 @@ AGENT = {
     "OPENAI_BASE_URL": env("OPENAI_BASE_URL", ""),
     "OPENAI_API_KEY": env("OPENAI_API_KEY", ""),
     "MAX_TOKENS": int(env("LLM_MAX_TOKENS", "1200")),
-    # Extra request fields for OpenAI-compatible endpoints, as JSON (e.g. DeepSeek's thinking switch)
-    "EXTRA_BODY": env_json("LLM_EXTRA_BODY", {}),
+    # Extra request fields for OpenAI-compatible endpoints, as JSON. DeepSeek thinks by default, which
+    # is slower, bills the reasoning tokens and ignores temperature, so its default turns thinking off;
+    # an explicit LLM_EXTRA_BODY always wins.
+    "EXTRA_BODY": env_json(
+        "LLM_EXTRA_BODY",
+        {"thinking": {"type": "disabled"}} if "deepseek.com" in env("OPENAI_BASE_URL", "") else {},
+    ),
     # Named model profiles, chosen per call: fast (classification, scoring), strong (writing, review),
     # judge (verification). Each falls back to LLM_MODEL / LLM_EXTRA_BODY when not set.
     "PROFILES": {
@@ -308,23 +333,45 @@ AGENT = {
         }
         for name in ("fast", "strong", "judge")
     },
+    # Price per million tokens for each model, and the most the whole site may spend on models per day,
+    # in the currency the provider bills the account in (docs/adr/0006-model-gateway.md). Defaults are
+    # DeepSeek's peak list prices in USD, read 2026-12-09 at api-docs.deepseek.com/quick_start/pricing;
+    # off-peak hours cost half. "*" prices any model not listed, high on purpose.
+    "PRICES": env_json(
+        "LLM_PRICES",
+        {
+            "deepseek-flash": {"input": 0.3, "cached_input": 0.006, "output": 1.2},
+            "deepseek-v4-flash": {"input": 0.3, "cached_input": 0.006, "output": 1.2},
+            "deepseek-v4-pro": {"input": 1.32, "cached_input": 0.044, "output": 3.96},
+            "*": {"input": 3.0, "cached_input": 0.3, "output": 15.0},
+        },
+    ),
+    "DAILY_SPEND_LIMIT": float(env("LLM_DAILY_SPEND_LIMIT", "1.00")),
     "POLICY": env("AGENT_POLICY", "linear_ts"),  # linear_ts | linucb | epsilon_greedy
     "CRITIC_THRESHOLD": float(env("AGENT_CRITIC_THRESHOLD", "0.55")),
     "KNOWLEDGE_STALE_DAYS": 180,
 }
 
 # Résumé review panel (apps.career). Every limit exists to cap what a run, a member and the whole
-# site can spend on model calls; CAREER_REVIEWS_ENABLED=0 stops new reviews at once.
+# site can spend on model calls; CAREER_REVIEWS_ENABLED=0 stops new reviews at once. A normal run sends
+# about 7 requests and 22,000 tokens (docs/AGENT-PLATFORM.md §7.10); the run limits leave room for schema
+# repairs and retries, and bound the worst case of a run to about 0.15 in the price currency.
 CAREER_REVIEWS = {
     "ENABLED": env_bool("CAREER_REVIEWS_ENABLED", True),
     "PER_DAY": int(env("CAREER_REVIEWS_PER_DAY", "3")),
     "SITE_PER_DAY": int(env("CAREER_REVIEWS_SITE_PER_DAY", "30")),
     "RETENTION_DAYS": 30,
-    "SCORING_RUNS": int(env("CAREER_REVIEWS_SCORING_RUNS", "3")),
+    # Samples per reviewer; more than 1 samples at temperature 0.7 (for evaluations, see panel.py)
+    "SCORING_RUNS": int(env("CAREER_REVIEWS_SCORING_RUNS", "1")),
     "PARALLELISM": 4,
-    "MAX_CALLS": 40,
-    "MAX_TOKENS": 200_000,
+    # Before the reviewers start, send one tiny request with their shared opening turns, so the
+    # provider caches them; skipped when an earlier call (usually the gap analysis) already sent them
+    "WARM_CACHE": env_bool("CAREER_REVIEWS_WARM_CACHE", True),
+    "MAX_CALLS": 24,
+    "MAX_TOKENS": 120_000,
     "MAX_SECONDS": 480,
+    # How often a run whose worker went silent is resumed from its last finished stage before it fails
+    "MAX_RECOVERIES": 1,
 }
 
 LOGGING = {

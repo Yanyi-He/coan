@@ -6,8 +6,9 @@ import { PageHead } from "@/components/ui/PageHead";
 import { isContactTopic } from "@/lib/contact";
 import { getSession } from "@/server/session";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("contact");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "contact" });
   return { title: t("title"), description: t("description") };
 }
 

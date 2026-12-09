@@ -1,0 +1,11 @@
+# The build context is the source tree only. Dependencies come from `npm ci` inside the image and
+# configuration from the runtime environment (deploy/compose.prod.yml), never from this machine.
+node_modules
+.next
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+coverage
+.DS_Store
+.impeccable

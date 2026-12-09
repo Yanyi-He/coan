@@ -53,12 +53,23 @@ class ResumeReview(models.Model):
     started_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField()
+    # Durable execution (docs/adr/0005-durable-runs.md). `attempt` is the fencing token: every claim by a
+    # worker increments it, and every write a worker makes is conditional on the value it claimed, so a
+    # worker that lost its lease can no longer change the run. The claimant beats `heartbeat_at` every
+    # HEARTBEAT seconds; the reconciler resumes or fails runs whose heartbeat went silent.
+    attempt = models.PositiveIntegerField(default=0)
+    recoveries = models.PositiveSmallIntegerField(default=0)
+    queued_at = models.DateTimeField(null=True, blank=True)
+    claimed_at = models.DateTimeField(null=True, blank=True)
+    heartbeat_at = models.DateTimeField(null=True, blank=True)
+    worker = models.CharField(max_length=120, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
         indexes = [
             models.Index(fields=["user", "-created_at"], name="review_user_idx"),
             models.Index(fields=["status", "started_at"], name="review_status_idx"),
+            models.Index(fields=["status", "heartbeat_at"], name="review_heartbeat_idx"),
             models.Index(fields=["expires_at"], name="review_expiry_idx"),
         ]
 

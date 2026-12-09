@@ -1,7 +1,8 @@
-"""Run context, budget, store interface and the executor."""
+"""Run context, store interface and the executor."""
 
 from __future__ import annotations
 
+import hashlib
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -10,16 +11,26 @@ from typing import Any, Protocol
 
 from pydantic import BaseModel
 
+from ..gateway import Budget, BudgetExceeded, Meter, MeteredLLM, ModelUnavailable, Price, PriceTable, SpendGovernor
 from ..structured import StructuredOutputError, complete_json
-from ..types import ChatMessage
 
+__all__ = [
+    "AwaitUser",
+    "Budget",
+    "BudgetExceeded",
+    "MemoryStore",
+    "ModelUnavailable",
+    "Outcome",
+    "RunContext",
+    "RunStore",
+    "SharedContext",
+    "Stage",
+    "StageFailed",
+    "execute",
+]
 
-class BudgetExceeded(RuntimeError):
-    """A run used up its calls, tokens or time. Completed artifacts are kept."""
-
-    def __init__(self, what: str) -> None:
-        super().__init__(f"The run exceeded its {what} budget.")
-        self.what = what
+FREE = PriceTable({}, Price(0.0, 0.0, 0.0))
+WARM_MAX_TOKENS = 8
 
 
 class StageFailed(RuntimeError):
@@ -28,46 +39,6 @@ class StageFailed(RuntimeError):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
-
-
-@dataclass
-class Budget:
-    """Per-run limits. Thread-safe: reviewers call models in parallel."""
-
-    max_calls: int = 40
-    max_tokens: int = 200_000
-    max_seconds: float = 480.0
-    calls: int = 0
-    input_tokens: int = 0
-    output_tokens: int = 0
-    started: float = field(default_factory=time.monotonic)
-    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
-
-    @property
-    def remaining_seconds(self) -> float:
-        return self.max_seconds - (time.monotonic() - self.started)
-
-    def check(self) -> None:
-        if self.remaining_seconds <= 0:
-            raise BudgetExceeded("time")
-        if self.input_tokens + self.output_tokens >= self.max_tokens:
-            raise BudgetExceeded("token")
-
-    def reserve(self) -> None:
-        """Called before every model call; counts the call even if it later fails."""
-        with self._lock:
-            self.check()
-            if self.calls >= self.max_calls:
-                raise BudgetExceeded("call")
-            self.calls += 1
-
-    def record(self, input_tokens: int, output_tokens: int) -> None:
-        with self._lock:
-            self.input_tokens += input_tokens
-            self.output_tokens += output_tokens
-
-    def usage(self) -> dict[str, int]:
-        return {"calls": self.calls, "input_tokens": self.input_tokens, "output_tokens": self.output_tokens}
 
 
 @dataclass
@@ -110,67 +81,212 @@ class MemoryStore:
 
 
 @dataclass
+class SharedContext:
+    """Opening turns that several calls of one run send word for word: [system, user content, assistant ack].
+
+    Providers with prefix caching (DeepSeek, OpenAI) bill a repeated prefix at the cached rate, often a
+    fiftieth of the normal one. A prefix is cached only after a request that carries it has been
+    processed, and only for the model that processed it, so calls that start together all miss. Before a
+    fan-out, RunContext.warm sends one tiny request ending at the shared part, unless an earlier call of
+    the run already sent these turns to the same model. The ack keeps later calls a plain continuation.
+    """
+
+    system: str
+    content: str
+    ack: str = "Ready."
+    sent_to: set[str] = field(default_factory=set, compare=False)  # models that have seen these turns
+
+    def turns(self) -> list[dict[str, str]]:
+        return [{"role": "user", "content": self.content}, {"role": "assistant", "content": self.ack}]
+
+
+def prompt_id(system: str, task: str) -> str:
+    """Identifies the instructions of a call (never member data), so usage and evals can compare prompt versions."""
+    return hashlib.sha256(f"{system}\x1f{task}".encode()).hexdigest()[:12]
+
+
+@dataclass
 class RunContext:
     store: RunStore
-    llm_for: Callable[[str], Any]  # profile (fast / strong / judge) -> LLM
+    llm_for: Callable[[str], Any]  # profile (fast / strong / judge) -> model client
     budget: Budget
     lang: str = "en"
     inputs: Mapping[str, Any] = field(default_factory=dict)  # JSON-serialisable run inputs
     resources: Mapping[str, Any] = field(default_factory=dict)  # callables, e.g. reading the upload
     artifacts: dict[str, BaseModel] = field(default_factory=dict)
     stage: str = ""
+    prices: PriceTable = FREE
+    governor: SpendGovernor | None = None  # site-wide daily spend cap, shared with every other feature
+    feature: str = "run"
+    # Called at the end of every worker thread a stage starts (Django closes the thread's DB connection).
+    thread_exit: Callable[[], None] | None = None
+    _meter: Meter | None = field(default=None, repr=False)
+    _clients: dict[str, MeteredLLM] = field(default_factory=dict, repr=False)
+    _shared: dict[str, SharedContext] = field(default_factory=dict, repr=False)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+
+    @property
+    def meter(self) -> Meter:
+        if self._meter is None:
+            self._meter = Meter(prices=self.prices, budget=self.budget, governor=self.governor, feature=self.feature)
+        return self._meter
 
     def emit(self, type: str, payload: dict[str, Any] | None = None) -> None:
         self.store.emit(type, payload or {})
+
+    def llm(self, profile: str) -> MeteredLLM:
+        with self._lock:
+            if profile not in self._clients:
+                self._clients[profile] = MeteredLLM(self.llm_for(profile), self.meter)
+            return self._clients[profile]
+
+    def in_thread[R](self, fn: Callable[..., R], *args: Any) -> R:
+        """Run `fn` in a pool thread, then let the host clean up that thread's resources."""
+        try:
+            return fn(*args)
+        finally:
+            if self.thread_exit is not None:
+                self.thread_exit()
+
+    def shared(self, key: str, system: str, content: str) -> SharedContext:
+        """The run's shared opening turns for `key`, built once (see SharedContext)."""
+        with self._lock:
+            existing = self._shared.get(key)
+            if existing is None:
+                existing = self._shared[key] = SharedContext(system, content)
+            return existing
+
+    def warm(self, shared: SharedContext, *, profile: str) -> None:
+        """Call before requests fan out on `shared` (inputs["warm_cache"] only). Unless a request of this
+        run has already sent these turns to the profile's model, send one that ends where they end, with
+        an 8-token reply, so the parallel requests find the prefix cached. In the panel the gap analysis
+        usually sends them first, and then this sends nothing (docs/AGENT-PLATFORM.md §7.10)."""
+        if not self.inputs.get("warm_cache"):
+            return
+        client = self.llm(profile)
+        with self._lock:
+            if client.model in shared.sent_to or not client.available:
+                return
+            started = time.monotonic()
+            try:
+                resp = client.complete(
+                    shared.system, [{"role": "user", "content": shared.content}], max_tokens=WARM_MAX_TOKENS
+                )
+            except (ModelUnavailable, OSError) as exc:  # warming is an optimisation; the run goes on
+                self.emit("cache.warm_failed", {"error": type(exc).__name__})
+                return
+            shared.ack = resp.text or shared.ack
+            shared.sent_to.add(client.model)
+        self._usage_row(
+            "cache.warm",
+            profile,
+            client,
+            started,
+            tokens=(resp.input_tokens, resp.cached_input_tokens, resp.output_tokens),
+            attempts=1,
+            ok=True,
+            pid=prompt_id(shared.system, ""),
+        )
 
     def call_json[T: BaseModel](
         self,
         schema: type[T],
         system: str,
-        user: str,
+        task: str,
         *,
+        data: str = "",
+        context: SharedContext | None = None,
         profile: str,
         agent: str,
         max_tokens: int = 2000,
         temperature: float | None = None,
         max_repairs: int = 2,
     ) -> T:
-        """One traced, budgeted structured call. Usage is recorded whether it succeeds or not."""
-        self.budget.reserve()
-        llm = self.llm_for(profile)
+        """One traced, budgeted structured call.
+
+        Messages: the shared turns (when `context` is given), then one user message with `data`, the
+        `task` instructions and the schema. Every request it sends, repairs included, is reserved and
+        settled by the run's meter; one usage row records the call whether it succeeds or not.
+        """
+        if context is not None and context.system != system:
+            raise ValueError("A call that uses shared turns must use the shared system prompt.")
+        llm = self.llm(profile)
+        body = f"{data}\n\n{task}" if data and task else data or task
+        messages = [*(context.turns() if context else []), {"role": "user", "content": body}]
         started = time.monotonic()
-        row: dict[str, Any] = {
-            "stage": self.stage,
-            "agent": agent,
-            "profile": profile,
-            "model": getattr(llm, "model", getattr(llm, "name", "unknown")),
-        }
+        pid = prompt_id(system, task)
         try:
             result = complete_json(
                 llm,
                 schema,
                 system,
-                [ChatMessage("user", user)],
+                messages,
                 max_tokens=max_tokens,
                 max_repairs=max_repairs,
                 temperature=temperature,
+                schema_placement="user",
             )
         except StructuredOutputError as exc:
-            self.budget.record(exc.input_tokens, exc.output_tokens)
-            row.update(input_tokens=exc.input_tokens, output_tokens=exc.output_tokens, attempts=exc.attempts, ok=False)
-            row["latency_ms"] = int((time.monotonic() - started) * 1000)
-            self.store.record_usage(row)
+            if context is not None:
+                context.sent_to.add(llm.model)
+            self._usage_row(
+                agent,
+                profile,
+                llm,
+                started,
+                tokens=(exc.input_tokens, exc.cached_input_tokens, exc.output_tokens),
+                attempts=exc.attempts,
+                ok=False,
+                pid=pid,
+                errors=[exc.errors[:3]],
+            )
             raise
-        self.budget.record(result.input_tokens, result.output_tokens)
-        row.update(
-            input_tokens=result.input_tokens,
-            output_tokens=result.output_tokens,
+        if context is not None:
+            context.sent_to.add(llm.model)
+        self._usage_row(
+            agent,
+            profile,
+            llm,
+            started,
+            tokens=(result.input_tokens, result.cached_input_tokens, result.output_tokens),
             attempts=result.attempts,
             ok=True,
-            latency_ms=int((time.monotonic() - started) * 1000),
+            pid=pid,
+            errors=result.repair_errors,
         )
-        self.store.record_usage(row)
         return result.value
+
+    def _usage_row(
+        self,
+        agent: str,
+        profile: str,
+        llm: MeteredLLM,
+        started: float,
+        *,
+        tokens: tuple[int, int, int],
+        attempts: int,
+        ok: bool,
+        pid: str,
+        errors: list[list[str]] | None = None,
+    ) -> None:
+        input_tokens, cached_input_tokens, output_tokens = tokens
+        row: dict[str, Any] = {
+            "stage": self.stage,
+            "agent": agent,
+            "profile": profile,
+            "model": llm.model,
+            "prompt": pid,
+            "input_tokens": input_tokens,
+            "cached_input_tokens": cached_input_tokens,
+            "output_tokens": output_tokens,
+            "cost": round(self.prices.for_model(llm.model).cost(input_tokens, cached_input_tokens, output_tokens), 6),
+            "attempts": attempts,
+            "ok": ok,
+            "latency_ms": int((time.monotonic() - started) * 1000),
+        }
+        if errors:
+            row["repair_errors"] = [[e[:160] for e in errs] for errs in errors]
+        self.store.record_usage(row)
 
 
 @dataclass(frozen=True)
@@ -190,8 +306,9 @@ class Outcome:
 def execute(ctx: RunContext, stages: Sequence[Stage]) -> Outcome:
     """Run every stage that has no saved artifact yet, in order.
 
-    Raises BudgetExceeded or StageFailed; the caller turns them into a failed run. Artifacts of
-    completed stages stay saved, so a retry continues from the first stage that did not finish.
+    Raises BudgetExceeded, ModelUnavailable or StageFailed; the caller turns them into a failed run.
+    Artifacts of completed stages stay saved, so a retry continues from the first stage that did not
+    finish, and the budget it was given carries over what earlier segments spent.
     """
     saved = ctx.store.load_artifacts()
     for stage in stages:

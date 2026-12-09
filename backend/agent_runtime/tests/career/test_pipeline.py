@@ -6,11 +6,11 @@ from collections import Counter
 
 import pytest
 
-from agent_runtime.career import fixtures
+from agent_runtime.career import fixtures, pipeline
 from agent_runtime.career.chair import check_plan
 from agent_runtime.career.pipeline import STAGES, report
 from agent_runtime.career.prompts import DATA_RULE
-from agent_runtime.career.schemas import AttestRequest, MetricRequest, PlanItem, RevisionPlan
+from agent_runtime.career.schemas import AttestRequest, GapAnalysis, GapItem, MetricRequest, PlanItem, RevisionPlan
 from agent_runtime.harness import Budget, BudgetExceeded, MemoryStore, RunContext, StageFailed, execute
 from agent_runtime.llm import OfflineLLM
 from agent_runtime.types import LLMResponse
@@ -27,13 +27,21 @@ class ScriptLLM:
         self.calls: Counter[str] = Counter()
         self.systems: list[str] = []
         self.users: list[str] = []
+        self.messages: list[list[dict]] = []
 
-    def complete(self, system, messages, *, max_tokens=800, tools=None):
-        schema = json.loads(system.split("JSON Schema:\n", 1)[1])
+    def complete(self, system, messages, *, max_tokens=800, tools=None, timeout=None):
+        # The schema travels at the end of the task message (schema_placement="user") or in the system prompt
+        where = [m["content"] for m in reversed(messages) if "JSON Schema:\n" in m["content"]]
+        if not where and "JSON Schema:\n" not in system:  # the prompt-cache warm-up: no schema, one word back
+            self.calls["warm"] += 1
+            self.messages.append(messages)
+            return LLMResponse("Ready.", input_tokens=100, output_tokens=1)
+        schema = json.loads((where or [system])[0].split("JSON Schema:\n", 1)[1])
         title = schema["title"]
         self.calls[title] += 1
         self.systems.append(system)
         self.users.append(messages[-1]["content"])
+        self.messages.append(messages)
         if title in self.overrides:
             out = self.overrides[title](system, messages)
             return LLMResponse(out if isinstance(out, str) else json.dumps(out), input_tokens=100, output_tokens=50)
@@ -54,8 +62,20 @@ def context(store, llm, jd_text, resume_text, **inputs):
         llm_for=lambda profile: llm,
         budget=inputs.pop("budget", Budget()),
         lang=inputs.pop("lang", "en"),
+        resources=inputs.pop("resources", {}),
         inputs={"jd_text": jd_text, "resume_text": resume_text, "parallelism": 2, **inputs},
     )
+
+
+class DictMemo:
+    def __init__(self):
+        self.data, self.ttl = {}, {}
+
+    def get(self, key):
+        return self.data.get(key)
+
+    def set(self, key, value, seconds):
+        self.data[key], self.ttl[key] = value, seconds
 
 
 def test_offline_run_end_to_end(jd_text, resume_text):
@@ -200,3 +220,66 @@ def test_offline_fixtures_never_look_real(jd_text, resume_text):
     execute(ctx, STAGES)
     for review in ctx.artifacts["panel"].reviews:
         assert all(re.match(r"Sample|示例", s.rationale) for s in review.scores)
+
+
+def _panel_calls(llm):
+    return [m for m in llm.messages if len(m) == 3]  # [shared user turn, ack, task]
+
+
+def test_panel_calls_open_with_the_same_turns_word_for_word(jd_text, resume_text):
+    store, llm = MemoryStore(), ScriptLLM()
+    execute(context(store, llm, jd_text, resume_text), STAGES)
+    calls = _panel_calls(llm)
+    assert len(calls) == 6  # gap, four reviewers, chair
+    assert all(m[:2] == calls[0][:2] for m in calls)
+    assert "<resume>" in calls[0][0]["content"] and calls[0][1] == {"role": "assistant", "content": "Ready."}
+    assert len({m[2]["content"] for m in calls}) == 6  # only the task differs
+    assert len({s for s, m in zip(llm.systems, llm.messages, strict=True) if len(m) == 3}) == 1
+    assert all(r["prompt"] and "cost" in r and "cached_input_tokens" in r for r in store.usage)
+
+
+def test_no_warm_up_when_the_gap_analysis_already_sent_the_shared_turns(jd_text, resume_text):
+    store, llm = MemoryStore(), ScriptLLM()
+    execute(context(store, llm, jd_text, resume_text, warm_cache=True), STAGES)
+    assert llm.calls["SemanticMatches"] == 1  # the gap analysis opens with the panel's shared turns
+    assert llm.calls["warm"] == 0
+    assert "cache.warm" not in [r["agent"] for r in store.usage]
+
+
+def test_warm_up_before_the_reviewers_when_nothing_sent_the_shared_turns(jd_text, resume_text, monkeypatch):
+    def every_requirement_found(ir, jd):
+        return GapAnalysis(items=[GapItem(requirement_id=r.id, bucket="has") for r in jd.requirements])
+
+    monkeypatch.setattr(pipeline, "keyword_gap", every_requirement_found)  # so the gap stage calls no model
+    store, llm = MemoryStore(), ScriptLLM()
+    execute(context(store, llm, jd_text, resume_text, warm_cache=True), STAGES)
+    assert llm.calls["SemanticMatches"] == 0
+    assert llm.calls["warm"] == 1
+    warm = next(m for m in llm.messages if len(m) == 1 and m[0]["content"].endswith("Reply with one word: Ready."))
+    assert all(m[0] == warm[0] for m in _panel_calls(llm))
+    assert [r["agent"] for r in store.usage].count("cache.warm") == 1
+
+
+def test_prompt_ids_name_the_instructions_not_the_member_data(jd_text, resume_text):
+    ids = []
+    for resume in (resume_text, resume_text.replace("Python", "Go")):
+        store = MemoryStore()
+        execute(context(store, ScriptLLM(), jd_text, resume), STAGES)
+        ids.append({r["agent"]: r["prompt"] for r in store.usage})
+    assert ids[0] == ids[1]
+    assert len(set(ids[0].values())) == len(ids[0])  # every agent has its own instructions
+
+
+def test_site_postings_are_analysed_once(jd_text, resume_text):
+    memo, runs = DictMemo(), []
+    for _ in range(2):
+        llm = ScriptLLM()
+        execute(
+            context(MemoryStore(), llm, jd_text, resume_text, jd_source="posting", resources={"memo": memo}), STAGES
+        )
+        runs.append(llm.calls["JDAnalysis"])
+    assert runs == [1, 0]
+    assert list(memo.ttl.values()) == [7 * 24 * 3600]
+    llm = ScriptLLM()  # text pasted by a member is never cached
+    execute(context(MemoryStore(), llm, jd_text, resume_text, resources={"memo": memo}), STAGES)
+    assert llm.calls["JDAnalysis"] == 1 and len(memo.data) == 1

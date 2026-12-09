@@ -10,8 +10,9 @@ import type { JobDetail, Me } from "@/lib/types";
 import { backend, backendOrNull } from "@/server/backend";
 import { getSession } from "@/server/session";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("assistant.career");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "assistant.career" });
   return { title: t("title"), description: t("description") };
 }
 

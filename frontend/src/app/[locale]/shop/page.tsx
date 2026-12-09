@@ -15,8 +15,9 @@ import { getSession } from "@/server/session";
 const CATEGORIES = ["essentials", "service", "experience", "merch", "community_item"] as const;
 const SORTS = ["featured", "popular", "newest", "price_asc", "price_desc"] as const;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("shop");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "shop" });
   return { title: t("title"), description: t("lead") };
 }
 

@@ -1,11 +1,21 @@
+from django.core.exceptions import ImproperlyConfigured
+
 from config.env import env
 
 from .base import *  # noqa: F403
 
 DEBUG = False
 
+if not FIELD_ENCRYPTION_KEYS:  # noqa: F405
+    raise ImproperlyConfigured("Set FIELD_ENCRYPTION_KEYS: production never derives the field key from SECRET_KEY.")
+
+# TLS ends at Cloudflare; the only way in is the tunnel, and Caddy sets X-Forwarded-Proto for it
+# (deploy/Caddyfile). The BFF reaches Django over the internal network, so Django itself never
+# redirects to HTTPS: a redirect there would send the BFF and health checks to a port nobody serves.
+# In-container probes (the Docker healthcheck, deploy.sh) call 127.0.0.1; nothing outside the host can.
+ALLOWED_HOSTS = [*ALLOWED_HOSTS, "127.0.0.1"]  # noqa: F405
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SECURE_SSL_REDIRECT = True
+SECURE_SSL_REDIRECT = env("DJANGO_SSL_REDIRECT", "0") == "1"
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365

@@ -32,10 +32,16 @@ class LLM(Protocol):
         *,
         max_tokens: int = 800,
         tools: Sequence[ToolSpec] | None = None,
+        timeout: float | None = None,
     ) -> LLMResponse: ...
 
     def stream(
-        self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], *, max_tokens: int = 1200
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        max_tokens: int = 1200,
+        timeout: float | None = None,
     ) -> Iterator[str]: ...
 
     def translate(self, text: str, target: str) -> str: ...
@@ -53,6 +59,7 @@ class StructuredLLM(LLM, Protocol):
         json_schema: dict[str, Any],
         max_tokens: int = 2000,
         temperature: float | None = None,
+        timeout: float | None = None,
     ) -> LLMResponse: ...
 
 
@@ -69,7 +76,8 @@ class AnthropicLLM:
     def __init__(self, *, api_key: str, model: str) -> None:
         import anthropic  # imported lazily so the runtime works without the SDK installed
 
-        self.client = anthropic.Anthropic(api_key=api_key, max_retries=2, timeout=60)
+        # No SDK retries: agent_runtime.gateway retries within the run's budget and deadline.
+        self.client = anthropic.Anthropic(api_key=api_key, max_retries=0, timeout=60)
         self.model = model
         self.name = f"anthropic:{model}"
 
@@ -80,6 +88,7 @@ class AnthropicLLM:
         *,
         max_tokens: int = 800,
         tools: Sequence[ToolSpec] | None = None,
+        timeout: float | None = None,
     ) -> LLMResponse:
         kwargs: dict[str, Any] = {
             "model": self.model,
@@ -91,12 +100,22 @@ class AnthropicLLM:
             kwargs["tools"] = [
                 {"name": t.name, "description": t.description, "input_schema": t.parameters} for t in tools
             ]
-        resp = self.client.messages.create(**kwargs)
+        resp = self._client(timeout).messages.create(**kwargs)
         text = "".join(block.text for block in resp.content if block.type == "text")
         calls = [
             ToolCall(block.id, block.name, dict(block.input)) for block in resp.content if block.type == "tool_use"
         ]
-        return LLMResponse(text, calls, resp.usage.input_tokens, resp.usage.output_tokens)
+        return LLMResponse(text, calls, *self._usage(resp.usage))
+
+    def _client(self, timeout: float | None) -> Any:
+        return self.client.with_options(timeout=timeout) if timeout else self.client
+
+    @staticmethod
+    def _usage(usage: Any) -> tuple[int, int, str, int]:
+        """(input incl. cache reads and writes, output, finish placeholder, cache reads)."""
+        read = getattr(usage, "cache_read_input_tokens", 0) or 0
+        written = getattr(usage, "cache_creation_input_tokens", 0) or 0
+        return usage.input_tokens + read + written, usage.output_tokens, "", read
 
     def complete_structured(
         self,
@@ -107,6 +126,7 @@ class AnthropicLLM:
         json_schema: dict[str, Any],
         max_tokens: int = 2000,
         temperature: float | None = None,
+        timeout: float | None = None,
     ) -> LLMResponse:
         """Forces a single tool call whose input schema is the target schema; returns its input as JSON text."""
         kwargs: dict[str, Any] = {
@@ -119,16 +139,22 @@ class AnthropicLLM:
         }
         if temperature is not None:
             kwargs["temperature"] = temperature
-        resp = self.client.messages.create(**kwargs)
+        resp = self._client(timeout).messages.create(**kwargs)
         payload = next((dict(b.input) for b in resp.content if b.type == "tool_use"), None)
         text = json.dumps(payload, ensure_ascii=False) if payload is not None else ""
         finish = "length" if resp.stop_reason == "max_tokens" else "stop"
-        return LLMResponse(text, [], resp.usage.input_tokens, resp.usage.output_tokens, finish)
+        tokens_in, tokens_out, _, cached = self._usage(resp.usage)
+        return LLMResponse(text, [], tokens_in, tokens_out, finish, cached)
 
     def stream(
-        self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], *, max_tokens: int = 1200
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        max_tokens: int = 1200,
+        timeout: float | None = None,
     ) -> Iterator[str]:
-        with self.client.messages.stream(
+        with self._client(timeout).messages.stream(
             model=self.model, max_tokens=max_tokens, system=system, messages=_as_dicts(messages)
         ) as stream:
             yield from stream.text_stream
@@ -153,8 +179,15 @@ class AnthropicLLM:
         return resp.text.strip()
 
 
+def _cached_tokens(usage: dict[str, Any]) -> int:
+    """Prompt-cache hits: DeepSeek reports prompt_cache_hit_tokens, OpenAI prompt_tokens_details.cached_tokens."""
+    if "prompt_cache_hit_tokens" in usage:
+        return int(usage.get("prompt_cache_hit_tokens") or 0)
+    return int((usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0)
+
+
 # ---------------------------------------------------------------------------
-# OpenAI-compatible (vLLM, Ollama, Azure OpenAI, ...)
+# OpenAI-compatible (DeepSeek, vLLM, Ollama, Azure OpenAI, ...)
 # ---------------------------------------------------------------------------
 class OpenAICompatibleLLM:
     available = True
@@ -190,6 +223,7 @@ class OpenAICompatibleLLM:
         *,
         max_tokens: int = 800,
         tools: Sequence[ToolSpec] | None = None,
+        timeout: float | None = None,
     ) -> LLMResponse:
         payload = self._payload(system, messages, max_tokens)
         if tools:
@@ -200,20 +234,27 @@ class OpenAICompatibleLLM:
                 }
                 for t in tools
             ]
-        data = self.http.post("/chat/completions", json=payload).raise_for_status().json()
+        data = self._post(payload, timeout)
         msg = data["choices"][0]["message"]
         calls = [
             ToolCall(c["id"], c["function"]["name"], json.loads(c["function"]["arguments"] or "{}"))
             for c in msg.get("tool_calls") or []
         ]
-        usage = data.get("usage", {})
+        usage = data.get("usage") or {}
         return LLMResponse(
             msg.get("content") or "",
             calls,
             usage.get("prompt_tokens", 0),
             usage.get("completion_tokens", 0),
             data["choices"][0].get("finish_reason") or "",
+            _cached_tokens(usage),
         )
+
+    def _post(self, payload: dict[str, Any], timeout: float | None) -> dict[str, Any]:
+        kwargs: dict[str, Any] = {"json": payload}
+        if timeout:
+            kwargs["timeout"] = timeout
+        return self.http.post("/chat/completions", **kwargs).raise_for_status().json()
 
     def complete_structured(
         self,
@@ -224,27 +265,34 @@ class OpenAICompatibleLLM:
         json_schema: dict[str, Any],
         max_tokens: int = 2000,
         temperature: float | None = None,
+        timeout: float | None = None,
     ) -> LLMResponse:
-        """JSON mode. The schema itself travels in the system prompt (see structured.schema_instructions)."""
+        """JSON mode. The schema itself travels in the prompt (see structured.schema_instructions)."""
         payload = {**self._payload(system, messages, max_tokens), "response_format": {"type": "json_object"}}
         if temperature is not None:
             payload["temperature"] = temperature
-        data = self.http.post("/chat/completions", json=payload).raise_for_status().json()
+        data = self._post(payload, timeout)
         choice = data["choices"][0]
-        usage = data.get("usage", {})
+        usage = data.get("usage") or {}
         return LLMResponse(
             choice["message"].get("content") or "",
             [],
             usage.get("prompt_tokens", 0),
             usage.get("completion_tokens", 0),
             choice.get("finish_reason") or "",
+            _cached_tokens(usage),
         )
 
     def stream(
-        self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], *, max_tokens: int = 1200
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        max_tokens: int = 1200,
+        timeout: float | None = None,
     ) -> Iterator[str]:
         payload = {**self._payload(system, messages, max_tokens), "stream": True}
-        with self.http.stream("POST", "/chat/completions", json=payload) as resp:
+        with self.http.stream("POST", "/chat/completions", json=payload, timeout=timeout or self.http.timeout) as resp:
             resp.raise_for_status()
             for line in resp.iter_lines():
                 if not line.startswith("data:") or line.strip() == "data: [DONE]":
@@ -309,6 +357,7 @@ class OfflineLLM:
         *,
         max_tokens: int = 800,
         tools: Sequence[ToolSpec] | None = None,
+        timeout: float | None = None,
     ) -> LLMResponse:
         query = _last_user(messages)
         if '"subquestions"' in system:
@@ -316,7 +365,12 @@ class OfflineLLM:
         return LLMResponse(self._compose(system, query))
 
     def stream(
-        self, system: str, messages: Sequence[ChatMessage | dict[str, Any]], *, max_tokens: int = 1200
+        self,
+        system: str,
+        messages: Sequence[ChatMessage | dict[str, Any]],
+        *,
+        max_tokens: int = 1200,
+        timeout: float | None = None,
     ) -> Iterator[str]:
         text = self._compose(system, _last_user(messages))
         yield from re.findall(r"\S+\s*|\s+", text)

@@ -9,8 +9,9 @@ import { ApplyForm } from "@/components/volunteer/ApplyForm";
 import { Link } from "@/i18n/navigation";
 import { CARD_ROLES, ROLE_PHOTOS, isVolunteerRole } from "@/lib/volunteer";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("volunteer");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "volunteer" });
   return { title: t("title"), description: t("description") };
 }
 

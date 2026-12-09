@@ -6,8 +6,9 @@ import { Link } from "@/i18n/navigation";
 import type { AgentInsights } from "@/lib/types";
 import { backend } from "@/server/backend";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("assistant.how");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "assistant.how" });
   return { title: t("title") };
 }
 

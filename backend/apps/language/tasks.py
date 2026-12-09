@@ -22,7 +22,7 @@ def weekly_read() -> dict[str, str]:
     out = {}
     with PoliteClient(min_interval=10.0) as client:  # Global Voices asks for a 10-second crawl delay
         for mode in ("full_text", "guided"):
-            obj = run_weekly(today(), mode, llm=get_llm("strong"), client=client)
+            obj = run_weekly(today(), mode, llm=get_llm("strong", feature="weekly_read"), client=client)
             out[mode] = obj.status if obj else "none"
             if obj and obj.status == "draft":
                 for staff in get_user_model().objects.filter(is_active=True, is_staff=True):

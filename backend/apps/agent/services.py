@@ -11,14 +11,16 @@ from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
+from agent_runtime.gateway import BudgetExceeded
 from agent_runtime.text import jaccard
 from agent_runtime.types import ChatMessage, TurnResult, UserContext
+from apps.core import outbox
 from apps.core.exceptions import DomainError
 from apps.core.text import redact_pii
 
 from . import signals
 from .models import AgentFeedback, AgentSession, AgentTurn
-from .runtime_factory import build_agent
+from .runtime_factory import build_agent, site_governor
 
 logger = logging.getLogger(__name__)
 REPHRASE_SIMILARITY = 0.5
@@ -54,15 +56,14 @@ def _mark_previous(session: AgentSession, query: str) -> AgentTurn | None:
 
 def stream_turn(user: Any, session: AgentSession, raw_query: str) -> Iterator[str]:
     """Run one agent turn, streaming SSE frames, and persist it for learning."""
-    from .tasks import apply_turn_reward
-
     query = redact_pii(raw_query.strip())[:MAX_QUERY_CHARS]
     if not query:
         raise DomainError("Ask a question first.", code="empty_query")
 
-    prev = _mark_previous(session, query)
-    if prev is not None:
-        transaction.on_commit(lambda: apply_turn_reward.delay(prev.pk))
+    with transaction.atomic():  # the signal and the reward update it triggers commit together
+        prev = _mark_previous(session, query)
+        if prev is not None:
+            outbox.publish("agent.apply_turn_reward", prev.pk)
 
     ctx = UserContext(
         lang=session.lang,
@@ -73,12 +74,21 @@ def stream_turn(user: Any, session: AgentSession, raw_query: str) -> Iterator[st
     )
     history = _history(session)
     result: TurnResult | None = None
+    # When today's model budget is spent the assistant still answers, from the knowledge base alone.
+    offline = site_governor().headroom() <= 0
+    if offline:
+        yield sse("notice", {"code": "daily_limit"})
     try:
-        for event in build_agent().run(query, history, ctx):
+        for event in build_agent(offline=offline).run(query, history, ctx):
             if event.type == "done":
                 result = event.data["result"]
                 break
             yield sse(event.type, event.data)
+    except BudgetExceeded:
+        yield sse(
+            "error", {"code": "daily_limit", "message": "Today's online answers are used up. Try again tomorrow."}
+        )
+        return
     except Exception:
         logger.exception("agent.turn_failed")
         yield sse("error", {"code": "agent_error", "message": "The assistant is unavailable. Please try again."})
@@ -109,7 +119,7 @@ def stream_turn(user: Any, session: AgentSession, raw_query: str) -> Iterator[st
         if not session.title:
             session.title = query[:60]
         session.save(update_fields=["title", "updated_at"])
-        transaction.on_commit(lambda: apply_turn_reward.apply_async((turn.pk,), countdown=REWARD_DELAY_SECONDS))
+        outbox.publish("agent.apply_turn_reward", turn.pk, countdown=REWARD_DELAY_SECONDS)
 
     logger.info("agent.turn", extra={"arm": result.arm, "duration_ms": result.latency_ms})
     yield sse(
@@ -128,8 +138,6 @@ def stream_turn(user: Any, session: AgentSession, raw_query: str) -> Iterator[st
 
 @transaction.atomic
 def give_feedback(user: Any, turn: AgentTurn, *, rating: int, reasons: list[str], comment: str) -> AgentFeedback:
-    from .tasks import apply_turn_reward
-
     if turn.session.user_id != user.pk:
         raise DomainError("You can only rate your own conversations.", code="forbidden", status_code=403)
     feedback, created = AgentFeedback.objects.update_or_create(
@@ -138,15 +146,14 @@ def give_feedback(user: Any, turn: AgentTurn, *, rating: int, reasons: list[str]
     AgentTurn.objects.filter(pk=turn.pk).update(rating=rating)
     if created:
         signals.feedback_given.send(sender=AgentFeedback, feedback=feedback)
-    transaction.on_commit(lambda: apply_turn_reward.delay(turn.pk))
+    outbox.publish("agent.apply_turn_reward", turn.pk)
     return feedback
 
 
 def record_signal(user: Any, turn: AgentTurn, kind: str) -> None:
-    from .tasks import apply_turn_reward
-
     if turn.session.user_id != user.pk:
         raise DomainError("Not your conversation.", code="forbidden", status_code=403)
     if kind == "citation_click" and not turn.citation_clicked:
-        AgentTurn.objects.filter(pk=turn.pk).update(citation_clicked=True)
-        apply_turn_reward.delay(turn.pk)
+        with transaction.atomic():
+            AgentTurn.objects.filter(pk=turn.pk).update(citation_clicked=True)
+            outbox.publish("agent.apply_turn_reward", turn.pk)

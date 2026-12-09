@@ -5,19 +5,22 @@
     outcome = execute(ctx, STAGES)
     result = report(ctx.artifacts)
 
-Inputs: jd_text (required), job_title (optional, from a posting on the site), continue_if_far (the
-member chose to go on after a "far" fit), scoring_runs and parallelism (from settings).
-The résumé comes from resources["read_resume"] (bytes, filename) or inputs["resume_text"].
+Inputs: jd_text (required), job_title and jd_source="posting" (the job is a posting on the site),
+continue_if_far (the member chose to go on after a "far" fit), and from settings scoring_runs,
+parallelism and warm_cache. The résumé comes from resources["read_resume"] (bytes, filename) or
+inputs["resume_text"]. resources["memo"] (optional, get/set) caches the analysis of site postings,
+which are public and shared by every member who reviews against them.
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
 from typing import Any
 
 from pydantic import BaseModel
 
-from ..harness import AwaitUser, RunContext, Stage, StageFailed
+from ..harness import AwaitUser, RunContext, SharedContext, Stage, StageFailed, prompt_id
 from ..structured import StructuredOutputError
 from . import prompts
 from .chair import chair
@@ -32,6 +35,7 @@ from .schemas import FitVerdict, GapAnalysis, Intake, JDAnalysis, PanelResult, R
 
 MIN_REVIEWERS = 2
 MAX_JD_CHARS = 12_000
+MEMO_SECONDS = 7 * 24 * 3600
 
 
 def _squash(text: str) -> str:
@@ -59,20 +63,38 @@ def intake(ctx: RunContext) -> Intake:
     return Intake(ir=ir, hidden_chars=hidden, truncated=truncated)
 
 
+def _jd_memo_key(ctx: RunContext, system: str, jd_text: str) -> str | None:
+    if ctx.inputs.get("jd_source") != "posting" or "memo" not in ctx.resources:
+        return None
+    model = ctx.llm("strong").model
+    digest = hashlib.sha256(f"{prompt_id(system, '')}|{model}|{ctx.lang}|{jd_text}".encode()).hexdigest()
+    return f"career:jd:{digest[:40]}"
+
+
 def analyze_jd(ctx: RunContext) -> JDAnalysis:
     jd_text = str(ctx.inputs["jd_text"])[:MAX_JD_CHARS]
-    try:
-        jd = ctx.call_json(
-            JDAnalysis,
-            prompts.analyze_jd(ctx.lang),
-            prompts.jd_block(jd_text),
-            profile="strong",
-            agent="analyst",
-            max_tokens=3000,
-            temperature=0,
-        )
-    except StructuredOutputError as exc:
-        raise StageFailed("jd_unreadable", "The job description could not be analysed.") from exc
+    system = prompts.analyze_jd(ctx.lang)
+    memo_key = _jd_memo_key(ctx, system, jd_text)
+    cached = ctx.resources["memo"].get(memo_key) if memo_key else None
+    if cached is not None:
+        jd = JDAnalysis.model_validate(cached)
+        ctx.emit("memo.hit", {"stage": "analyze_jd"})
+    else:
+        try:
+            jd = ctx.call_json(
+                JDAnalysis,
+                system,
+                "",
+                data=prompts.jd_block(jd_text),
+                profile="strong",
+                agent="analyst",
+                max_tokens=3000,
+                temperature=0,
+            )
+        except StructuredOutputError as exc:
+            raise StageFailed("jd_unreadable", "The job description could not be analysed.") from exc
+        if memo_key:
+            ctx.resources["memo"].set(memo_key, jd.model_dump(mode="json"), MEMO_SECONDS)
     # Every requirement must quote the posting; a quote that is not in it was made up.
     haystack = _squash(jd_text)
     kept = [r for r in jd.requirements if r.quote and _squash(r.quote) in haystack]
@@ -92,17 +114,27 @@ def analyze_jd(ctx: RunContext) -> JDAnalysis:
     return jd.model_copy(update={"requirements": requirements, "title": title})
 
 
+def panel_context(ctx: RunContext) -> SharedContext:
+    """The turns every later call opens with (see prompts.panel_context); built once per run."""
+    ir, jd = ctx.artifacts["intake"].ir, ctx.artifacts["analyze_jd"]  # type: ignore[attr-defined]
+    jd_text = str(ctx.inputs["jd_text"])[:MAX_JD_CHARS]
+    return ctx.shared("panel", prompts.panel_system(ctx.lang), prompts.panel_context(ir, jd, jd_text))  # type: ignore[arg-type]
+
+
 def gap(ctx: RunContext) -> GapAnalysis:
     ir, jd = ctx.artifacts["intake"].ir, ctx.artifacts["analyze_jd"]  # type: ignore[attr-defined]
     result = keyword_gap(ir, jd)
     open_items = [i for i in result.items if i.bucket != "has"]
     if not open_items:
         return result
+    shared = panel_context(ctx)
     try:
         matches = ctx.call_json(
             SemanticMatches,
-            prompts.semantic_gap(),
-            prompts.gap_input(ir, jd, open_items),
+            shared.system,
+            prompts.gap_task(),
+            data=prompts.open_requirements(i.requirement_id for i in open_items),
+            context=shared,
             profile="fast",
             agent="gap",
             max_tokens=1500,
@@ -130,13 +162,14 @@ def fit_stage(ctx: RunContext) -> FitVerdict | AwaitUser:
 def panel(ctx: RunContext) -> PanelResult:
     ir, jd = ctx.artifacts["intake"].ir, ctx.artifacts["analyze_jd"]  # type: ignore[attr-defined]
     rubric = load_rubric(jd.job_family)  # type: ignore[attr-defined]
+    shared = panel_context(ctx)
+    ctx.warm(shared, profile="strong")  # the reviewers start together: the prefix must be cached before them
     reviews = review_all(
         ctx,
         rubric,
-        jd,  # type: ignore[arg-type]
         ir,
-        str(ctx.inputs["jd_text"])[:MAX_JD_CHARS],
-        runs=int(ctx.inputs.get("scoring_runs", 3)),
+        shared,
+        runs=int(ctx.inputs.get("scoring_runs", 1)),
         parallelism=int(ctx.inputs.get("parallelism", 4)),
     )
     if len(reviews) < MIN_REVIEWERS:
@@ -148,7 +181,7 @@ def panel(ctx: RunContext) -> PanelResult:
 
 def chair_stage(ctx: RunContext) -> RevisionPlan:
     a = ctx.artifacts
-    return chair(ctx, a["intake"].ir, a["analyze_jd"], a["gap"], a["fit"], a["panel"])  # type: ignore[attr-defined,arg-type]
+    return chair(ctx, panel_context(ctx), a["intake"].ir, a["analyze_jd"], a["gap"], a["fit"], a["panel"])  # type: ignore[attr-defined,arg-type]
 
 
 STAGES = (

@@ -3,8 +3,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { NotificationList } from "@/components/account/NotificationList";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("notifications");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "notifications" });
   return { title: t("title"), robots: { index: false } };
 }
 

@@ -10,8 +10,9 @@ import { LANGUAGES, TOPICS } from "@/lib/mentorship";
 import { cleanFilters, loadDirectory, parseRole } from "@/server/mentorship";
 import { getSession } from "@/server/session";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("mentorship.people");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "mentorship.people" });
   return { title: t("title"), description: t("pageLead") };
 }
 

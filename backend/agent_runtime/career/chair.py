@@ -6,7 +6,7 @@ asked about requirements in the gap or partial buckets, and number questions onl
 
 from __future__ import annotations
 
-from ..harness import RunContext, StageFailed
+from ..harness import RunContext, SharedContext, StageFailed
 from ..structured import StructuredOutputError
 from . import prompts
 from .schemas import FitVerdict, GapAnalysis, JDAnalysis, PanelResult, ResumeIR, RevisionPlan
@@ -78,14 +78,22 @@ def check_plan(plan: RevisionPlan, ir: ResumeIR, panel: PanelResult, gaps: list[
 
 
 def chair(
-    ctx: RunContext, ir: ResumeIR, jd: JDAnalysis, gap: GapAnalysis, fit: FitVerdict, panel: PanelResult
+    ctx: RunContext,
+    shared: SharedContext,
+    ir: ResumeIR,
+    jd: JDAnalysis,
+    gap: GapAnalysis,
+    fit: FitVerdict,
+    panel: PanelResult,
 ) -> RevisionPlan:
     gaps = open_gaps(jd, gap)
     try:
         plan = ctx.call_json(
             RevisionPlan,
-            prompts.chair(ctx.lang),
-            prompts.chair_input(panel_digest(jd, fit, panel), gaps),
+            shared.system,
+            prompts.chair_task(),
+            data=prompts.chair_input(panel_digest(jd, fit, panel), gaps),
+            context=shared,
             profile="strong",
             agent="chair",
             max_tokens=3000,

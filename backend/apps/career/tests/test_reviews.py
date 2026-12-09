@@ -12,6 +12,7 @@ from rest_framework.test import APIClient
 from agent_runtime.tests.career.conftest import JD, make_pdf
 from apps.career import services
 from apps.career.models import ResumeReview
+from apps.career.store import DjangoRunStore, LeaseLost
 
 URL = "/api/v1/career/reviews"
 
@@ -177,16 +178,12 @@ def test_unreadable_file_fails_cleanly_and_is_deleted(member):
 
 
 @pytest.mark.django_db
-def test_purge_removes_expired_and_fails_stalled(member):
+def test_purge_removes_expired_reviews(member):
     with mock.patch("apps.career.services._enqueue"):
         start(client_for(member))
-    review = ResumeReview.objects.get()
-    ResumeReview.objects.update(status=ResumeReview.Status.RUNNING, started_at=timezone.now() - timedelta(hours=1))
-    assert services.purge() == {"expired": 0, "stalled": 1}
-    review.refresh_from_db()
-    assert review.error_code == "stalled"
+    assert services.purge() == {"expired": 0}
     ResumeReview.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
-    assert services.purge()["expired"] == 1
+    assert services.purge() == {"expired": 1}
     assert not ResumeReview.objects.exists()
 
 
@@ -197,3 +194,119 @@ def test_a_run_is_claimed_once(member):
     review = ResumeReview.objects.get()
     ResumeReview.objects.update(status=ResumeReview.Status.RUNNING)
     assert services.run_review(str(review.pk)) is None
+
+
+def silent_run(review, minutes=5, **extra):
+    ResumeReview.objects.filter(pk=review.pk).update(
+        status=ResumeReview.Status.RUNNING,
+        started_at=timezone.now() - timedelta(minutes=minutes + 1),
+        heartbeat_at=timezone.now() - timedelta(minutes=minutes),
+        **extra,
+    )
+
+
+@pytest.mark.django_db
+def test_reconcile_resumes_a_silent_run_once_then_fails_it(member):
+    with mock.patch("apps.career.services._enqueue") as enqueue:
+        start(client_for(member))
+        review = ResumeReview.objects.get()
+        silent_run(review, attempt=1, usage={"budget": {"requests": 6, "seconds": 40.0}})
+        assert services.reconcile() == {"resumed": 1, "failed": 0, "republished": 0}
+        review.refresh_from_db()
+        assert review.status == ResumeReview.Status.QUEUED
+        assert (review.attempt, review.recoveries) == (2, 1)  # the silent worker is fenced off at once
+        enqueue.assert_called_with(review.pk)
+
+        silent_run(review)  # the second worker went silent too
+        assert services.reconcile() == {"resumed": 0, "failed": 1, "republished": 0}
+    review.refresh_from_db()
+    assert review.status == ResumeReview.Status.FAILED and review.error_code == "stalled"
+    assert not review.resume_file
+
+
+@pytest.mark.django_db
+def test_a_run_without_budget_left_is_not_resumed(member):
+    with mock.patch("apps.career.services._enqueue"):
+        start(client_for(member))
+        review = ResumeReview.objects.get()
+        silent_run(review, usage={"budget": {"requests": services.cfg()["MAX_CALLS"]}})
+        assert services.reconcile()["failed"] == 1
+
+
+@pytest.mark.django_db
+def test_a_live_run_is_left_alone(member):
+    with mock.patch("apps.career.services._enqueue"):
+        start(client_for(member))
+        review = ResumeReview.objects.get()
+        ResumeReview.objects.filter(pk=review.pk).update(
+            status=ResumeReview.Status.RUNNING, started_at=timezone.now(), heartbeat_at=timezone.now()
+        )
+        assert services.reconcile() == {"resumed": 0, "failed": 0, "republished": 0}
+
+
+@pytest.mark.django_db
+def test_reconcile_republishes_a_lost_message_and_gives_up_after_an_hour(member):
+    with mock.patch("apps.career.services._enqueue") as enqueue:
+        start(client_for(member))
+        review = ResumeReview.objects.get()
+        enqueue.reset_mock()
+        assert services.reconcile()["republished"] == 0  # just queued
+        ResumeReview.objects.update(queued_at=timezone.now() - timedelta(minutes=10))
+        assert services.reconcile()["republished"] == 1
+        enqueue.assert_called_once_with(review.pk)
+        ResumeReview.objects.update(queued_at=timezone.now() - timedelta(hours=2))
+        assert services.reconcile()["failed"] == 1
+    review.refresh_from_db()
+    assert review.error_code == "stalled"
+
+
+@pytest.mark.django_db
+def test_a_worker_that_lost_its_lease_cannot_write(member):
+    with mock.patch("apps.career.services._enqueue"):
+        start(client_for(member))
+    review = ResumeReview.objects.get()
+    ResumeReview.objects.filter(pk=review.pk).update(attempt=1)
+    review.refresh_from_db()
+    store = DjangoRunStore(review, attempt=1)
+    store.emit("stage.started", {"name": "intake"})
+    ResumeReview.objects.filter(pk=review.pk).update(attempt=2)  # the reconciler gave the run away
+    with pytest.raises(LeaseLost):
+        store.save_artifact("intake", {"bullets": []})
+    review.refresh_from_db()
+    assert review.artifacts == {} and not review.events.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_resumed_run_skips_finished_stages_and_keeps_its_budget(member):
+    finished = ResumeReview.objects.get(pk=start(client_for(member)).data["id"])
+    assert finished.status == ResumeReview.Status.SUCCEEDED
+    # A second run that stopped after "fit", with what it had spent so far.
+    done = ["intake", "analyze_jd", "gap", "fit"]
+    spent = {"requests": 5, "input_tokens": 9000, "output_tokens": 1500, "cost": 0.004, "seconds": 30.0}
+    review = ResumeReview.objects.create(
+        user=member,
+        lang="en",
+        jd_text=finished.jd_text,
+        file_ext=".pdf",
+        expires_at=finished.expires_at,
+        status=ResumeReview.Status.QUEUED,
+        artifacts={k: finished.artifacts[k] for k in done},
+        usage={"budget": spent},
+        attempt=2,
+        recoveries=1,
+    )
+    assert services.run_review(str(review.pk)) == ResumeReview.Status.SUCCEEDED
+    review.refresh_from_db()
+    started = [e.payload["name"] for e in review.events.filter(type="stage.started").order_by("seq")]
+    assert started == ["panel", "chair"]
+    assert review.attempt == 3
+    budget = review.usage["budget"]
+    assert budget["requests"] == 5 and budget["seconds"] >= 30.0  # offline calls are free; spent carries over
+
+
+@pytest.mark.django_db
+def test_the_site_spend_cap_refuses_new_reviews(member, settings):
+    settings.AGENT = {**settings.AGENT, "DAILY_SPEND_LIMIT": 0.01}
+    res = start(client_for(member))
+    assert res.status_code == 503 and res.data["error"]["code"] == "reviews_paused"
+    assert not ResumeReview.objects.exists()

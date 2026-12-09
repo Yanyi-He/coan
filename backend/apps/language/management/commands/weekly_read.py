@@ -25,7 +25,7 @@ class Command(BaseCommand):
             week = date.fromisoformat(opts["week"]) if opts["week"] else today()
         except ValueError as exc:
             raise CommandError("--week must be YYYY-MM-DD") from exc
-        llm = get_llm("strong")
+        llm = get_llm("strong", feature="weekly_read")
         with PoliteClient(min_interval=10.0) as client:
             obj = run_weekly(week, opts["mode"], llm=llm, client=client, force=opts["force"])
         if obj is None:

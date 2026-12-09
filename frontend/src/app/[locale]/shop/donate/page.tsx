@@ -5,8 +5,9 @@ import { DonationForm } from "@/components/shop/DonationForm";
 import { PageHead } from "@/components/ui/PageHead";
 import { Link } from "@/i18n/navigation";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("shop.donate");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "shop.donate" });
   return { title: t("title") };
 }
 

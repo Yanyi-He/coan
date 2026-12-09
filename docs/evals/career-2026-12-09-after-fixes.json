@@ -1,0 +1,205 @@
+{
+  "run_at": "2026-12-09T15:31:39+00:00",
+  "models": {
+    "fast": "deepseek-flash",
+    "strong": "deepseek-flash"
+  },
+  "scoring_runs": 1,
+  "warm_cache": true,
+  "cases": 6,
+  "succeeded": 6,
+  "checks": {
+    "fit_matches": "6/6",
+    "in_language": "6/6",
+    "no_new_numbers": "6/6",
+    "panel_complete": "6/6",
+    "plan_size": "6/6"
+  },
+  "ordered": true,
+  "mean_requests": 7.33,
+  "mean_cost": 0.00895,
+  "mean_seconds": 15.8,
+  "cache_hit_ratio": 0.601,
+  "results": [
+    {
+      "case": "backend-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.91,
+      "requests": 7,
+      "input_tokens": 14307,
+      "cached_input_tokens": 5248,
+      "output_tokens": 5442,
+      "cost": 0.00928,
+      "seconds": 14.6,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "musts": [
+        "has (exact): 3+ years building REST APIs in Python",
+        "has (semantic): Strong SQL and PostgreSQL, including query tuning",
+        "has (exact): Running services on AWS with Docker",
+        "has (semantic): Automated tests and CI pipelines"
+      ],
+      "error": ""
+    },
+    {
+      "case": "backend-fit-zh",
+      "lang": "zh",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.82,
+      "requests": 7,
+      "input_tokens": 14341,
+      "cached_input_tokens": 5248,
+      "output_tokens": 5310,
+      "cost": 0.009131,
+      "seconds": 15.8,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "musts": [
+        "has (exact): 3 年以上 Python 构建 REST API 经验",
+        "has (semantic): 扎实的 SQL 与 PostgreSQL 经验，含查询调优",
+        "has (exact): 在 AWS 上用 Docker 运行服务",
+        "has (semantic): 编写自动化测试并使用 CI 流水线"
+      ],
+      "error": ""
+    },
+    {
+      "case": "flask-to-backend",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 2.55,
+      "requests": 7,
+      "input_tokens": 14070,
+      "cached_input_tokens": 9088,
+      "output_tokens": 5276,
+      "cost": 0.00788,
+      "seconds": 13.8,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "3/4",
+      "musts": [
+        "has (semantic): 3+ years building REST APIs in Python",
+        "partial (alias): Strong SQL and PostgreSQL, including query tuning",
+        "gap (none): Running services on AWS with Docker",
+        "partial (semantic): Automated tests and CI pipelines"
+      ],
+      "error": ""
+    },
+    {
+      "case": "analyst-to-backend",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.36,
+      "requests": 8,
+      "input_tokens": 20622,
+      "cached_input_tokens": 15360,
+      "output_tokens": 7248,
+      "cost": 0.010368,
+      "seconds": 19.0,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "3/4",
+      "musts": [
+        "partial (exact): 3+ years building REST APIs in Python",
+        "partial (exact): Strong SQL and PostgreSQL, including query tuning",
+        "gap (none): Running services on AWS with Docker",
+        "partial (semantic): Automated tests and CI pipelines"
+      ],
+      "error": ""
+    },
+    {
+      "case": "developer-to-welder",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 1.64,
+      "requests": 7,
+      "input_tokens": 12846,
+      "cached_input_tokens": 8064,
+      "output_tokens": 4443,
+      "cost": 0.006815,
+      "seconds": 12.6,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "0/4",
+      "musts": [
+        "gap (none): Red Seal welder certification",
+        "gap (none): 3+ years MIG and TIG welding on structural steel",
+        "gap (none): Read blueprints and welding symbols",
+        "gap (none): Valid forklift licence"
+      ],
+      "error": ""
+    },
+    {
+      "case": "junior-to-senior-frontend",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.45,
+      "requests": 8,
+      "input_tokens": 19898,
+      "cached_input_tokens": 14720,
+      "output_tokens": 7135,
+      "cost": 0.010204,
+      "seconds": 18.8,
+      "checks": {
+        "fit_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "2/4",
+      "musts": [
+        "partial (exact): Six or more years building web apps with React and TypeScript",
+        "gap (none): Led design of a component library or design system",
+        "partial (exact): Deep web performance and accessibility knowledge (WCAG 2.1 AA)",
+        "gap (none): Mentored engineers and reviewed their code"
+      ],
+      "error": ""
+    }
+  ]
+}

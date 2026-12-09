@@ -1,0 +1,10 @@
+# The agent runtime and its tests, without Django (CI job "Agent runtime").
+# Versions are constrained to dev.lock so both CI jobs test the same packages.
+numpy
+pydantic
+pyyaml
+pdfminer.six
+python-docx
+httpx
+pytest
+ruff
