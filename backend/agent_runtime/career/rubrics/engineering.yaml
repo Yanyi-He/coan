@@ -1,0 +1,15 @@
+# Peer practitioner rubric for the "engineering" job family (the other reviewers are in common.yaml).
+version: "2026-12-08.1"
+peer:
+  title: Peer practitioner
+  focus: >-
+    Read as someone who does this job: would the experience convince a colleague in the field?
+  dimensions:
+    credibility:
+      1: Projects lack scope, standards or the engineer's own contribution.
+      3: Mostly credible; some claims need more specifics.
+      5: Scope, standards, codes and the engineer's own design or analysis work are clear.
+    vocabulary:
+      1: Licensing status (P.Eng., EIT) or discipline is unclear.
+      3: Generally correct, with a few vague terms.
+      5: Discipline, licensing status and terminology are precise.

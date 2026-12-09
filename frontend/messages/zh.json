@@ -109,7 +109,13 @@
       "slots_full": "本周的口语练习名额已满，新名额每周一开放。",
       "already_requested": "你本周已经申请过口语练习了。",
       "not_cancellable": "这条申请已不能在这里取消，请直接回复协调员的邮件。",
-      "idempotency_key_required": "出了点问题，请再试一次。"
+      "idempotency_key_required": "出了点问题，请再试一次。",
+      "email_unverified": "请先验证邮箱。",
+      "review_in_progress": "你有一次评审正在进行，完成后再开始新的。",
+      "quota_exceeded": "今天的评审次数已经用完，明天再试。",
+      "reviews_paused": "评审暂时停止接收，请稍后再试。",
+      "not_awaiting": "这次评审不在等待状态。",
+      "too_large": "文件太大了，请上传 5 MB 以内的文件。"
     },
     "notFound": {
       "title": "找不到这个页面",
@@ -252,7 +258,6 @@
     "join": {
       "titleLight": "加入",
       "titleBold": "我们",
-      "lead": "带着一个问题来，聊聊天，或一起到户外走走。无论来自哪里，这里都欢迎你。",
       "participate": {
         "title": "参与活动",
         "body": "注册免费。报名活动、在论坛发帖，或与导师结伴。",
@@ -653,14 +658,12 @@
     },
     "editorial": {
       "featureTitle": "见面之后，好事才开始。",
-      "featureLead": "有时交换经验，有时一起挽起袖子干活。",
       "readStory": "看看那天的故事",
       "recap": "社区记录",
       "archiveTitle": "明年，树下见。",
       "archiveBody": "我们把植树留在每年的日程里。帮一点生态修复的忙，认识邻居，也让身边多一点绿。下次活动确定后，会在这里公布。",
       "photo2025": "2025 年植树活动 · COAN 提供照片",
       "liveTitle": "找一场想去的活动",
-      "liveLead": "工作坊、小聚会，或一起做志愿者的一天。",
       "pastRecord": "社区活动 · 2026 年 10 月 18 日",
       "gallery": "那天的几个片段",
       "organizer": "活动组织者",
@@ -809,7 +812,7 @@
       },
       "career": {
         "title": "求职顾问",
-        "status": "即将开放"
+        "status": "可用"
       },
       "language": {
         "title": "语言教练",
@@ -826,36 +829,224 @@
     "back": "AI 助手",
     "career": {
       "title": "求职顾问",
-      "description": "由多位 AI 评审和规则检查对照岗位阅读你的简历，给出修改建议，由你逐条确认。",
-      "steps": [
-        "你的简历",
-        "匹配判断",
-        "评审团",
-        "改写与把关",
-        "逐条确认",
-        "下载"
+      "description": "对照一个岗位读你的简历：先判断匹配程度，再由四位评审分别打分，最后给出按优先级排好的修改清单。",
+      "startTitle": "评审我的简历",
+      "signIn": "登录后可以上传简历。评审结果只有你自己能看到。",
+      "signInCta": "登录后开始",
+      "verify": "请先验证邮箱，再开始评审。",
+      "verifyCta": "去验证邮箱",
+      "howTitle": "评审怎么进行",
+      "how": [
+        "读取简历，把姓名、电话、邮箱和地址换成占位符",
+        "从岗位描述里列出要求，逐条对照你的简历",
+        "招聘专员、用人经理、同行和新移民职业教练分别打分，互相看不到",
+        "主席汇总成一份修改清单，缺的数字和技能写成问题问你"
       ],
-      "status": "即将开放",
-      "start": "评审我的简历",
-      "forJob": "岗位：{title} · {company}",
-      "sampleTitle": "示例评审",
-      "sampleBadge": "示例",
-      "before": "原文",
-      "after": "修改后",
-      "why": "理由",
-      "sample": [
+      "facts": [
         {
-          "before": "Responsible for the monthly sales report.",
-          "after": "Built the monthly sales report in Power BI, replacing three spreadsheets the team updated by hand.",
-          "why": "用人经理：写出工具和结果。每个事实都来自你的原始简历。"
+          "label": "原始文件",
+          "value": "读取后立即删除"
         },
         {
-          "before": "Helped with customer issues.",
-          "after": "Resolved billing questions for business customers by phone and email.",
-          "why": "招聘专员：动词清楚，写明服务对象。缺的数字由评审团问你，不会编造。"
+          "label": "评审结果",
+          "value": "保存 30 天，可随时删除"
+        },
+        {
+          "label": "次数",
+          "value": "每人每天 3 次"
+        },
+        {
+          "label": "用时",
+          "value": "约 2 到 5 分钟"
         }
       ],
-      "sampleQuestion": "你每周大约服务多少位客户？"
+      "history": "我的评审",
+      "pastedJob": "粘贴的岗位",
+      "panelTitle": "评审团",
+      "reviewTitle": "简历评审",
+      "sampleBadge": "示例",
+      "form": {
+        "resume": "简历文件",
+        "resumeHint": "PDF 或 Word（.docx），不超过 5 MB。",
+        "jd": "岗位描述",
+        "jdForJob": "岗位",
+        "jdPlaceholder": "粘贴完整的岗位描述，包括职责和要求。",
+        "jdOptional": "已从岗位列表带入描述。如果有更完整的版本，可以粘贴在这里。",
+        "jdHint": "至少 {min} 个字符。",
+        "consent": "我同意 COAN 使用第三方语言模型服务处理这份简历和岗位描述，用于生成这次评审。抬头里的姓名和联系方式会在处理前替换掉。",
+        "submit": "开始评审",
+        "submitting": "正在上传…",
+        "limits": "每人每天 3 次，同一时间只能进行一次。",
+        "errors": {
+          "resumeMissing": "请选择简历文件。",
+          "resumeProblem": {
+            "type": "请上传 PDF 或 Word（.docx）文件。",
+            "size": "文件不能超过 5 MB。"
+          },
+          "jd": "请粘贴完整的岗位描述，至少 200 个字符。",
+          "job": "这个岗位已经下架，请粘贴岗位描述。",
+          "consent": "请先勾选同意。"
+        }
+      },
+      "run": {
+        "status": {
+          "queued": "排队中",
+          "running": "正在评审",
+          "awaiting_user": "等你决定",
+          "succeeded": "已完成",
+          "failed": "没有完成"
+        },
+        "stages": {
+          "intake": "读取简历",
+          "analyze_jd": "分析岗位",
+          "gap": "对照要求",
+          "fit": "匹配判断",
+          "panel": "评审团打分",
+          "chair": "汇总建议"
+        },
+        "stageState": {
+          "done": "已完成",
+          "now": "进行中",
+          "todo": "未开始"
+        },
+        "seats": "评审进度",
+        "roles": {
+          "hr": "招聘专员",
+          "hm": "用人经理",
+          "coach": "新移民职业教练",
+          "peer": "同行从业者"
+        },
+        "wait": "一般需要 2 到 5 分钟。可以离开这个页面，结果会保存在「我的评审」里。",
+        "sample": "示例：当前环境没有接入语言模型，下面的评审内容是占位示例，只用来展示格式。",
+        "far": {
+          "title": "这个岗位的差距比较大",
+          "body": "岗位的 {total} 项必备要求里，你的简历覆盖了 {covered} 项。下面这些在简历里没有找到：",
+          "continue": "仍然继续评审",
+          "otherJob": "换一个岗位"
+        },
+        "failed": {
+          "title": "这次评审没有完成",
+          "again": "重新开始",
+          "codes": {
+            "no_text": "文件里读不到文字。如果是扫描件，请上传可以复制文字的版本。",
+            "unreadable": "文件无法打开，请重新导出后再试。",
+            "encrypted": "文件设置了密码，请去掉密码后再上传。",
+            "unsupported": "请上传 PDF 或 Word（.docx）文件。",
+            "no_bullets": "没有找到工作或项目经历。请确认简历里有「工作经历」一类的标题。",
+            "jd_unreadable": "没能从岗位描述里读出具体要求，请粘贴完整的描述。",
+            "panel_incomplete": "评审团这次没能完成，请稍后再试。",
+            "model_output_invalid": "汇总建议时出错了，请稍后再试。",
+            "budget_call": "这次评审用时过长，已经停止。请稍后再试。",
+            "budget_token": "这次评审用时过长，已经停止。请稍后再试。",
+            "budget_time": "这次评审用时过长，已经停止。请稍后再试。",
+            "timeout": "这次评审用时过长，已经停止。请稍后再试。",
+            "stalled": "评审中断了，请重新开始。",
+            "internal_error": "出了点问题，请稍后再试。"
+          }
+        },
+        "expires": "结果保存到 {date}。",
+        "delete": "删除这次评审",
+        "confirmDelete": "确认删除",
+        "keep": "保留"
+      },
+      "report": {
+        "verdict": "结论",
+        "fit": {
+          "fit": "匹配",
+          "stretch": "有差距",
+          "far": "差距较大"
+        },
+        "mustCovered": "必备要求覆盖 {covered}/{total}",
+        "atsScore": "招聘系统匹配度",
+        "hiddenText": "简历里有白色或极小的隐藏文字，评审时已经去掉。招聘系统通常把这类文字视为作弊，建议删除。",
+        "plan": "修改清单",
+        "actions": {
+          "rewrite": "改写",
+          "merge": "合并",
+          "reorder": "调整顺序",
+          "remove": "删除",
+          "add_detail": "补充细节"
+        },
+        "wholeDocument": "整份简历",
+        "sections": {
+          "header": "抬头",
+          "summary": "简介",
+          "experience": "工作经历",
+          "education": "教育背景",
+          "projects": "项目经历",
+          "skills": "技能",
+          "other": "其他"
+        },
+        "questions": "需要你补充的",
+        "questionsNote": "只填写真实情况。改写功能开放后，可以在这里直接回答。",
+        "requirements": "岗位要求对照",
+        "requirement": "要求",
+        "kind": "类型",
+        "yourResume": "你的简历",
+        "kinds": {
+          "must": "必备",
+          "nice": "加分"
+        },
+        "buckets": {
+          "has": "具备",
+          "partial": "部分具备",
+          "gap": "未找到"
+        },
+        "panel": "评审团",
+        "roles": {
+          "hr": "招聘专员",
+          "hm": "用人经理",
+          "coach": "新移民职业教练",
+          "peer": "同行从业者"
+        },
+        "interview": {
+          "yes": "会约面试",
+          "maybe": "可能约面试",
+          "no": "不会约面试"
+        },
+        "dimensions": {
+          "scan_clarity": "一眼能否看清",
+          "conventions": "加拿大简历惯例",
+          "red_flags": "风险点",
+          "relevance": "与岗位的相关度",
+          "impact": "成果与影响",
+          "depth": "工作深度",
+          "translation": "海外经历的表述",
+          "credentials": "学历与资质",
+          "local_bridge": "本地与可迁移经历",
+          "credibility": "专业可信度",
+          "vocabulary": "专业用语"
+        },
+        "split": "意见不一",
+        "level": "{value} / 5 档",
+        "severity": {
+          "high": "重要",
+          "medium": "一般",
+          "low": "次要"
+        },
+        "checks": "规则检查",
+        "ats": "招聘系统（ATS）",
+        "atsParts": {
+          "keyword_match": "关键词",
+          "skills_coverage": "技能栏覆盖",
+          "title_match": "职位名称",
+          "section_completeness": "章节完整",
+          "date_consistency": "日期格式"
+        },
+        "notApplicable": "不适用",
+        "missingKeywords": "没有出现的关键词",
+        "writing": "写作",
+        "writingClean": "没有发现问题。",
+        "rules": {
+          "weak_opening": "开头偏弱",
+          "first_person": "使用第一人称",
+          "too_long": "句子过长",
+          "no_result": "没有写结果",
+          "stock_phrase": "套话",
+          "mixed_tense": "时态不一致",
+          "repeated_opening": "开头重复"
+        }
+      }
     },
     "language": {
       "title": "语言教练",
@@ -1160,7 +1351,6 @@
     },
     "people": {
       "label": "已报名的人",
-      "statement": "公开的简介，帮助导师和学员找到彼此。联系方式从不公开。",
       "tabsLabel": "名录",
       "tabMentors": "导师",
       "tabMentees": "学员",
@@ -1225,7 +1415,6 @@
     },
     "empty": "这里暂时还没有商品，过几天再来看看。",
     "earnTitle": "如何获得积分",
-    "earnLead": "积分奖励的是参与，而不是消费。每日上限让规则更公平。",
     "dailyCap": "每天最多 {n} 次",
     "points": "积分",
     "soldOut": "已兑完",
@@ -1760,7 +1949,6 @@
   },
   "resources": {
     "guidesTitle": "实用指南",
-    "guidesLead": "先找到方向，再联系能帮上忙的服务机构。",
     "storiesTitle": "来自社区的故事",
     "scope": "适用范围",
     "reviewed": "整理于 {date}",
@@ -2017,7 +2205,7 @@
       "archive": "往期",
       "minutes": "约 {n} 分钟",
       "words": "{n} 词",
-      "level": "难度 {cefr}（估计）",
+      "level": "难度约 {cefr}",
       "none": "本周文章还没准备好。",
       "seal": "COAN · 每周一文 · COAN · 每周一文 · COAN · 每周一文 · ",
       "weekOf": "{date} 这一周",

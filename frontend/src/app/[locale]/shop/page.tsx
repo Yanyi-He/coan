@@ -103,7 +103,6 @@ export default async function ShopPage({
         <div className="l-container with-aside">
           <div>
             <h2 className="t-h2">{t("earnTitle")}</h2>
-            <p className="t-lead" style={{ marginBottom: 32 }}>{t("earnLead")}</p>
             {!rules ? <LoadState title={tc("unavailable")} error><RetryButton label={tc("retry")} pendingLabel={tc("retrying")} /></LoadState> : null}
             <ul className="earn-list">
               {(rules?.rules ?? []).filter((r) => r.amount > 0).map((r) => (

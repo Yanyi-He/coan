@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 
+import { ReviewForm } from "@/components/career/ReviewForm";
 import { ReviewPanelDiagram } from "@/components/employment/ReviewPanelDiagram";
 import { PageHead } from "@/components/ui/PageHead";
 import { Link } from "@/i18n/navigation";
-import type { JobDetail } from "@/lib/types";
-import { backend } from "@/server/backend";
+import { JD_MIN, type ReviewSummary } from "@/lib/career";
+import type { JobDetail, Me } from "@/lib/types";
+import { backend, backendOrNull } from "@/server/backend";
+import { getSession } from "@/server/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("assistant.career");
@@ -13,8 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Career advisor, before it opens: how the review panel works, and a sample review clearly
- * marked as a sample. `?job=` shows which posting the member came from.
+ * Career advisor: start a résumé review against a job, and see past reviews.
+ * `?job=` comes from a job card and fills in the posting.
  */
 export default async function CareerAdvisorPage({
   params,
@@ -25,49 +28,82 @@ export default async function CareerAdvisorPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [{ job: jobId }, t, ta] = await Promise.all([
-    searchParams, getTranslations("assistant.career"), getTranslations("assistant"),
+  const [{ job: jobId }, t, ta, format, session] = await Promise.all([
+    searchParams, getTranslations("assistant.career"), getTranslations("assistant"), getFormatter(), getSession(),
   ]);
-  const job = jobId && /^\d+$/.test(jobId)
-    ? await backend<JobDetail>(`/jobs/${jobId}`, { auth: false, revalidate: 300 }).catch(() => null)
-    : null;
-  const steps = t.raw("steps") as string[];
-  const sample = t.raw("sample") as { before: string; after: string; why: string }[];
+  const [job, me, mine] = await Promise.all([
+    jobId && /^\d+$/.test(jobId)
+      ? backend<JobDetail>(`/jobs/${jobId}`, { auth: false, revalidate: 300 }).catch(() => null)
+      : null,
+    session ? backendOrNull<Me>("/me").catch(() => session.user) : null,
+    session ? backend<{ results: ReviewSummary[] }>("/career/reviews").catch(() => null) : null,
+  ]);
+  const next = `/assistant/career${job ? `?job=${job.id}` : ""}`;
+  const facts = t.raw("facts") as { label: string; value: string }[];
+  const how = t.raw("how") as string[];
 
   return (
     <>
-      <PageHead title={t("title")} lead={t("description")} crumbs={<Link href="/assistant">{ta("back")}</Link>} />
+      <PageHead title={t("title")} crumbs={<Link href="/assistant">{ta("back")}</Link>} />
+      <section className="cr-start" aria-labelledby="cr-start-h">
+        <div className="l-container cr-start__grid">
+          <div className="cr-panel">
+            <h2 id="cr-start-h" className="cr-h2">{t("startTitle")}</h2>
+            {!me ? (
+              <div className="cr-gate">
+                <p>{t("signIn")}</p>
+                <Link className="c-btn c-btn--action c-btn--lg" href={`/login?next=${encodeURIComponent(next)}`}>{t("signInCta")}</Link>
+              </div>
+            ) : !me.email_verified ? (
+              <div className="cr-gate">
+                <p>{t("verify")}</p>
+                <Link className="c-btn c-btn--secondary" href="/account/settings">{t("verifyCta")}</Link>
+              </div>
+            ) : (
+              <ReviewForm
+                job={job ? { id: job.id, title: job.title, company: job.company, hasDescription: job.description_excerpt.length >= JD_MIN } : null}
+              />
+            )}
+          </div>
+          <aside className="cr-aside" aria-label={t("howTitle")}>
+            <h2 className="cr-h3">{t("howTitle")}</h2>
+            <ol className="cr-how">{how.map((step) => <li key={step}>{step}</li>)}</ol>
+            <dl className="cr-facts">
+              {facts.map((f) => (
+                <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>
+              ))}
+            </dl>
+          </aside>
+        </div>
+      </section>
+
+      {mine && mine.results.length ? (
+        <section className="cr-history" aria-labelledby="cr-history-h">
+          <div className="l-container">
+            <h2 id="cr-history-h" className="cr-h2">{t("history")}</h2>
+            <ul className="cr-history__list">
+              {mine.results.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/assistant/career/reviews/${r.id}`} className="cr-history__row">
+                    <span className="cr-history__title">{r.job_title || t("pastedJob")}</span>
+                    <span className="cr-history__meta">
+                      {format.dateTime(new Date(r.created_at), { dateStyle: "medium" })}
+                      {" · "}
+                      {r.status === "succeeded" && r.fit ? t(`report.fit.${r.fit}`) : t(`run.status.${r.status}`)}
+                      {r.is_sample ? ` · ${t("sampleBadge")}` : ""}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
       <div className="night" data-tone="dark">
         <div className="l-container showcase">
-          {job ? <p className="showcase__job">{t("forJob", { title: job.title, company: job.company })}</p> : null}
+          <h2 className="showcase__title">{t("panelTitle")}</h2>
           <ReviewPanelDiagram />
-          <div className="showcase__cta">
-            <button type="button" className="c-btn c-btn--action" disabled aria-describedby="career-status">{t("start")}</button>
-            <span id="career-status" className="showcase__status">{t("status")}</span>
-          </div>
-        </div>
-      </div>
-      <div className="daylight">
-        <div className="l-container showcase">
-          <ol className="step-rail" aria-label={t("title")}>
-            {steps.map((s, i) => (
-              <li key={s}><span className="step-rail__node" aria-hidden="true">{i + 1}</span><h4>{s}</h4></li>
-            ))}
-          </ol>
-          <article className="sample glass glass--light" aria-labelledby="sample-h" style={{ marginTop: 40 }}>
-            <div className="sample__head">
-              <h2 id="sample-h" className="t-h3">{t("sampleTitle")}</h2>
-              <span className="sample__badge">{t("sampleBadge")} / Sample</span>
-            </div>
-            {sample.map((item) => (
-              <dl key={item.before} className="sample__item">
-                <div className="sample__row"><dt>{t("before")}</dt><dd lang="en">{item.before}</dd></div>
-                <div className="sample__row sample__row--after"><dt>{t("after")}</dt><dd lang="en">{item.after}</dd></div>
-                <div className="sample__row"><dt>{t("why")}</dt><dd>{item.why}</dd></div>
-              </dl>
-            ))}
-            <p className="sample__question">{t("sampleQuestion")}</p>
-          </article>
         </div>
       </div>
     </>

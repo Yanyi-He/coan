@@ -1,0 +1,15 @@
+# Peer practitioner rubric for the "admin" job family (the other reviewers are in common.yaml).
+version: "2026-12-08.1"
+peer:
+  title: Peer practitioner
+  focus: >-
+    Read as someone who does this job: would the experience convince a colleague in the field?
+  dimensions:
+    credibility:
+      1: Responsibilities are generic; tools and volume are missing.
+      3: Mostly credible; some claims need more specifics.
+      5: Tools, volume and accuracy are clear (calendars, records, systems, turnaround).
+    vocabulary:
+      1: Office and records terminology is vague.
+      3: Generally correct, with a few vague terms.
+      5: Software, processes and service standards are named precisely.

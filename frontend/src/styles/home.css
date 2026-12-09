@@ -333,10 +333,9 @@
   order: 3;
 }
 
+/* Credits wrap instead of truncating: a cut-off author name is a licence problem */
 .hero__caption span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .hero__credit {
@@ -1028,7 +1027,7 @@
 
   .hero__inner {
     grid-template-rows: 1fr auto auto;
-    padding-bottom: 84px;
+    padding-bottom: 128px;
     row-gap: var(--s-6);
   }
 
@@ -1047,10 +1046,18 @@
     grid-row: 3;
   }
 
+  /* The credit gets its own full-width row above the dots, so it never runs into the card */
   .hero__controls {
     right: var(--edge);
     max-width: none;
     bottom: 22px;
+    flex-wrap: wrap;
+    row-gap: var(--s-3);
+  }
+
+  .hero__caption {
+    order: -1;
+    flex: 1 0 100%;
   }
 
   .pillars {

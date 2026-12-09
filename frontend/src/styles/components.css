@@ -31,14 +31,16 @@
   --btn-bd: var(--lake-700);
 }
 
+/* The main action on a view. Same yellow as .c-btn--action, on every background. */
 .c-btn--primary {
-  --btn-bg: var(--maple-600);
-  --btn-bd: var(--maple-600);
+  --btn-bg: var(--sun);
+  --btn-bd: var(--sun);
+  --btn-fg: var(--action-ink);
 }
 
 .c-btn--primary:hover {
-  --btn-bg: var(--maple-700);
-  --btn-bd: var(--maple-700);
+  --btn-bg: var(--sun-hover);
+  --btn-bd: var(--sun-hover);
 }
 
 .c-btn--secondary {

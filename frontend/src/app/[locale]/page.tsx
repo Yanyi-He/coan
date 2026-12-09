@@ -235,7 +235,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <h2 id="join-h" className="join-band__title">
             {t("join.titleLight")}<b>{t("join.titleBold")}</b>
           </h2>
-          <p className="join-band__lead">{t("join.lead")}</p>
           <ul className="join-cards">
             <li className="join-card glass glass--dark">
               <div className="join-card__media">

@@ -75,14 +75,14 @@ export default async function EventsPage({ params, searchParams }: {
     return `/events?${next}#calendar`;
   };
   return <>
-    <PageHead title={t("title")} lead={t("lead")} actions={<Link className="c-btn c-btn--primary" href="/events/new">{t("propose")}</Link>} />
+    <PageHead title={t("title")} actions={<Link className="c-btn c-btn--primary" href="/events/new">{t("propose")}</Link>} />
     <div className="l-container">
       <section className="community-section">
-        <div className="section-row"><div><h2 className="t-h2">{te("featureTitle")}</h2><p>{te("featureLead")}</p></div></div>
+        <div className="section-row"><div><h2 className="t-h2">{te("featureTitle")}</h2></div></div>
         <PlantingFeature />
       </section>
       <section className="community-section" id="calendar">
-        <div className="section-row"><div><h2 className="t-h2">{te("liveTitle")}</h2><p>{te("liveLead")}</p></div></div>
+        <div className="section-row"><div><h2 className="t-h2">{te("liveTitle")}</h2></div></div>
         <div className="event-controls">
           <div className="toolbar">
             <nav className="c-tabs" aria-label={t("tabsLabel")}>{TABS.map((x) => <Link key={x.key} href={link({ tab: x.key, page: undefined })} aria-current={x.key === tab.key ? "page" : undefined}>{t(`tabs.${x.key}`)}</Link>)}</nav>

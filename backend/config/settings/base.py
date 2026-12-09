@@ -74,6 +74,7 @@ LOCAL_APPS = [
     "apps.jobs",
     "apps.language",
     "apps.newsletter",
+    "apps.career",
     "apps.cms",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + WAGTAIL_APPS + LOCAL_APPS
@@ -199,6 +200,7 @@ REST_FRAMEWORK = {
         "contact": "5/hour",
         "newsletter": "5/hour",
         "newsletter_link": "30/hour",
+        "career": "10/hour",
     },
 }
 
@@ -309,6 +311,20 @@ AGENT = {
     "POLICY": env("AGENT_POLICY", "linear_ts"),  # linear_ts | linucb | epsilon_greedy
     "CRITIC_THRESHOLD": float(env("AGENT_CRITIC_THRESHOLD", "0.55")),
     "KNOWLEDGE_STALE_DAYS": 180,
+}
+
+# Résumé review panel (apps.career). Every limit exists to cap what a run, a member and the whole
+# site can spend on model calls; CAREER_REVIEWS_ENABLED=0 stops new reviews at once.
+CAREER_REVIEWS = {
+    "ENABLED": env_bool("CAREER_REVIEWS_ENABLED", True),
+    "PER_DAY": int(env("CAREER_REVIEWS_PER_DAY", "3")),
+    "SITE_PER_DAY": int(env("CAREER_REVIEWS_SITE_PER_DAY", "30")),
+    "RETENTION_DAYS": 30,
+    "SCORING_RUNS": int(env("CAREER_REVIEWS_SCORING_RUNS", "3")),
+    "PARALLELISM": 4,
+    "MAX_CALLS": 40,
+    "MAX_TOKENS": 200_000,
+    "MAX_SECONDS": 480,
 }
 
 LOGGING = {

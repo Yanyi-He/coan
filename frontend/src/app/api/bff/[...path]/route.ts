@@ -2,6 +2,13 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { accessToken, backendUrl } from "@/server/backend";
 
+/** Largest request body forwarded: a 5 MB résumé plus multipart overhead. */
+const MAX_BODY_BYTES = 6 * 1024 * 1024;
+
+function tooLarge() {
+  return NextResponse.json({ error: { code: "too_large", message: "The request is too large." } }, { status: 413 });
+}
+
 /**
  * Same-origin proxy for client components: /api/bff/<path> → Django /api/v1/<path>.
  * Attaches the bearer token server-side, streams responses (including SSE) straight through,
@@ -27,15 +34,22 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
   const token = await accessToken();
   if (token) headers.set("authorization", `Bearer ${token}`);
 
+  // Request bodies are buffered: Django needs a Content-Length to parse multipart uploads, and a
+  // cap here stops oversized bodies before they reach the API.
+  let body: ArrayBuffer | undefined;
+  if (method !== "GET" && method !== "HEAD") {
+    if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return tooLarge();
+    body = await request.arrayBuffer();
+    if (body.byteLength > MAX_BODY_BYTES) return tooLarge();
+  }
+
   const upstream = await fetch(`${backendUrl(`/${path.join("/")}`)}${request.nextUrl.search}`, {
     method,
     headers,
-    body: method === "GET" || method === "HEAD" ? undefined : request.body,
-    // Required by Node's fetch when forwarding a ReadableStream body.
-    ...(method === "GET" || method === "HEAD" ? {} : { duplex: "half" }),
+    body,
     cache: "no-store",
     signal: request.signal,
-  } as RequestInit);
+  });
 
   const responseHeaders = new Headers();
   for (const name of ["content-type", "cache-control", "x-request-id", "retry-after"]) {

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { LogoEngraving } from "@/components/brand/Logo";
 import { ArrowDot } from "@/components/ui/Cta";
+import { PageHead } from "@/components/ui/PageHead";
 import { Photo } from "@/components/ui/Photo";
 import { ApplyForm } from "@/components/volunteer/ApplyForm";
 import { Link } from "@/i18n/navigation";
@@ -33,13 +34,13 @@ export default async function VolunteerPage({
 
   return (
     <>
+      <PageHead title={t("title")} />
       <section className="vol-band lake-field" data-tone="dark" aria-labelledby="vol-h">
         <LogoEngraving className="lake-field__lines" />
         <div className="l-container vol-band__inner">
-          <h1 id="vol-h" className="join-band__title">
+          <h2 id="vol-h" className="join-band__title">
             {t("titleLight")}<b>{t("titleBold")}</b>
-          </h1>
-          <p className="join-band__lead">{t("lead")}</p>
+          </h2>
           <ul className="role-grid">
             {CARD_ROLES.map((r) => (
               <li key={r} className="role-card glass glass--dark glass--lift" id={`role-${r}`}>

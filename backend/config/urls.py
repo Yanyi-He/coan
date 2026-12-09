@@ -26,6 +26,7 @@ api_v1 = [
     path("jobs/", include("apps.jobs.urls")),
     path("language/", include("apps.language.urls")),
     path("newsletter/", include("apps.newsletter.urls")),
+    path("career/", include("apps.career.urls")),
 ]
 
 urlpatterns = [

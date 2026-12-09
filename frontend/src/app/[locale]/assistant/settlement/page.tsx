@@ -23,5 +23,5 @@ export default async function AssistantPage({
   const [{ q }, session] = await Promise.all([searchParams, getSession()]);
   const t = await getTranslations("assistant");
   const ta = await getTranslations("assistant");
-  return <><PageHead title={t("title")} lead={t("lead")} crumbs={<Link href="/assistant">{ta("back")}</Link>} /><AssistantChat signedIn={Boolean(session)} initialQuery={q?.slice(0, 500)} /></>;
+  return <><PageHead title={t("title")} crumbs={<Link href="/assistant">{ta("back")}</Link>} /><AssistantChat signedIn={Boolean(session)} initialQuery={q?.slice(0, 500)} /></>;
 }

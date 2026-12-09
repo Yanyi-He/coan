@@ -24,9 +24,9 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const [t, tr, tc, tb, data] = await Promise.all([getTranslations("stories"), getTranslations("resources"), getTranslations("common"), getTranslations("bands.stories"), listStoriesState(locale)]);
   return <>
-    <PageHead title={t("title")} lead={t("lead")} />
+    <PageHead title={t("title")} />
     <div className="l-container">
-      <section className="community-section"><div className="section-row"><div><h2 className="t-h2">{tr("guidesTitle")}</h2><p>{tr("guidesLead")}</p></div></div><GuideList locale={locale} /></section>
+      <section className="community-section"><div className="section-row"><div><h2 className="t-h2">{tr("guidesTitle")}</h2></div></div><GuideList locale={locale} /></section>
       <section className="community-section" data-scroll-story><div className="section-row"><h2 className="t-h2">{tr("storiesTitle")}</h2></div><PlantingFeature />
         {data.unavailable && STATIC_STORIES.length === 0 ? <div className="load-state" style={{ marginTop: 24 }}><p>{tr("cmsError")}</p><RetryButton label={tc("retry")} pendingLabel={tc("retrying")} /></div> : null}
         <div className="stories" style={{ marginTop: 28 }}>

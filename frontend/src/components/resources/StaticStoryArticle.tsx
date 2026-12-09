@@ -24,6 +24,7 @@ export async function StaticStoryArticle({ story, locale }: { story: StaticStory
       <PageHead title={text(story.title, locale)} crumbs={<Link href="/stories">{t("title")}</Link>} />
       <article className="l-container story-article">
         <p className="t-meta">{formatDate(`${story.publishedOn}T12:00:00-05:00`, locale)}</p>
+        <p className="c-notice story-article__note" role="note">{text(story.note, locale)}</p>
         <p className="t-lead story-article__excerpt">{text(story.excerpt, locale)}</p>
         {figure(story.cover, true)}
         <div className="prose story-article__body">
@@ -35,7 +36,6 @@ export async function StaticStoryArticle({ story, locale }: { story: StaticStory
             </section>
           ))}
         </div>
-        <p className="source-note story-article__note">{text(story.note, locale)}</p>
         <div className="l-cluster story-article__actions">
           <Link className="c-btn" href="/mentorship">{t("findCompanion")}</Link>
           <Link className="c-btn c-btn--secondary" href="/volunteer">{t("becomeVolunteer")}</Link>

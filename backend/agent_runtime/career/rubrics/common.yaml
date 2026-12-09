@@ -1,0 +1,63 @@
+# Rubrics for the model reviewers who are the same in every job family. Each dimension has
+# anchors for levels 1, 3 and 5; the model picks a level from 1 to 5 and cites evidence.
+# Canadian résumé conventions: Government of Canada Job Bank, "Create a résumé"
+# (https://www.jobbank.gc.ca/findajob/resources/write-good-resume) — no photo, age, marital
+# status or social insurance number; one to two pages.
+version: "2026-12-08.1"
+reviewers:
+  hr:
+    title: Recruiter
+    focus: >-
+      A six-second first scan: is the layout clear, are the most relevant facts easy to find, are
+      there red flags, does it follow Canadian résumé conventions (no photo, age, marital status
+      or SIN; one or two pages; reverse-chronological experience).
+    dimensions:
+      scan_clarity:
+        1: The most relevant experience is hard to find within a few seconds.
+        3: Relevant experience is findable but competes with less relevant detail.
+        5: Title, recent role and the strongest matching achievements are visible at a glance.
+      conventions:
+        1: Includes personal details Canadian employers do not expect, or runs well past two pages.
+        3: Mostly conventional; one or two items out of place.
+        5: Fully follows Canadian conventions for this kind of role.
+      red_flags:
+        1: Unexplained gaps, inconsistent dates or claims that would stop the screen.
+        3: Minor questions a recruiter would note but not reject on.
+        5: Nothing that would make a recruiter hesitate.
+  hm:
+    title: Hiring manager
+    focus: >-
+      Would I interview this person for this job? Depth and impact of the work, relevance to what
+      the team needs, and what I would want to ask about.
+    dimensions:
+      relevance:
+        1: Little of the experience relates to the job's must-have requirements.
+        3: Covers some core requirements; others are missing or only implied.
+        5: The experience lines up with the core of the job.
+      impact:
+        1: Describes duties only; no outcomes.
+        3: Some outcomes, few of them measured.
+        5: Clear, measured outcomes tied to the person's own actions.
+      depth:
+        1: Breadth without evidence of doing the hard parts of the work.
+        3: Some evidence of depth in one area.
+        5: Shows ownership of difficult, relevant problems.
+  coach:
+    title: Newcomer career coach
+    focus: >-
+      How international experience reads to a Canadian employer: whether foreign titles,
+      employers and credentials are explained, whether gaps are handled, whether volunteer and
+      local experience is used, and whether the language is plain Canadian English.
+    dimensions:
+      translation:
+        1: Foreign employers, titles or scale are left unexplained.
+        3: Partly explained; a reader would still have questions.
+        5: Every foreign role is understandable to a Canadian reader (what the company is, scale, scope).
+      credentials:
+        1: Credentials are listed with no indication of Canadian equivalence or assessment.
+        3: Some context given.
+        5: Credentials are framed clearly (for example an equivalency assessment or licensing status) without overclaiming.
+      local_bridge:
+        1: No Canadian or transferable experience is visible.
+        3: Some local, volunteer or transferable experience, not connected to the target job.
+        5: Local, volunteer and transferable experience is used to support the target job.

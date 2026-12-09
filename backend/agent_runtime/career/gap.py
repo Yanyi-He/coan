@@ -1,0 +1,142 @@
+"""Gap (stage 3) and fit (stage 4).
+
+First pass, no model: each requirement's keywords are matched against the résumé after
+normalisation (case, punctuation, common aliases, simple plurals). A requirement whose keywords
+all appear is `has`, some appear `partial`, none `gap`.
+Second pass, model (fast profile): only for partial and gap items, the model may point at bullets
+that support a requirement semantically. `apply_semantic` enforces the rules: upgrades only, every
+upgrade must cite bullets that exist, and the cited bullet must share at least one content word
+with the requirement or its quote, so an upgrade cannot rest on an unrelated line.
+Fit is decided in code from coverage of the must-have requirements.
+"""
+
+from __future__ import annotations
+
+import re
+
+from .schemas import FitVerdict, GapAnalysis, GapItem, JDAnalysis, ResumeIR, SemanticMatches
+
+ALIASES: dict[str, tuple[str, ...]] = {
+    "javascript": ("js", "ecmascript"),
+    "typescript": ("ts",),
+    "kubernetes": ("k8s",),
+    "postgresql": ("postgres",),
+    "machine learning": ("ml",),
+    "artificial intelligence": ("ai",),
+    "user experience": ("ux",),
+    "customer service": ("customer support", "client service"),
+    "microsoft excel": ("excel", "ms excel"),
+    "microsoft office": ("ms office", "office 365", "microsoft 365"),
+    "project management": ("pmp", "project manager"),
+    "continuous integration": ("ci/cd", "ci"),
+    "amazon web services": ("aws",),
+    "google cloud": ("gcp",),
+    "bilingual": ("english and mandarin", "english and french", "english and chinese"),
+}
+_CANON = {alias: canon for canon, aliases in ALIASES.items() for alias in (*aliases, canon)}
+_STOP = frozenset(
+    "a an and the of for to in on with at by from or as is are be experience years year skills ability "
+    "strong excellent good knowledge working work using use team teams".split()
+)
+
+FIT_THRESHOLDS = {"fit": 0.75, "stretch": 0.4}  # share of must-haves covered (has = 1, partial = 0.5)
+
+
+def norm(text: str) -> str:
+    text = text.lower().replace("&", " and ")
+    text = re.sub(r"[^\w+#./ ]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _variants(keyword: str) -> set[str]:
+    k = norm(keyword)
+    out = {k}
+    canon = _CANON.get(k)
+    if canon:
+        out |= {canon, *ALIASES[canon]}
+    if k.endswith("s") and len(k) > 3:
+        out.add(k[:-1])
+    else:
+        out.add(k + "s")
+    return {norm(v) for v in out}
+
+
+def _present(keyword: str, haystack: str) -> tuple[bool, str]:
+    exact = norm(keyword)
+    for v in sorted(_variants(keyword), key=lambda v: (v != exact, -len(v))):
+        if re.search(rf"(?<![\w+#]){re.escape(v)}(?![\w+#])", haystack):
+            return True, "exact" if v == exact else "alias"
+    return False, ""
+
+
+def keyword_gap(ir: ResumeIR, jd: JDAnalysis) -> GapAnalysis:
+    bullets = ir.bullets()
+    whole = norm(ir.text())
+    items = []
+    for req in jd.requirements:
+        keywords = req.keywords or [req.text]
+        found, how, support = 0, "none", []
+        for kw in keywords:
+            ok, by = _present(kw, whole)
+            if ok:
+                found += 1
+                how = "exact" if how in ("none", "exact") and by == "exact" else "alias"
+                support += [p for p, t in bullets if _present(kw, norm(t))[0] and p not in support]
+        bucket = "has" if found == len(keywords) else "partial" if found else "gap"
+        items.append(
+            GapItem(requirement_id=req.id, bucket=bucket, support=support[:5], matched_by=how if found else "none")
+        )
+    return GapAnalysis(items=items)
+
+
+def _content_words(text: str) -> set[str]:
+    return {w for w in norm(text).split() if len(w) > 2 and w not in _STOP}
+
+
+def apply_semantic(
+    gap: GapAnalysis, matches: SemanticMatches, ir: ResumeIR, jd: JDAnalysis
+) -> tuple[GapAnalysis, list[str]]:
+    """Apply model upgrades that pass the rules; returns the new analysis and the reasons for rejections."""
+    rank = {"gap": 0, "partial": 1, "has": 2}
+    bullets = dict(ir.bullets())
+    reqs = {r.id: r for r in jd.requirements}
+    by_id = {i.requirement_id: i for i in gap.items}
+    rejected = []
+    for m in matches.matches:
+        item = by_id.get(m.requirement_id)
+        req = reqs.get(m.requirement_id)
+        if item is None or req is None:
+            rejected.append(f"{m.requirement_id}: unknown requirement")
+            continue
+        if rank[m.bucket] <= rank[item.bucket]:
+            rejected.append(f"{m.requirement_id}: not an upgrade")
+            continue
+        cited = [p for p in m.support if p in bullets]
+        if not cited:
+            rejected.append(f"{m.requirement_id}: cites no existing bullet")
+            continue
+        want = _content_words(req.text + " " + req.quote + " " + " ".join(req.keywords))
+        related = [p for p in cited if _content_words(bullets[p]) & want]
+        if not related:
+            rejected.append(f"{m.requirement_id}: cited bullets share no words with the requirement")
+            continue
+        item.bucket = m.bucket
+        item.support = list(dict.fromkeys(item.support + related))[:5]
+        item.matched_by = "semantic"
+    return gap, rejected
+
+
+def fit(gap: GapAnalysis, jd: JDAnalysis) -> FitVerdict:
+    musts = [r.id for r in jd.requirements if r.kind == "must"]
+    if not musts:
+        return FitVerdict(verdict="fit", must_covered=0, must_total=0)
+    by_id = {i.requirement_id: i for i in gap.items}
+    score = sum(1.0 if by_id[m].bucket == "has" else 0.5 if by_id[m].bucket == "partial" else 0.0 for m in musts)
+    share = score / len(musts)
+    verdict = "fit" if share >= FIT_THRESHOLDS["fit"] else "stretch" if share >= FIT_THRESHOLDS["stretch"] else "far"
+    return FitVerdict(
+        verdict=verdict,  # type: ignore[arg-type]
+        must_covered=sum(1 for m in musts if by_id[m].bucket != "gap"),
+        must_total=len(musts),
+        missing_must=[m for m in musts if by_id[m].bucket == "gap"],
+    )

@@ -1,0 +1,15 @@
+# Peer practitioner rubric for the "business" job family (the other reviewers are in common.yaml).
+version: "2026-12-08.1"
+peer:
+  title: Peer practitioner
+  focus: >-
+    Read as someone who does this job: would the experience convince a colleague in the field?
+  dimensions:
+    credibility:
+      1: Results are not tied to business measures.
+      3: Mostly credible; some claims need more specifics.
+      5: Results are framed in revenue, cost, risk or client terms with numbers.
+    vocabulary:
+      1: Finance, sales or analysis terms are used loosely.
+      3: Generally correct, with a few vague terms.
+      5: Uses domain terms precisely; designations (CPA, CFA) and their status are clear.

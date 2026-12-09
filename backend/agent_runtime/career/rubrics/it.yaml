@@ -1,0 +1,15 @@
+# Peer practitioner rubric for the "it" job family (the other reviewers are in common.yaml).
+version: "2026-12-08.1"
+peer:
+  title: Peer practitioner
+  focus: >-
+    Read as someone who does this job: would the experience convince a colleague in the field?
+  dimensions:
+    credibility:
+      1: Technical claims are vague or use buzzwords without showing the work.
+      3: Mostly credible; some claims need more specifics.
+      5: Names the systems, tools and scale precisely; a practitioner would find it credible.
+    vocabulary:
+      1: Uses tools and terms loosely or incorrectly.
+      3: Generally correct, with a few vague terms.
+      5: Uses the field's vocabulary precisely and appropriately for the seniority.

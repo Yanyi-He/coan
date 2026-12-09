@@ -1,6 +1,7 @@
 # COAN Agent 平台设计
 
 > 状态：设计稿，2026-11-13（同日第二版：简历评审团按 GitHub 上的高星同类项目重做，见 §3.2）。实现分三个 sprint（S3a–S3c）。
+> 实现进度（2026-12-08）：S3a 已完成。`agent_runtime/harness/`（阶段机、预算、用量、事件）、`agent_runtime/career/`（阶段 intake → 岗位分析 → 差距 → 匹配 → 评审团 → 主席，产出评审报告）、`apps/career`（`/career/reviews` 接口、Celery 任务、30 天清理）、`/assistant/career` 页面。与本文的差异：接口是简历评审专用的 `/career/reviews`，还没有通用的 `/agent/runs`；运行页每 2.5 秒轮询状态，没有 SSE。S3b、S3c 未开始。
 > 本文是 `docs/DESIGN.md` §6「AI 落地助手」的延伸：§6 讲单个问答 agent 的策略选择，本文讲多个专职 agent 共用的运行内核，以及第一条长流程「简历评审团」。取舍记录在 [adr/0004-agent-orchestration.md](./adr/0004-agent-orchestration.md)。
 
 ## 1. 目标与非目标

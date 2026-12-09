@@ -10,6 +10,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
+        ('core', '0001_extensions'),  # pg_trgm, used by the title and company indexes
     ]
 
     operations = [

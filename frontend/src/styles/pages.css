@@ -1259,7 +1259,9 @@
   margin-top: var(--s-8);
 }
 .story-article__note {
-  margin-top: var(--s-8);
+  margin: var(--s-4) 0 var(--s-6);
+  max-width: 68ch;
+  font-size: var(--fs-sm);
 }
 .story-article__actions {
   margin-top: var(--s-6);

@@ -16,7 +16,7 @@ export default async function MatchesPage({ params }: { params: Promise<{ locale
   const [t, tm] = await Promise.all([getTranslations("mentorship.board"), getTranslations("mentorship")]);
   return (
     <>
-      <PageHead title={t("title")} lead={t("lead")} crumbs={<Link href="/mentorship">{tm("title")}</Link>}
+      <PageHead title={t("title")} crumbs={<Link href="/mentorship">{tm("title")}</Link>}
         actions={<Link className="c-btn c-btn--secondary" href="/mentorship/apply?role=mentee">{t("editProfile")}</Link>} />
       <div className="l-container l-section--tight">
         <MatchesBoard />

@@ -109,7 +109,13 @@
       "slots_full": "This week's speaking slots are taken. New slots open on Monday.",
       "already_requested": "You already have a speaking session this week.",
       "not_cancellable": "This request can't be cancelled here any more. Reply to the coordinator's email instead.",
-      "idempotency_key_required": "Something went wrong. Please try again."
+      "idempotency_key_required": "Something went wrong. Please try again.",
+      "email_unverified": "Verify your email address first.",
+      "review_in_progress": "A review is already running. Start a new one when it finishes.",
+      "quota_exceeded": "You have used today's reviews. Try again tomorrow.",
+      "reviews_paused": "Reviews are paused for now. Please try again later.",
+      "not_awaiting": "This review is not waiting for you.",
+      "too_large": "The file is too large. Upload one under 5 MB."
     },
     "notFound": {
       "title": "We can't find that page",
@@ -252,7 +258,6 @@
     "join": {
       "titleLight": "Join the ",
       "titleBold": "community",
-      "lead": "Come for a question, a conversation or a day outdoors. Wherever you came from, you are welcome here.",
       "participate": {
         "title": "Take part",
         "body": "Membership is free. Register for events, post in the forum and get matched with a mentor.",
@@ -653,14 +658,12 @@
     },
     "editorial": {
       "featureTitle": "Good things happen when we show up.",
-      "featureLead": "Some days we share what we know. Some days we roll up our sleeves.",
       "readStory": "Read the story",
       "recap": "Community story",
       "archiveTitle": "See you among the trees.",
       "archiveBody": "Tree planting is part of our yearly rhythm. We come back to help local restoration work, meet our neighbours and leave a little more green behind. The next date will be posted here when confirmed.",
       "photo2025": "Tree planting, 2025 · Photo provided by COAN",
       "liveTitle": "Find your next gathering",
-      "liveLead": "Workshops, meetups and days spent helping out.",
       "pastRecord": "Community activity · 18 October 2026",
       "gallery": "A few moments from the day",
       "organizer": "Event organizer",
@@ -809,7 +812,7 @@
       },
       "career": {
         "title": "Career advisor",
-        "status": "Opening soon"
+        "status": "Available"
       },
       "language": {
         "title": "Language coach",
@@ -826,36 +829,224 @@
     "back": "AI assistants",
     "career": {
       "title": "Career advisor",
-      "description": "A panel of AI reviewers and rule-based checks reads your résumé against a job, then suggests changes you approve one by one.",
-      "steps": [
-        "Your résumé",
-        "Fit check",
-        "Review panel",
-        "Rewrite and checks",
-        "You approve each change",
-        "Download"
+      "description": "Reads your résumé against one job: first how well it fits, then four reviewers score it separately, then a ranked list of changes.",
+      "startTitle": "Review my résumé",
+      "signIn": "Sign in to upload a résumé. Only you can see your reviews.",
+      "signInCta": "Sign in to start",
+      "verify": "Verify your email address before starting a review.",
+      "verifyCta": "Verify my email",
+      "howTitle": "How the review works",
+      "how": [
+        "Your résumé is read and your name, phone, email and address are replaced with placeholders",
+        "The job's requirements are listed and checked against your résumé one by one",
+        "A recruiter, a hiring manager, a peer and a newcomer career coach score it without seeing each other",
+        "The chair merges their advice into one list and asks you for missing numbers and skills"
       ],
-      "status": "Opening soon",
-      "start": "Review my résumé",
-      "forJob": "For {title} · {company}",
-      "sampleTitle": "A sample review",
-      "sampleBadge": "Sample",
-      "before": "Before",
-      "after": "After",
-      "why": "Why",
-      "sample": [
+      "facts": [
         {
-          "before": "Responsible for the monthly sales report.",
-          "after": "Built the monthly sales report in Power BI, replacing three spreadsheets the team updated by hand.",
-          "why": "Hiring manager: shows the tool and the result. Every fact comes from your original résumé."
+          "label": "Your file",
+          "value": "Deleted as soon as it is read"
         },
         {
-          "before": "Helped with customer issues.",
-          "after": "Resolved billing questions for business customers by phone and email.",
-          "why": "Recruiter: a clear verb and who you served. The panel asks you for a number instead of inventing one."
+          "label": "Your review",
+          "value": "Kept for 30 days; delete it any time"
+        },
+        {
+          "label": "Limit",
+          "value": "3 a day per member"
+        },
+        {
+          "label": "Time",
+          "value": "About 2 to 5 minutes"
         }
       ],
-      "sampleQuestion": "How many customers did you support each week?"
+      "history": "My reviews",
+      "pastedJob": "Pasted job",
+      "panelTitle": "The review panel",
+      "reviewTitle": "Résumé review",
+      "sampleBadge": "Sample",
+      "form": {
+        "resume": "Résumé file",
+        "resumeHint": "PDF or Word (.docx), up to 5 MB.",
+        "jd": "Job description",
+        "jdForJob": "Job",
+        "jdPlaceholder": "Paste the whole job description, including duties and requirements.",
+        "jdOptional": "The description comes from the job listing. Paste a fuller version here if you have one.",
+        "jdHint": "At least {min} characters.",
+        "consent": "I agree that COAN may use a third-party language model service to process this résumé and job description for this review. Names and contact details in the header are replaced first.",
+        "submit": "Start the review",
+        "submitting": "Uploading…",
+        "limits": "3 reviews a day per member, one at a time.",
+        "errors": {
+          "resumeMissing": "Choose a résumé file.",
+          "resumeProblem": {
+            "type": "Upload a PDF or Word (.docx) file.",
+            "size": "The file must be 5 MB or smaller."
+          },
+          "jd": "Paste the whole job description, at least 200 characters.",
+          "job": "This job is no longer listed. Paste its description instead.",
+          "consent": "Please tick the box to agree."
+        }
+      },
+      "run": {
+        "status": {
+          "queued": "Queued",
+          "running": "Reviewing",
+          "awaiting_user": "Waiting for you",
+          "succeeded": "Done",
+          "failed": "Not completed"
+        },
+        "stages": {
+          "intake": "Read résumé",
+          "analyze_jd": "Analyse job",
+          "gap": "Match requirements",
+          "fit": "Fit check",
+          "panel": "Panel scores",
+          "chair": "Combine advice"
+        },
+        "stageState": {
+          "done": "done",
+          "now": "in progress",
+          "todo": "not started"
+        },
+        "seats": "Reviewer progress",
+        "roles": {
+          "hr": "Recruiter",
+          "hm": "Hiring manager",
+          "coach": "Newcomer career coach",
+          "peer": "Peer practitioner"
+        },
+        "wait": "This usually takes 2 to 5 minutes. You can leave this page; the result is saved under My reviews.",
+        "sample": "Sample: no language model is connected here, so the review below is placeholder text that only shows the format.",
+        "far": {
+          "title": "This job is a long way from your résumé",
+          "body": "Your résumé covers {covered} of the job's {total} required items. These were not found:",
+          "continue": "Review it anyway",
+          "otherJob": "Choose another job"
+        },
+        "failed": {
+          "title": "This review did not finish",
+          "again": "Start again",
+          "codes": {
+            "no_text": "No text could be read from the file. If it is a scan, upload a version with selectable text.",
+            "unreadable": "The file could not be opened. Export it again and retry.",
+            "encrypted": "The file is password-protected. Remove the password and upload it again.",
+            "unsupported": "Upload a PDF or Word (.docx) file.",
+            "no_bullets": "No work or project experience was found. Check that your résumé has a heading such as Experience.",
+            "jd_unreadable": "No requirements could be read from the job description. Paste the whole description.",
+            "panel_incomplete": "The panel could not finish this time. Please try again later.",
+            "model_output_invalid": "Something went wrong while combining the advice. Please try again later.",
+            "budget_call": "This review ran too long and was stopped. Please try again later.",
+            "budget_token": "This review ran too long and was stopped. Please try again later.",
+            "budget_time": "This review ran too long and was stopped. Please try again later.",
+            "timeout": "This review ran too long and was stopped. Please try again later.",
+            "stalled": "The review was interrupted. Please start again.",
+            "internal_error": "Something went wrong. Please try again later."
+          }
+        },
+        "expires": "Kept until {date}.",
+        "delete": "Delete this review",
+        "confirmDelete": "Delete it",
+        "keep": "Keep"
+      },
+      "report": {
+        "verdict": "Verdict",
+        "fit": {
+          "fit": "Good fit",
+          "stretch": "Some gaps",
+          "far": "Large gaps"
+        },
+        "mustCovered": "Required items covered: {covered}/{total}",
+        "atsScore": "Applicant tracking match",
+        "hiddenText": "Your résumé contains white or tiny hidden text, which was removed for this review. Applicant tracking systems often treat it as cheating; we suggest deleting it.",
+        "plan": "Changes to make",
+        "actions": {
+          "rewrite": "Rewrite",
+          "merge": "Merge",
+          "reorder": "Reorder",
+          "remove": "Remove",
+          "add_detail": "Add detail"
+        },
+        "wholeDocument": "The whole résumé",
+        "sections": {
+          "header": "Header",
+          "summary": "Summary",
+          "experience": "Experience",
+          "education": "Education",
+          "projects": "Projects",
+          "skills": "Skills",
+          "other": "Other"
+        },
+        "questions": "What we need from you",
+        "questionsNote": "Answer only with what is true. Once rewriting opens, you can answer here.",
+        "requirements": "Requirements check",
+        "requirement": "Requirement",
+        "kind": "Type",
+        "yourResume": "Your résumé",
+        "kinds": {
+          "must": "Required",
+          "nice": "Asset"
+        },
+        "buckets": {
+          "has": "Shown",
+          "partial": "Partly shown",
+          "gap": "Not found"
+        },
+        "panel": "The panel",
+        "roles": {
+          "hr": "Recruiter",
+          "hm": "Hiring manager",
+          "coach": "Newcomer career coach",
+          "peer": "Peer practitioner"
+        },
+        "interview": {
+          "yes": "Would interview",
+          "maybe": "Might interview",
+          "no": "Would not interview"
+        },
+        "dimensions": {
+          "scan_clarity": "Clear at a glance",
+          "conventions": "Canadian conventions",
+          "red_flags": "Red flags",
+          "relevance": "Relevance to the job",
+          "impact": "Results and impact",
+          "depth": "Depth of work",
+          "translation": "International experience explained",
+          "credentials": "Credentials",
+          "local_bridge": "Local and transferable experience",
+          "credibility": "Professional credibility",
+          "vocabulary": "Field vocabulary"
+        },
+        "split": "Reviewers disagreed",
+        "level": "Level {value} of 5",
+        "severity": {
+          "high": "Important",
+          "medium": "Worth fixing",
+          "low": "Minor"
+        },
+        "checks": "Rule checks",
+        "ats": "Applicant tracking (ATS)",
+        "atsParts": {
+          "keyword_match": "Keywords",
+          "skills_coverage": "Skills section",
+          "title_match": "Job title",
+          "section_completeness": "Sections",
+          "date_consistency": "Date format"
+        },
+        "notApplicable": "Not applicable",
+        "missingKeywords": "Keywords not found",
+        "writing": "Writing",
+        "writingClean": "No problems found.",
+        "rules": {
+          "weak_opening": "Weak opening",
+          "first_person": "First person",
+          "too_long": "Too long",
+          "no_result": "No result",
+          "stock_phrase": "Stock phrase",
+          "mixed_tense": "Mixed tense",
+          "repeated_opening": "Repeated opening"
+        }
+      }
     },
     "language": {
       "title": "Language coach",
@@ -1160,7 +1351,6 @@
     },
     "people": {
       "label": "Who's signed up",
-      "statement": "Public profiles help mentors and mentees find each other. Contact details are never shown.",
       "tabsLabel": "Directory",
       "tabMentors": "Mentors",
       "tabMentees": "Mentees",
@@ -1225,7 +1415,6 @@
     },
     "empty": "Nothing here yet. Check back soon.",
     "earnTitle": "How to earn points",
-    "earnLead": "Points reward taking part — not spending money. Daily limits keep it fair.",
     "dailyCap": "up to {n} a day",
     "points": "pts",
     "soldOut": "Sold out",
@@ -1760,7 +1949,6 @@
   },
   "resources": {
     "guidesTitle": "Practical guides",
-    "guidesLead": "A starting point, with links to the services that can help.",
     "storiesTitle": "From the community",
     "scope": "Applies to",
     "reviewed": "Reviewed {date}",
@@ -2017,7 +2205,7 @@
       "archive": "Past readings",
       "minutes": "{n} min read",
       "words": "{n} words",
-      "level": "Level {cefr} (estimate)",
+      "level": "About {cefr}",
       "none": "This week's reading isn't ready yet.",
       "seal": "COAN · WEEKLY READING · COAN · WEEKLY READING · ",
       "weekOf": "Week of {date}",

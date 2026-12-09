@@ -883,3 +883,14 @@
   height: 1px;
   overflow: hidden;
 }
+
+/* A lake band right under the lake page head: a hairline keeps the title block separate,
+   and a band that would run up under the header starts below the page head instead */
+.page-head + .lake-field {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.page-head + .vol-band {
+  margin-top: 0;
+  padding-top: 0;
+}

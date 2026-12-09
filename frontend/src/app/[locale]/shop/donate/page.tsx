@@ -16,7 +16,7 @@ export default async function DonatePage({ params }: { params: Promise<{ locale:
   const [t, ts] = await Promise.all([getTranslations("shop.donate"), getTranslations("shop")]);
   return (
     <>
-      <PageHead title={t("title")} lead={t("lead")} crumbs={<Link href="/shop">{ts("title")}</Link>} />
+      <PageHead title={t("title")} crumbs={<Link href="/shop">{ts("title")}</Link>} />
       <div className="l-container l-section--tight with-aside">
         <DonationForm />
         <aside className="aside-sticky">

@@ -22,7 +22,7 @@ export default async function ForumPage({
   const [t, tb] = await Promise.all([getTranslations("forum"), getTranslations("bands.forum")]);
   return (
     <>
-      <PageHead title={t("title")} lead={t("lead")} />
+      <PageHead title={t("title")} />
       <ForumFeed params={await searchParams} />
       <PhotoBand photo="notebook-coffee" locale={locale} title={tb("title")} cta={{ href: "/forum/submit", label: tb("cta") }} />
     </>

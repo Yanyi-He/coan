@@ -18,6 +18,7 @@ import "@/styles/mentorship.css";
 import "@/styles/community.css";
 import "@/styles/interaction.css";
 import "@/styles/glass.css";
+import "@/styles/career.css";
 
 import type { Metadata, Viewport } from "next";
 import { Albert_Sans } from "next/font/google";

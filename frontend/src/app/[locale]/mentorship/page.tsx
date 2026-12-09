@@ -76,7 +76,7 @@ export default async function MentorshipPage({
 
   return (
     <>
-      <PageHead title={t("title")} lead={t("hero.intro")} actions={<div className="mentorship-intro-actions">
+      <PageHead title={t("title")} actions={<div className="mentorship-intro-actions">
         <Link className="c-btn c-btn--primary" href="/mentorship/people?role=mentor">{t("hero.mentee.label")}</Link>
         <Link className="c-btn c-btn--secondary" href="/mentorship/apply?role=mentor">{t("hero.mentor.cta")}</Link>
       </div>} />
@@ -104,7 +104,6 @@ export default async function MentorshipPage({
           <div className="dir-head">
             <div>
               <h2 id="people-h" className="t-h2">{tp("label")}</h2>
-              <p className="dir-head__lead">{tp("statement")}</p>
             </div>
             <nav className="c-tabs dir-tabs" aria-label={tp("tabsLabel")}>
               <Link href="/mentorship?show=mentor#people" aria-current={role === "mentor" ? "page" : undefined}>

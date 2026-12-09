@@ -17,7 +17,7 @@ export default async function LanguageCoachPage({ params }: { params: Promise<{ 
   const flow = t.raw("flow") as string[];
   return (
     <>
-      <PageHead title={t("title")} lead={t("description")} crumbs={<Link href="/assistant">{ta("back")}</Link>} />
+      <PageHead title={t("title")} crumbs={<Link href="/assistant">{ta("back")}</Link>} />
       <div className="night" data-tone="dark">
         <div className="l-container showcase">
           <ol className="flow-line">

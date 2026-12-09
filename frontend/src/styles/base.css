@@ -68,6 +68,13 @@ textarea {
   color: inherit;
 }
 
+/* Form controls size to their content by default; none may push the page wider than the screen */
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
 button {
   cursor: pointer;
 }
@@ -123,11 +130,13 @@ main {
 
 /* Layout primitives --------------------------------------------------------- */
 /* Editorial pages: full-bleed 12-column grid with 20px edges, like a printed spread. */
+#main {
+  min-height: calc(100svh - var(--header-h) - 120px);
+}
+
 .g-wrap {
   width: 100%;
-  max-width: 1920px;
-  margin-inline: auto;
-  padding-inline: var(--edge);
+  padding-inline: var(--inset);
 }
 
 .g-12 {
@@ -228,6 +237,13 @@ main {
   line-height: 1.08;
   font-weight: 400;
   letter-spacing: -0.015em;
+}
+
+/* .t-h1 on a section heading (photo bands, form titles) stays below the page's own h1 */
+h2.t-h1,
+h3.t-h1 {
+  font-size: var(--fs-3xl);
+  line-height: 1.15;
 }
 
 .t-h2 {
