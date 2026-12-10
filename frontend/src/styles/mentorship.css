@@ -394,7 +394,7 @@
 
 /* After the match: an inset panel that follows the outer curve (20 - 8 = 12) */
 .privacy-block--mail {
-  border-radius: 12px;
+  border-radius: var(--r-card);
   background: linear-gradient(160deg, rgba(47, 95, 111, 0.1), rgba(47, 95, 111, 0.04));
 }
 

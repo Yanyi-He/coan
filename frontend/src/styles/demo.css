@@ -1,0 +1,771 @@
+/* ==========================================================================
+   ReviewDemo: an animated product frame (home, employment, career advisor)
+   A white app window with a stage sidebar; panes cross-fade as the review moves on,
+   and small annotation cards float over the window edges, after Stripe's product shots.
+   Only transform and opacity animate. Each element shows when data-on is set; --d staggers it.
+   ========================================================================== */
+
+.rdemo {
+  --rd-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --rd-line: #e3e8ee;
+  --rd-soft: #f6f9fb;
+  --rd-muted: #5b6b72;
+  --rd-has: #2e6150;
+  --rd-partial: #9a5b12;
+  --rd-gap: var(--red);
+  position: relative;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.rdemo__stage {
+  position: relative;
+  transition: opacity 600ms var(--rd-ease);
+}
+
+.rdemo[data-fading] .rdemo__stage {
+  opacity: 0.35;
+}
+
+.rdemo__window {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-frame);
+  background: #fff;
+  box-shadow: var(--shadow-frame);
+}
+
+.rdemo__bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--rd-line);
+}
+
+.rdemo__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.rdemo__dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rd-line);
+}
+
+.rdemo__app {
+  font-weight: 600;
+}
+
+.rdemo__timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  margin-right: 34px;
+  padding: 3px 10px 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--rd-soft);
+  color: var(--rd-muted);
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 300ms var(--rd-ease);
+}
+
+.rdemo__timer[data-on] {
+  opacity: 1;
+}
+
+.rdemo__spin {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--rd-line);
+  border-top-color: var(--lake);
+  border-radius: 50%;
+  animation: rdemo-spin 900ms linear infinite;
+}
+
+.rdemo__spin[data-done] {
+  border-color: var(--rd-has);
+  background: var(--rd-has);
+  animation: none;
+}
+
+@keyframes rdemo-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.rdemo__body {
+  display: grid;
+  grid-template-columns: 204px minmax(0, 1fr);
+  min-height: 356px;
+}
+
+/* Stages ------------------------------------------------------------------- */
+.rdemo__stages {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  margin: 0;
+  padding: 16px 10px;
+  list-style: none;
+  border-right: 1px solid var(--rd-line);
+  background: var(--rd-soft);
+}
+
+.rdemo__stages li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--r-control);
+  color: var(--rd-muted);
+  transition: background-color 300ms var(--rd-ease), color 300ms var(--rd-ease);
+}
+
+.rdemo__stages li[data-state="active"] {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(13, 26, 31, 0.08), 0 0 0 1px var(--rd-line);
+}
+
+.rdemo__stages li[data-state="done"] {
+  color: var(--ink);
+}
+
+.rdemo__tick {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #c2ccd1;
+  border-radius: 50%;
+  transition: border-color 300ms, background-color 300ms;
+}
+
+.rdemo__stages li[data-state="active"] .rdemo__tick {
+  border-color: var(--lake);
+  border-top-color: transparent;
+  animation: rdemo-spin 900ms linear infinite;
+}
+
+.rdemo__stages li[data-state="done"] .rdemo__tick {
+  border-color: var(--lake);
+  background: var(--lake);
+}
+
+.rdemo__stages li[data-state="done"] .rdemo__tick::after {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: 1.5px;
+  width: 3.5px;
+  height: 6px;
+  border: solid #fff;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+/* Panes -------------------------------------------------------------------- */
+.rdemo__main {
+  display: grid;
+  padding: 20px 22px;
+}
+
+.rdemo__pane {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 400ms var(--rd-ease), transform 500ms var(--rd-ease), visibility 0s linear 400ms;
+}
+
+.rdemo__pane[data-show] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* Anything that arrives within a pane */
+.rdemo [data-on] {
+  --rd-in: 1;
+}
+
+.rdemo__file,
+.rdemo__reqs li,
+.rdemo__verdict,
+.rdemo__seats li,
+.rdemo__checks > span,
+.rdemo__plan li,
+.rdemo__done,
+.rdemo__bucket {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 400ms var(--rd-ease) var(--d, 0ms), transform 500ms var(--rd-ease) var(--d, 0ms);
+}
+
+.rdemo__file[data-on],
+.rdemo__reqs li[data-on],
+.rdemo__verdict[data-on],
+.rdemo__seats li[data-on],
+.rdemo__checks > span[data-on],
+.rdemo__plan li[data-on],
+.rdemo__done[data-on],
+.rdemo__bucket[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.rdemo__head {
+  margin: 0;
+  font-weight: 600;
+}
+
+.rdemo__muted {
+  color: var(--rd-muted);
+  font-weight: 400;
+}
+
+/* 1. Upload */
+.rdemo__files {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.rdemo__file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--r-card);
+}
+
+.rdemo__file b {
+  display: block;
+  font-weight: 600;
+}
+
+.rdemo__file small {
+  color: var(--rd-muted);
+  font-size: 12px;
+}
+
+.rdemo__doc {
+  flex: none;
+  width: 26px;
+  height: 32px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, transparent 6px, var(--red) 0);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+.rdemo__doc--job {
+  background: linear-gradient(135deg, transparent 6px, var(--lake) 0);
+}
+
+.rdemo__page {
+  display: grid;
+  gap: 9px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--r-card);
+  background: linear-gradient(#fff, #fff) padding-box;
+}
+
+.rdemo__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+.rdemo__pii {
+  display: inline-grid;
+}
+
+.rdemo__pii > * {
+  grid-area: 1 / 1;
+  transition: opacity 400ms var(--rd-ease) var(--d, 0ms), transform 400ms var(--rd-ease) var(--d, 0ms);
+}
+
+.rdemo__pii-raw {
+  width: 96px;
+  height: 22px;
+  border-radius: 4px;
+  background: #d8e0e4;
+}
+
+.rdemo__pii code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--sun) 32%, #fff);
+  color: var(--action-ink);
+  font: 600 12px/22px ui-monospace, "SF Mono", Menlo, monospace;
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.rdemo__pii[data-on] .rdemo__pii-raw {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.rdemo__pii[data-on] code {
+  opacity: 1;
+  transform: none;
+}
+
+.rdemo__line {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #edf1f3;
+}
+
+.rdemo__line--h {
+  height: 10px;
+  margin-top: 6px;
+  background: #d8e0e4;
+}
+
+/* 2. Match */
+.rdemo__reqs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rdemo__reqs li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--r-control);
+}
+
+.rdemo__reqs q {
+  quotes: "“" "”";
+  min-width: 0;
+}
+
+.rdemo__bucket {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rd-has);
+  background: color-mix(in srgb, var(--rd-has) 12%, #fff);
+}
+
+.rdemo__bucket[data-bucket="partial"] {
+  color: var(--rd-partial);
+  background: color-mix(in srgb, var(--rd-partial) 12%, #fff);
+}
+
+.rdemo__bucket[data-bucket="gap"] {
+  color: var(--rd-gap);
+  background: color-mix(in srgb, var(--rd-gap) 10%, #fff);
+}
+
+.rdemo__verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  margin: 2px 0 0;
+  padding: 8px 14px;
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+
+.rdemo__verdict-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7fd1ae;
+}
+
+/* 3. Panel */
+.rdemo__seats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rdemo__seats li {
+  display: grid;
+  gap: 6px;
+  min-height: 92px;
+  padding: 12px;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--r-card);
+}
+
+.rdemo__seat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rdemo__ring {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--rd-line);
+  border-top-color: var(--lake);
+  border-radius: 50%;
+  animation: rdemo-spin 900ms linear infinite;
+}
+
+.rdemo__seats li[data-done] .rdemo__ring {
+  border: 2px solid var(--lake);
+  background: radial-gradient(circle, var(--lake) 0 3px, transparent 3.5px);
+  animation: none;
+}
+
+.rdemo__seat-body {
+  display: grid;
+  gap: 2px;
+  color: var(--rd-muted);
+  opacity: 0;
+  transition: opacity 400ms var(--rd-ease);
+}
+
+.rdemo__seats li[data-done] .rdemo__seat-body {
+  opacity: 1;
+}
+
+.rdemo__interview {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.rdemo__checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.rdemo__checks > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--r-control);
+  background: var(--rd-soft);
+}
+
+.rdemo__square {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--sun);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.rdemo__meter {
+  flex: 1;
+  min-width: 24px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rd-line);
+  overflow: hidden;
+}
+
+.rdemo__meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lake);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 900ms var(--rd-ease) 200ms;
+}
+
+.rdemo__checks > span[data-on] .rdemo__meter i {
+  transform: none;
+}
+
+/* 4. Plan */
+.rdemo__plan {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rdemo__plan li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--r-card);
+}
+
+.rdemo__action {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lake) 10%, #fff);
+  color: var(--lake-deep);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rdemo__action[data-action="detail"] {
+  background: color-mix(in srgb, var(--sun) 35%, #fff);
+  color: var(--action-ink);
+}
+
+.rdemo__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  margin: 4px 0 0;
+  padding: 8px 14px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--rd-has) 10%, #fff);
+  color: var(--rd-has);
+  font-weight: 600;
+}
+
+.rdemo__check {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--rd-has);
+}
+
+.rdemo__check::after {
+  content: "";
+  position: absolute;
+  left: 5.5px;
+  top: 3px;
+  width: 4px;
+  height: 7px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Annotation cards over the window edges ---------------------------------------- */
+.rdemo__note {
+  position: absolute;
+  z-index: 2;
+  width: min(250px, 42%);
+  margin: 0;
+  padding: 12px 14px 12px 32px;
+  border-radius: var(--r-card);
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 400ms var(--rd-ease), transform 500ms var(--rd-ease);
+  pointer-events: none;
+}
+
+.rdemo__note::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 18px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+.rdemo__note[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.rdemo__note--left {
+  left: -36px;
+  bottom: 28px;
+}
+
+/* Over the window's lower edge, where the panes leave room */
+.rdemo__note--right {
+  right: 28px;
+  bottom: -22px;
+}
+
+/* Pause / play ------------------------------------------------------------------ */
+/* Sits in the window's title bar, outside the aria-hidden frame in the DOM */
+.rdemo__toggle {
+  position: absolute;
+  top: 7px;
+  right: 10px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--rd-line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color var(--t-fast), background-color var(--t-fast);
+}
+
+.rdemo__toggle:hover {
+  border-color: #b7c4c9;
+  background: #fff;
+}
+
+.rdemo__toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.rdemo__icon-pause,
+.rdemo__icon-play {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+.rdemo__icon-pause {
+  border: solid currentColor;
+  border-width: 0 3px;
+}
+
+.rdemo__icon-play {
+  margin-left: 2px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* Narrow screens: the sidebar becomes a strip of dots; notes sit under the window ---- */
+@media (max-width: 1100px) {
+  .rdemo__note--left {
+    left: 12px;
+  }
+
+  .rdemo__note--right {
+    right: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .rdemo {
+    font-size: 13px;
+  }
+
+  .rdemo__body {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .rdemo__stages {
+    display: flex;
+    gap: 6px;
+    padding: 10px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--rd-line);
+    overflow: hidden;
+  }
+
+  .rdemo__stages li {
+    padding: 0;
+    font-size: 0;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .rdemo__stages li[data-state="active"] {
+    font-size: 12px;
+  }
+
+  .rdemo__main {
+    padding: 14px;
+    min-height: 330px;
+  }
+
+  .rdemo__files,
+  .rdemo__seats,
+  .rdemo__checks {
+    grid-template-columns: 1fr;
+  }
+
+  .rdemo__seats li {
+    min-height: 0;
+  }
+
+  .rdemo__seats li:nth-child(n + 3) {
+    display: none;
+  }
+
+  .rdemo__plan li {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .rdemo__note {
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .rdemo__note[data-on] {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdemo *,
+  .rdemo *::before,
+  .rdemo *::after {
+    animation: none !important;
+  }
+}
+
+/* On the career advisor page, under the band's heading */
+.showcase__demo {
+  max-width: 980px;
+  margin: clamp(24px, 4vw, 48px) auto 0;
+}

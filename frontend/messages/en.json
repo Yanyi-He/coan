@@ -181,12 +181,15 @@
       "photoBy": "Photo:"
     },
     "statement": {
-      "label": "Why we exist",
-      "text": "Finding your feet is easier with someone beside you. A useful introduction, a second look at your résumé, or a neighbour who knows where to start.",
+      "lead": "Finding your feet is easier with someone beside you.",
+      "rest": "A useful introduction, a second look at your résumé, or a neighbour who knows where to start.",
       "cta": "About COAN"
     },
+    "pillarsHead": {
+      "lead": "Information, participation, connection.",
+      "rest": "Three parts of one mission: helping newcomers feel at home in Canada sooner."
+    },
     "pillars": {
-      "title": "Our mission in three parts",
       "items": [
         {
           "word": "Information",
@@ -202,27 +205,38 @@
         }
       ]
     },
-    "work": {
-      "label": "What we do",
-      "info": {
-        "title": "Find your next step",
-        "assistant": "Ask the settlement assistant",
-        "forum": "Read and discuss in the forum",
-        "stories": "Practical guides and community stories",
-        "how": "Employment and career support"
+    "product": {
+      "lead": "Help with the hard parts of a new start.",
+      "rest": "Get your résumé reviewed against a real posting, see who is hiring, and meet people who have done it before.",
+      "review": {
+        "strong": "Résumé review.",
+        "rest": "Four AI reviewers read your résumé against the posting and return a plan you can act on.",
+        "cta": "Review my résumé"
       },
-      "act": {
-        "title": "Take part",
-        "events": "Join an event",
-        "propose": "Propose a community event",
-        "mentorship": "Find a mentor, or become one",
-        "volunteer": "Volunteer with COAN",
-        "shop": "Points shop and donations"
+      "jobs": {
+        "strong": "Open roles.",
+        "rest": "Current openings from employers' own job boards, sorted by field.",
+        "cta": "Browse jobs"
+      },
+      "mentors": {
+        "strong": "Mentors.",
+        "rest": "Professionals in Canada who give time to newcomers in their field.",
+        "cta": "Find a mentor"
       }
     },
+    "ticker": {
+      "title": "Latest openings",
+      "total": "{total} open roles",
+      "updated": "Updated {time}",
+      "all": "All jobs",
+      "pause": "Pause the job list",
+      "play": "Play the job list"
+    },
+    "programsHead": {
+      "lead": "Start with what you need today.",
+      "rest": "Ask a question, meet someone nearby, or lend a hand."
+    },
     "programs": {
-      "label": "Programs",
-      "lead": "Ask a question, meet someone nearby, or lend a hand. Start with what you need today.",
       "online": "Online",
       "all": "See all events",
       "events": {
@@ -249,6 +263,28 @@
         "tag": "Volunteer",
         "title": "We're looking for platform operators, web developers and photographers"
       }
+    },
+    "stories": {
+      "lead": "Community, in person.",
+      "rest": "Events, volunteer days and the stories they leave behind.",
+      "events": {
+        "strong": "Events.",
+        "rest": "Workshops, information sessions and meetups that members propose.",
+        "cta": "See events"
+      },
+      "volunteer": {
+        "strong": "Volunteer days.",
+        "rest": "Planting trees, picking up litter and other ways to care for where we live.",
+        "cta": "Volunteer with COAN"
+      },
+      "stories": {
+        "strong": "Stories.",
+        "rest": "What members learned, written down for whoever comes next.",
+        "cta": "Read stories"
+      },
+      "quote": "For newcomers and long-time neighbours, it was an easy way to meet without needing an introduction or a perfectly prepared conversation.",
+      "cite": "From our story of the 18 October planting day",
+      "read": "Read the story"
     },
     "latest": {
       "label": "From the forum",
@@ -339,6 +375,7 @@
         "referral_code": "Check the referral code.",
         "avatar_preset": "Choose one of the avatars shown."
       },
+      "avatarToggle": "Choose an avatar (optional)",
       "avatarHelp": "Optional. Skip it and we'll pick one for you; you can change it or upload a photo later."
     },
     "verify": {
@@ -2429,5 +2466,94 @@
       "invalid": "This link is invalid. Please use the unsubscribe link at the bottom of a newsletter email.",
       "home": "Back to the home page"
     }
+  },
+  "reviewDemo": {
+    "app": "Career advisor",
+    "running": "Reviewing",
+    "ready": "Review ready",
+    "stages": {
+      "read": "Read résumé",
+      "job": "Analyse job",
+      "match": "Match requirements",
+      "fit": "Fit check",
+      "panel": "Panel review",
+      "plan": "Combine advice"
+    },
+    "upload": {
+      "size": "2 pages · 184 KB",
+      "job": "Data Analyst",
+      "jobMeta": "Toronto, ON · Posting text"
+    },
+    "match": {
+      "title": "Must-haves",
+      "quoted": "quoted from the posting",
+      "reqs": {
+        "sql": "3+ years of SQL",
+        "bi": "Dashboards in Power BI or Tableau",
+        "python": "Python for data cleaning",
+        "report": "Present findings to non-technical teams",
+        "retail": "Retail or e-commerce data"
+      },
+      "buckets": {
+        "has": "Has",
+        "partial": "Partial",
+        "gap": "Gap"
+      },
+      "verdict": "Fit · 4 of 5 must-haves covered"
+    },
+    "panel": {
+      "interview": "Would interview:",
+      "yes": "Yes",
+      "maybe": "Maybe",
+      "recruiter": {
+        "role": "Recruiter",
+        "note": "Titles and dates scan well."
+      },
+      "manager": {
+        "role": "Hiring manager",
+        "note": "Show what the dashboards changed."
+      },
+      "coach": {
+        "role": "Newcomer career coach",
+        "note": "Explain your last employer in one line."
+      },
+      "peer": {
+        "role": "Peer practitioner",
+        "note": "Name the SQL work: joins, window functions."
+      },
+      "ats": "ATS keyword match",
+      "writing": "Writing rules · 2 notes"
+    },
+    "plan": {
+      "title": "Revision plan",
+      "rewrite": {
+        "action": "Rewrite",
+        "text": "Lead each bullet with the result."
+      },
+      "detail": {
+        "action": "Add detail",
+        "text": "How many stores used the dashboard?"
+      },
+      "reorder": {
+        "action": "Reorder",
+        "text": "Move the SQL project above coursework."
+      }
+    },
+    "done": "Review ready · 21 s",
+    "notes": {
+      "redact": "Contact details are removed before any model sees them.",
+      "parallel": "Four reviewers work in parallel and never see each other's notes.",
+      "invent": "Numbers you didn't give become questions. Nothing is invented."
+    },
+    "summary": {
+      "title": "How a résumé review works:",
+      "one": "You upload a résumé and paste a job posting. Contact details are replaced with placeholders before any model reads them.",
+      "two": "The posting's must-haves are quoted and each is matched against the résumé as has, partial or gap, followed by a fit check.",
+      "three": "Four reviewers (recruiter, hiring manager, newcomer career coach, peer practitioner) score in parallel, alongside an ATS keyword check and writing-rule checks.",
+      "four": "A chair combines their findings into a revision plan. Numbers the résumé doesn't give become questions for you.",
+      "five": "The review is usually ready in under a minute."
+    },
+    "pause": "Pause the review animation",
+    "play": "Play the review animation"
   }
 }

@@ -5,15 +5,19 @@ import { LogoEngraving } from "@/components/brand/Logo";
 import { BookOfMonth } from "@/components/home/BookOfMonth";
 import { HeroSlideshow, type Slide } from "@/components/home/HeroSlideshow";
 import { EarthLights } from "@/components/home/EarthLights";
+import { JobTicker } from "@/components/home/JobTicker";
 import { ScrollScene } from "@/components/home/ScrollScene";
-import { PlantingFeature } from "@/components/events/PlantingFeature";
+import { StoryBand } from "@/components/home/StoryBand";
+import { ReviewDemo } from "@/components/career/ReviewDemo";
 import { ArrowDot, Cta } from "@/components/ui/Cta";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { Photo, photoCredit } from "@/components/ui/Photo";
+import { RiseOnScroll } from "@/components/ui/RiseOnScroll";
 import { HERO_SLIDES, photo, toneBackground } from "@/content/photos";
 import { Link } from "@/i18n/navigation";
 import { alternates } from "@/lib/alternates";
 import { formatDate } from "@/lib/format";
-import type { HomePayload } from "@/lib/types";
+import type { HomePayload, JobCard, JobSummary } from "@/lib/types";
 import { backend } from "@/server/backend";
 
 export const revalidate = 60;
@@ -22,6 +26,30 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   return { alternates: alternates(locale, "/") };
 }
+
+async function loadJobs(): Promise<JobSummary | null> {
+  try {
+    return await backend<JobSummary>("/jobs/summary", { auth: false, revalidate: 300 });
+  } catch {
+    return null; // the ticker simply does not render
+  }
+}
+
+/** Newest postings across the fields, interleaved so one field never fills the strip. */
+function newest(summary: JobSummary | null, limit = 24): JobCard[] {
+  const lists = (summary?.categories ?? []).map((c) => c.latest);
+  const out: JobCard[] = [];
+  for (let i = 0; out.length < limit && lists.some((l) => l[i]); i++) {
+    for (const l of lists) if (l[i] && out.length < limit) out.push(l[i]!);
+  }
+  return out;
+}
+
+const PRODUCT: { key: "review" | "jobs" | "mentors"; icon: IconName; href: string }[] = [
+  { key: "review", icon: "doc", href: "/assistant/career" },
+  { key: "jobs", icon: "briefcase", href: "/employment/jobs" },
+  { key: "mentors", icon: "users", href: "/mentorship" },
+];
 
 async function loadHome(): Promise<HomePayload | null> {
   try {
@@ -34,7 +62,7 @@ async function loadHome(): Promise<HomePayload | null> {
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, data] = await Promise.all([getTranslations("home"), loadHome()]);
+  const [t, data, jobs] = await Promise.all([getTranslations("home"), loadHome(), loadJobs()]);
   const content = data?.content;
   const nextEvent = data?.events?.[0];
   const posts = (data?.forum ?? []).slice(0, 5);
@@ -46,12 +74,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     const { caption, credit } = photoCredit(id, locale, t("hero.photoBy"));
     return { id, src: p.src, position: p.position, background: toneBackground(p), caption, credit, label: t("hero.show", { n: i + 1, caption }) };
   });
-  const work = photoCredit("toronto-autumn", locale, t("hero.photoBy"));
   const pillars = t.raw("pillars.items") as { word: string; body: string }[];
 
   return (
     <>
       <ScrollScene />
+      <RiseOnScroll />
 
       {/* Scenes: the page background and text colour follow the section in view (ScrollScene) */}
       <div className="scene" data-scene-root data-active="dark">
@@ -88,8 +116,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="home-section connect" data-scene="dark" aria-labelledby="statement">
         <div className="g-wrap connect__grid">
           <div className="statement">
-            <h2 id="statement" className="t-label">{t("statement.label")}</h2>
-            <p className="t-statement">{t("statement.text")}</p>
+            <h2 id="statement" className="t-duo t-duo--lg">
+              {t("statement.lead")} <span className="t-duo__rest">{t("statement.rest")}</span>
+            </h2>
             <Cta href="/about">{t("statement.cta")}</Cta>
           </div>
         </div>
@@ -98,106 +127,124 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* 3. Mission in three words, divided by hairlines */}
       <section className="g-wrap pillars-band" data-scene="dark" aria-labelledby="pillars-h">
-        <h2 id="pillars-h" className="u-visually-hidden">{t("pillars.title")}</h2>
-        <ol className="pillars">
+        <h2 id="pillars-h" className="t-duo pillars__head" data-rise>
+          {t("pillarsHead.lead")} <span className="t-duo__rest">{t("pillarsHead.rest")}</span>
+        </h2>
+        <ul className="pillars">
           {pillars.map((p, i) => (
-            <li key={p.word}>
-              <span className="pillars__num" aria-hidden="true">0{i + 1}</span>
+            <li key={p.word} data-rise style={{ ["--i" as string]: i }}>
               <span className="pillars__word">{p.word}</span>
               <p>{p.body}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
 
-      {/* 4. What we do: two link lists beside a photograph that bleeds to the edge */}
-      <section className="home-section work" data-scene="light" aria-labelledby="work-h">
-        <div className="g-wrap g-12">
-          <div className="work__lists">
-            <h2 id="work-h" className="t-label work__label">{t("work.label")}</h2>
-            <div className="work__col">
-              <h3 className="t-h2">{t("work.info.title")}</h3>
-              <ul className="link-list">
-                <li><Link href="/assistant">{t("work.info.assistant")}</Link></li>
-                <li><Link href="/forum">{t("work.info.forum")}</Link></li>
-                <li><Link href="/stories">{t("work.info.stories")}</Link></li>
-                <li><Link href="/employment">{t("work.info.how")}</Link></li>
-              </ul>
-            </div>
-            <div className="work__col">
-              <h3 className="t-h2">{t("work.act.title")}</h3>
-              <ul className="link-list">
-                <li><Link href="/events">{t("work.act.events")}</Link></li>
-                <li><Link href="/events/new">{t("work.act.propose")}</Link></li>
-                <li><Link href="/mentorship">{t("work.act.mentorship")}</Link></li>
-                <li><Link href="/volunteer">{t("work.act.volunteer")}</Link></li>
-                <li><Link href="/shop">{t("work.act.shop")}</Link></li>
-              </ul>
-            </div>
-          </div>
-          <figure className="work__figure">
-            <Photo id="toronto-autumn" sizes="(max-width: 900px) 100vw, 50vw" alt={work.caption} />
-            <figcaption>
-              {work.caption}
-              <span>{work.credit}</span>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-
-      {/* 5. Programs: a mixed grid of photo and tinted glass cards over a dot grid and soft light */}
-      <section className="home-section programs" data-scene="mist" aria-labelledby="programs-h">
+      {/* 4. What we do: the résumé review as a live product frame, then three ways in */}
+      <section className="home-section product guides" data-scene="light" aria-labelledby="product-h">
         <div className="g-wrap">
-          <div className="section-intro">
-            <h2 id="programs-h" className="t-label">{t("programs.label")}</h2>
-            <p className="t-statement">{t("programs.lead")}</p>
+          <h2 id="product-h" className="t-duo" data-rise>
+            {t("product.lead")} <span className="t-duo__rest">{t("product.rest")}</span>
+          </h2>
+          <div className="product__stage" data-rise>
+            <ReviewDemo />
           </div>
+          <ul className="tri">
+            {PRODUCT.map((c, i) => (
+              <li key={c.key} data-rise style={{ ["--i" as string]: i }}>
+                <span className="icon-tile"><Icon name={c.icon} size={22} /></span>
+                <p className="t-duo-sm">
+                  <b>{t(`product.${c.key}.strong`)}</b> {t(`product.${c.key}.rest`)}
+                </p>
+                <Link className="c-link-arrow" href={c.href}>{t(`product.${c.key}.cta`)}</Link>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="g-wrap cards">
-          <Link href={nextEvent ? `/events/${nextEvent.slug}` : "/events"} className="card card--photo card--wide">
-            <Photo id="thousand-islands" sizes="(max-width: 900px) 100vw, 50vw" className="card__bg" />
-            {nextEvent ? <time className="card__date" dateTime={nextEvent.starts_at}>{formatDate(nextEvent.starts_at, locale, { weekday: "long" })}</time> : null}
-            <span className="card__glass">
-              <span className="card__title">{nextEvent?.title ?? t("programs.events.fallback")}</span>
-              <span className="card__tags"><span className="tag">{t("programs.events.tag")}</span>{nextEvent ? <span className="tag">{nextEvent.is_online ? t("programs.online") : nextEvent.city}</span> : null}</span>
-            </span>
-          </Link>
-          <Link href="/employment" className="card card--slate">
-            <span className="card__title">{t("programs.employment.title")}</span>
-            <Photo id="toronto-financial-district" sizes="200px" className="card__thumb" />
-            <span className="card__tags"><span className="tag">{t("programs.employment.tag")}</span></span>
-          </Link>
-          <Link href="/assistant" className="card card--red">
-            <span className="card__title">{t("programs.assistant.title")}</span>
-            <Photo id="parliament-hill-river" sizes="200px" className="card__thumb" />
-            <span className="card__tags"><span className="tag">{t("programs.assistant.tag")}</span></span>
-          </Link>
-          <Link href="/mentorship" className="card card--ink">
-            <span className="card__title">{t("programs.mentorship.title")}</span>
-            <Photo id="algonquin-sunset" sizes="200px" className="card__thumb" />
-            <span className="card__tags"><span className="tag">{t("programs.mentorship.tag")}</span></span>
-          </Link>
-          <Link href={hotPost ? `/forum/p/${hotPost.id}` : "/forum"} className="card card--lake">
-            {hotPost ? <time className="card__date" dateTime={hotPost.created_at}>{formatDate(hotPost.created_at, locale)}</time> : null}
-            <span className="card__title">{hotPost?.title ?? t("programs.forum.fallback")}</span>
-            <Photo id="toronto-islands" sizes="200px" className="card__thumb" />
-            <span className="card__tags"><span className="tag">{t("programs.forum.tag")}</span>{hotPost ? <span className="tag">{hotPost.community.name}</span> : null}</span>
-          </Link>
-          <Link href="/volunteer" className="card card--photo card--wide">
-            <Photo id="chikanishing" sizes="(max-width: 900px) 100vw, 50vw" className="card__bg" />
-            <span className="card__glass">
-              <span className="card__title">{t("programs.volunteer.title")}</span>
-              <span className="card__tags"><span className="tag">{t("programs.volunteer.tag")}</span></span>
-            </span>
-          </Link>
+      </section>
+
+      <JobTicker
+        jobs={newest(jobs)}
+        total={jobs?.total ?? 0}
+        updated={jobs?.updated_at ? formatDate(jobs.updated_at, locale, { hour: "numeric", minute: "2-digit" }) : null}
+      />
+
+      {/* 5. Programs: white cards, each a photograph above its tag and title */}
+      <section className="home-section programs guides" data-scene="mist" aria-labelledby="programs-h">
+        <div className="g-wrap">
+          <h2 id="programs-h" className="t-duo" data-rise>
+            {t("programsHead.lead")} <span className="t-duo__rest">{t("programsHead.rest")}</span>
+          </h2>
         </div>
+        <ul className="g-wrap pcards">
+          <li data-rise style={{ ["--i" as string]: 0 }}>
+            <Link href={nextEvent ? `/events/${nextEvent.slug}` : "/events"} className="pcard pcard--wide">
+              <span className="pcard__media"><Photo id="thousand-islands" sizes="(max-width: 900px) 100vw, 60vw" /></span>
+              <span className="pcard__body">
+                <span className="pcard__tags">
+                  <span>{t("programs.events.tag")}</span>
+                  {nextEvent ? <time dateTime={nextEvent.starts_at}>{formatDate(nextEvent.starts_at, locale, { weekday: "long" })}</time> : null}
+                  {nextEvent ? <span>{nextEvent.is_online ? t("programs.online") : nextEvent.city}</span> : null}
+                </span>
+                <span className="pcard__title">{nextEvent?.title ?? t("programs.events.fallback")}</span>
+              </span>
+            </Link>
+          </li>
+          <li data-rise style={{ ["--i" as string]: 1 }}>
+            <Link href="/employment" className="pcard">
+              <span className="pcard__media"><Photo id="toronto-financial-district" sizes="(max-width: 900px) 100vw, 30vw" /></span>
+              <span className="pcard__body">
+                <span className="pcard__tags"><span>{t("programs.employment.tag")}</span></span>
+                <span className="pcard__title">{t("programs.employment.title")}</span>
+              </span>
+            </Link>
+          </li>
+          <li data-rise style={{ ["--i" as string]: 2 }}>
+            <Link href="/assistant" className="pcard">
+              <span className="pcard__media"><Photo id="parliament-hill-river" sizes="(max-width: 900px) 100vw, 30vw" /></span>
+              <span className="pcard__body">
+                <span className="pcard__tags"><span>{t("programs.assistant.tag")}</span></span>
+                <span className="pcard__title">{t("programs.assistant.title")}</span>
+              </span>
+            </Link>
+          </li>
+          <li data-rise style={{ ["--i" as string]: 3 }}>
+            <Link href="/mentorship" className="pcard">
+              <span className="pcard__media"><Photo id="algonquin-sunset" sizes="(max-width: 900px) 100vw, 30vw" /></span>
+              <span className="pcard__body">
+                <span className="pcard__tags"><span>{t("programs.mentorship.tag")}</span></span>
+                <span className="pcard__title">{t("programs.mentorship.title")}</span>
+              </span>
+            </Link>
+          </li>
+          <li data-rise style={{ ["--i" as string]: 4 }}>
+            <Link href={hotPost ? `/forum/p/${hotPost.id}` : "/forum"} className="pcard">
+              <span className="pcard__media"><Photo id="toronto-islands" sizes="(max-width: 900px) 100vw, 30vw" /></span>
+              <span className="pcard__body">
+                <span className="pcard__tags">
+                  <span>{t("programs.forum.tag")}</span>
+                  {hotPost ? <span>{hotPost.community.name}</span> : null}
+                </span>
+                <span className="pcard__title">{hotPost?.title ?? t("programs.forum.fallback")}</span>
+              </span>
+            </Link>
+          </li>
+          <li data-rise style={{ ["--i" as string]: 5 }}>
+            <Link href="/volunteer" className="pcard pcard--row">
+              <span className="pcard__media"><Photo id="chikanishing" sizes="(max-width: 900px) 100vw, 66vw" /></span>
+              <span className="pcard__body">
+                <span className="pcard__tags"><span>{t("programs.volunteer.tag")}</span></span>
+                <span className="pcard__title">{t("programs.volunteer.title")}</span>
+              </span>
+            </Link>
+          </li>
+        </ul>
         <div className="g-wrap section-foot">
           <Cta href="/events">{t("programs.all")}</Cta>
         </div>
       </section>
 
-      <PlantingFeature home />
+      <StoryBand />
 
       {/* 6. Latest forum threads as a plain dated list */}
       {posts.length ? (

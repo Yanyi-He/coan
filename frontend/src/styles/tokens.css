@@ -101,14 +101,26 @@
   --measure: 68ch;
   --header-h: 56px;
 
-  /* Shape by hierarchy: fields 8px, cards 12px, large panels 16px, glass cards 20px,
-     glass tiles 28px, buttons and avatars round */
-  --r-control: 8px;
-  --r-card: 12px;
-  --r-sheet: 16px;
-  --r-glass: 20px;
-  --r-tile: 28px;
+  /* Shape by hierarchy, after Stripe: small and firm. Buttons and fields 6px, cards 8px,
+     product frames and large panels 12px, photo tiles 16px. Round only for avatars, badges and
+     segmented switches. */
+  --r-control: 6px;
+  --r-card: 8px;
+  --r-sheet: 12px;
+  --r-glass: 12px;
+  --r-tile: 16px;
   --r-pill: 999px;
+
+  /* What a corner is for. Components use these, not the scale above. */
+  --r-button: var(--r-control); /* buttons and button-like links */
+  --r-chip: var(--r-control);   /* choice chips, filter tabs, nav hover */
+  --r-frame: var(--r-sheet);   /* product frames and large panels */
+
+  /* Elevation: a hairline plus an offset soft shadow */
+  --shadow-card: 0 0 0 1px rgba(20, 38, 45, 0.07), 0 2px 5px -1px rgba(50, 50, 93, 0.12), 0 1px 3px -1px rgba(0, 0, 0, 0.08);
+  --shadow-card-hover: 0 0 0 1px rgba(20, 38, 45, 0.09), 0 13px 27px -5px rgba(50, 50, 93, 0.2), 0 8px 16px -8px rgba(0, 0, 0, 0.16);
+  --shadow-frame: 0 0 0 1px rgba(20, 38, 45, 0.06), 0 50px 100px -20px rgba(50, 50, 93, 0.25), 0 30px 60px -30px rgba(0, 0, 0, 0.3);
+  --shadow-pop: 0 2px 6px rgba(13, 26, 31, 0.12), 0 16px 32px -8px rgba(13, 26, 31, 0.28);
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);

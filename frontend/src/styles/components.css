@@ -255,7 +255,7 @@ fieldset.c-card > legend + * {
   min-height: 36px;
   padding: 0 var(--s-3);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-chip);
   font-size: var(--fs-sm);
   cursor: pointer;
   transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
@@ -299,9 +299,10 @@ fieldset.c-card > legend + * {
 /* Cards, badges, avatars ----------------------------------------------------- */
 .c-card {
   position: relative;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: var(--r-card);
   background: #fff;
+  box-shadow: var(--shadow-card);
 }
 
 .c-card--pad {
@@ -354,6 +355,7 @@ fieldset.c-card > legend + * {
   background: currentColor;
 }
 
+/* Without a chosen picture: a monogram on a lake-blue disc with a hairline ring */
 .c-avatar {
   --size: 36px;
   display: inline-grid;
@@ -362,10 +364,12 @@ fieldset.c-card > legend + * {
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
-  background: var(--lake-100);
-  color: var(--lake-900);
-  font-size: calc(var(--size) * 0.36);
-  font-weight: 700;
+  background: linear-gradient(160deg, #3b7184, var(--lake-deep));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: calc(var(--size) * 0.38);
+  font-weight: 600;
+  letter-spacing: 0.02em;
   overflow: hidden;
 }
 
@@ -721,4 +725,172 @@ fieldset.c-card > legend + * {
 
 .arrow-dot path {
   stroke: #fff;
+}
+
+/* ==========================================================================
+   Stripe-derived patterns (2026-12)
+   ========================================================================== */
+
+/* Two-tone heading: the first sentence in the text colour, the rest muted. Muting derives from
+   currentColor, so it works on light, dark and scene-switched sections alike. */
+.t-duo {
+  margin: 0;
+  max-width: 34ch;
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.t-duo--lg {
+  max-width: 24ch;
+  font-size: var(--fs-statement);
+  line-height: 1.1;
+}
+
+.t-duo__rest {
+  color: color-mix(in srgb, currentColor 56%, transparent);
+}
+
+:lang(zh) .t-duo {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
+/* Small two-tone paragraph under an icon tile: bold start, muted rest */
+.t-duo-sm {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+.t-duo-sm b {
+  color: var(--duo-strong, currentColor);
+  font-weight: 600;
+}
+
+/* A line icon in a small outlined square */
+.icon-tile {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-card);
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  color: var(--lake);
+}
+
+[data-tone="dark"] .icon-tile,
+.icon-tile--on-dark {
+  color: #9fd3e0;
+}
+
+/* Text link with a chevron that steps forward on hover */
+.c-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--link-arrow, var(--lake));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.c-link-arrow::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 1.6px 1.6px 0 0;
+  transform: rotate(45deg);
+  transition: transform 300ms var(--ease-out);
+}
+
+.c-link-arrow:hover::after {
+  transform: translateX(3px) rotate(45deg);
+}
+
+.c-link-arrow:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+/* Guides: hairlines down both edges of the content column and a dashed centre line (Stripe) */
+.guides {
+  position: relative;
+  isolation: isolate;
+}
+
+.guides::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--inset);
+  z-index: -1;
+  pointer-events: none;
+  border-inline: 1px solid color-mix(in srgb, currentColor 9%, transparent);
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, currentColor 9%, transparent) 0 4px, transparent 4px 8px)
+    center / 1px 100% no-repeat;
+}
+
+@media (max-width: 900px) {
+  .guides::before {
+    background: none;
+  }
+}
+
+/* Scroll entrances: hidden only once the script has run, so content never depends on it */
+.js-rise [data-rise]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.js-rise [data-rise] {
+  transition:
+    opacity 700ms var(--ease-out) calc(var(--i, 0) * 60ms),
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 60ms);
+}
+
+/* Sign-up: the avatar library folds away; a monogram is the default */
+.avatar-optional {
+  margin-block: var(--s-2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.avatar-optional > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.avatar-optional > summary::-webkit-details-marker {
+  display: none;
+}
+
+.avatar-optional > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+  transition: transform var(--t-med) var(--ease-out);
+}
+
+.avatar-optional[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+.avatar-optional[open] {
+  padding-bottom: var(--s-4);
 }

@@ -251,7 +251,7 @@
 .cr-seats li {
   padding: 6px 14px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-chip);
   color: var(--lake-500);
   font-size: var(--fs-sm);
 }
@@ -456,7 +456,7 @@
 .cr-bar__value { min-width: 3.5ch; font-variant-numeric: tabular-nums; text-align: right; }
 
 .cr-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
-.cr-chips li { padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); font-size: var(--fs-sm); }
+.cr-chips li { padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-chip); font-size: var(--fs-sm); }
 
 .cr-writing { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
 .cr-writing li { display: grid; gap: var(--s-1); padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }

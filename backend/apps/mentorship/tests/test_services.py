@@ -99,7 +99,7 @@ def test_public_directory_shows_only_listed_profiles_and_never_contact(make_user
     card = cards[0]
     for private in ("contact_value", "contact_method", "gender", "age_range", "immigration_status", "education"):
         assert private not in card
-    assert card["topics"] == ["resume"] and card["user"]["avatar"].startswith("/avatars/")
+    assert card["topics"] == ["resume"] and card["user"]["avatar"] is None  # no avatar chosen: a monogram
     assert "wx123" not in res.content.decode()
 
 

@@ -41,7 +41,11 @@ export function RegisterForm({ referral }: { referral?: string }) {
             {(p) => <input {...p} name="display_name" className="c-input" autoComplete="nickname" />}
           </Field>
         </div>
-        <AvatarPicker help={t("avatarHelp")} error={err("avatar_preset")} />
+        {/* Optional: without one, the site shows the initials of the nickname */}
+        <details className="avatar-optional" open={Boolean(err("avatar_preset"))}>
+          <summary>{t("avatarToggle")}</summary>
+          <AvatarPicker help={t("avatarHelp")} error={err("avatar_preset")} />
+        </details>
         <Field id="password" label={t("password")} help={t("passwordHelp")} error={err("password")}>
           {(p) => (
             <input {...p} name="password" type="password" className="c-input" autoComplete="new-password" minLength={10} required />

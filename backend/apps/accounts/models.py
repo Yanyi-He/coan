@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.translation import Translatable
 
-from .avatars import default_preset_for, preset_url
+from .avatars import preset_url
 
 
 def _referral_code() -> str:
@@ -97,18 +97,18 @@ class User(Translatable, AbstractUser):
 
     @property
     def avatar_url(self) -> str | None:
-        """Uploaded photo if there is one, otherwise the chosen cartoon avatar.
+        """Uploaded photo if there is one, otherwise the cartoon avatar the member chose.
 
-        Accounts that never chose one (created before the library existed, or by an admin)
-        get the same default the sign-up flow would have assigned, so everyone has a face.
+        Members who never chose one get None: the site shows a monogram of their initials.
+        Cartoon avatars are opt-in (2026-12), so a default face is never assigned.
         """
         if self.avatar:
             return self.avatar.url
-        return preset_url(self.effective_avatar_preset)
+        return preset_url(self.avatar_preset) if self.avatar_preset else None
 
     @property
     def effective_avatar_preset(self) -> str:
-        return self.avatar_preset or default_preset_for(self.username)
+        return self.avatar_preset
 
     @property
     def is_moderator(self) -> bool:

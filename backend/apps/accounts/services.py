@@ -18,7 +18,6 @@ from apps.core.translate import request_translation
 from apps.core.translation import detect_source_language
 
 from . import signals
-from .avatars import default_preset_for
 from .models import User
 
 VERIFY_SALT = "coan.accounts.verify-email"
@@ -59,7 +58,7 @@ def register_user(
             name_latin=to_pinyin(display_name) if has_han(display_name) else "",
             preferred_language=preferred_language,
             referred_by=referrer,
-            avatar_preset=avatar_preset or default_preset_for(username),
+            avatar_preset=avatar_preset,
         )
     except IntegrityError as exc:
         raise Conflict("An account with this email or username already exists.", code="account_exists") from exc

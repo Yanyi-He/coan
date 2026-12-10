@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ReviewForm } from "@/components/career/ReviewForm";
-import { ReviewPanelDiagram } from "@/components/employment/ReviewPanelDiagram";
+import { ReviewDemo } from "@/components/career/ReviewDemo";
 import { PageHead } from "@/components/ui/PageHead";
 import { Link } from "@/i18n/navigation";
 import { JD_MIN, type ReviewSummary } from "@/lib/career";
@@ -107,7 +107,7 @@ export default async function CareerAdvisorPage({
       <div className="night" data-tone="dark">
         <div className="l-container showcase">
           <h2 className="showcase__title">{t("panelTitle")}</h2>
-          <ReviewPanelDiagram />
+          <ReviewDemo className="showcase__demo" />
         </div>
       </div>
     </>

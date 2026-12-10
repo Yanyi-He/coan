@@ -35,3 +35,11 @@ def test_unknown_avatar_is_rejected(make_user):
     client.force_authenticate(make_user())
     res = client.patch("/api/v1/me", {"avatar_preset": "animal-unicorn"}, format="json")
     assert res.status_code == 400
+
+
+def test_avatar_is_opt_in(make_user):
+    # Members who never pick one get a monogram on the site, not a default cartoon
+    user = make_user()
+    user.avatar_preset = ""
+    user.save(update_fields=["avatar_preset"])
+    assert user.avatar_url is None

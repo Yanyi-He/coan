@@ -132,7 +132,7 @@
   height: 22px;
   padding: 0 9px;
   border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-button);
   color: inherit;
   font-size: 0.75rem;
   line-height: 1;
@@ -310,7 +310,7 @@
   border-radius: var(--r-sheet);
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 16px 40px rgba(13, 26, 31, 0.14);
+  box-shadow: var(--shadow-pop);
 }
 
 .user-menu__panel a,
