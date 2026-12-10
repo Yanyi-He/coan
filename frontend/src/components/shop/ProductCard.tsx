@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Art } from "@/components/ui/Art";
+import { SERVICE_PHOTOS } from "@/content/services";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
 import type { Product } from "@/lib/types";
@@ -11,7 +12,7 @@ export async function ProductCard({ product }: { product: Product; index?: numbe
   const locale = await getLocale();
   return (
     <Link href={`/shop/${product.slug}`} className="product-card">
-      <Art kind={product.category} src={product.cover} ratio="4 / 3" alt={product.name} />
+      <Art kind={product.category} src={product.cover} photo={SERVICE_PHOTOS[product.slug]} ratio="4 / 3" alt={product.name} />
       <span className="product-card__body">
       <span className="product-card__name">{product.name}</span>
       <span className="product-card__row">

@@ -1,13 +1,10 @@
 /**
  * Language page content that isn't copy: photos and outside links (each opened and checked on
- * 2026-11-19; see docs/CONTENT-SOURCES.md).
- *
- * Photos are stand-ins from the existing registry until the chosen ones (language-hero,
- * language-speaking, language-closing in docs/PHOTO-CANDIDATES-2026-11.md) are registered.
+ * 2026-11-19; see docs/CONTENT-SOURCES.md). Photos are registered in src/content/photos.json.
  */
 export const LANGUAGE_PHOTOS = {
-  hero: "notebook-coffee",
-  speaking: "desk-phone-notes",
+  hero: "language-study",
+  speaking: "service-conversation",
   closing: "algonquin-autumn-lake",
 } as const;
 

@@ -1,6 +1,9 @@
+import { Photo } from "@/components/ui/Photo";
+
 /**
  * Placeholder artwork used until editors upload photography: a tonal panel with
- * topographic lines and a simple glyph, coloured by category.
+ * topographic lines and a simple glyph, coloured by category. An uploaded image (`src`) wins;
+ * otherwise a registered photo (`photo`, from photos.json) fills the frame.
  */
 const PALETTES: Record<string, [string, string]> = {
   essentials: ["#dce7ec", "#1c4155"],
@@ -27,17 +30,23 @@ export function Art({
   src,
   alt = "",
   ratio = "4 / 3",
+  photo,
+  sizes = "(max-width: 760px) 50vw, 25vw",
 }: {
   kind: string;
   src?: string | null;
   alt?: string;
   ratio?: string;
+  photo?: string | null;
+  sizes?: string;
 }) {
   const [bg, fg] = PALETTES[kind] ?? PALETTES.community_item!;
   return (
     <span className="c-art" style={{ ["--ratio" as string]: ratio, ["--art-bg" as string]: bg, ["--art-fg" as string]: fg }}>
       {src ? (
         <img src={src} alt={alt} loading="lazy" />
+      ) : photo ? (
+        <Photo id={photo} sizes={sizes} className="c-art__photo" alt={alt} />
       ) : (
         <>
           <svg className="c-art__lines" viewBox="0 0 200 150" preserveAspectRatio="none" aria-hidden="true">

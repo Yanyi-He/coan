@@ -204,7 +204,7 @@ export default async function MentorshipPage({
           </div>
         </section>
       </div>
-      <PhotoBand photo="algonquin-autumn-lake" locale={locale} title={tb("title")} />
+      <PhotoBand photo="mentor-desk" locale={locale} title={tb("title")} />
     </>
   );
 }

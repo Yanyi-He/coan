@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { RedeemPanel } from "@/components/shop/RedeemPanel";
 import { Art } from "@/components/ui/Art";
+import { SERVICE_PHOTOS } from "@/content/services";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
 import { Markdown } from "@/lib/markdown";
@@ -33,7 +34,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
       </Breadcrumb>
       <div className="product-detail">
         <div className="l-stack">
-          <Art kind={product.category} src={product.cover} ratio="1 / 1" alt={product.name} />
+          <Art kind={product.category} src={product.cover} photo={SERVICE_PHOTOS[product.slug]} ratio="1 / 1" alt={product.name} sizes="(max-width: 760px) 92vw, 45vw" />
           {product.gallery.length ? (
             <div className="mini-products">
               {product.gallery.slice(0, 4).map((src) => <Art key={src} kind={product.category} src={src} ratio="1 / 1" />)}

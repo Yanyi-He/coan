@@ -192,7 +192,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </li>
           <li data-rise style={{ ["--i" as string]: 1 }}>
             <Link href="/employment" className="pcard">
-              <span className="pcard__media"><Photo id="toronto-financial-district" sizes="(max-width: 900px) 100vw, 30vw" /></span>
+              <span className="pcard__media"><Photo id="service-interview" sizes="(max-width: 900px) 100vw, 30vw" /></span>
               <span className="pcard__body">
                 <span className="pcard__tags"><span>{t("programs.employment.tag")}</span></span>
                 <span className="pcard__title">{t("programs.employment.title")}</span>
@@ -201,7 +201,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </li>
           <li data-rise style={{ ["--i" as string]: 2 }}>
             <Link href="/assistant" className="pcard">
-              <span className="pcard__media"><Photo id="parliament-hill-river" sizes="(max-width: 900px) 100vw, 30vw" /></span>
+              <span className="pcard__media"><Photo id="assistant-team" sizes="(max-width: 900px) 100vw, 30vw" /></span>
               <span className="pcard__body">
                 <span className="pcard__tags"><span>{t("programs.assistant.tag")}</span></span>
                 <span className="pcard__title">{t("programs.assistant.title")}</span>
@@ -210,7 +210,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </li>
           <li data-rise style={{ ["--i" as string]: 3 }}>
             <Link href="/mentorship" className="pcard">
-              <span className="pcard__media"><Photo id="algonquin-sunset" sizes="(max-width: 900px) 100vw, 30vw" /></span>
+              <span className="pcard__media"><Photo id="mentor-laptop" sizes="(max-width: 900px) 100vw, 30vw" /></span>
               <span className="pcard__body">
                 <span className="pcard__tags"><span>{t("programs.mentorship.tag")}</span></span>
                 <span className="pcard__title">{t("programs.mentorship.title")}</span>

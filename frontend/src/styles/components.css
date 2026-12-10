@@ -583,6 +583,11 @@ fieldset.c-card > legend + * {
   object-fit: cover;
 }
 
+.c-art .c-art__photo {
+  position: absolute;
+  inset: 0;
+}
+
 .c-art svg.c-art__lines {
   position: absolute;
   inset: 0;

@@ -106,6 +106,6 @@ export default async function EventsPage({ params, searchParams }: {
         <div className="event-archive__copy"><h2>{te("archiveTitle")}</h2><p>{te("archiveBody")}</p><Link className="c-btn c-btn--action" href="/volunteer">{te("joinNext")}</Link></div>
       </section>
     </div>
-    <PhotoBand photo="toronto-night-dvp" locale={locale} title={tb("title")} cta={{ href: "/events/new", label: tb("cta") }} />
+    <PhotoBand photo="community-room" locale={locale} title={tb("title")} cta={{ href: "/events/new", label: tb("cta") }} />
   </>;
 }

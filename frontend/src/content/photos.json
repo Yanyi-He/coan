@@ -346,5 +346,104 @@
     "position": "50% 50%",
     "tone": ["#aa9376", "#a7926d", "#a68b69"],
     "caption": { "en": "A Thanksgiving table seen from above", "zh": "从上方看感恩节的餐桌" }
+  },
+  "service-interview": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1758518730380-04c8e0d57b68?w=2560&q=82&fm=jpg",
+    "author": "Vitaly Gariev",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/two-people-in-a-business-meeting-with-a-clipboard-HcS7MOSp-94",
+    "position": "68% 40%",
+    "tone": ["#abb3b3", "#99a4a7", "#798488"],
+    "caption": { "en": "An interview across an office table", "zh": "办公室里的一场面试" }
+  },
+  "service-resume": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1769794370964-78412732f1cd?w=2560&q=82&fm=jpg",
+    "author": "Yen Vu",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-desk-with-papers-pens-and-a-highlighter-3Hcz2zvPqBI",
+    "position": "45% 60%",
+    "tone": ["#7d6943", "#bdad96", "#817b6d"],
+    "caption": { "en": "Handwritten notes and a highlighter on a desk", "zh": "书桌上的手写笔记和荧光笔" }
+  },
+  "service-coding": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1637073849667-91120a924221?w=2560&q=82&fm=jpg",
+    "author": "Flipsnack",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/two-men-sitting-in-front-of-a-laptop-computer-Hp4RPL_Z6wE",
+    "position": "50% 40%",
+    "tone": ["#615040", "#3b3d42", "#12110e"],
+    "caption": { "en": "Two people reading code on a laptop", "zh": "两个人一起看笔记本电脑上的代码" }
+  },
+  "service-conversation": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1753351055246-a7efae066eef?w=2560&q=82&fm=jpg",
+    "author": "Vitaly Gariev",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/friends-are-chatting-and-having-coffee-at-a-cafe-rioA77g2-XU",
+    "position": "50% 55%",
+    "tone": ["#3a454e", "#525861", "#787069"],
+    "caption": { "en": "Friends talking over coffee and pizza in a café", "zh": "朋友们在咖啡馆里边吃边聊" }
+  },
+  "mentor-laptop": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1758691737083-0e7fdbde0f05?w=2560&q=82&fm=jpg",
+    "author": "Vitaly Gariev",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/two-colleagues-collaborating-on-a-laptop-in-office-YDWdxElP3XI",
+    "position": "64% 40%",
+    "tone": ["#727466", "#8a8f85", "#858d87"],
+    "caption": { "en": "Two colleagues talking over a laptop", "zh": "两位同事对着笔记本电脑交谈" }
+  },
+  "mentor-desk": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1758691737246-95bf8f09a997?w=2560&q=82&fm=jpg",
+    "author": "Vitaly Gariev",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/two-women-talking-at-a-desk-in-an-office-aoweP90-XwM",
+    "position": "60% 50%",
+    "tone": ["#84938b", "#757266", "#8c8477"],
+    "caption": { "en": "Two coworkers talking at a desk", "zh": "两位同事在办公桌前交谈" }
+  },
+  "assistant-team": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1758873268444-73528cd3ec93?w=2560&q=82&fm=jpg",
+    "author": "Vitaly Gariev",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/two-colleagues-collaborating-on-a-project-at-a-laptop-tRvuRPE8cr4",
+    "position": "42% 35%",
+    "tone": ["#484e52", "#797672", "#948e84"],
+    "caption": { "en": "Coworkers discussing a project at a laptop", "zh": "同事们在笔记本电脑前讨论项目" }
+  },
+  "language-study": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1756032433560-56547efed550?w=2560&q=82&fm=jpg",
+    "author": "Yanhao Fang",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-person-studying-at-a-desk-with-books-QR-XQbUVC1s",
+    "position": "50% 60%",
+    "tone": ["#6a5f55", "#54463a", "#2e1a0e"],
+    "caption": { "en": "A student writing in a library in Takayama, Japan", "zh": "日本高山市一间图书馆里埋头书写的学生" }
+  },
+  "community-room": {
+    "commons": null,
+    "download": "https://images.unsplash.com/photo-1635321101901-7ac6eec3d371?w=2560&q=82&fm=jpg",
+    "author": "National Asian Culture Center",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "source": "https://unsplash.com/photos/a-group-of-people-sitting-in-chairs-in-a-room-57oPg_ksI4k",
+    "position": "50% 55%",
+    "tone": ["#81736a", "#75675f", "#844d36"],
+    "caption": { "en": "A talk in a community lounge", "zh": "社区休息室里的一场分享会" }
   }
 }

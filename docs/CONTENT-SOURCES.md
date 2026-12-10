@@ -47,6 +47,8 @@ The home page map is drawn from GeoNames city populations (CC BY 4.0, via geonam
 
 New landscape and object photographs come from Unsplash (Unsplash License) and are registered in `frontend/src/content/photos.json` with author, source page and focal point; `/credits` lists them. Locations in captions come from the photographers' own descriptions. A trail photograph from outside Canada was rejected in favour of Algonquin Park so the landscapes stay Canadian.
 
+Photographs of people (added 2026-12: `service-*`, `mentor-*`, `assistant-team`, `language-study`, `community-room`) are Unsplash stock photos. Nobody in them is a COAN member, volunteer or mentor, and their captions describe only the scene. They illustrate the points-shop services, the home program cards, the language page and the mentorship and events closing bands; the shop's service covers are a frontend fallback (`src/content/services.ts`) that an uploaded product cover replaces.
+
 ## Assistant beaver (2026-12)
 
 COAN's own illustrations of a beaver (at a laptop, waving, thinking, running, serving a tray), supplied by the project owner in 2026-12. The sources are in `frontend/assets/assistant/`; `npm run art:assistant` trims them and writes the webp poses and the round avatar crops to `frontend/public/images/coan/assistant/`. They are used only as the AI assistant's avatar and state art, at 160px or smaller, never as page decoration.
