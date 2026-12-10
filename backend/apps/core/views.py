@@ -1,20 +1,19 @@
 from __future__ import annotations
 
-import hashlib
 from typing import Any
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.db import connection, transaction
-from rest_framework import permissions, serializers
+from rest_framework import permissions
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .i18n import get_request_lang
 
-HOME_CACHE_VERSION = 3
+HOME_CACHE_VERSION = 4  # 4: one language per interface (no fallback to the other language)
 
 
 class HealthView(APIView):
@@ -70,11 +69,11 @@ def build_home_payload(lang: str, request: Request) -> dict[str, Any]:
     return {
         "content": home_content(lang),
         "stories": latest_stories(lang, 3),
-        "forum": PostListSerializer(hot_posts(4), many=True, context=ctx).data,
-        "events": EventListSerializer(upcoming_events(3), many=True, context=ctx).data,
-        "products": ProductListSerializer(featured_products(4), many=True, context=ctx).data,
+        "forum": PostListSerializer(hot_posts(4, lang=lang), many=True, context=ctx).data,
+        "events": EventListSerializer(upcoming_events(3, lang=lang), many=True, context=ctx).data,
+        "products": ProductListSerializer(featured_products(4, lang=lang), many=True, context=ctx).data,
         "mentorship": public_stats(),
-        "leaderboard": monthly_leaderboard(5),
+        "leaderboard": monthly_leaderboard(5, lang=lang),
         "stats": {"members": user_model.objects.filter(is_active=True).count()},
     }
 
@@ -95,35 +94,48 @@ class HomeView(APIView):
         return Response(payload)
 
 
-class TranslateSerializer(serializers.Serializer):
-    text = serializers.CharField(max_length=6000)
-    target = serializers.ChoiceField(choices=["en", "zh"])
+class SitemapView(APIView):
+    """Member and event pages for the sitemap, each with the languages it can be read in.
 
-
-class TranslateView(APIView):
-    """On-demand translation of user-generated content, cached by content hash."""
+    A page is listed only under the languages it exists in, so search engines never index a
+    "not available in this language yet" notice.
+    """
 
     permission_classes = [permissions.AllowAny]
-    throttle_scope = "translate"
+    LIMIT = 5000
 
-    def post(self, request: Request) -> Response:
-        from apps.agent.runtime_factory import get_llm
+    def get(self, request: Request) -> Response:
+        payload = cache.get("sitemap:v1")
+        if payload is None:
+            payload = self._build()
+            cache.set("sitemap:v1", payload, 60 * 30)
+        return Response(payload)
 
-        ser = TranslateSerializer(data=request.data)
-        ser.is_valid(raise_exception=True)
-        text, target = ser.validated_data["text"], ser.validated_data["target"]
-        key = "tr:" + hashlib.sha256(f"{target}:{text}".encode()).hexdigest()
-        cached = cache.get(key)
-        if cached is not None:
-            return Response({"text": cached, "cached": True})
-        from agent_runtime.gateway import BudgetExceeded, ModelUnavailable
+    def _build(self) -> dict[str, Any]:
+        from apps.events.models import Event
+        from apps.forum.models import ContentStatus, Post
 
-        llm = get_llm(feature="translate")
-        if not llm.available:
-            return Response({"text": text, "available": False})
-        try:
-            translated = llm.translate(text, target)
-        except (BudgetExceeded, ModelUnavailable):  # the day's model budget is spent, or the provider is down
-            return Response({"text": text, "available": False})
-        cache.set(key, translated, 60 * 60 * 24 * 30)
-        return Response({"text": translated, "cached": False})
+        posts = (
+            Post.objects.filter(status=ContentStatus.PUBLISHED)
+            .order_by("-updated_at")
+            .values("pk", "langs", "updated_at")[: self.LIMIT]
+        )
+        events = (
+            Event.objects.filter(status__in=[Event.Status.PUBLISHED, Event.Status.COMPLETED])
+            .order_by("-updated_at")
+            .values("slug", "title", "updated_at")[: self.LIMIT]
+        )
+        return {
+            "posts": [
+                {"path": f"/forum/p/{p['pk']}", "langs": sorted(p["langs"]), "updated_at": p["updated_at"].isoformat()}
+                for p in posts
+            ],
+            "events": [
+                {
+                    "path": f"/events/{e['slug']}",
+                    "langs": sorted(k for k, v in (e["title"] or {}).items() if (v or "").strip()),
+                    "updated_at": e["updated_at"].isoformat(),
+                }
+                for e in events
+            ],
+        }

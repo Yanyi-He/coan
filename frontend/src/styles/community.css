@@ -1065,3 +1065,23 @@ ul.rd__list { list-style: none; padding: 0; }
   gap: var(--s-3);
   justify-items: start;
 }
+
+/* Member content shown in the reader's language */
+.c-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+  margin-top: var(--s-2);
+}
+
+.machine-note {
+  margin-top: var(--s-3);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.comment__pending {
+  margin: var(--s-1) 0 var(--s-2);
+  font-style: italic;
+}

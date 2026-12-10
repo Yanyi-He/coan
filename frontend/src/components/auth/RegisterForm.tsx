@@ -50,8 +50,8 @@ export function RegisterForm({ referral }: { referral?: string }) {
         <Field id="preferred_language" label={t("language")}>
           {(p) => (
             <select {...p} name="preferred_language" className="c-select" defaultValue={locale}>
-              <option value="zh">中文</option>
-              <option value="en">English</option>
+              <option value="en">{tc("languageNames.en")}</option>
+              <option value="zh">{tc("languageNames.zh")}</option>
             </select>
           )}
         </Field>

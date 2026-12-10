@@ -24,7 +24,7 @@ export async function PlantingStory({ locale }: { locale: string }) {
         <div className="article-intro" data-scroll-story>
           <dl className="article-intro__facts">
             <div><dt>{te("when")}</dt><dd>{formatDate(`${TREE_EVENT.date}T12:00:00-04:00`, locale)}</dd></div>
-            <div><dt>{t("organizer")}</dt><dd><a href={TREE_EVENT.organizerUrl} target="_blank" rel="noopener noreferrer">{TREE_EVENT.organizer}</a></dd></div>
+            <div><dt>{t("organizer")}</dt><dd translate="no"><a href={TREE_EVENT.organizerUrl} target="_blank" rel="noopener noreferrer">{TREE_EVENT.organizer}</a></dd></div>
             <div><dt>{t("programme")}</dt><dd>{t("programmeName")}</dd></div>
             <div><dt>{t("nextDate")}</dt><dd><Link href="/events">{te("title")}</Link></dd></div>
           </dl>

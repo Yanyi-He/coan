@@ -1,9 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Expression } from "@/lib/language";
+import { MarkEnglish } from "./MarkEnglish";
 
 const INTERVAL = 7000;
 
@@ -15,6 +16,8 @@ const INTERVAL = 7000;
  */
 export function ExpressionCarousel({ items }: { items: Expression[] }) {
   const t = useTranslations("language.expressions");
+  // The English site explains each expression in English only; the Chinese site adds Chinese
+  const zhUI = useLocale() === "zh";
   const track = useRef<HTMLOListElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -92,16 +95,16 @@ export function ExpressionCarousel({ items }: { items: Expression[] }) {
               {e.register !== "neutral" ? <span className={`expr__reg expr__reg--${e.register}`}>{t(`register.${e.register}`)}</span> : null}
             </p>
             <h3 className="expr__phrase" lang="en">{e.phrase}</h3>
-            <p className="expr__meaning">{e.meaning_zh}</p>
-            <p className="expr__meaning expr__meaning--en" lang="en">{e.meaning_en}</p>
+            {zhUI ? <p className="expr__meaning"><MarkEnglish text={e.meaning_zh} /></p> : null}
+            <p className={zhUI ? "expr__meaning expr__meaning--en" : "expr__meaning"} lang="en">{e.meaning_en}</p>
             <blockquote className="expr__example">
               <p lang="en">{e.example_en}</p>
-              <p>{e.example_zh}</p>
+              {zhUI ? <p><MarkEnglish text={e.example_zh} /></p> : null}
             </blockquote>
             <details className="expr__origin">
               <summary>{t("origin")}</summary>
-              <p>{e.origin_certainty === "disputed" ? <b>{t("maybe")} </b> : null}{e.origin_zh}</p>
-              <p lang="en">{e.origin_en}</p>
+              {zhUI ? <p>{e.origin_certainty === "disputed" ? <b>{t("maybe")} </b> : null}<MarkEnglish text={e.origin_zh} /></p> : null}
+              <p lang="en">{!zhUI && e.origin_certainty === "disputed" ? <b>{t("maybe")} </b> : null}{e.origin_en}</p>
               <p className="expr__source">
                 {t("source")}: <a href={e.origin_source_url} target="_blank" rel="noopener noreferrer">{e.origin_source_name}</a>
               </p>

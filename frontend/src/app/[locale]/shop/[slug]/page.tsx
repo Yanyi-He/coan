@@ -9,6 +9,7 @@ import { formatNumber } from "@/lib/format";
 import { Markdown } from "@/lib/markdown";
 import type { ProductDetail } from "@/lib/types";
 import { backendOrNull } from "@/server/backend";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 const load = (slug: string) => backendOrNull<ProductDetail>(`/shop/products/${encodeURIComponent(slug)}`, { auth: false, revalidate: 30 });
 
@@ -25,11 +26,11 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
 
   return (
     <div className="l-container l-section--tight">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+      <Breadcrumb>
         <Link href="/shop">{t("title")}</Link>
         <span aria-hidden="true">/</span>
         <Link href={`/shop?category=${product.category}`}>{t(`category.${product.category}`)}</Link>
-      </nav>
+      </Breadcrumb>
       <div className="product-detail">
         <div className="l-stack">
           <Art kind={product.category} src={product.cover} ratio="1 / 1" alt={product.name} />

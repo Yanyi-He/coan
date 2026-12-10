@@ -258,11 +258,6 @@
   color: #fff;
 }
 
-.role-card__other {
-  font-size: var(--fs-sm);
-  color: rgba(225, 238, 241, 0.92);
-}
-
 .role-card__desc {
   margin-top: 8px;
   line-height: 1.65;

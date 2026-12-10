@@ -14,6 +14,8 @@ import { Markdown } from "@/lib/markdown";
 import type { EventDetail } from "@/lib/types";
 import { backendOrNull } from "@/server/backend";
 import { getSession } from "@/server/session";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { Venue } from "@/components/events/Venue";
 
 const load = (slug: string) => backendOrNull<EventDetail>(`/events/${encodeURIComponent(slug)}`);
 
@@ -41,13 +43,13 @@ export default async function EventPage({
     searchParams,
   ]);
   if (!event) notFound();
-  const where = event.is_online ? t("online") : [event.venue_name, event.address].filter(Boolean).join(", ");
+  const where = event.is_online ? t("online") : event.venue_name || event.address ? <Venue name={[event.venue_name, event.address].filter(Boolean).join(", ")} /> : null;
 
   return (
     <>
       <header className="page-head">
         <div className="l-container">
-          <nav className="breadcrumb" aria-label="Breadcrumb"><Link href="/events">{t("title")}</Link></nav>
+          <Breadcrumb><Link href="/events">{t("title")}</Link></Breadcrumb>
           <div className="l-cluster" style={{ marginBottom: 12 }}>
             <span className={event.origin === "official" ? "c-badge c-badge--official" : "c-badge c-badge--community"}>
               {t(`origin.${event.origin}`)}

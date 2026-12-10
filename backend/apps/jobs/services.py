@@ -38,8 +38,12 @@ def _spec(source: JobSource) -> SourceSpec:
     return SourceSpec(key=source.key, kind=source.kind, company=source.company, config=source.config)
 
 
+def summary_cache_key(lang: str) -> str:
+    return f"{SUMMARY_CACHE_KEY}:{lang}"
+
+
 def invalidate_summary() -> None:
-    cache.delete(SUMMARY_CACHE_KEY)
+    cache.delete_many([summary_cache_key(lang) for lang in ("en", "zh")])
 
 
 def crawl_source(source: JobSource, *, client: PoliteClient | None = None) -> CrawlRun:
@@ -145,6 +149,8 @@ def store_postings(source: JobSource, raws: Iterable[RawJob], run: CrawlRun) -> 
                 fields["category_source"] = (
                     JobPosting.CategorySource.MODEL if cached else JobPosting.CategorySource.PENDING
                 )
+        if posting is None or posting.title != fields["title"]:
+            fields["title_zh"] = ""  # filled from the term cache, or translated, after the crawl (titles.py)
         if posting is None:
             posting = JobPosting.objects.create(
                 source=source,

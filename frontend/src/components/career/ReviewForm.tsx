@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { JD_MAX, JD_MIN, type ReviewDetail, uploadProblem } from "@/lib/career";
 import { ApiError } from "@/lib/errors";
 
-interface Job { id: number; title: string; company: string; hasDescription: boolean }
+interface Job { id: number; title: string; titleLang?: "en" | "zh"; company: string; hasDescription: boolean }
 
 /** Upload a résumé, choose the job, agree, start. The server checks everything again. */
 export function ReviewForm({ job }: { job: Job | null }) {
@@ -86,7 +86,7 @@ export function ReviewForm({ job }: { job: Job | null }) {
 
       <div className="cr-field">
         <label className="cr-label" htmlFor="cr-jd">{job ? t("jdForJob") : t("jd")}</label>
-        {job ? <p className="cr-job">{job.title} · {job.company}</p> : null}
+        {job ? <p className="cr-job"><span {...(job.titleLang === "en" ? { lang: "en" } : {})}>{job.title}</span> · <span translate="no">{job.company}</span></p> : null}
         <textarea
           id="cr-jd"
           className="c-textarea cr-jd"

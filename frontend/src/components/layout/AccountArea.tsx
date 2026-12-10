@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useEffect, useRef, useState } from "react";
 
 import { LogoMark } from "@/components/brand/Logo";
@@ -9,6 +9,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { Link, usePathname } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { ownName } from "@/lib/names";
 import { useClearSession, useSession } from "@/lib/useSession";
 import { logoutAction } from "@/server/actions/auth";
 
@@ -20,6 +21,7 @@ interface Unread {
 }
 
 export function AccountArea({ items }: { items: { href: string; label: string }[] }) {
+  const locale = useLocale();
   const t = useTranslations("nav");
   const { user, loading } = useSession();
   const clearSession = useClearSession();
@@ -91,13 +93,13 @@ export function AccountArea({ items }: { items: { href: string; label: string }[
           </Link>
           <div className="user-menu hide-mobile" ref={menuRef}>
             <button type="button" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => setMenuOpen((o) => !o)}>
-              <Avatar name={user.display_name || user.username} src={user.avatar} />
+              <Avatar name={ownName(user, locale)} src={user.avatar} />
               <span className="u-visually-hidden">{t("account")}</span>
             </button>
             {menuOpen ? (
               <div className="user-menu__panel" role="menu">
                 <div className="user-menu__head">
-                  <strong>{user.display_name || user.username}</strong>
+                  <strong>{ownName(user, locale)}</strong>
                   <div className="t-meta">@{user.username}</div>
                 </div>
                 <Link role="menuitem" href="/account">{t("dashboard")}</Link>

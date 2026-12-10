@@ -7,6 +7,7 @@ import { ResendVerification } from "@/components/account/ResendVerification";
 import { DateBlock } from "@/components/ui/DateBlock";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatNumber } from "@/lib/format";
+import { ownName } from "@/lib/names";
 import type { Dashboard } from "@/lib/types";
 import { backend } from "@/server/backend";
 
@@ -32,7 +33,7 @@ export default async function AccountPage({
 
   return (
     <div className="l-container l-section--tight">
-      <h1 className="t-h1">{t("greeting", { name: me.display_name || me.username })}</h1>
+      <h1 className="t-h1">{t("greeting", { name: ownName(me, locale) })}</h1>
       <p className="t-lead" style={{ margin: "8px 0 32px" }}>{welcome ? t("welcome") : t("lead")}</p>
       <AccountNav />
 

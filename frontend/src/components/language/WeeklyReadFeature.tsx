@@ -26,7 +26,7 @@ export async function WeeklyReadFeature({ latest }: { latest: LatestWeekly | nul
             <div className="wk__stage" aria-hidden="true">
               <div className="wk__paper">
                 <span className="wk__masthead" />
-                <span className="wk__headline">{card.title}</span>
+                <span className="wk__headline" lang="en">{card.title}</span>
                 <span className="wk__cols">{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</span>
               </div>
             </div>

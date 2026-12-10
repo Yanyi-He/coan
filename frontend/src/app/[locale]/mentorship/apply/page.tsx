@@ -50,7 +50,7 @@ export default async function ApplyPage({
       <div className="l-container l-section--tight" style={{ maxWidth: 960 }}>
         <ProfileForm key={role} role={role} existing={existing}
           defaults={{ city: session?.user.city ?? "", province: session?.user.province ?? "" }}
-          me={me ? { username: me.username, display_name: me.display_name, avatar: me.avatar, avatar_preset: me.avatar_preset ?? "" } : null} />
+          me={me ? { username: me.username, display_name: me.display_name, name_latin: me.name_latin ?? "", avatar: me.avatar, avatar_preset: me.avatar_preset ?? "" } : null} />
       </div>
     </>
   );

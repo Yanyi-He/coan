@@ -44,17 +44,18 @@
   },
   "common": {
     "optional": "（选填）",
-    "showOriginal": "查看原文",
-    "translate": "翻译",
-    "translating": "翻译中…",
-    "translationUnavailable": "翻译暂时不可用。",
     "retry": "重试",
     "retrying": "正在重试…",
     "loading": "正在加载…",
     "loadMore": "加载更多",
     "clearFilters": "清空筛选",
     "unavailable": "暂时无法获取这些信息",
-    "unavailableBody": "请稍后重试，你选择的筛选条件会保留。"
+    "unavailableBody": "请稍后重试，你选择的筛选条件会保留。",
+    "languageNames": {
+      "en": "英文",
+      "zh": "中文"
+    },
+    "breadcrumb": "页面路径"
   },
   "errors": {
     "generic": "出了点问题，请稍后再试。",
@@ -82,7 +83,7 @@
       "post_locked": "该帖子已锁定。",
       "post_unavailable": "该帖子已不存在。",
       "already_reported": "你已经举报过了。",
-      "mentee_profile_required": "请先创建 mentee 档案，再申请导师。",
+      "mentee_profile_required": "请先创建学员档案，再申请导师。",
       "mentor_unavailable": "该导师暂不接收新学员。",
       "already_matched": "你已经有导师了，结束当前结伴后才能申请新的导师。",
       "too_many_requests": "进行中的申请已达上限。",
@@ -281,6 +282,8 @@
       "coverAlt": "《Empire of AI》封面",
       "seal": "COAN 书架 · 本月推荐 · COAN 书架 · 本月推荐 · ",
       "author": "郝珂灵（Karen Hao）",
+      "title": "AI帝国",
+      "subtitle": "OpenAI的权力冲突与人类的未来",
       "editionLabel": "中文版",
       "edition": "《AI帝国：OpenAI的权力冲突与人类的未来》，浙江人民出版社，2026（简体）",
       "honoursLabel": "荣誉",
@@ -416,11 +419,14 @@
     "solved": "已解决",
     "question": "提问",
     "comments": "{n} 条评论",
-    "lang": {
-      "zh": "中文内容",
-      "en": "英文内容"
-    },
     "edited": "已编辑",
+    "machineTranslated": "由 AI 翻译",
+    "notInLanguage": {
+      "title": "这篇帖子还没有中文版",
+      "body": "翻译完成后会在这里显示。",
+      "back": "返回论坛",
+      "original": "阅读原文"
+    },
     "aboutCommunity": "和经历相似的会员一起分享经验、提出问题。",
     "askAssistant": {
       "title": "现在就需要答案？",
@@ -439,6 +445,7 @@
     "noComments": "还没有回复，来第一个帮忙吧。",
     "removed": "[已被版主删除]",
     "deleted": "[已删除]",
+    "pendingTranslation": "翻译中",
     "expandThread": "展开讨论",
     "collapseThread": "收起讨论",
     "acceptedAnswer": "最佳回答",
@@ -679,6 +686,7 @@
     "history": "历史对话",
     "newChat": "新对话",
     "untitled": "未命名对话",
+    "otherLanguageSessions": "{n} 条{language}对话",
     "guestSidebar": "会员可以保存对话，并为回答打分，帮助助手不断改进。",
     "join": "免费加入",
     "howItLearns": "助手是怎么学习的",
@@ -864,6 +872,12 @@
       "pastedJob": "粘贴的岗位",
       "panelTitle": "评审团",
       "reviewTitle": "简历评审",
+      "otherLanguage": {
+        "history": "{language}评审",
+        "title": "这份评审是{language}写的",
+        "body": "评审使用发起时的界面语言。切换语言后即可查看。",
+        "switch": "切换到{language}查看"
+      },
       "sampleBadge": "示例",
       "form": {
         "resume": "简历文件",
@@ -1162,14 +1176,14 @@
       "open": "申请结伴",
       "messageLabel": "给导师的留言",
       "placeholder": "介绍一下自己，以及希望得到哪方面的帮助。",
-      "createProfile": "创建 mentee 档案",
+      "createProfile": "创建学员档案",
       "cancel": "取消",
       "send": "发送申请",
       "sent": "申请已发送"
     },
     "education": {
       "high_school": "高中",
-      "college": "大专/College",
+      "college": "大专",
       "bachelor": "本科",
       "master": "硕士",
       "doctorate": "博士",
@@ -1591,6 +1605,8 @@
       "profile": "个人资料",
       "saved": "已保存",
       "displayName": "昵称",
+      "nameLatin": "英文网站上的名字",
+      "nameLatinHelp": "中文昵称在英文网站上显示为拼音，你可以改成自己常用的拼写。",
       "bio": "个人简介",
       "bioHelp": "一两句话，显示在你的个人主页上。",
       "city": "城市",
@@ -1680,6 +1696,14 @@
       "speaking_matched": "你的口语练习伙伴已安排：{title}",
       "speaking_expired": "口语练习申请已过期，积分已退回",
       "weekly_read_draft": "本周阅读需要人工检查：{title}"
+    },
+    "verbsUntitled": {
+      "comment_on_post": "{actor} 评论了你的帖子",
+      "event_confirmed": "你已报名一场活动",
+      "event_waitlisted": "你已进入活动的候补名单",
+      "event_promoted": "有名额空出，你已成功报名活动",
+      "event_approved": "你发起的活动已成为官方活动",
+      "event_cancelled": "你报名的一场活动已取消"
     },
     "loadError": "通知加载失败，请重试。",
     "markError": "未能将通知标记为已读，请重试。",
@@ -1810,6 +1834,11 @@
       "title": "一起建设 COAN",
       "body": "所有岗位均为志愿参与，成员将在实际项目中协同工作。",
       "button": "查看招募岗位"
+    },
+    "goose": {
+      "alt": "一只站在空地上的加拿大雁",
+      "caption": "加拿大雁总是结伴远行。",
+      "credit": "摄影：COAN"
     }
   },
   "volunteer": {
@@ -1827,22 +1856,18 @@
     "roles": {
       "platform_operator": {
         "title": "平台运营",
-        "other": "Social Media / Platform Operator",
         "body": "负责组织在各类平台账号的日常运营与维护，包含内容发布以及与用户的基础互动。"
       },
       "web_developer": {
         "title": "网站开发",
-        "other": "Web Designer / Web Developer",
         "body": "负责组织网站的内容结构设计与整体架构搭建，参与页面内容设计与功能实现。目前已有负责人，团队正在扩展执行成员。"
       },
       "video_producer": {
         "title": "摄影摄像",
-        "other": "Photographer / Videographer",
         "body": "负责活动现场的拍照与摄像，并完成剪辑、字幕和成片，为社区故事和各平台内容提供素材。"
       },
       "conversation_partner": {
         "title": "口语伙伴",
-        "other": "Conversation Partner",
         "body": "不定期花一小时，陪新移民练习日常英语。欢迎母语或熟练使用英语的本地朋友。"
       }
     },
@@ -1912,6 +1937,7 @@
     "photo": "照片",
     "author": "作者",
     "license": "许可协议",
+    "coverUse": "图书封面，仅用于标识图书",
     "source": "来源",
     "avatars": {
       "title": "卡通头像",
@@ -1924,6 +1950,10 @@
       "body": "首页地图上的灯光按人口超过 5 万的城市绘制，陆地轮廓来自全球陆地掩膜数据。图形经过简化，仅作示意。",
       "places": "地名与人口",
       "land": "陆地轮廓"
+    },
+    "community": {
+      "title": "社区活动照片",
+      "body": "植树活动照片由 COAN 提供。2025 年的照片用于往期回顾，另外三张记录了 2026 年 10 月 18 日的活动。"
     }
   },
   "avatars": {
@@ -1963,7 +1993,9 @@
     "askCommunity": "问问社区",
     "related": "也许你还需要",
     "external": "查看原始资料",
-    "cmsError": "社区动态暂时无法加载，上方的指南仍可阅读。"
+    "cmsError": "社区动态暂时无法加载，上方的指南仍可阅读。",
+    "disclaimer": "COAN 整理的简短入门说明。具体要求、资格与最新安排，请向当地服务机构确认。",
+    "findMentor": "找一位过来人"
   },
   "employment": {
     "title": "就业帮助",
@@ -2291,8 +2323,9 @@
     "closingCta": "看今日表达",
     "reader": {
       "back": "语言学习",
+      "metaTitle": "每周一文 · {week}",
       "view": "视图",
-      "viewEn": "English",
+      "viewEn": "英文",
       "viewZh": "中文",
       "viewBoth": "对照",
       "panels": "学习笔记",

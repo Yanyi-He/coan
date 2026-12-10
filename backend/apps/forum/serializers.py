@@ -4,6 +4,7 @@ from typing import Any
 
 from rest_framework import serializers
 
+from apps.core.i18n import get_request_lang
 from apps.core.serializers import I18nTextField, UserSummarySerializer
 from apps.core.text import excerpt
 
@@ -30,9 +31,14 @@ class CommunityRefSerializer(serializers.ModelSerializer):
 
 
 class PostListSerializer(serializers.ModelSerializer):
+    """A post in the interface language: the original, or its translation (machine_translated)."""
+
     author = UserSummarySerializer(read_only=True)
     community = CommunityRefSerializer(read_only=True)
+    title = serializers.SerializerMethodField()
+    flair = serializers.SerializerMethodField()
     excerpt = serializers.SerializerMethodField()
+    machine_translated = serializers.SerializerMethodField()
     my_vote = serializers.IntegerField(read_only=True, default=0)
     is_saved = serializers.BooleanField(read_only=True, default=False)
     is_solved = serializers.SerializerMethodField()
@@ -49,6 +55,7 @@ class PostListSerializer(serializers.ModelSerializer):
             "url",
             "flair",
             "language",
+            "machine_translated",
             "score",
             "comment_count",
             "is_pinned",
@@ -60,8 +67,28 @@ class PostListSerializer(serializers.ModelSerializer):
             "edited_at",
         ]
 
+    def _lang(self) -> str:
+        return get_request_lang(self.context.get("request"))
+
+    def _text(self, obj: Post, field: str) -> str:
+        # The author sees their own post as written, even where no translation exists yet
+        request = self.context.get("request")
+        own = request is not None and request.user.is_authenticated and obj.author_id == request.user.pk
+        if own and not obj.is_available_in(self._lang()):
+            return getattr(obj, field) or ""
+        return obj.text_in(field, self._lang())
+
+    def get_title(self, obj: Post) -> str:
+        return self._text(obj, "title")
+
+    def get_flair(self, obj: Post) -> str:
+        return self._text(obj, "flair")
+
     def get_excerpt(self, obj: Post) -> str:
-        return excerpt(obj.body, 220)
+        return excerpt(self._text(obj, "body"), 220)
+
+    def get_machine_translated(self, obj: Post) -> bool:
+        return obj.machine_translated(self._lang())
 
     def get_is_solved(self, obj: Post) -> bool:
         return obj.accepted_comment_id is not None
@@ -69,9 +96,13 @@ class PostListSerializer(serializers.ModelSerializer):
 
 class PostDetailSerializer(PostListSerializer):
     accepted_comment_id = serializers.IntegerField(read_only=True)
+    body = serializers.SerializerMethodField()
 
     class Meta(PostListSerializer.Meta):
         fields = [*PostListSerializer.Meta.fields, "body", "upvotes", "downvotes", "accepted_comment_id"]
+
+    def get_body(self, obj: Post) -> str:
+        return self._text(obj, "body")
 
 
 class PostWriteSerializer(serializers.Serializer):
@@ -90,17 +121,27 @@ class PostEditSerializer(serializers.Serializer):
 
 
 class CommentNodeSerializer(serializers.Serializer):
-    """Serializes the dict tree produced by selectors.comment_tree."""
+    """Serializes the dict tree produced by selectors.comment_tree.
+
+    A comment written in the other language keeps its place in the thread (replies stay attached) but
+    has no body until it is translated: `pending_translation` tells the page to say so.
+    """
 
     def to_representation(self, node: dict[str, Any]) -> dict[str, Any]:
         c: Comment = node["obj"]
+        request = self.context.get("request")
+        lang = get_request_lang(request)
+        own = request is not None and request.user.is_authenticated and c.author_id == request.user.pk
         visible = c.status == ContentStatus.PUBLISHED
+        shown = visible and (own or c.is_available_in(lang))
         return {
             "id": c.pk,
             "parent_id": c.parent_id,
             "depth": c.depth,
             "author": UserSummarySerializer(c.author).data if visible else None,
-            "body": c.body if visible else "",
+            "body": (c.body if own else c.text_in("body", lang)) if shown else "",
+            "pending_translation": visible and not shown,
+            "machine_translated": shown and not own and c.machine_translated(lang),
             "status": c.status,
             "language": c.language,
             "score": c.score,

@@ -25,9 +25,15 @@ async function load(week: string, mode: string): Promise<WeeklyDetail | null> {
 }
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Search> }): Promise<Metadata> {
-  const [{ week }, { mode = "full_text" }] = await Promise.all([params, searchParams]);
+  const [{ locale, week }, { mode = "full_text" }] = await Promise.all([params, searchParams]);
   const detail = await load(week, mode).catch(() => null);
-  return detail ? { title: detail.title, description: detail.summary?.en || undefined } : {};
+  if (!detail) return {};
+  // The Chinese site names the page in Chinese; the English headline stays in the article itself
+  if (locale === "zh") {
+    const t = await getTranslations({ locale, namespace: "language.reader" });
+    return { title: t("metaTitle", { week }), description: detail.summary?.zh || undefined };
+  }
+  return { title: detail.title, description: detail.summary?.en || undefined };
 }
 
 export default async function WeeklyReaderPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Search> }) {

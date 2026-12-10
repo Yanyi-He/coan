@@ -30,7 +30,7 @@ class ContactMessage(TimeStampedModel):
     email = models.EmailField()
     topic = models.CharField(max_length=20, choices=Topic.choices, default=Topic.GENERAL)
     message = models.TextField(max_length=4000)
-    lang = models.CharField(max_length=2, default="zh")
+    lang = models.CharField(max_length=2, default="en")
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.NEW, db_index=True)
     notes = models.TextField(blank=True, help_text="Internal notes; never shown to the sender.")
 

@@ -6,6 +6,7 @@ import { DateBlock } from "@/components/ui/DateBlock";
 import { Link } from "@/i18n/navigation";
 import { formatPrice, formatTime } from "@/lib/format";
 import type { EventSummary } from "@/lib/types";
+import { Venue } from "@/components/events/Venue";
 
 export async function EventRow({ event }: { event: EventSummary }) {
   const t = await getTranslations("events");
@@ -33,7 +34,7 @@ export async function EventRow({ event }: { event: EventSummary }) {
         <p className="event-row__summary">{event.summary}</p>
         <div className="event-row__facts">
           <span>{formatTime(event.starts_at, locale)} – {formatTime(event.ends_at, locale)}</span>
-          <span>{event.is_online ? t("online") : [event.venue_name, event.city].filter(Boolean).join(", ")}</span>
+          <span>{event.is_online ? t("online") : <Venue name={event.venue_name} place={event.city} />}</span>
           <span>{t(`language.${event.language}`)}</span>
           <span>{event.price_cents ? formatPrice(event.price_cents, event.currency, locale) : t("free")}</span>
         </div>

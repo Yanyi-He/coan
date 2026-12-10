@@ -8,11 +8,12 @@ import { RetryButton } from "@/components/ui/RetryButton";
 import { Link } from "@/i18n/navigation";
 import { JOB_CATEGORIES, type JobCard as Job, type Paginated } from "@/lib/types";
 import { backend } from "@/server/backend";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "employment.jobs.page" });
-  return { title: t("title"), description: t("description") };
+  return { title: t("title"), description: t("description"), alternates: alternates(locale, "/employment/jobs") };
 }
 
 const FILTER_KEYS = ["category", "country", "province", "city", "remote", "posted_within", "q", "page"] as const;

@@ -88,8 +88,9 @@ Signup 100 · verify email 10 · complete profile 20 · update profile 2/day · 
 ## Bilingual by design
 
 - UI copy: `frontend/messages/{zh,en}.json`; `npm run check:i18n` fails CI if a key is missing in either language or a key used in code doesn't exist.
-- Content: bilingual JSONB fields (`{"en": …, "zh": …}`) with fallback; Wagtail pages use native localisation.
-- Member posts stay in the language they were written in; readers can translate on demand (cached by content hash).
+- One language per interface: the English site shows no Chinese, and the Chinese site shows Chinese interface text only.
+- Content: bilingual JSONB fields (`{"en": …, "zh": …}`) are read in the interface language only; lists leave out items without it. Wagtail pages use native localisation.
+- Member posts, comments and profiles are shown in the language they were written in, and in the other language once translated (`apps/core/translation.py`). Authors always see their own.
 - Emails follow each member's language preference.
 
 ## Tests

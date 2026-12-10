@@ -4,11 +4,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowDot } from "@/components/ui/Cta";
 import { PageHead } from "@/components/ui/PageHead";
 import { Link } from "@/i18n/navigation";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "donate" });
-  return { title: t("title"), description: t("description") };
+  return { title: t("title"), description: t("description"), alternates: alternates(locale, "/donate") };
 }
 
 /** Symbolic line drawings, one per way of giving (no illustrations of people). */

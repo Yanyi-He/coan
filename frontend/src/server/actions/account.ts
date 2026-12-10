@@ -11,6 +11,7 @@ import { getSession, updateSession } from "../session";
 
 const profileSchema = z.object({
   display_name: z.string().trim().min(1).max(60),
+  name_latin: z.string().trim().max(60).default(""),
   bio: z.string().trim().max(280).default(""),
   city: z.string().trim().max(80).default(""),
   province: z.string().trim().max(2).default(""),

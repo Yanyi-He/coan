@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import messages from "../../../../messages/en.json";
+import zhMessages from "../../../../messages/zh.json";
 import { api } from "@/lib/api";
 import type { Expression, SpeakingSlots, WeeklyDetail } from "@/lib/language";
 import { useSession } from "@/lib/useSession";
@@ -31,8 +32,14 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const mount = (ui: React.ReactNode) =>
-  render(<NextIntlClientProvider locale="en" messages={messages} timeZone="America/Toronto">{ui}</NextIntlClientProvider>);
+const mount = (ui: React.ReactNode, locale: "en" | "zh" = "en") =>
+  render(
+    <NextIntlClientProvider locale={locale} messages={locale === "zh" ? zhMessages : messages} timeZone="America/Toronto">
+      {ui}
+    </NextIntlClientProvider>,
+  );
+
+const HAN = /\p{Script=Han}/u;
 
 const expr = (id: number, phrase: string, extra: Partial<Expression> = {}): Expression => ({
   id, phrase, category: "idiom", register: "casual", meaning_en: "m", meaning_zh: "义", example_en: "e", example_zh: "例",
@@ -48,6 +55,16 @@ describe("expression carousel", () => {
     expect(screen.getByRole("button", { name: messages.language.expressions.play })).toBeTruthy();
     expect(screen.getAllByText(messages.language.expressions.maybe.trim())).toHaveLength(1);
     expect(screen.getAllByRole("group", { name: /\/ 2$/ })).toHaveLength(2);
+  });
+
+  it("explains expressions in English only on the English site", () => {
+    const { container } = mount(<ExpressionCarousel items={[expr(1, "break the ice")]} />);
+    expect(HAN.test(container.textContent ?? "")).toBe(false);
+  });
+
+  it("adds the Chinese meaning on the Chinese site", () => {
+    mount(<ExpressionCarousel items={[expr(1, "break the ice")]} />, "zh");
+    expect(screen.getByText("义")).toBeTruthy();
   });
 
   it("does not offer autoplay controls when reduced motion is requested", () => {
@@ -131,14 +148,25 @@ const detail: WeeklyDetail = {
 };
 
 describe("weekly reader", () => {
-  it("switches views and shows a sentence's translation and notes when selected", () => {
-    mount(<WeeklyReader detail={detail} />);
+  it("shows no Chinese anywhere on the English site, even with a sentence and its notes open", () => {
+    const { container } = mount(<WeeklyReader detail={detail} />);
     const second = screen.getByRole("button", { name: /Neighbours share/ });
     fireEvent.keyDown(second, { key: "Enter" });
     expect(second.getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getAllByText("邻居分享收成。").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "harvest" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("radio", { name: messages.language.reader.viewZh }));
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+    for (const tab of screen.getAllByRole("tab")) {
+      fireEvent.click(tab);
+      expect(HAN.test(container.textContent ?? "")).toBe(false);
+    }
+  });
+
+  it("switches views and shows a sentence's translation on the Chinese site", () => {
+    mount(<WeeklyReader detail={detail} />, "zh");
+    const second = screen.getByRole("button", { name: /Neighbours share/ });
+    fireEvent.keyDown(second, { key: "Enter" });
+    expect(screen.getAllByText("邻居分享收成。").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("radio", { name: zhMessages.language.reader.viewZh }));
     expect(screen.getByText("志愿者用桶运土。")).toBeTruthy();
   });
 

@@ -5,11 +5,12 @@ import { PageHead } from "@/components/ui/PageHead";
 import { Link } from "@/i18n/navigation";
 import type { AgentInsights } from "@/lib/types";
 import { backend } from "@/server/backend";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "assistant.how" });
-  return { title: t("title") };
+  return { title: t("title"), alternates: alternates(locale, "/assistant/how-it-works") };
 }
 
 /** Public, anonymous explanation of the assistant's learning loop with live aggregate numbers. */

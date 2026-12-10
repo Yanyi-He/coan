@@ -15,11 +15,13 @@ def test_bm25_finds_english_and_chinese_answers(docs):
     assert index.search("OHIP waiting period", 1)[0].passage.doc_slug == "ohip"
 
 
-def test_hybrid_prefers_reader_language_and_diversifies(docs):
+def test_hybrid_keeps_to_the_reader_language_and_diversifies(docs):
     retriever = HybridRetriever(docs)
     hits = retriever.search("社会保险号 SIN", k=3, lang="zh")
-    assert hits[0].passage.lang == "zh"
+    assert hits and all(h.passage.lang == "zh" for h in hits)
     assert sum(h.passage.doc_slug == "sin-zh" for h in hits) <= 2
+    # A Chinese question on the English site is answered from the English sections only
+    assert all(h.passage.lang == "en" for h in retriever.search("社会保险号 SIN", k=3, lang="en"))
 
 
 def test_rrf_rewards_agreement_between_rankers():

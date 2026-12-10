@@ -81,7 +81,7 @@ export function backendUrl(path: string): string {
 
 /** Server-side call to the Django API. Throws ApiError with the uniform error envelope. */
 export async function backend<T>(path: string, init: BackendInit = {}): Promise<T> {
-  const lang = await getLocale().catch(() => "zh");
+  const lang = await getLocale().catch(() => "en");
   // A cacheable call (revalidate) must not read the request headers: that would make the page dynamic.
   // Its result is shared by every visitor anyway, so there is no visitor address to forward. It also
   // sends no request ID: Next.js keys its fetch cache on the request headers, and a fresh random ID

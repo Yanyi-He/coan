@@ -147,6 +147,7 @@ CELERY_TIMEZONE = "America/Toronto"
 # reviews running at once.
 CELERY_TASK_ROUTES = {
     "jobs.*": {"queue": "crawl"},
+    "core.translate_*": {"queue": "crawl"},
     "language.weekly_read": {"queue": "crawl"},
     "career.run_review": {"queue": "agents"},
 }
@@ -209,7 +210,6 @@ REST_FRAMEWORK = {
         "auth": "10/min",
         "agent": "20/min",
         "write": "30/min",
-        "translate": "30/min",
         "volunteer": "5/hour",
         "contact": "5/hour",
         "newsletter": "5/hour",
@@ -286,6 +286,12 @@ ORG_MAILING_ADDRESS = env("ORG_MAILING_ADDRESS", "")
 # Newsletter emails sent per day; the email provider's free tier is a daily cap shared with
 # transactional mail, so issues to a long list go out over several days.
 NEWSLETTER_DAILY_LIMIT = int(env("NEWSLETTER_DAILY_LIMIT", "80"))
+
+# Machine translation of member content (apps.core.translate). Its own share of the daily model
+# budget, and the headroom it leaves for résumé reviews; past either it waits for the next day.
+TRANSLATION_ENABLED = env_bool("TRANSLATION_ENABLED", True)
+TRANSLATE_DAILY_SPEND_LIMIT = float(env("TRANSLATE_DAILY_SPEND_LIMIT", "0.20"))
+TRANSLATE_RESERVE_FOR_REVIEWS = float(env("TRANSLATE_RESERVE_FOR_REVIEWS", "0.30"))
 
 # ---------------------------------------------------------------------------
 # Job aggregation (apps.jobs)

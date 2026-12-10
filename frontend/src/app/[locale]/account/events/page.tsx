@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { formatTime } from "@/lib/format";
 import type { Paginated, Registration } from "@/lib/types";
 import { backend } from "@/server/backend";
+import { Venue } from "@/components/events/Venue";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -37,7 +38,7 @@ export default async function MyEventsPage({ params }: { params: Promise<{ local
                 <h2 className="event-row__title"><Link href={`/events/${r.event.slug}`}>{r.event.title}</Link></h2>
                 <p className="event-row__facts">
                   <span>{formatTime(r.event.starts_at, locale)}</span>
-                  <span>{r.event.is_online ? t("online") : [r.event.venue_name, r.event.city].filter(Boolean).join(", ")}</span>
+                  <span>{r.event.is_online ? t("online") : <Venue name={r.event.venue_name} place={r.event.city} />}</span>
                   <span className="c-badge">{ta(`registration.${r.status}`)}</span>
                   {r.waitlist_position ? <span>{t("position", { n: r.waitlist_position })}</span> : null}
                 </p>

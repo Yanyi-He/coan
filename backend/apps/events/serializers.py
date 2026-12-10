@@ -4,6 +4,8 @@ from typing import Any
 
 from rest_framework import serializers
 
+from apps.core.i18n import get_request_lang
+from apps.core.places import city_in
 from apps.core.serializers import I18nTextField, UserSummarySerializer
 
 from .models import Event, Registration
@@ -13,6 +15,7 @@ class EventListSerializer(serializers.ModelSerializer):
     title = I18nTextField()
     summary = I18nTextField()
     cover = serializers.SerializerMethodField()
+    city = serializers.SerializerMethodField()
     spots_left = serializers.IntegerField(read_only=True)
     my_status = serializers.CharField(read_only=True, default=None)
     organizer = UserSummarySerializer(read_only=True)
@@ -45,6 +48,9 @@ class EventListSerializer(serializers.ModelSerializer):
 
     def get_cover(self, obj: Event) -> str | None:
         return obj.cover.url if obj.cover else None
+
+    def get_city(self, obj: Event) -> str:
+        return city_in(obj.city, get_request_lang(self.context.get("request")))
 
 
 class EventDetailSerializer(EventListSerializer):

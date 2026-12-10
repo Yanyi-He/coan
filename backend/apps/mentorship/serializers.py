@@ -5,6 +5,8 @@ from typing import Any
 from rest_framework import serializers
 
 from apps.accounts.avatars import AVATAR_PRESETS
+from apps.core.i18n import get_request_lang
+from apps.core.places import city_in
 from apps.core.serializers import UserSummarySerializer
 
 from .models import TOPICS, Match, MatchRequest, MentorshipProfile
@@ -58,7 +60,23 @@ class OwnProfileSerializer(ProfileWriteSerializer):
         fields = ["id", "role", *ProfileWriteSerializer.Meta.fields, "public_consent_at", "created_at"]
 
 
-class MentorCardSerializer(serializers.ModelSerializer):
+class InterfaceLanguageMixin:
+    """Public cards show headline, occupation, introduction and city in the interface language (the
+    original or its translation; see apps.core.translation) and say when the text is machine-translated."""
+
+    def to_representation(self, obj: MentorshipProfile) -> dict[str, Any]:
+        data = super().to_representation(obj)  # type: ignore[misc]
+        lang = get_request_lang(self.context.get("request"))  # type: ignore[attr-defined]
+        for field in obj.TRANSLATED_FIELDS:
+            if field in data:
+                data[field] = obj.text_in(field, lang)
+        if "city" in data:
+            data["city"] = city_in(obj.city, lang)
+        data["machine_translated"] = obj.machine_translated(lang)
+        return data
+
+
+class MentorCardSerializer(InterfaceLanguageMixin, serializers.ModelSerializer):
     """Mentor card for the directory and recommendations.
 
     Carries the same public fields as PublicProfileSerializer (plus capacity), so a mentor's
@@ -95,7 +113,7 @@ class MentorCardSerializer(serializers.ModelSerializer):
         return max(obj.capacity - getattr(obj, "active_matches", 0), 0)
 
 
-class PublicProfileSerializer(serializers.ModelSerializer):
+class PublicProfileSerializer(InterfaceLanguageMixin, serializers.ModelSerializer):
     """A card in the public directory, for either role.
 
     Shows only what the member agreed to publish: nickname and avatar (via `user`), headline,

@@ -30,6 +30,11 @@ export function ProfileSettings({ me }: { me: Me }) {
         <Field id="display_name" label={t("displayName")}>
           {(p) => <input {...p} name="display_name" className="c-input" defaultValue={me.display_name} maxLength={60} required />}
         </Field>
+        {me.name_latin ? (
+          <Field id="name_latin" label={t("nameLatin")} help={t("nameLatinHelp")} error={state.fields?.name_latin}>
+            {(p) => <input {...p} name="name_latin" className="c-input" defaultValue={me.name_latin} maxLength={60} lang="en" />}
+          </Field>
+        ) : null}
         <Field id="bio" label={t("bio")} help={t("bioHelp")} optional optionalLabel={tc("optional")}>
           {(p) => <textarea {...p} name="bio" className="c-textarea" style={{ minHeight: 96 }} defaultValue={me.bio} maxLength={280} />}
         </Field>
@@ -51,8 +56,8 @@ export function ProfileSettings({ me }: { me: Me }) {
         <Field id="preferred_language" label={t("language")} help={t("languageHelp")}>
           {(p) => (
             <select {...p} name="preferred_language" className="c-select" defaultValue={me.preferred_language}>
-              <option value="zh">中文</option>
-              <option value="en">English</option>
+              <option value="en">{tc("languageNames.en")}</option>
+              <option value="zh">{tc("languageNames.zh")}</option>
             </select>
           )}
         </Field>

@@ -27,6 +27,8 @@ export interface Me {
   username: string;
   email: string;
   display_name: string;
+  /** How a Chinese nickname is spelled on the English site (pinyin unless the member changed it). */
+  name_latin?: string;
   /** Uploaded photo, else the chosen cartoon avatar (/avatars/peep-NN.svg). */
   avatar: string | null;
   /** Cartoon avatar id (peep-01 … peep-24); assigned at sign-up if none was chosen. */
@@ -60,6 +62,8 @@ export interface PublicUser {
   karma: number;
   post_count: number;
   role: string;
+  /** The bio shown is a machine translation. */
+  machine_translated?: boolean;
 }
 
 // --- Forum ------------------------------------------------------------------
@@ -81,7 +85,9 @@ export interface Post {
   excerpt: string;
   url: string;
   flair: string;
+  /** The language the post was written in; title and excerpt are already in the reader's language. */
   language: "zh" | "en";
+  machine_translated: boolean;
   score: number;
   comment_count: number;
   is_pinned: boolean;
@@ -108,6 +114,9 @@ export interface CommentNode {
   body: string;
   status: "published" | "removed" | "deleted";
   language: "zh" | "en";
+  /** Written in the other language and not translated yet: body is empty. */
+  pending_translation?: boolean;
+  machine_translated?: boolean;
   score: number;
   my_vote: -1 | 0 | 1;
   created_at: string;
@@ -184,6 +193,8 @@ export interface MentorCard {
   is_open: boolean;
   /** Sample profile from the dev seed; shown with a "Sample" badge and can't be requested. */
   demo?: boolean;
+  /** Headline, occupation or bio shown here is a machine translation. */
+  machine_translated?: boolean;
   match_score?: number;
   match_breakdown?: Record<string, number>;
 }
@@ -238,6 +249,8 @@ export interface PublicProfile {
   created_at: string;
   /** Sample profile: from DEMO_DATA=1 while nobody is listed, or seeded by `manage.py seed`. */
   demo?: boolean;
+  /** Headline, occupation or bio shown here is a machine translation. */
+  machine_translated?: boolean;
 }
 
 export interface MentorshipStats {
@@ -450,6 +463,8 @@ export interface JobSourceRef {
 export interface JobCard {
   id: number;
   title: string;
+  /** "en" when the Chinese site shows a title that has no Chinese version yet. */
+  title_lang: "en" | "zh";
   company: string;
   location: string;
   city: string;

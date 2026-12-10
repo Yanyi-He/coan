@@ -65,6 +65,29 @@ def outbox_relay() -> dict[str, int]:
     return outbox.relay()
 
 
+@shared_task(bind=True, name="core.translate_item", max_retries=3)
+def translate_item(self: Any, label: str, pk: int, lang: str) -> str:
+    """Translate one member-written item into `lang` (apps.core.translate). A model outage is retried
+    with backoff; after that the backlog sweep picks the item up again."""
+    from agent_runtime.gateway import ModelUnavailable
+
+    from . import translate
+
+    try:
+        return translate.run(label, pk, lang)
+    except ModelUnavailable as exc:
+        if self.request.retries >= self.max_retries:
+            return "unavailable"
+        raise self.retry(exc=exc, countdown=60 * 4**self.request.retries) from exc
+
+
+@shared_task(name="core.translate_backlog")
+def translate_backlog(limit: int = 100) -> int:
+    from . import translate
+
+    return translate.backlog(limit)
+
+
 ALIVE_FILE = "/tmp/worker-alive"
 
 

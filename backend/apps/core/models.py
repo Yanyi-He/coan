@@ -50,3 +50,28 @@ class OutboxMessage(models.Model):
 
     def __str__(self) -> str:
         return f"{self.task} #{self.pk} ({self.status})"
+
+
+class TermTranslation(models.Model):
+    """Short third-party terms (job titles) translated once and reused: thousands of postings share
+    a few thousand titles. `key` is the casefolded, space-normalised source text."""
+
+    class Kind(models.TextChoices):
+        TITLE = "title", "Job title"
+
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    key = models.CharField(max_length=300)
+    lang = models.CharField(max_length=2)
+    text = models.CharField(max_length=300)
+    by = models.CharField(max_length=5, default="mt")  # mt | human; a person's version is never replaced
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["kind", "key", "lang"], name="core_term_kind_key_lang")]
+
+    def __str__(self) -> str:
+        return f"{self.key} → {self.text}"
+
+    @staticmethod
+    def normalise(text: str) -> str:
+        return " ".join((text or "").split()).casefold()[:300]

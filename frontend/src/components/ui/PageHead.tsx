@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { LogoEngraving } from "@/components/brand/Logo";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
 
@@ -18,7 +19,7 @@ export function PageHead({
     <header className="page-head" data-tone="dark">
       <LogoEngraving className="page-head__watermark" />
       <div className="l-container">
-        {crumbs ? <nav className="breadcrumb" aria-label="Breadcrumb">{crumbs}</nav> : null}
+        {crumbs ? <Breadcrumb>{crumbs}</Breadcrumb> : null}
         <div className="page-head__row">
           <div>
             {/* Latin-only titles (job titles, article titles) keep the Latin face on Chinese pages */}

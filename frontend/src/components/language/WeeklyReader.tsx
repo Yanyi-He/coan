@@ -1,9 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type KeyboardEvent, Fragment, useId, useMemo, useRef, useState } from "react";
 
 import type { IdiomItem, Sentence, VocabularyItem, WeeklyDetail } from "@/lib/language";
+import { MarkEnglish } from "./MarkEnglish";
 
 type View = "en" | "zh" | "both";
 type TabKey = "long" | "vocab" | "idioms" | "ielts" | "discussion" | "quiz";
@@ -53,13 +54,17 @@ function Marked({ sentence, vocab, idioms, onNote }: {
 }
 
 /**
- * The weekly reader. English, Chinese or both side by side; select a sentence (click, or Tab and
- * Enter) to see its translation and the notes that belong to it; vocabulary and idioms are
- * underlined in the text. Study notes sit in tabs beside the article. Quiz answers stay in the
- * browser.
+ * The weekly reader. Select a sentence (click, or Tab and Enter) to see the notes that belong to it;
+ * vocabulary and idioms are underlined in the text. Study notes sit in tabs beside the article. Quiz
+ * answers stay in the browser.
+ *
+ * The article is English learning material in both interfaces. The Chinese site adds Chinese
+ * translations and explanations (English, Chinese or both side by side); the English site explains
+ * in English only and shows no Chinese at all.
  */
 export function WeeklyReader({ detail }: { detail: WeeklyDetail }) {
   const t = useTranslations("language.reader");
+  const zhUI = useLocale() === "zh";
   const p = detail.payload;
   const [view, setView] = useState<View>("en");
   const [selected, setSelected] = useState<string | null>(null);
@@ -105,9 +110,9 @@ export function WeeklyReader({ detail }: { detail: WeeklyDetail }) {
       onKeyDown={(e) => onSentenceKey(e, s.id)}
       lang={lang === "en" ? "en" : "zh-CN"}
     >
-      {lang === "en" && longIds.has(s.id) ? <span className="rd__long" role="img" aria-label={t("longMark")}>◆</span> : null}
+      {lang === "en" && longIds.has(s.id) ? <span className="rd__long" role="img" aria-label={t("longMark")} lang={zhUI ? "zh-CN" : undefined}>◆</span> : null}
       {lang === "en" ? <Marked sentence={s} vocab={p.vocabulary} idioms={p.idioms} onNote={setNote} /> : s.zh}
-      {lang === "en" && view === "en" && selected === s.id ? <span className="rd__tr" lang="zh-CN">{s.zh}</span> : null}{" "}
+      {zhUI && lang === "en" && view === "en" && selected === s.id ? <span className="rd__tr" lang="zh-CN">{s.zh}</span> : null}{" "}
     </span>
   );
 
@@ -119,17 +124,17 @@ export function WeeklyReader({ detail }: { detail: WeeklyDetail }) {
         <>
           <h3 lang="en">{n.item.word} <span className="rd__ipa">{n.item.ipa}</span></h3>
           <p className="rd__tags"><span>{n.item.pos}</span><span>{n.item.cefr}</span></p>
-          <p>{n.item.meaning_zh}</p>
+          {zhUI ? <p><MarkEnglish text={n.item.meaning_zh} /></p> : null}
           <p lang="en">{n.item.meaning_en}</p>
           {n.item.collocations.length ? <p><b>{t("collocations")}:</b> <span lang="en">{n.item.collocations.join(" · ")}</span></p> : null}
-          <p><b>{t("example")}:</b> <span lang="en">{n.item.example.en}</span><br />{n.item.example.zh}</p>
+          <p><b>{t("example")}:</b> <span lang="en">{n.item.example.en}</span>{zhUI ? <><br /><MarkEnglish text={n.item.example.zh} /></> : null}</p>
         </>
       ) : (
         <>
           <h3 lang="en">{n.item.phrase}</h3>
-          <p>{n.item.meaning_zh}</p>
+          {zhUI ? <p><MarkEnglish text={n.item.meaning_zh} /></p> : null}
           <p lang="en">{n.item.meaning_en}</p>
-          {n.item.note_zh ? <p>{n.item.note_zh}</p> : null}
+          {zhUI && n.item.note_zh ? <p><MarkEnglish text={n.item.note_zh} /></p> : null}
         </>
       )}
     </div>
@@ -141,7 +146,7 @@ export function WeeklyReader({ detail }: { detail: WeeklyDetail }) {
         <p className="rd__lede">{t("guidedNote")}</p>
         <a className="c-btn c-btn--action" href={p.meta.url} target="_blank" rel="noopener noreferrer">{t("original")}</a>
         {p.background ? (
-          <section className="rd__block"><h2 className="t-h3">{t("background")}</h2><p lang="en">{p.background.en}</p><p>{p.background.zh}</p></section>
+          <section className="rd__block"><h2 className="t-h3">{t("background")}</h2><p lang="en">{p.background.en}</p>{zhUI ? <p><MarkEnglish text={p.background.zh} /></p> : null}</section>
         ) : null}
         <section className="rd__block"><h2 className="t-h3">{t("preReading")}</h2>
           <ul className="rd__list">{p.vocabulary.map((v) => <li key={v.word}>{noteCard({ kind: "vocab", item: v })}</li>)}</ul>
@@ -157,20 +162,23 @@ export function WeeklyReader({ detail }: { detail: WeeklyDetail }) {
     <div className="rd">
       <div className="rd__progress" aria-hidden="true" />
       <div className="rd__toolbar">
-        <div className="rd__views" role="radiogroup" aria-label={t("view")}>
-          {(["en", "zh", "both"] as View[]).map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} className="rd__view" onClick={() => setView(v)}>
-              {t(v === "en" ? "viewEn" : v === "zh" ? "viewZh" : "viewBoth")}
-            </button>
-          ))}
-        </div>
+        {zhUI ? (
+          <div className="rd__views" role="radiogroup" aria-label={t("view")}>
+            {(["en", "zh", "both"] as View[]).map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} className="rd__view" onClick={() => setView(v)}>
+                {t(v === "en" ? "viewEn" : v === "zh" ? "viewZh" : "viewBoth")}
+              </button>
+            ))}
+          </div>
+        ) : <span />}
         <a className="text-link" href={p.meta.url} target="_blank" rel="noopener noreferrer">{t("original")}</a>
       </div>
 
       <div className="rd__layout">
-        <article className={`rd__article rd__article--${view}`} aria-label={p.meta.title}>
+        {/* The article is English learning material; Chinese sentences inside carry lang="zh-CN" */}
+        <article className={`rd__article rd__article--${view}`} lang="en" aria-label={p.meta.title}>
           {p.summary.en ? (
-            <section className="rd__summary"><h2 className="t-label">{t("summary")}</h2><p lang="en">{p.summary.en}</p><p>{p.summary.zh}</p></section>
+            <section className="rd__summary"><h2 className="t-label">{t("summary")}</h2><p lang="en">{p.summary.en}</p>{zhUI ? <p><MarkEnglish text={p.summary.zh} /></p> : null}</section>
           ) : null}
           {p.paragraphs.map((para) =>
             view === "both" ? (
@@ -199,7 +207,7 @@ export function WeeklyReader({ detail }: { detail: WeeklyDetail }) {
           ) : selected && sentences.get(selected) ? (
             <div className="rd__note-wrap">
               <p className="rd__selected" lang="en">{sentences.get(selected)!.en}</p>
-              <p className="rd__selected-zh">{sentences.get(selected)!.zh}</p>
+              {zhUI ? <p className="rd__selected-zh"><MarkEnglish text={sentences.get(selected)!.zh} /></p> : null}
               <ul className="rd__inline-notes">
                 {notesFor(selected).map((n) => (
                   <li key={n.kind === "vocab" ? n.item.word : n.item.phrase}>
@@ -226,16 +234,16 @@ export function WeeklyReader({ detail }: { detail: WeeklyDetail }) {
                   <li key={ls.sentence_id}>
                     <p className="rd__chunks" lang="en">
                       {ls.chunks.map((c, i) => (
-                        <Fragment key={i}><span className={`rd__chunk rd__chunk--${i % 4}`} title={`${c.role} · ${c.zh}`}>{c.text}</span>{" "}</Fragment>
+                        <Fragment key={i}><span className={`rd__chunk rd__chunk--${i % 4}`} title={zhUI ? c.zh : c.role}>{c.text}</span>{" "}</Fragment>
                       ))}
                     </p>
-                    <ul className="rd__roles">{ls.chunks.map((c, i) => <li key={i}><span className={`rd__dot rd__chunk--${i % 4}`} />{c.role}: {c.zh}</li>)}</ul>
-                    <p>{ls.explanation_zh}</p>
+                    <ul className="rd__roles">{ls.chunks.map((c, i) => <li key={i}><span className={`rd__dot rd__chunk--${i % 4}`} />{zhUI ? <MarkEnglish text={c.zh} /> : c.role}</li>)}</ul>
+                    {zhUI ? <p><MarkEnglish text={ls.explanation_zh} /></p> : ls.explanation_en ? <p>{ls.explanation_en}</p> : null}
                   </li>
                 ))}
               </ol>
             ) : tab === "vocab" ? (
-              <ul className="rd__list">{p.vocabulary.map((v) => <li key={v.word}><button type="button" className="rd__chip" onClick={() => setNote({ kind: "vocab", item: v })}>{v.word}</button> {v.meaning_zh}</li>)}</ul>
+              <ul className="rd__list">{p.vocabulary.map((v) => <li key={v.word}><button type="button" className="rd__chip" onClick={() => setNote({ kind: "vocab", item: v })}>{v.word}</button> {zhUI ? <MarkEnglish text={v.meaning_zh} /> : <span lang="en">{v.meaning_en}</span>}</li>)}</ul>
             ) : tab === "idioms" ? (
               p.idioms.length ? (
                 <ul className="rd__list">{p.idioms.map((i) => <li key={i.phrase}>{noteCard({ kind: "idiom", item: i })}</li>)}</ul>
@@ -243,12 +251,12 @@ export function WeeklyReader({ detail }: { detail: WeeklyDetail }) {
             ) : tab === "ielts" && p.ielts ? (
               <>
                 <h3 className="rd__sub">{t("writing")}</h3>
-                <ul className="rd__list">{p.ielts.writing.map((w) => <li key={w.expression}><b lang="en">{w.expression}</b> <span className="rd__tags"><span>{w.function}</span></span><p lang="en">{w.example}</p><p>{w.zh}</p></li>)}</ul>
+                <ul className="rd__list">{p.ielts.writing.map((w) => <li key={w.expression}><b lang="en">{w.expression}</b> {zhUI ? null : <span className="rd__tags"><span>{w.function}</span></span>}<p lang="en">{w.example}</p>{zhUI ? <p><MarkEnglish text={w.zh} /></p> : null}</li>)}</ul>
                 <h3 className="rd__sub">{t("speaking")}</h3>
-                <ul className="rd__list">{p.ielts.speaking.map((s) => <li key={s.expression}><b lang="en">{s.expression}</b> <span className="rd__tags"><span>{s.topic}</span></span><p lang="en">{s.example}</p><p>{s.zh}</p></li>)}</ul>
+                <ul className="rd__list">{p.ielts.speaking.map((s) => <li key={s.expression}><b lang="en">{s.expression}</b> {zhUI ? null : <span className="rd__tags"><span>{s.topic}</span></span>}<p lang="en">{s.example}</p>{zhUI ? <p><MarkEnglish text={s.zh} /></p> : null}</li>)}</ul>
               </>
             ) : tab === "discussion" ? (
-              <ol className="rd__list">{p.discussion.map((d) => <li key={d.en}><p lang="en">{d.en}</p><p>{d.zh}</p></li>)}</ol>
+              <ol className="rd__list">{p.discussion.map((d) => <li key={d.en}><p lang="en">{d.en}</p>{zhUI ? <p><MarkEnglish text={d.zh} /></p> : null}</li>)}</ol>
             ) : tab === "quiz" ? (
               <div className="rd__quiz">
                 {p.quiz.map((q, qi) => {
@@ -264,7 +272,7 @@ export function WeeklyReader({ detail }: { detail: WeeklyDetail }) {
                         </label>
                       ))}
                       {chosen !== undefined ? (
-                        <p className="rd__feedback" role="status">{chosen === q.answer_index ? t("correct") : t("wrong")} {q.explanation_zh}</p>
+                        <p className="rd__feedback" role="status">{chosen === q.answer_index ? t("correct") : t("wrong")} {zhUI ? <MarkEnglish text={q.explanation_zh} /> : (q.explanation_en ?? "")}</p>
                       ) : null}
                     </fieldset>
                   );

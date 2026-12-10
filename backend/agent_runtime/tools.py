@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -16,6 +17,10 @@ ToolFn = Callable[..., list[dict[str, Any]]]
 class Tool:
     spec: ToolSpec
     fn: ToolFn
+
+    @property
+    def wants_lang(self) -> bool:
+        return "lang" in inspect.signature(self.fn).parameters
 
     def run(self, **kwargs: Any) -> list[dict[str, Any]]:
         try:
@@ -37,9 +42,16 @@ class ToolRegistry:
     def has(self, name: str) -> bool:
         return name in self._tools
 
-    def call(self, name: str, arguments: dict[str, Any]) -> list[dict[str, Any]]:
+    def call(self, name: str, arguments: dict[str, Any], *, lang: str | None = None) -> list[dict[str, Any]]:
+        """Run a tool. `lang` is the reader's language, set by the host and never by the model: tools
+        that take it return only content readable in that language."""
         tool = self._tools.get(name)
-        return tool.run(**arguments) if tool else [{"error": "unknown_tool"}]
+        if tool is None:
+            return [{"error": "unknown_tool"}]
+        args = {k: v for k, v in arguments.items() if k != "lang"}
+        if lang and tool.wants_lang:
+            args["lang"] = lang
+        return tool.run(**args)
 
     @staticmethod
     def render(results: list[dict[str, Any]]) -> str:

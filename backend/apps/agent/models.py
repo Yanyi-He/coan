@@ -40,7 +40,7 @@ class KnowledgeDocument(TimeStampedModel):
 class AgentSession(TimeStampedModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="agent_sessions")
     title = models.CharField(max_length=120, blank=True)
-    lang = models.CharField(max_length=2, default="zh")
+    lang = models.CharField(max_length=2, default="en")
 
     class Meta:
         ordering = ["-updated_at"]

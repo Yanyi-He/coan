@@ -13,11 +13,12 @@ import type { MentorCard, PublicProfile } from "@/lib/types";
 import { backend } from "@/server/backend";
 import { loadDirectory, parseRole } from "@/server/mentorship";
 import { getSession } from "@/server/session";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "mentorship" });
-  return { title: t("title"), description: t("lead") };
+  return { title: t("title"), description: t("lead"), alternates: alternates(locale, "/mentorship") };
 }
 
 type Recommended = MentorCard & { match_score: number; match_breakdown: Record<string, number> };
@@ -40,6 +41,7 @@ function toPublic(m: MentorCard): PublicProfile {
     spots_left: m.spots_left,
     created_at: "",
     demo: m.demo,
+    machine_translated: m.machine_translated,
   };
 }
 

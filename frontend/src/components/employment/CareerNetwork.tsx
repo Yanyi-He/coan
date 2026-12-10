@@ -168,7 +168,7 @@ export async function CareerNetwork() {
         <ul className="net__node net__tiles" data-node="boards" style={place("boardTiles")} aria-label={t("boards")}>
           {JOB_SOURCES.map((s, i) => (
             <li key={s.name}>
-              <a href={s.url} target="_blank" rel="noopener noreferrer" title={s.name} style={{ ["--accent" as string]: ACCENTS[i % ACCENTS.length] }}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" title={s.name} translate="no" style={{ ["--accent" as string]: ACCENTS[i % ACCENTS.length] }}>
                 <span aria-hidden="true">{(s.name.match(/[A-Z]/g) ?? [s.name[0]]).join("").slice(0, 2)}</span>
                 <span className="u-visually-hidden">{s.name}</span>
               </a>

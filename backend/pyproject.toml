@@ -31,6 +31,7 @@ dependencies = [
     "whitenoise>=6.7",
     "sentry-sdk>=2.14",
     "prometheus-client>=0.21",  # Apache-2.0: /metrics in the Prometheus text format
+    "pypinyin>=0.53",  # MIT: pinyin for Chinese nicknames on the English site
 ]
 
 [project.optional-dependencies]

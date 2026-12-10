@@ -5,11 +5,12 @@ import { AgentSymbol } from "@/components/assistant/AgentSymbol";
 import { LogoEngraving } from "@/components/brand/Logo";
 import { PageHead } from "@/components/ui/PageHead";
 import { Link, redirect } from "@/i18n/navigation";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "assistant.hub" });
-  return { title: t("title"), description: t("description") };
+  return { title: t("title"), description: t("description"), alternates: alternates(locale, "/assistant") };
 }
 
 const AGENTS = [

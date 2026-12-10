@@ -67,7 +67,7 @@ def percentile(sorted_values: list[float], q: float) -> float:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--base", default="http://127.0.0.1:8080")
-    ap.add_argument("--path", default="/zh")
+    ap.add_argument("--path", default="/en")
     ap.add_argument("--concurrency", type=int, default=16)
     ap.add_argument("--seconds", type=float, default=20)
     ap.add_argument("--warmup", type=float, default=3, help="seconds run first and not counted")

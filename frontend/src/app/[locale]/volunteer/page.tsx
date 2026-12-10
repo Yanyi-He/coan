@@ -8,11 +8,12 @@ import { Photo } from "@/components/ui/Photo";
 import { ApplyForm } from "@/components/volunteer/ApplyForm";
 import { Link } from "@/i18n/navigation";
 import { CARD_ROLES, ROLE_PHOTOS, isVolunteerRole } from "@/lib/volunteer";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "volunteer" });
-  return { title: t("title"), description: t("description") };
+  return { title: t("title"), description: t("description"), alternates: alternates(locale, "/volunteer") };
 }
 
 /**
@@ -50,9 +51,6 @@ export default async function VolunteerPage({
                 </div>
                 <div className="role-card__body">
                   <h2>{t(`roles.${r}.title`)}</h2>
-                  <p className="role-card__other" lang={locale === "zh" ? "en" : "zh-CN"}>
-                    {t(`roles.${r}.other`)}
-                  </p>
                   <p className="role-card__desc">{t(`roles.${r}.body`)}</p>
                   <p className="role-card__tags">
                     <span>{t("tags.volunteer")}</span>

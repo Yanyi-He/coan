@@ -57,11 +57,11 @@ export function NotificationList() {
     {mark.isError ? <p className="c-notice c-notice--error" role="alert">{t("markError")}</p> : null}
     {!items.length ? <LoadState title={t("empty")} /> : null}
     <ul className="ledger">{items.map((n) => {
-      const title = typeof n.data.title === "object" && n.data.title
-        ? (n.data.title as Record<string, string>)[locale] || Object.values(n.data.title as Record<string, string>)[0] || ""
-        : (n.data.post_title as string | undefined) ?? (n.data.name as string | undefined) ?? "";
+      // Titles arrive in the reader's language; one that has no translation yet is empty
+      const title = (typeof n.data.title === "string" ? n.data.title : "") || (n.data.post_title as string | undefined) || (n.data.name as string | undefined) || "";
+      const verb = !title && t.has(`verbsUntitled.${n.verb}`) ? `verbsUntitled.${n.verb}` : `verbs.${n.verb}`;
       const href = hrefFor(n);
-      const body = <><Avatar name={n.actor?.display_name || n.actor?.username || "COAN"} src={n.actor?.avatar} size="sm" /><span>{t(`verbs.${n.verb}`, { actor: n.actor?.display_name || n.actor?.username || "COAN", title })}</span></>;
+      const body = <><Avatar name={n.actor?.display_name || n.actor?.username || "COAN"} src={n.actor?.avatar} size="sm" /><span>{t(verb, { actor: n.actor?.display_name || n.actor?.username || "COAN", title })}</span></>;
       const linkStyle = { textDecoration: "none", flexWrap: "nowrap" } as const;
       return <li key={n.id} style={{ alignItems: "center", fontWeight: n.read_at ? 400 : 600 }}>
         {href.startsWith("http") ? <a href={href} className="l-cluster" style={linkStyle}>{body}</a> : <Link href={href} className="l-cluster" style={linkStyle}>{body}</Link>}

@@ -119,8 +119,9 @@ class HybridRetriever:
             rankings.append(self.dense.search(query, depth))
         fused = rrf_fuse(rankings, limit=depth)
         if lang:
-            # Prefer passages in the reader's language, but keep strong cross-language hits.
-            fused.sort(key=lambda sp: (sp.passage.lang != lang, -sp.score))
+            # Only the reader's language: every guide has an English and a Chinese section, and
+            # sources are quoted to the reader, so a passage in the other language never helps.
+            fused = [sp for sp in fused if sp.passage.lang == lang]
         return _diversify(fused, k)
 
 

@@ -68,7 +68,7 @@ class VolunteerApplication(TimeStampedModel):
     resume = models.FileField(upload_to=resume_upload_to, storage=private_storage, blank=True, max_length=200)
     resume_name = models.CharField(max_length=200, blank=True, help_text="File name as uploaded")
     resume_text = models.TextField(max_length=10000, blank=True, help_text="Résumé typed in instead of attached")
-    lang = models.CharField(max_length=2, default="zh", help_text="Language for our replies")
+    lang = models.CharField(max_length=2, default="en", help_text="Language for our replies")
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.NEW, db_index=True)
     notes = models.TextField(blank=True, help_text="Internal notes from the Volunteer Management Department")
 

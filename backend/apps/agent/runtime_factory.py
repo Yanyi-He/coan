@@ -174,14 +174,21 @@ def apply_reward(features: list[float], arm: str, reward: float, previous: float
 # ---------------------------------------------------------------------------
 # Tools backed by the database
 # ---------------------------------------------------------------------------
-def _search_events(query: str) -> list[dict[str, Any]]:
+TOOL_LABELS = {
+    "en": {"event": "COAN event", "online": "Online", "forum": "Forum", "replies": "replies", "mentor": "Mentor"},
+    "zh": {"event": "COAN 活动", "online": "线上", "forum": "论坛", "replies": "条回复", "mentor": "导师"},
+}
+
+
+def _search_events(query: str, lang: str = "en") -> list[dict[str, Any]]:
     from django.db.models import Q
 
-    from apps.core.fields import tr
+    from apps.core.fields import has_text_in, tr_strict
     from apps.events.models import Event
 
+    label = TOOL_LABELS.get(lang, TOOL_LABELS["en"])
     q = query.strip()[:60]
-    qs = Event.objects.filter(status=Event.Status.PUBLISHED, starts_at__gte=timezone.now())
+    qs = Event.objects.filter(has_text_in("title", lang), status=Event.Status.PUBLISHED, starts_at__gte=timezone.now())
     matched = qs.filter(
         Q(title__en__icontains=q)
         | Q(title__zh__icontains=q)
@@ -192,39 +199,42 @@ def _search_events(query: str) -> list[dict[str, Any]]:
     out = []
     for e in (matched or qs).order_by("starts_at")[:3]:
         when = timezone.localtime(e.starts_at).strftime("%Y-%m-%d %H:%M")
-        place = "Online" if e.is_online else e.city or e.venue_name
+        place = label["online"] if e.is_online else e.city or e.venue_name
         out.append(
             {
-                "title": f"COAN event: {tr(e.title, 'en')} / {tr(e.title, 'zh')}",
-                "text": f"{when}, {place}. {tr(e.summary, 'en')} {tr(e.summary, 'zh')}",
+                "title": f"{label['event']}: {tr_strict(e.title, lang)}",
+                "text": f"{when}, {place}. {tr_strict(e.summary, lang)}",
                 "url": f"/events/{e.slug}",
             }
         )
     return out
 
 
-def _search_forum(query: str) -> list[dict[str, Any]]:
+def _search_forum(query: str, lang: str = "en") -> list[dict[str, Any]]:
     from apps.core.text import excerpt
     from apps.forum.selectors import post_feed
 
+    label = TOOL_LABELS.get(lang, TOOL_LABELS["en"])
     return [
         {
-            "title": f"Forum: {p.title}",
-            "text": f"{excerpt(p.body, 240)} ({p.comment_count} replies)",
+            "title": f"{label['forum']}: {p.text_in('title', lang)}",
+            "text": f"{excerpt(p.text_in('body', lang), 240)} ({p.comment_count} {label['replies']})",
             "url": f"/forum/p/{p.pk}",
         }
-        for p in post_feed(q=query, sort="top", window="all")[:3]
+        for p in post_feed(q=query, sort="top", window="all", lang=lang)[:3]
     ]
 
 
-def _find_mentors(topic: str) -> list[dict[str, Any]]:
+def _find_mentors(topic: str, lang: str = "en") -> list[dict[str, Any]]:
     from apps.mentorship.selectors import mentor_directory
 
-    qs = mentor_directory(topic=topic).filter(is_open=True)[:3] or mentor_directory().filter(is_open=True)[:3]
+    label = TOOL_LABELS.get(lang, TOOL_LABELS["en"])
+    open_ = mentor_directory(topic=topic, ui_lang=lang).filter(is_open=True)[:3]
+    qs = open_ or mentor_directory(ui_lang=lang).filter(is_open=True)[:3]
     return [
         {
-            "title": f"Mentor: {m.headline}",
-            "text": f"{m.occupation}, {m.city}. {m.bio[:200]}",
+            "title": f"{label['mentor']}: {m.text_in('headline', lang)}",
+            "text": f"{m.text_in('occupation', lang)}, {m.text_in('city', lang)}. {m.text_in('bio', lang)[:200]}",
             "url": "/mentorship/mentors",
         }
         for m in qs

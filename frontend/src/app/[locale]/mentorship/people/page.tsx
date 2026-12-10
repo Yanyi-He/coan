@@ -9,11 +9,12 @@ import { Link } from "@/i18n/navigation";
 import { LANGUAGES, TOPICS } from "@/lib/mentorship";
 import { cleanFilters, loadDirectory, parseRole } from "@/server/mentorship";
 import { getSession } from "@/server/session";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "mentorship.people" });
-  return { title: t("title"), description: t("pageLead") };
+  return { title: t("title"), description: t("pageLead"), alternates: alternates(locale, "/mentorship/people") };
 }
 
 type Search = { role?: string; topic?: string; language?: string; q?: string; page?: string };

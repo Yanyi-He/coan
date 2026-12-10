@@ -5,6 +5,8 @@ from typing import Any
 from django.db.models import OuterRef, Q, QuerySet, Subquery
 from django.utils import timezone
 
+from apps.core.fields import has_text_in
+
 from .models import Event, Registration
 
 
@@ -27,13 +29,18 @@ def event_list(
     online: str | None = None,
     q: str | None = None,
     mine: bool = False,
+    lang: str = "en",
 ) -> QuerySet[Event]:
     now = timezone.now()
     qs = Event.objects.select_related("organizer")
     if mine and user and user.is_authenticated:
         qs = qs.filter(organizer=user).exclude(status=Event.Status.REMOVED)
     else:
-        qs = qs.filter(status__in=[Event.Status.PUBLISHED, Event.Status.COMPLETED])
+        # Only events with a title in the interface language; organisers always see their own
+        visible = has_text_in("title", lang)
+        if user is not None and user.is_authenticated:
+            visible |= Q(organizer=user)
+        qs = qs.filter(visible, status__in=[Event.Status.PUBLISHED, Event.Status.COMPLETED])
     if when == "upcoming":
         qs = qs.filter(ends_at__gte=now).order_by("starts_at")
     elif when == "past":
@@ -57,8 +64,8 @@ def event_list(
     return with_my_registration(qs, user)
 
 
-def upcoming_events(limit: int = 3, origin: str | None = Event.Origin.OFFICIAL) -> list[Event]:
-    qs = Event.objects.filter(status=Event.Status.PUBLISHED, starts_at__gte=timezone.now())
+def upcoming_events(limit: int = 3, origin: str | None = Event.Origin.OFFICIAL, *, lang: str = "en") -> list[Event]:
+    qs = Event.objects.filter(has_text_in("title", lang), status=Event.Status.PUBLISHED, starts_at__gte=timezone.now())
     if origin:
         qs = qs.filter(origin=origin)
     return list(qs.order_by("starts_at")[:limit])

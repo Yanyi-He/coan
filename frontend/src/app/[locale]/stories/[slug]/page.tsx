@@ -10,6 +10,7 @@ import { getStaticStory } from "@/content/stories";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
 import { getStory, mediaUrl } from "@/server/cms";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 export const revalidate = 300;
 
@@ -56,7 +57,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
   if (!story) notFound();
   return (
     <article className="l-container l-section--tight" style={{ maxWidth: 880 }}>
-      <nav className="breadcrumb" aria-label="Breadcrumb"><Link href="/stories">{t("title")}</Link></nav>
+      <Breadcrumb><Link href="/stories">{t("title")}</Link></Breadcrumb>
       <p className="t-meta">{formatDate(story.published_on, locale)}{story.author_name ? ` · ${story.author_name}` : ""}</p>
       <h1 className="t-h1" style={{ margin: "12px 0 24px" }}>{story.title}</h1>
       <p className="t-lead" style={{ marginBottom: 32 }}>{story.excerpt}</p>

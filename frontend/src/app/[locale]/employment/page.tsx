@@ -17,6 +17,7 @@ import { JOB_SOURCES } from "@/content/resources";
 import { Link } from "@/i18n/navigation";
 import type { JobSummary, Paginated, Post } from "@/lib/types";
 import { backend } from "@/server/backend";
+import { alternates } from "@/lib/alternates";
 
 // One accent per job board, used by its monogram and the glow behind it
 const BOARD_ACCENTS = ["#e8787f", "#7cc4d6", "#ffd27a"];
@@ -24,7 +25,7 @@ const BOARD_ACCENTS = ["#e8787f", "#7cc4d6", "#ffd27a"];
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "employment" });
-  return { title: t("title"), description: t("lead") };
+  return { title: t("title"), description: t("lead"), alternates: alternates(locale, "/employment") };
 }
 
 /**

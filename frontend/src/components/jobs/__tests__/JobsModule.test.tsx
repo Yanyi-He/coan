@@ -12,7 +12,7 @@ vi.mock("@/i18n/navigation", () => ({ Link: (props: ComponentProps<"a">) => <a {
 afterEach(cleanup);
 
 const job = (id: number, title: string, extra: Partial<Job> = {}): Job => ({
-  id, title, company: "Acme", location: "Toronto, ON", city: "Toronto", province: "ON", country: "CA",
+  id, title, title_lang: "en", company: "Acme", location: "Toronto, ON", city: "Toronto", province: "ON", country: "CA",
   remote: "hybrid", category: "it", employment_type: "", posted_at: "2026-11-18T12:00:00Z",
   url: `https://jobs.example.test/${id}`, source: { key: "greenhouse-acme", kind: "greenhouse", label: "Greenhouse" }, ...extra,
 });

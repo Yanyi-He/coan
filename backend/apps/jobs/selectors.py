@@ -25,8 +25,13 @@ def ordered(qs: QuerySet[JobPosting]) -> QuerySet[JobPosting]:
     return qs.order_by("-is_pinned", F("posted_at").desc(nulls_last=True), "-id")
 
 
-def search(params: dict[str, Any]) -> QuerySet[JobPosting]:
-    qs = visible()
+def in_language(qs: QuerySet[JobPosting], lang: str) -> QuerySet[JobPosting]:
+    """The Chinese site lists a posting once its title has a Chinese version (apps.jobs.titles)."""
+    return qs.exclude(title_zh="") if lang == "zh" else qs
+
+
+def search(params: dict[str, Any], lang: str = "en") -> QuerySet[JobPosting]:
+    qs = in_language(visible(), lang)
     if (category := params.get("category")) in JobPosting.Category.values:
         qs = qs.filter(category=category)
     country = (params.get("country") or DEFAULT_COUNTRY).upper()
@@ -42,7 +47,7 @@ def search(params: dict[str, Any]) -> QuerySet[JobPosting]:
         qs = qs.filter(posted_at__gte=timezone.now() - timedelta(days=int(days)))
     if q := (params.get("q") or "").strip()[:100]:
         qs = qs.annotate(sim=TrigramSimilarity("title", q) + TrigramSimilarity("company", q)).filter(
-            Q(title__icontains=q) | Q(company__icontains=q) | Q(sim__gt=0.25)
+            Q(title__icontains=q) | Q(title_zh__icontains=q) | Q(company__icontains=q) | Q(sim__gt=0.25)
         )
     return ordered(qs)
 
@@ -51,9 +56,9 @@ def last_updated() -> Any:
     return CrawlRun.objects.filter(status=CrawlRun.Status.OK).aggregate(at=Max("finished_at"))["at"]
 
 
-def summary() -> dict[str, Any]:
+def summary(lang: str = "en") -> dict[str, Any]:
     """Counts per category and the newest in each (Canadian postings), for the employment page."""
-    base = visible().filter(country=DEFAULT_COUNTRY)
+    base = in_language(visible(), lang).filter(country=DEFAULT_COUNTRY)
     counts = dict(base.values_list("category").annotate(n=Count("id")).values_list("category", "n"))
     categories = [
         {

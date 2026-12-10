@@ -5,11 +5,12 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { PageHead } from "@/components/ui/PageHead";
 import { isContactTopic } from "@/lib/contact";
 import { getSession } from "@/server/session";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contact" });
-  return { title: t("title"), description: t("description") };
+  return { title: t("title"), description: t("description"), alternates: alternates(locale, "/contact") };
 }
 
 /**

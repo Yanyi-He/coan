@@ -12,7 +12,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs && node scripts/check-locale-purity.mjs",
     "photos": "node scripts/fetch-photos.mjs",
     "art:assistant": "node scripts/build-assistant-art.mjs",
     "avatars": "node scripts/generate-avatars.mjs"

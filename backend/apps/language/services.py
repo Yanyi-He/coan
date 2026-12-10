@@ -110,7 +110,7 @@ def assign(req: SpeakingRequest, *, partner_name: str, partner_user: Any = None,
         req.partner_name, req.partner_user, req.scheduled_for = partner_name, partner_user, scheduled_for
         req.status = SpeakingRequest.Status.MATCHED
         req.save()
-    queue_email("speaking_matched", req.user.email, req.user.preferred_language or "zh", {
+    queue_email("speaking_matched", req.user.email, req.user.preferred_language or "en", {
         "name": req.user.display_name or req.user.username, "partner": partner_name,
         "when": timezone.localtime(scheduled_for).strftime("%Y-%m-%d %H:%M") if scheduled_for else "",
     })  # fmt: skip
@@ -133,7 +133,7 @@ def expire_stale(now: Any = None) -> int:
             notify(
                 req.user, Notification.Verb.SPEAKING_EXPIRED, target_type="speaking_request", target_id=req.pk, data={}
             )
-            queue_email("speaking_expired", req.user.email, req.user.preferred_language or "zh",
+            queue_email("speaking_expired", req.user.email, req.user.preferred_language or "en",
                         {"name": req.user.display_name or req.user.username})  # fmt: skip
             done += 1
     return done

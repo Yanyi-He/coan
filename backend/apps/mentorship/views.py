@@ -8,6 +8,8 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.i18n import get_request_lang
+
 from . import selectors, services
 from . import serializers as s
 from .models import MentorshipProfile
@@ -52,6 +54,7 @@ class MentorDirectoryView(ListAPIView):
             topic=p.get("topic"),
             language=p.get("language"),
             q=p.get("q"),
+            ui_lang=get_request_lang(self.request),
         )
 
 
@@ -65,7 +68,12 @@ class PublicDirectoryView(ListAPIView):
         p = self.request.GET
         role = p.get("role") if p.get("role") in MentorshipProfile.Role.values else MentorshipProfile.Role.MENTOR
         return selectors.public_directory(
-            role=role, topic=p.get("topic"), language=p.get("language"), city=p.get("city"), q=p.get("q")
+            role=role,
+            topic=p.get("topic"),
+            language=p.get("language"),
+            city=p.get("city"),
+            q=p.get("q"),
+            ui_lang=get_request_lang(self.request),
         )
 
 

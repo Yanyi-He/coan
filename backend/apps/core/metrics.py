@@ -204,8 +204,16 @@ def _disk(now: Any) -> Iterator[Metric]:
     yield _gauge("coan_disk_size_bytes", "Size of the disk that holds the volumes", usage.total)
 
 
+def _translation(now: Any) -> Iterator[Metric]:
+    from .translate import pending_count
+
+    doc = "Member items shown in one language only, waiting for a translation"
+    yield _gauge("coan_translation_pending", doc, pending_count())
+
+
 SOURCES: dict[str, Callable[[Any], Iterator[Metric]]] = {
     "reviews": _reviews,
+    "translation": _translation,
     "outbox": _outbox,
     "spend": _spend,
     "database": _database,

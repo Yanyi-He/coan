@@ -21,6 +21,8 @@ export interface ReviewSummary {
   error_code: string;
   created_at: string;
   expires_at: string;
+  /** The interface language the review was written in. */
+  lang: string;
 }
 
 export interface PanelScore { dimension: string; value: number; spread: number; rationale: string; refs: string[] }
@@ -58,7 +60,6 @@ export interface ReviewReport {
 }
 
 export interface ReviewDetail extends ReviewSummary {
-  lang: string;
   awaiting: { reason?: string; fit?: ReviewReport["fit"] };
   finished_at: string | null;
   stages: { name: (typeof STAGES)[number]; done: boolean }[];

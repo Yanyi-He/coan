@@ -14,9 +14,9 @@ def _locale(lang: str) -> Locale | None:
 
 
 def home_content(lang: str) -> dict[str, Any] | None:
+    """The home page copy in `lang` only; without it the site shows its built-in copy (no other-language fallback)."""
     locale = _locale(lang)
     page = HomePage.objects.live().filter(locale=locale).first() if locale else None
-    page = page or HomePage.objects.live().first()
     if page is None:
         return None
     return {
@@ -30,9 +30,9 @@ def home_content(lang: str) -> dict[str, Any] | None:
 
 def latest_stories(lang: str, limit: int = 3) -> list[dict[str, Any]]:
     locale = _locale(lang)
-    qs = StoryPage.objects.live().select_related("cover").order_by("-published_on")
-    if locale:
-        qs = qs.filter(locale=locale)
+    if locale is None:
+        return []
+    qs = StoryPage.objects.live().filter(locale=locale).select_related("cover").order_by("-published_on")
     stories = []
     for page in qs[:limit]:
         cover = page.cover.get_rendition("fill-600x400|format-webp").url if page.cover else None

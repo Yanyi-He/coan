@@ -17,11 +17,12 @@ import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
 import type { LatestWeekly, SpeakingSlots, TodaysExpressions } from "@/lib/language";
 import { backend } from "@/server/backend";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "language" });
-  return { title: t("title"), description: t("description") };
+  return { title: t("title"), description: t("description"), alternates: alternates(locale, "/language") };
 }
 
 function Arrow({ external }: { external?: boolean }) {
@@ -56,7 +57,7 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
   const entries = [
     { key: "words", href: WORD_ATLAS_URL, external: true, status: t("entries.words.status"), symbol: "career" as const },
     { key: "coach", href: "/assistant/language", status: t("entries.coach.status"), symbol: "language" as const },
-    { key: "weekly", href: weeklyHref, status: weekly?.full_text?.title ?? t("weekly.none"), symbol: "settlement" as const },
+    { key: "weekly", href: weeklyHref, status: weekly?.full_text?.title ?? t("weekly.none"), statusLang: weekly?.full_text?.title ? "en" : undefined, symbol: "settlement" as const },
     { key: "daily", href: "#expressions", status: t("entries.daily.status", { n: expressions?.items.length ?? 0 }), symbol: "wellbeing" as const },
   ];
 
@@ -85,7 +86,7 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
                   <>
                     <span className="lang-entry__mark"><AgentSymbol kind={e.symbol} /></span>
                     <h3>{t(`entries.${e.key}.title`)}</h3>
-                    <p className="lang-entry__status">{e.status}</p>
+                    <p className="lang-entry__status" lang={e.statusLang}>{e.status}</p>
                     <span className="help-card__go"><Arrow external={e.external} /></span>
                   </>
                 );

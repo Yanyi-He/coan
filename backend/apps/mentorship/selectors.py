@@ -4,6 +4,8 @@ from typing import Any
 
 from django.db.models import Count, Exists, OuterRef, Q, QuerySet
 
+from apps.core.translation import available_in
+
 from .matching import MentorCandidate, Seeker, score
 from .models import Match, MatchRequest, MentorshipProfile
 
@@ -15,7 +17,9 @@ def mentor_directory(
     topic: str | None = None,
     language: str | None = None,
     q: str | None = None,
+    ui_lang: str | None = None,
 ) -> QuerySet[MentorshipProfile]:
+    """`language` is a language the mentor speaks; `ui_lang` keeps only profiles readable in the interface language."""
     qs = (
         MentorshipProfile.objects.filter(
             role=MentorshipProfile.Role.MENTOR, user__is_active=True, public_consent_at__isnull=False
@@ -34,7 +38,9 @@ def mentor_directory(
         qs = qs.filter(languages__contains=[language])
     if q:
         text = Q(headline__icontains=q) | Q(occupation__icontains=q) | Q(bio__icontains=q)
-        qs = qs.filter(text | Q(user__display_name__icontains=q))
+        qs = qs.filter(text | Q(user__display_name__icontains=q) | Q(user__name_latin__icontains=q))
+    if ui_lang:
+        qs = qs.filter(available_in(ui_lang))
     return qs
 
 
@@ -45,10 +51,11 @@ def public_directory(
     language: str | None = None,
     city: str | None = None,
     q: str | None = None,
+    ui_lang: str | None = None,
 ) -> QuerySet[MentorshipProfile]:
     """Everyone who agreed to be listed, for either role. Mentees already matched drop off the list."""
     if role == MentorshipProfile.Role.MENTOR:
-        return mentor_directory(topic=topic, language=language, city=city, q=q)
+        return mentor_directory(topic=topic, language=language, city=city, q=q, ui_lang=ui_lang)
     active = Match.objects.filter(mentee_profile=OuterRef("pk"), status=Match.Status.ACTIVE)
     qs = (
         MentorshipProfile.objects.filter(
@@ -66,7 +73,14 @@ def public_directory(
     if city:
         qs = qs.filter(city__iexact=city)
     if q:
-        qs = qs.filter(Q(headline__icontains=q) | Q(bio__icontains=q) | Q(user__display_name__icontains=q))
+        qs = qs.filter(
+            Q(headline__icontains=q)
+            | Q(bio__icontains=q)
+            | Q(user__display_name__icontains=q)
+            | Q(user__name_latin__icontains=q)
+        )
+    if ui_lang:
+        qs = qs.filter(available_in(ui_lang))
     return qs
 
 

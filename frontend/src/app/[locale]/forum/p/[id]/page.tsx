@@ -1,43 +1,79 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { cache } from "react";
 
 import { BookmarkButton } from "@/components/forum/BookmarkButton";
 import { CommentSection } from "@/components/forum/CommentSection";
 import { ReportButton } from "@/components/forum/ReportButton";
-import { TranslateText } from "@/components/forum/TranslateText";
 import { VoteControl } from "@/components/forum/VoteControl";
 import { Avatar } from "@/components/ui/Avatar";
 import { Link } from "@/i18n/navigation";
+import { ApiError } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import { Markdown } from "@/lib/markdown";
 import type { CommentNode, PostDetail } from "@/lib/types";
-import { backend, backendOrNull } from "@/server/backend";
+import { backend } from "@/server/backend";
 import { getSession } from "@/server/session";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
-const loadPost = (id: string) => backendOrNull<PostDetail>(`/forum/posts/${Number(id)}`);
+type Loaded =
+  | { post: PostDetail }
+  | { post: null; original: "en" | "zh" | null };
+
+/** A post the reader's language has no version of yet comes back as `original` (the language it is in). */
+const loadPost = cache(async (id: string): Promise<Loaded> => {
+  try {
+    return { post: await backend<PostDetail>(`/forum/posts/${Number(id)}`) };
+  } catch (err) {
+    if (!(err instanceof ApiError) || err.status !== 404) throw err;
+    const langs = (err.extra.languages as string[] | undefined) ?? [];
+    const original = err.code === "not_in_language" ? (langs.find((l) => l === "en" || l === "zh") as "en" | "zh" | undefined) : undefined;
+    return { post: null, original: original ?? null };
+  }
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const post = await loadPost((await params).id);
-  return post ? { title: post.title, description: post.excerpt } : {};
+  const loaded = await loadPost((await params).id);
+  if (loaded.post) return { title: loaded.post.title, description: loaded.post.excerpt };
+  if (!loaded.original) return {};
+  const t = await getTranslations("forum.notInLanguage");
+  return { title: t("title"), robots: { index: false } };
 }
 
 export default async function PostPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  const [t, post, session] = await Promise.all([getTranslations("forum"), loadPost(id), getSession()]);
-  if (!post) notFound();
+  const [t, loaded, session] = await Promise.all([getTranslations("forum"), loadPost(id), getSession()]);
+  if (!loaded.post) {
+    if (!loaded.original) notFound();
+    return (
+      <div className="l-container l-section--tight">
+        <div className="c-empty">
+          <h1 className="t-h3">{t("notInLanguage.title")}</h1>
+          <p className="t-meta">{t("notInLanguage.body")}</p>
+          <div className="c-empty__actions">
+            <Link className="c-btn c-btn--secondary" href="/forum">{t("notInLanguage.back")}</Link>
+            <Link className="c-link" href={`/forum/p/${Number(id)}`} locale={loaded.original}>
+              {t("notInLanguage.original")}
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const post = loaded.post;
   const comments = await backend<{ results: CommentNode[] }>(`/forum/posts/${post.id}/comments`);
   const viewerId = session?.user.id ?? null;
 
   return (
     <div className="l-container l-section--tight with-aside">
       <article>
-        <nav className="breadcrumb" aria-label="Breadcrumb">
+        <Breadcrumb>
           <Link href="/forum">{t("title")}</Link>
           <span aria-hidden="true">/</span>
           <Link href={`/forum/c/${post.community.slug}`}>{post.community.name}</Link>
-        </nav>
+        </Breadcrumb>
         <div className="post-row__meta">
           <Link href={`/u/${post.author.username}`} className="community">
             <Avatar name={post.author.display_name || post.author.username} src={post.author.avatar} size="sm" />
@@ -58,10 +94,9 @@ export default async function PostPage({ params }: { params: Promise<{ locale: s
           </p>
         ) : null}
         <div className="post-detail__body prose">
-          <TranslateText text={`${post.title}\n\n${post.body}`} language={post.language}>
-            <Markdown text={post.body} />
-          </TranslateText>
+          <Markdown text={post.body} />
         </div>
+        {post.machine_translated ? <p className="machine-note">{t("machineTranslated")}</p> : null}
         <div className="post-detail__bar">
           <VoteControl target="posts" id={post.id} score={post.score} myVote={post.my_vote} row />
           {viewerId ? <BookmarkButton postId={post.id} saved={post.is_saved} /> : null}

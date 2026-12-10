@@ -9,11 +9,12 @@ import { JD_MIN, type ReviewSummary } from "@/lib/career";
 import type { JobDetail, Me } from "@/lib/types";
 import { backend, backendOrNull } from "@/server/backend";
 import { getSession } from "@/server/session";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "assistant.career" });
-  return { title: t("title"), description: t("description") };
+  return { title: t("title"), description: t("description"), alternates: alternates(locale, "/assistant/career") };
 }
 
 /**
@@ -29,8 +30,8 @@ export default async function CareerAdvisorPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [{ job: jobId }, t, ta, format, session] = await Promise.all([
-    searchParams, getTranslations("assistant.career"), getTranslations("assistant"), getFormatter(), getSession(),
+  const [{ job: jobId }, t, ta, tc, format, session] = await Promise.all([
+    searchParams, getTranslations("assistant.career"), getTranslations("assistant"), getTranslations("common"), getFormatter(), getSession(),
   ]);
   const [job, me, mine] = await Promise.all([
     jobId && /^\d+$/.test(jobId)
@@ -62,7 +63,7 @@ export default async function CareerAdvisorPage({
               </div>
             ) : (
               <ReviewForm
-                job={job ? { id: job.id, title: job.title, company: job.company, hasDescription: job.description_excerpt.length >= JD_MIN } : null}
+                job={job ? { id: job.id, title: job.title, titleLang: job.title_lang, company: job.company, hasDescription: job.description_excerpt.length >= JD_MIN } : null}
               />
             )}
           </div>
@@ -86,7 +87,9 @@ export default async function CareerAdvisorPage({
               {mine.results.map((r) => (
                 <li key={r.id}>
                   <Link href={`/assistant/career/reviews/${r.id}`} className="cr-history__row">
-                    <span className="cr-history__title">{r.job_title || t("pastedJob")}</span>
+                    <span className="cr-history__title">
+                      {r.lang !== locale ? t("otherLanguage.history", { language: tc(`languageNames.${r.lang === "zh" ? "zh" : "en"}`) }) : r.job_title || t("pastedJob")}
+                    </span>
                     <span className="cr-history__meta">
                       {format.dateTime(new Date(r.created_at), { dateStyle: "medium" })}
                       {" · "}

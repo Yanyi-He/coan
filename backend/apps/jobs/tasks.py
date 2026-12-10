@@ -32,9 +32,17 @@ def crawl_source(source_id: int) -> str:
     run = services.crawl_source(source)
     if run.status == "ok":
         classify_pending.delay()
+        translate_titles.apply_async(countdown=120)  # sources finishing close together share one run
     return run.status
 
 
 @shared_task(name="jobs.classify_pending", soft_time_limit=270, time_limit=300)
 def classify_pending() -> int:
     return services.classify_pending()
+
+
+@shared_task(name="jobs.translate_titles", soft_time_limit=540, time_limit=600)
+def translate_titles(limit: int = 500) -> dict[str, int]:
+    from .titles import fill_titles
+
+    return fill_titles(limit)

@@ -62,7 +62,7 @@ class LLMResponse:
 class UserContext:
     """What the agent may know about the member (never contact details)."""
 
-    lang: str = "zh"
+    lang: str = "en"
     province: str = ""
     city: str = ""
     arrived_year: int | None = None

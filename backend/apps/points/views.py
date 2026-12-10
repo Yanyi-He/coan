@@ -57,5 +57,8 @@ class LeaderboardView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request: Request) -> Response:
-        data = cache.get_or_set("points:leaderboard:30d", lambda: selectors.monthly_leaderboard(10), 300)
+        lang = get_request_lang(request)
+        data = cache.get_or_set(
+            f"points:leaderboard:30d:{lang}", lambda: selectors.monthly_leaderboard(10, lang=lang), 300
+        )
         return Response({"results": data})

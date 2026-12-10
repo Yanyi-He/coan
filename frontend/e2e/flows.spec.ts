@@ -92,3 +92,15 @@ test("a question asked before signing in is asked after signing in", async ({ pa
   await Promise.all([page.waitForURL(/\/assistant\/settlement$/), page.click("form button[type=submit]")]);
   await expect(page.locator(".chat-log")).toContainText(question);
 });
+
+test("English comes first, and choosing Chinese is remembered", async ({ page, context }) => {
+  await context.setExtraHTTPHeaders({ "Accept-Language": "zh-CN,zh;q=0.9" }); // the browser's language is ignored
+  await open(page, "/");
+  await expect(page).toHaveURL(/\/en$/);
+  await Promise.all([page.waitForURL(/\/zh$/), page.click(".site-header .lang-switch a[lang='zh-CN']")]);
+  await open(page, "/");
+  await expect(page).toHaveURL(/\/zh$/);
+  await open(page, "/en/forum"); // opening a shared English link does not change the choice
+  await open(page, "/");
+  await expect(page).toHaveURL(/\/zh$/);
+});

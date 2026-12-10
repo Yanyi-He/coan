@@ -19,8 +19,9 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.core.exceptions import Conflict, DomainError
-from apps.core.fields import i18n, tr
+from apps.core.fields import tr
 from apps.core.tasks import queue_email
+from apps.core.text import detect_lang
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 from apps.points import services as points
@@ -263,8 +264,9 @@ def review_donation(
     if list_points_price:
         donation.listed_product = Product.objects.create(
             slug=f"{slugify(donation.title)[:50] or 'item'}-{secrets.token_hex(3)}",
-            name=i18n(donation.title, donation.title),
-            description=i18n(donation.description, donation.description),
+            # Only the language the donor wrote in; the other interface lists it once it is translated
+            name={detect_lang(donation.title): donation.title},
+            description={detect_lang(donation.title): donation.description},
             category=Product.Category.COMMUNITY_ITEM,
             fulfillment=Product.Fulfillment.PICKUP,
             points_price=list_points_price,

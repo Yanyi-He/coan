@@ -191,7 +191,7 @@ class SettlementAgent:
 
         offset = len(passages)
         for name, args in calls:
-            results = self.tools.call(name, args)
+            results = self.tools.call(name, args, lang=ctx.lang)
             found = [
                 Passage(
                     id=f"tool:{name}:{i}",

@@ -166,7 +166,7 @@ class PublicProfileView(APIView):
             )
         )
         user = get_object_or_404(qs, username__iexact=username)
-        return Response(s.PublicUserSerializer(user).data)
+        return Response(s.PublicUserSerializer(user, context={"request": request}).data)
 
 
 class DashboardView(APIView):

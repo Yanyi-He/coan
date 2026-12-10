@@ -2,6 +2,7 @@ from django.contrib import admin, messages
 from django.db.models import QuerySet
 from django.http import HttpRequest
 
+from apps.core.admin import TranslatableAdmin
 from apps.core.exceptions import DomainError
 
 from . import services
@@ -9,7 +10,7 @@ from .models import Match, MatchRequest, MentorshipProfile
 
 
 @admin.register(MentorshipProfile)
-class MentorshipProfileAdmin(admin.ModelAdmin):
+class MentorshipProfileAdmin(TranslatableAdmin):
     list_display = ("user", "role", "headline", "city", "capacity", "is_open", "listed", "created_at")
     list_filter = ("role", "is_open", ("public_consent_at", admin.EmptyFieldListFilter), "is_sample", "industry")
     search_fields = ("user__username", "user__display_name", "headline", "occupation")

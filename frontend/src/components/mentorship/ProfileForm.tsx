@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useState } from "react";
 
 import { AvatarPicker } from "@/components/ui/AvatarPicker";
@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/errors";
 import { AGE_RANGES, CONTACT_METHODS, EDUCATION, GENDERS, INDUSTRIES, LANGUAGES, STATUSES, TOPICS } from "@/lib/mentorship";
+import { ownName } from "@/lib/names";
 import type { MentorshipProfile, PublicProfile } from "@/lib/types";
 import { useRefreshSession } from "@/lib/useSession";
 
@@ -20,6 +21,7 @@ type Role = "mentor" | "mentee";
 export interface ApplicantAccount {
   username: string;
   display_name: string;
+  name_latin: string;
   avatar: string | null;
   avatar_preset: string;
 }
@@ -49,6 +51,7 @@ export function ProfileForm({ role, existing, defaults, me }: {
   me: ApplicantAccount | null;
 }) {
   const t = useTranslations("mentorship");
+  const locale = useLocale();
   const tf = useTranslations("mentorship.form");
   const te = useTranslations("errors");
   const refreshSession = useRefreshSession();
@@ -168,7 +171,14 @@ export function ProfileForm({ role, existing, defaults, me }: {
   const preview: PublicProfile = {
     id: "preview",
     role,
-    user: { id: 0, username: me?.username ?? "", display_name: draft.display_name.trim(), avatar: previewAvatar, level: null },
+    // An unchanged nickname previews as the public card shows it on this site (pinyin on the English site)
+    user: {
+      id: 0,
+      username: me?.username ?? "",
+      display_name: me && draft.display_name.trim() === me.display_name ? ownName(me, locale) : draft.display_name.trim(),
+      avatar: previewAvatar,
+      level: null,
+    },
     headline: draft.headline.trim() || tf("previewHeadline"),
     bio: draft.bio.trim(),
     topics,

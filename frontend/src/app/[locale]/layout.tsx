@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL(base),
     title: { default: t("title"), template: `%s · COAN` },
     description: t("description"),
-    alternates: { languages: { "zh-CN": "/zh", en: "/en" } },
+    // hreflang alternates are set per page (lib/alternates.ts): a layout-wide value would point every page at the home pages
     openGraph: { siteName: "COAN", locale: locale === "zh" ? "zh_CN" : "en_CA", type: "website" },
   };
 }

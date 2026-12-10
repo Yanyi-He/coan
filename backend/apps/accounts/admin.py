@@ -1,11 +1,13 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
+from apps.core.admin import TranslatableAdmin
+
 from .models import User
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(TranslatableAdmin, BaseUserAdmin):
     list_display = ("username", "email", "display_name", "role", "email_verified_at", "date_joined")
     list_filter = ("role", "is_staff", "is_active", "preferred_language", "province")
     search_fields = ("username", "email", "display_name")
@@ -16,6 +18,7 @@ class UserAdmin(BaseUserAdmin):
             {
                 "fields": (
                     "display_name",
+                    "name_latin",
                     "avatar",
                     "bio",
                     "city",

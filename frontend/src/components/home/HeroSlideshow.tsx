@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 export interface Slide {
   id: string;
@@ -9,7 +9,7 @@ export interface Slide {
   position: string;
   background: string;
   caption: string;
-  credit: string;
+  credit: ReactNode;
   label: string;
 }
 

@@ -19,11 +19,12 @@ export function JobCard({ job, tone = "dark" }: { job: Job; tone?: "dark" | "lig
     <article className={`job-card ${tone === "dark" ? "night-card" : "day-card"}`}>
       <h3 className="job-card__title">
         <a href={job.url} target="_blank" rel="noopener noreferrer" className="job-card__link">
-          {job.title}
+          {/* A job opened by its address may not have a Chinese title yet: it keeps the employer's */}
+          <span {...(job.title_lang === "en" && locale !== "en" ? { lang: "en", translate: "no" as const } : {})}>{job.title}</span>
           <span className="u-visually-hidden"> ({t("opensNew")})</span>
         </a>
       </h3>
-      <p className="job-card__company">{job.company}</p>
+      <p className="job-card__company" translate="no">{job.company}</p>
       <p className="job-card__facts">
         {place ? <span>{place}</span> : null}
         {job.posted_at ? <time dateTime={job.posted_at}>{relativeTime(job.posted_at, locale)}</time> : null}
@@ -31,7 +32,7 @@ export function JobCard({ job, tone = "dark" }: { job: Job; tone?: "dark" | "lig
       <div className="job-card__foot">
         {job.source.attribution_url ? (
           <a className="job-card__source" href={job.source.attribution_url} target="_blank" rel="noopener noreferrer">
-            {job.source.label}
+            <span translate="no">{job.source.label}</span>
           </a>
         ) : (
           <span className="job-card__source">{t("via", { source: job.source.label })}</span>

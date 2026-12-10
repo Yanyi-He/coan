@@ -38,7 +38,6 @@ export async function PostRow({ post }: { post: Post }) {
           <Link href={`/forum/p/${post.id}#comments`} className="c-btn c-btn--quiet c-btn--sm">
             {t("comments", { n: post.comment_count })}
           </Link>
-          {post.language !== locale ? <span className="c-badge c-badge--outline">{t(`lang.${post.language}`)}</span> : null}
         </div>
       </div>
     </li>

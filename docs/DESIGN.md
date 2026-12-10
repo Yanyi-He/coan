@@ -222,7 +222,23 @@ cms (Wagtail, TranslatableMixin)
   HomePage, StandardPage, StoryIndexPage, StoryPage
 ```
 
-`{en,zh}` 表示 `I18nField`（PostgreSQL JSONB `{"en": "...", "zh": "..."}`），序列化时按请求语言解析并回退到另一语言。用户生成内容记录 `language`，前端提供“翻译”按钮，结果按 `(sha256(text), target)` 缓存在 Redis。
+`{en,zh}` 表示 `I18nField`（PostgreSQL JSONB `{"en": "...", "zh": "..."}`）。
+
+**一种界面只显示一种语言。** 英文界面不出现汉字，中文界面的界面文字全是中文（专有名词和人名标 `translate="no"` 的除外）。
+
+- `I18nField` 序列化时只取请求语言（`I18nTextField` / `fields.tr_strict`），缺了返回空；列表只取该语言有内容的条目（`fields.has_text_in`），详情页返回 404 `not_in_language`。带兜底的 `tr()` 只用于邮件、日历文件和积分说明这些界面以外的地方。
+- 会员写的内容（帖子、评论、结伴档案、会员简介）继承 `core.translation.Translatable`：`langs` 是可以显示的语言，`translations` 存机器或人工译文和源文哈希（`content_hash`，含提示词版本）。源文改了，旧译文作废，`langs` 退回源语言。
+- 选择器先过滤 `available_in(lang) | Q(author=user)` 再分页；作者和版主总能看到自己的内容。评论在当前语言没有译文时只占位（`pending_translation`），回复树不变；帖子详情返回 404 `not_in_language`，前端显示本语言的提示并 noindex。
+- 机器翻译（`core.translate`）：保存时在同一事务里经 outbox 发出 `core.translate_item`，跑在 `crawl` 队列。
+  - 幂等：哈希没变就跳过；每个对象和目标语言一把 Redis 锁；模型调用在事务外，写回前 `select_for_update` 重算哈希，源文变了就丢弃；用 `.update()` 写回，不动 `updated_at`。
+  - 发给模型前，代码、链接、邮箱和电话换成 `⟦n⟧` 占位符，译完换回；长正文按段落分块，被截断算失败。
+  - 校验：目标语言正确（英文译文不能含汉字）、占位符一个不少、长度比合理。连续 3 次不过，`state=failed`，留给后台人工处理。
+  - 费用：翻译有自己的每日额度（`TRANSLATE_DAILY_SPEND_LIMIT`），全站余量低于给简历评审留的底线（`TRANSLATE_RESERVE_FOR_REVIEWS`）时暂停，留在待译；beat 每两小时补一次（`core.translate_backlog`），也可以手动运行 `manage.py translate_backlog`。指标 `coan_translation_pending`。
+  - 人工译文（后台并排编辑）只按源文哈希校验，换提示词不作废，机器翻译不覆盖。
+- 岗位标题（`jobs.titles`）：每次抓取后，先从共享的术语缓存 `core.TermTranslation` 复制，再把没缓存的标题每 50 个一批译成中文，存进 `JobPosting.title_zh`。中文界面只列有中文标题的岗位；公司名照原文，标 `translate="no"`；地点用 `core.places` 的对照表。
+- 落地顾问的工具（活动、论坛、导师）由宿主传入读者语言，模型不能指定；知识库检索只取读者语言的那一节。
+- 通知的标题在读取时按读者语言解析；还没有译文时用不带标题的通用文案。简历评审和对话按发起时的语言保存，在另一种界面里只提示切换语言。
+- sitemap 里每条会员内容只列在它能读的语言下（`/api/v1/sitemap`）。
 
 ## 4. 关键一致性设计
 

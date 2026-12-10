@@ -11,7 +11,7 @@ import { NotificationList } from "../NotificationList";
 vi.mock("@/lib/api", () => ({ api: vi.fn() }));
 vi.mock("@/i18n/navigation", () => ({ Link: (props: ComponentProps<"a">) => <a {...props} /> }));
 const request = vi.mocked(api);
-const notice = (id: number, title: string) => ({ id, actor: null, verb: "event_confirmed", target_type: "event", target_id: "event", data: { title: { en: title, zh: title } }, read_at: null, created_at: "2026-10-18T14:00:00Z" });
+const notice = (id: number, title: string) => ({ id, actor: null, verb: "event_confirmed", target_type: "event", target_id: "event", data: { title }, read_at: null, created_at: "2026-10-18T14:00:00Z" });
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(<NextIntlClientProvider locale="en" messages={messages}><QueryClientProvider client={client}><NotificationList /></QueryClientProvider></NextIntlClientProvider>);

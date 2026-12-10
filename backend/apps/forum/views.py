@@ -9,7 +9,9 @@ from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from apps.core.permissions import IsModerator
+from apps.core.exceptions import DomainError
+from apps.core.i18n import get_request_lang
+from apps.core.permissions import IsModerator, is_moderator
 
 from . import selectors, services
 from . import serializers as s
@@ -62,6 +64,7 @@ class PostViewSet(
             author=params.get("author"),
             saved=params.get("saved") == "1",
             flair=params.get("flair"),
+            lang=get_request_lang(self.request),
         )
 
     def get_serializer_class(self):  # type: ignore[no-untyped-def]
@@ -81,6 +84,26 @@ class PostViewSet(
     )
     def list(self, request: Request, *args, **kwargs) -> Response:  # type: ignore[no-untyped-def]
         return super().list(request, *args, **kwargs)
+
+    def retrieve(self, request: Request, *args, **kwargs) -> Response:  # type: ignore[no-untyped-def]
+        published = Post.objects.filter(pk=kwargs["pk"], status=ContentStatus.PUBLISHED)
+        post = (
+            selectors.with_viewer_state(published, request.user)
+            .select_related("author", "author__point_account", "community")
+            .first()
+        )
+        if post is None:
+            return super().retrieve(request, *args, **kwargs)  # the usual 404
+        lang = get_request_lang(request)
+        own = request.user.is_authenticated and post.author_id == request.user.pk
+        if not (own or is_moderator(request.user) or post.is_available_in(lang)):
+            raise DomainError(
+                "This post isn't available in this language yet.",
+                code="not_in_language",
+                status_code=404,
+                extra={"languages": post.langs},
+            )
+        return Response(s.PostDetailSerializer(post, context={"request": request}).data)
 
     @extend_schema(request=s.PostWriteSerializer, responses={201: s.PostDetailSerializer})
     def create(self, request: Request, *args, **kwargs) -> Response:  # type: ignore[no-untyped-def]
@@ -123,7 +146,8 @@ class PostViewSet(
     def comments(self, request: Request, pk: str) -> Response:
         post = get_object_or_404(Post, pk=pk)
         tree = selectors.comment_tree(post, user=request.user, sort=request.GET.get("sort", "best"))
-        return Response({"results": [s.CommentNodeSerializer().to_representation(n) for n in tree]})
+        node = s.CommentNodeSerializer(context={"request": request})
+        return Response({"results": [node.to_representation(n) for n in tree]})
 
     @action(detail=True, methods=["post"], permission_classes=[permissions.IsAuthenticated])
     def accept(self, request: Request, pk: str) -> Response:

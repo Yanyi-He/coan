@@ -9,6 +9,7 @@ from django.utils import timezone
 from apps.core.exceptions import Conflict, DomainError
 from apps.core.permissions import is_moderator
 from apps.core.text import detect_lang
+from apps.core.translate import request_translation
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 
@@ -32,6 +33,7 @@ def create_post(
         raise DomainError("This community is archived.", code="community_archived")
     if kind == Post.Kind.LINK and not url:
         raise DomainError("Link posts need a URL.", code="url_required")
+    language = detect_lang(f"{title} {body}")
     post = Post.objects.create(
         community=community,
         author=author,
@@ -40,10 +42,12 @@ def create_post(
         body=body.strip(),
         url=url,
         flair=flair,
-        language=detect_lang(f"{title} {body}"),
+        language=language,
+        langs=[language],
     )
     post.hot_rank = ranking.hot(0, post.created_at.timestamp())
     post.save(update_fields=["hot_rank"])
+    request_translation(post)
     signals.post_created.send(sender=Post, post=post)
     return post
 
@@ -62,7 +66,9 @@ def edit_post(
     if fields:
         post.edited_at = timezone.now()
         post.language = detect_lang(f"{post.title} {post.body}")
-        post.save(update_fields=[*fields, "edited_at", "language", "updated_at"])
+        post.refresh_langs()  # translations of the old text no longer count
+        post.save(update_fields=[*fields, "edited_at", "language", "langs", "updated_at"])
+        request_translation(post)
     return post
 
 
@@ -89,10 +95,12 @@ def create_comment(author: Any, *, post: Post, body: str, parent: Comment | None
         depth = min(parent.depth + 1, Comment.MAX_DEPTH)
         if parent.depth >= Comment.MAX_DEPTH:
             parent = parent.parent  # flatten very deep threads instead of rejecting
+    language = detect_lang(body)
     comment = Comment.objects.create(
-        post=post, author=author, parent=parent, depth=depth, body=body.strip(), language=detect_lang(body)
+        post=post, author=author, parent=parent, depth=depth, body=body.strip(), language=language, langs=[language]
     )
     Post.objects.filter(pk=post.pk).update(comment_count=F("comment_count") + 1, last_activity_at=timezone.now())
+    request_translation(comment)
     signals.comment_created.send(sender=Comment, comment=comment)
 
     data = {"post_id": post.pk, "post_title": post.title, "excerpt": comment.body[:140]}
@@ -123,7 +131,10 @@ def edit_comment(comment: Comment, user: Any, *, body: str) -> Comment:
         raise DomainError("You can only edit your own comments.", code="forbidden", status_code=403)
     comment.body = body.strip()
     comment.edited_at = timezone.now()
-    comment.save(update_fields=["body", "edited_at", "updated_at"])
+    comment.language = detect_lang(comment.body)  # an edit may switch language
+    comment.refresh_langs()
+    comment.save(update_fields=["body", "edited_at", "language", "langs", "updated_at"])
+    request_translation(comment)
     return comment
 
 

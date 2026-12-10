@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { LogoEngraving } from "@/components/brand/Logo";
@@ -10,11 +11,17 @@ import { ArrowDot, Cta } from "@/components/ui/Cta";
 import { Photo, photoCredit } from "@/components/ui/Photo";
 import { HERO_SLIDES, photo, toneBackground } from "@/content/photos";
 import { Link } from "@/i18n/navigation";
+import { alternates } from "@/lib/alternates";
 import { formatDate } from "@/lib/format";
 import type { HomePayload } from "@/lib/types";
 import { backend } from "@/server/backend";
 
 export const revalidate = 60;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: alternates(locale, "/") };
+}
 
 async function loadHome(): Promise<HomePayload | null> {
   try {

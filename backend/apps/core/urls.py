@@ -9,5 +9,5 @@ urlpatterns = [
     path("metrics", metrics_view, name="metrics"),
     path("health", views.ReadyView.as_view(), name="health"),  # the old name, kept for existing monitors
     path("home", views.HomeView.as_view(), name="home"),
-    path("translate", views.TranslateView.as_view(), name="translate"),
+    path("sitemap", views.SitemapView.as_view(), name="sitemap"),
 ]

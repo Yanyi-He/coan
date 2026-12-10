@@ -12,6 +12,7 @@ import { PhotoBand } from "@/components/ui/PhotoBand";
 import { Link } from "@/i18n/navigation";
 import type { EventSummary, Paginated } from "@/lib/types";
 import { backend } from "@/server/backend";
+import { alternates } from "@/lib/alternates";
 
 const TABS = [
   { key: "upcoming", query: "when=upcoming" },
@@ -25,7 +26,7 @@ type Search = { tab?: string; category?: string; online?: string; page?: string 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "events" });
-  return { title: t("title"), description: t("lead") };
+  return { title: t("title"), description: t("lead"), alternates: alternates(locale, "/events") };
 }
 
 function EventLoading({ label }: { label: string }) {

@@ -5,11 +5,12 @@ import { Cta } from "@/components/ui/Cta";
 import { Photo } from "@/components/ui/Photo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Link } from "@/i18n/navigation";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
-  return { title: t("title"), description: t("description") };
+  return { title: t("title"), description: t("description"), alternates: alternates(locale, "/about") };
 }
 
 const DEPARTMENTS = ["board", "technical", "campus", "volunteers", "content"] as const;
@@ -82,10 +83,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             <Cta href="/volunteer">{t("cta.button")}</Cta>
           </div>
           <figure className="split__figure split__figure--inset">
-            <Photo id="coan-canada-goose" sizes="(max-width: 680px) 100vw, 420px" alt={locale === "zh" ? "一只站在空地上的加拿大雁" : "A Canada goose standing on open ground"} />
+            <Photo id="coan-canada-goose" sizes="(max-width: 680px) 100vw, 420px" alt={t("goose.alt")} />
             <figcaption>
-              {locale === "zh" ? "加拿大雁总是结伴远行。" : "Canada geese travel together."}
-              <span>{locale === "zh" ? "摄影：COAN" : "Photo: COAN"}</span>
+              {t("goose.caption")}
+              <span>{t("goose.credit")}</span>
             </figcaption>
           </figure>
         </div>

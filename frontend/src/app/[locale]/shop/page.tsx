@@ -11,6 +11,7 @@ import { formatNumber } from "@/lib/format";
 import type { Paginated, PointRule, Product } from "@/lib/types";
 import { backend } from "@/server/backend";
 import { getSession } from "@/server/session";
+import { alternates } from "@/lib/alternates";
 
 // The shop offers volunteer services and items donated by members; it sells nothing COAN has to buy.
 const CATEGORIES = ["service", "community_item"] as const;
@@ -19,7 +20,7 @@ const SORTS = ["featured", "popular", "newest", "price_asc", "price_desc"] as co
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "shop" });
-  return { title: t("title"), description: t("lead") };
+  return { title: t("title"), description: t("lead"), alternates: alternates(locale, "/shop") };
 }
 
 export default async function ShopPage({

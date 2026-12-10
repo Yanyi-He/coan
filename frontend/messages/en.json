@@ -44,17 +44,18 @@
   },
   "common": {
     "optional": "(optional)",
-    "showOriginal": "Show original",
-    "translate": "Translate",
-    "translating": "Translating…",
-    "translationUnavailable": "Translation isn't available right now.",
     "retry": "Try again",
     "retrying": "Trying again…",
     "loading": "Loading…",
     "loadMore": "Load more",
     "clearFilters": "Clear filters",
     "unavailable": "This information is temporarily unavailable",
-    "unavailableBody": "Please try again. Your filters will stay as they are."
+    "unavailableBody": "Please try again. Your filters will stay as they are.",
+    "languageNames": {
+      "en": "English",
+      "zh": "Chinese"
+    },
+    "breadcrumb": "Breadcrumb"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -281,8 +282,10 @@
       "coverAlt": "Cover of Empire of AI",
       "seal": "COAN bookshelf · Book of the month · COAN bookshelf · Book of the month · ",
       "author": "Karen Hao",
+      "title": "Empire of AI",
+      "subtitle": "Dreams and Nightmares in Sam Altman's OpenAI",
       "editionLabel": "Chinese edition",
-      "edition": "AI帝国：OpenAI的权力冲突与人类的未来, Zhejiang People's Publishing House, 2026 (Simplified Chinese)",
+      "edition": "Zhejiang People's Publishing House, 2026 (Simplified Chinese)",
       "honoursLabel": "Honours",
       "honours": "New York Times bestseller; National Book Critics Circle Award for Nonfiction",
       "aboutTitle": "About the book",
@@ -416,11 +419,14 @@
     "solved": "Solved",
     "question": "Question",
     "comments": "{n, plural, one {# comment} other {# comments}}",
-    "lang": {
-      "zh": "In Chinese",
-      "en": "In English"
-    },
     "edited": "edited",
+    "machineTranslated": "Translated by AI",
+    "notInLanguage": {
+      "title": "This post isn't available in English yet",
+      "body": "It will appear here once it has been translated.",
+      "back": "Back to the forum",
+      "original": "Read the original"
+    },
     "aboutCommunity": "Share experience and questions with members who've been through the same thing.",
     "askAssistant": {
       "title": "Need an answer now?",
@@ -439,6 +445,7 @@
     "noComments": "No replies yet. Be the first to help.",
     "removed": "[removed by moderators]",
     "deleted": "[deleted]",
+    "pendingTranslation": "Translation in progress",
     "expandThread": "Expand thread",
     "collapseThread": "Collapse thread",
     "acceptedAnswer": "Solution",
@@ -679,6 +686,7 @@
     "history": "Conversations",
     "newChat": "New conversation",
     "untitled": "Untitled conversation",
+    "otherLanguageSessions": "{n, plural, one {# conversation in {language}} other {# conversations in {language}}}",
     "guestSidebar": "Members can save conversations and rate answers to help the assistant improve.",
     "join": "Join free",
     "howItLearns": "How the assistant learns",
@@ -864,6 +872,12 @@
       "pastedJob": "Pasted job",
       "panelTitle": "The review panel",
       "reviewTitle": "Résumé review",
+      "otherLanguage": {
+        "history": "Review in {language}",
+        "title": "This review is in {language}",
+        "body": "Reviews are written in the language of the site you used. Switch languages to read it.",
+        "switch": "Read it in {language}"
+      },
       "sampleBadge": "Sample",
       "form": {
         "resume": "Résumé file",
@@ -1591,6 +1605,8 @@
       "profile": "Profile",
       "saved": "Saved",
       "displayName": "Display name",
+      "nameLatin": "Name on the English site",
+      "nameLatinHelp": "Chinese nicknames are spelled in pinyin. Change it if you use another spelling.",
       "bio": "Bio",
       "bioHelp": "A sentence or two. Shown on your profile.",
       "city": "City",
@@ -1680,6 +1696,14 @@
       "speaking_matched": "Your speaking partner is confirmed: {title}",
       "speaking_expired": "Your speaking practice request expired; your points are back",
       "weekly_read_draft": "This week's reading needs a check: {title}"
+    },
+    "verbsUntitled": {
+      "comment_on_post": "{actor} commented on your post",
+      "event_confirmed": "You're registered for an event",
+      "event_waitlisted": "You're on an event waitlist",
+      "event_promoted": "A spot opened up — you're confirmed for the event",
+      "event_approved": "Your event is now official",
+      "event_cancelled": "An event you registered for was cancelled"
     },
     "loadError": "We could not load your notifications. Please try again.",
     "markError": "We could not mark these notifications as read. Please try again.",
@@ -1810,6 +1834,11 @@
       "title": "Help build COAN",
       "body": "Every role is voluntary, and members work together on real projects.",
       "button": "See open roles"
+    },
+    "goose": {
+      "alt": "A Canada goose standing on open ground",
+      "caption": "Canada geese travel together.",
+      "credit": "Photo: COAN"
     }
   },
   "volunteer": {
@@ -1827,22 +1856,18 @@
     "roles": {
       "platform_operator": {
         "title": "Social Media / Platform Operator",
-        "other": "平台运营",
         "body": "Run COAN's accounts across platforms day to day, publishing content and responding to our audience."
       },
       "web_developer": {
         "title": "Web Designer / Web Developer",
-        "other": "网站制作团队",
         "body": "Design the website's content structure and overall architecture, and help design pages and build features. The team has a lead and is adding members."
       },
       "video_producer": {
         "title": "Photographer / Videographer",
-        "other": "摄影摄像",
         "body": "Photograph and film our events, then edit, subtitle and deliver the footage for community stories and our platforms."
       },
       "conversation_partner": {
         "title": "Conversation Partner",
-        "other": "口语伙伴",
         "body": "Spend an hour now and then helping a newcomer practise everyday English. Local English speakers welcome."
       }
     },
@@ -1912,6 +1937,7 @@
     "photo": "Photo",
     "author": "Author",
     "license": "Licence",
+    "coverUse": "Book cover, shown to identify the book",
     "source": "Source",
     "avatars": {
       "title": "Cartoon avatars",
@@ -1924,6 +1950,10 @@
       "body": "The lights on the home page map are drawn from the populations of cities with more than 50,000 people, and the land from a global land mask. They are simplified for the illustration and are not a map for navigation.",
       "places": "Places and populations",
       "land": "Land outline"
+    },
+    "community": {
+      "title": "Community photographs",
+      "body": "Tree-planting photographs were provided by COAN. The 2025 photograph illustrates the archive; the other three document 18 October 2026."
     }
   },
   "avatars": {
@@ -1963,7 +1993,9 @@
     "askCommunity": "Ask the community",
     "related": "You might also need",
     "external": "Read the original resource",
-    "cmsError": "Community updates are temporarily unavailable. The guides above are still available."
+    "cmsError": "Community updates are temporarily unavailable. The guides above are still available.",
+    "disclaimer": "A short starting-point guide prepared by COAN. Check with your local service provider for current requirements, eligibility and arrangements.",
+    "findMentor": "Find someone who has been there"
   },
   "employment": {
     "title": "Employment",
@@ -2291,9 +2323,10 @@
     "closingCta": "Today's expressions",
     "reader": {
       "back": "Language learning",
+      "metaTitle": "Weekly read · {week}",
       "view": "View",
       "viewEn": "English",
-      "viewZh": "中文",
+      "viewZh": "Chinese",
       "viewBoth": "Side by side",
       "panels": "Study notes",
       "tabs": {

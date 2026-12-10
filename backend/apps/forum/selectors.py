@@ -7,6 +7,8 @@ from django.contrib.postgres.search import TrigramSimilarity
 from django.db.models import Exists, IntegerField, OuterRef, Q, QuerySet, Subquery, Value
 from django.utils import timezone
 
+from apps.core.translation import available_in
+
 from . import ranking
 from .models import Comment, ContentStatus, Post, SavedPost, Vote
 
@@ -31,8 +33,11 @@ def post_feed(
     author: str | None = None,
     saved: bool = False,
     flair: str | None = None,
+    lang: str = "en",
 ) -> QuerySet[Post]:
-    qs = Post.objects.filter(status=ContentStatus.PUBLISHED).select_related(
+    # Only posts that can be shown in the interface language (plus the viewer's own), filtered before
+    # pagination so counts and pages are right
+    qs = Post.objects.filter(available_in(lang, user=user), status=ContentStatus.PUBLISHED).select_related(
         "author", "author__point_account", "community"
     )
     if community:
@@ -45,8 +50,12 @@ def post_feed(
         qs = qs.filter(saves__user=user)
     if q:
         q = q.strip()[:100]
+        # The original text and, for posts written in the other language, their translation
+        translated = Q(**{f"translations__{lang}__f__title__icontains": q}) | Q(
+            **{f"translations__{lang}__f__body__icontains": q}
+        )
         qs = qs.annotate(sim=TrigramSimilarity("title", q)).filter(
-            Q(sim__gt=0.1) | Q(title__icontains=q) | Q(body__icontains=q)
+            Q(sim__gt=0.1) | Q(title__icontains=q) | Q(body__icontains=q) | translated
         )
 
     if sort == "new":
@@ -67,9 +76,9 @@ def post_feed(
     return with_viewer_state(qs.order_by(*order), user)
 
 
-def hot_posts(limit: int = 4) -> list[Post]:
+def hot_posts(limit: int = 4, *, lang: str = "en") -> list[Post]:
     return list(
-        Post.objects.filter(status=ContentStatus.PUBLISHED, is_pinned=False)
+        Post.objects.filter(available_in(lang), status=ContentStatus.PUBLISHED, is_pinned=False)
         .select_related("author", "community")
         .order_by("-hot_rank")[:limit]
     )

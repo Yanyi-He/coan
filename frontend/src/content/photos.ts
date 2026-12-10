@@ -14,8 +14,11 @@ export interface PhotoEntry {
   /** Direct image URL for photos not on Commons (Unsplash). */
   download?: string | null;
   author: string;
+  /** Empty for an image used under its own terms (see `usage`). */
   license: string;
   licenseUrl: string;
+  /** "cover": a book cover shown to identify the book; the credits page says so in each language. */
+  usage?: "cover";
   source: string;
   position: string;
   tone: [string, string, string];
@@ -60,7 +63,11 @@ export function sourceName(p: PhotoEntry): string {
   if (p.commons) return "Wikimedia Commons";
   if (p.source.includes("unsplash.com")) return "Unsplash";
   if (p.source.includes("pexels.com")) return "Pexels";
-  return p.source;
+  try {
+    return new URL(p.source).hostname.replace(/^www\./, ""); // e.g. the publisher's site
+  } catch {
+    return p.source;
+  }
 }
 
 /** CSS background that stands in for the photo while it loads (or if it is missing). */

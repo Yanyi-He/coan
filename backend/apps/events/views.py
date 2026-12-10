@@ -13,7 +13,9 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.core.permissions import IsStaff
+from apps.core.fields import require_text_in
+from apps.core.i18n import get_request_lang
+from apps.core.permissions import IsStaff, is_moderator
 
 from . import selectors, services
 from . import serializers as s
@@ -37,6 +39,12 @@ class EventViewSet(
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     http_method_names = ["get", "post", "patch", "delete"]
 
+    def retrieve(self, request: Request, *args, **kwargs) -> Response:  # type: ignore[no-untyped-def]
+        event = self.get_object()
+        if event.organizer_id != getattr(request.user, "pk", None) and not is_moderator(request.user):
+            require_text_in(event.title, get_request_lang(request))
+        return Response(self.get_serializer(event).data)
+
     def get_queryset(self):  # type: ignore[override]
         p = self.request.GET
         if self.action in {"list"}:
@@ -49,6 +57,7 @@ class EventViewSet(
                 online=p.get("online"),
                 q=p.get("q"),
                 mine=p.get("mine") == "1",
+                lang=get_request_lang(self.request),
             )
         qs = Event.objects.select_related("organizer").exclude(status=Event.Status.REMOVED)
         return selectors.with_my_registration(qs, self.request.user)

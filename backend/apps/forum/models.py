@@ -7,6 +7,7 @@ from django.db.models import Q
 
 from apps.core.fields import I18nField
 from apps.core.models import TimeStampedModel
+from apps.core.translation import Translatable
 
 
 class Community(models.Model):
@@ -33,7 +34,9 @@ class ContentStatus(models.TextChoices):
     DELETED = "deleted"  # by the author
 
 
-class Post(TimeStampedModel):
+class Post(Translatable, TimeStampedModel):
+    TRANSLATED_FIELDS = ("title", "body", "flair")
+
     class Kind(models.TextChoices):
         TEXT = "text"
         LINK = "link"
@@ -46,7 +49,7 @@ class Post(TimeStampedModel):
     body = models.TextField(max_length=40_000, blank=True)
     url = models.URLField(blank=True)
     flair = models.CharField(max_length=32, blank=True)
-    language = models.CharField(max_length=2, default="zh")
+    language = models.CharField(max_length=2, default="en")
     status = models.CharField(max_length=16, choices=ContentStatus.choices, default=ContentStatus.PUBLISHED)
 
     score = models.IntegerField(default=0)
@@ -67,6 +70,7 @@ class Post(TimeStampedModel):
             models.Index(fields=["status", "-hot_rank"], name="forum_post_hot"),
             models.Index(fields=["status", "-created_at"], name="forum_post_new"),
             GinIndex(fields=["title"], opclasses=["gin_trgm_ops"], name="forum_post_title_trgm"),
+            GinIndex(fields=["langs"], name="forum_post_langs"),
         ]
 
     def __str__(self) -> str:
@@ -77,7 +81,9 @@ class Post(TimeStampedModel):
         return self.status == ContentStatus.PUBLISHED
 
 
-class Comment(TimeStampedModel):
+class Comment(Translatable, TimeStampedModel):
+    TRANSLATED_FIELDS = ("body",)
+
     MAX_DEPTH = 8
 
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="comments")
@@ -85,7 +91,7 @@ class Comment(TimeStampedModel):
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE, related_name="children")
     depth = models.PositiveSmallIntegerField(default=0)
     body = models.TextField(max_length=10_000)
-    language = models.CharField(max_length=2, default="zh")
+    language = models.CharField(max_length=2, default="en")
     status = models.CharField(max_length=16, choices=ContentStatus.choices, default=ContentStatus.PUBLISHED)
     score = models.IntegerField(default=0)
     upvotes = models.PositiveIntegerField(default=0)

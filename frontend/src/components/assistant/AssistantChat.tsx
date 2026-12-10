@@ -31,6 +31,7 @@ const emptyTrace = (): Trace => ({ arm: null, probs: {}, intents: [], sources: [
 
 export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; initialQuery?: string }) {
   const t = useTranslations("assistant");
+  const tc = useTranslations("common");
   const locale = useLocale() as "zh" | "en";
   const queryClient = useQueryClient();
   const [sessionId, setSessionId] = useState<number | null>(null);
@@ -204,6 +205,8 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
   }
 
   const starters = t.raw("starters") as { q: string; topic: string }[];
+  const otherLang = locale === "en" ? "zh" : "en";
+  const otherSessions = (sessions.data?.results ?? []).filter((s) => s.lang === otherLang).length;
 
   return (
     <div className="assistant">
@@ -215,7 +218,7 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
             </button>
             <h2 className="t-meta" style={{ padding: "8px 12px 0" }}>{t("history")}</h2>
             <ul className="assistant__sessions">
-              {(sessions.data?.results ?? []).map((s) => (
+              {(sessions.data?.results ?? []).filter((s) => s.lang === locale).map((s) => (
                 <li key={s.id}>
                   <button type="button" aria-current={s.id === sessionId} onClick={() => openSession(s.id)}>
                     {s.title || t("untitled")}
@@ -223,6 +226,12 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
                 </li>
               ))}
             </ul>
+            {/* Conversations held in the other language are listed on that language's site */}
+            {otherLang && otherSessions ? (
+              <Link className="c-link t-small" href="/assistant/settlement" locale={otherLang} style={{ padding: "0 12px" }}>
+                {t("otherLanguageSessions", { n: otherSessions, language: tc(`languageNames.${otherLang}`) })}
+              </Link>
+            ) : null}
           </>
         ) : (
           <div className="l-stack">

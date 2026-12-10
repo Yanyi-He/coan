@@ -7,6 +7,10 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+from apps.core.i18n import get_request_lang
+from apps.core.names import display_name_for, has_han
+from apps.core.places import city_in
+
 from .avatars import AVATAR_PRESETS
 from .models import User
 
@@ -18,7 +22,7 @@ class RegisterSerializer(serializers.Serializer):
     )
     password = serializers.CharField(write_only=True, min_length=10, max_length=128)
     display_name = serializers.CharField(max_length=60, required=False, allow_blank=True)
-    preferred_language = serializers.ChoiceField(choices=User.Language.choices, default="zh")
+    preferred_language = serializers.ChoiceField(choices=User.Language.choices, default="en")
     referral_code = serializers.CharField(max_length=12, required=False, allow_blank=True)
     avatar_preset = serializers.ChoiceField(choices=AVATAR_PRESETS, required=False, allow_blank=True)
     accept_terms = serializers.BooleanField()
@@ -57,6 +61,7 @@ class MeSerializer(serializers.ModelSerializer):
             "username",
             "email",
             "display_name",
+            "name_latin",
             "avatar",
             "avatar_preset",
             "bio",
@@ -93,6 +98,13 @@ class MeSerializer(serializers.ModelSerializer):
 
 class ProfileUpdateSerializer(serializers.Serializer):
     display_name = serializers.CharField(max_length=60, required=False)
+    name_latin = serializers.CharField(max_length=60, required=False, allow_blank=True)
+
+    def validate_name_latin(self, value: str) -> str:
+        if has_han(value):
+            raise serializers.ValidationError("Use Latin letters: this is how your name appears on the English site.")
+        return value.strip()
+
     bio = serializers.CharField(max_length=280, required=False, allow_blank=True)
     city = serializers.CharField(max_length=80, required=False, allow_blank=True)
     province = serializers.ChoiceField(
@@ -140,6 +152,14 @@ class PublicUserSerializer(serializers.ModelSerializer):
 
     def get_avatar(self, obj: User) -> str | None:
         return obj.avatar_url
+
+    def to_representation(self, obj: User) -> dict[str, Any]:
+        data = super().to_representation(obj)
+        lang = get_request_lang(self.context.get("request"))
+        data["bio"], data["city"] = obj.text_in("bio", lang), city_in(obj.city, lang)
+        data["display_name"] = display_name_for(obj, lang)
+        data["machine_translated"] = bool(data["bio"]) and obj.machine_translated(lang)
+        return data
 
 
 class TokenSerializer(serializers.Serializer):

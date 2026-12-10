@@ -41,6 +41,7 @@ export function PersonCard({
 }) {
   const t = useTranslations("mentorship");
   const tp = useTranslations("mentorship.people");
+  const tf = useTranslations("forum");
   const name = person.user.display_name || person.user.username;
   const isMentor = person.role === "mentor";
   const spots = person.spots_left ?? 0;
@@ -81,6 +82,7 @@ export function PersonCard({
         </p>
       ) : null}
       {person.bio ? <p className="person-card__bio">{person.bio}</p> : null}
+      {person.machine_translated ? <p className="machine-note">{tf("machineTranslated")}</p> : null}
 
       {person.topics.length ? (
         <div className="person-card__topics">

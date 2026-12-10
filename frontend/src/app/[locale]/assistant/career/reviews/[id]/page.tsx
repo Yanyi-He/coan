@@ -21,11 +21,34 @@ export default async function ReviewPage({ params }: { params: Promise<{ locale:
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const session = await getSession();
   if (!session) redirect({ href: `/login?next=/assistant/career/reviews/${id}`, locale });
-  const [t, review] = await Promise.all([
+  const [t, tc, review] = await Promise.all([
     getTranslations("assistant.career"),
+    getTranslations("common"),
     backendOrNull<ReviewDetail>(`/career/reviews/${id}`),
   ]);
   if (!review) notFound();
+
+  // A review is written in the interface language it was started from; it isn't translated
+  const written = review.lang === "zh" ? "zh" : "en";
+  if (written !== locale) {
+    const language = tc(`languageNames.${written}`);
+    return (
+      <>
+        <PageHead title={t("reviewTitle")} crumbs={<Link href="/assistant/career">{t("title")}</Link>} />
+        <section className="cr-page">
+          <div className="l-container c-empty">
+            <h2 className="t-h3">{t("otherLanguage.title", { language })}</h2>
+            <p className="t-meta">{t("otherLanguage.body")}</p>
+            <div className="c-empty__actions">
+              <Link className="c-btn c-btn--primary" href={`/assistant/career/reviews/${id}`} locale={written}>
+                {t("otherLanguage.switch", { language })}
+              </Link>
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
 
   return (
     <>

@@ -12,13 +12,18 @@ from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
 
 SUPPORTED_LANGS = ("en", "zh")
 log = logging.getLogger(__name__)
 
 
 def tr(value: dict[str, str] | None, lang: str) -> str:
-    """Resolve a bilingual value, falling back to the other language."""
+    """Resolve a bilingual value, falling back to the other language.
+
+    Only for output outside the interface (emails, calendar files, points notes), where some text
+    beats none. Interface reads use `tr_strict` and list only items that have the language.
+    """
     if not value:
         return ""
     if value.get(lang):
@@ -27,6 +32,30 @@ def tr(value: dict[str, str] | None, lang: str) -> str:
         if value.get(fallback):
             return value[fallback]
     return ""
+
+
+def tr_strict(value: dict[str, str] | None, lang: str) -> str:
+    """A bilingual value in exactly `lang`, or "" (the interface never shows the other language)."""
+    text = (value or {}).get(lang) or ""
+    return text if text.strip() else ""
+
+
+def has_text_in(field: str, lang: str) -> Q:
+    """Rows whose bilingual `field` has non-empty text in `lang`."""
+    return Q(**{f"{field}__has_key": lang}) & ~Q(**{f"{field}__{lang}": ""}) & ~Q(**{f"{field}__{lang}": None})
+
+
+def require_text_in(value: dict[str, str] | None, lang: str) -> None:
+    """Raise a 404 `not_in_language` when a bilingual item has no text in the interface language."""
+    from .exceptions import DomainError
+
+    if not tr_strict(value, lang):
+        raise DomainError(
+            "This page isn't available in this language yet.",
+            code="not_in_language",
+            status_code=404,
+            extra={"languages": sorted(k for k, v in (value or {}).items() if (v or "").strip())},
+        )
 
 
 def i18n(en: str = "", zh: str = "") -> dict[str, str]:

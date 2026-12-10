@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 import { photo, toneBackground } from "@/content/photos";
 
@@ -32,10 +33,11 @@ export function Photo({
 }
 
 /** "Caption. Photo: Author, CC BY-SA 4.0" — the short credit shown under or over an image. */
-export function photoCredit(id: string, locale: string, label: string): { caption: string; credit: string } {
+export function photoCredit(id: string, locale: string, label: string): { caption: string; credit: ReactNode } {
   const p = photo(id);
   return {
     caption: locale === "zh" ? p.caption.zh : p.caption.en,
-    credit: `${label} ${p.author}, ${p.license}`,
+    // The photographer's name and the licence are proper nouns: kept as written in both languages
+    credit: <>{label} <span translate="no">{p.author}, {p.license}</span></>,
   };
 }

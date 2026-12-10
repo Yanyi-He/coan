@@ -37,7 +37,7 @@ class ResumeReview(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="resume_reviews")
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.QUEUED)
-    lang = models.CharField(max_length=5, default="zh")
+    lang = models.CharField(max_length=5, default="en")
     job = models.ForeignKey("jobs.JobPosting", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     job_title = models.CharField(max_length=300, blank=True)
     jd_text = models.TextField()

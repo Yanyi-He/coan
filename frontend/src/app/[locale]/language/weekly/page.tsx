@@ -10,11 +10,12 @@ import { formatDate } from "@/lib/format";
 import type { WeeklyCard } from "@/lib/language";
 import type { Paginated } from "@/lib/types";
 import { backend } from "@/server/backend";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "language.archive" });
-  return { title: t("title") };
+  return { title: t("title"), alternates: alternates(locale, "/language/weekly") };
 }
 
 export default async function WeeklyArchivePage({ params, searchParams }: {

@@ -6,11 +6,12 @@ import { CoachExample } from "@/components/language/CoachExample";
 import { FlowSteps } from "@/components/ui/FlowSteps";
 import { PageHead } from "@/components/ui/PageHead";
 import { Link } from "@/i18n/navigation";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "assistant.language" });
-  return { title: t("title"), description: t("description") };
+  return { title: t("title"), description: t("description"), alternates: alternates(locale, "/assistant/language") };
 }
 
 const PRACTICE = [

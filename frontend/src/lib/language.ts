@@ -54,6 +54,8 @@ export interface LongSentence {
   sentence_id: string;
   chunks: { text: string; role: string; zh: string }[];
   explanation_zh: string;
+  /** English explanation for the English site; older readings have none. */
+  explanation_en?: string;
 }
 
 export interface VocabularyItem {
@@ -90,7 +92,7 @@ export interface WeeklyPayload {
     speaking: { expression: string; topic: string; example: string; zh: string }[];
   } | null;
   discussion: Bilingual[];
-  quiz: { question: string; options: string[]; answer_index: number; explanation_zh: string }[];
+  quiz: { question: string; options: string[]; answer_index: number; explanation_zh: string; explanation_en?: string }[];
   background: Bilingual | null;
 }
 

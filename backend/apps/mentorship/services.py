@@ -8,7 +8,10 @@ from django.utils import timezone
 
 from apps.accounts import services as account_services
 from apps.core.exceptions import Conflict, DomainError
+from apps.core.places import normalize_city
 from apps.core.tasks import queue_email
+from apps.core.translate import request_translation
+from apps.core.translation import detect_source_language
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 
@@ -47,6 +50,8 @@ def upsert_profile(user: Any, role: str, data: dict[str, Any]) -> tuple[Mentorsh
     account and can be changed here in the same transaction.
     """
     clean = {k: v for k, v in data.items() if k in PROFILE_FIELDS}
+    if "city" in clean:
+        clean["city"] = normalize_city(clean["city"])
     if role == MentorshipProfile.Role.MENTOR and not clean.get("offers", True):
         raise DomainError("Tell mentees at least one thing you can help with.", code="offers_required")
     if role == MentorshipProfile.Role.MENTEE:
@@ -66,6 +71,10 @@ def upsert_profile(user: Any, role: str, data: dict[str, Any]) -> tuple[Mentorsh
         account_services.update_profile(user, account)
 
     profile, created = MentorshipProfile.objects.update_or_create(user=user, role=role, defaults=clean)
+    profile.text_language = detect_source_language(*profile.source_text().values())
+    profile.refresh_langs()  # an edited profile is shown in its new language until translated again
+    profile.save(update_fields=["text_language", "langs"])
+    request_translation(profile)
     if created:
         signals.profile_registered.send(sender=MentorshipProfile, profile=profile)
     return profile, created

@@ -4,6 +4,8 @@ from typing import Any
 
 from django.db.models import Q, QuerySet
 
+from apps.core.fields import has_text_in
+
 from .models import Donation, Product, Redemption
 
 SORTS = {
@@ -22,8 +24,9 @@ def product_list(
     max_points: int | None = None,
     in_stock: bool = False,
     q: str | None = None,
+    lang: str = "en",
 ) -> QuerySet[Product]:
-    qs = Product.objects.filter(is_active=True)
+    qs = Product.objects.filter(has_text_in("name", lang), is_active=True)
     if category:
         qs = qs.filter(category=category)
     if max_points is not None:
@@ -36,8 +39,9 @@ def product_list(
     return qs.order_by(*SORTS.get(sort, SORTS["featured"]))
 
 
-def featured_products(limit: int = 4) -> list[Product]:
-    return list(Product.objects.filter(is_active=True, stock__gt=0).order_by("-sort_weight", "-redeemed_count")[:limit])
+def featured_products(limit: int = 4, *, lang: str = "en") -> list[Product]:
+    qs = Product.objects.filter(has_text_in("name", lang), is_active=True, stock__gt=0)
+    return list(qs.order_by("-sort_weight", "-redeemed_count")[:limit])
 
 
 def redemptions_for_user(user: Any) -> QuerySet[Redemption]:

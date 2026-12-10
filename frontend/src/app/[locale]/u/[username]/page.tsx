@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 export default async function ProfilePage({ params }: { params: Promise<{ locale: string; username: string }> }) {
   const { locale, username } = await params;
   setRequestLocale(locale);
-  const [t, ta, user, session] = await Promise.all([getTranslations("profile"), getTranslations("account"), load(username), getSession()]);
+  const [t, ta, tf, user, session] = await Promise.all([getTranslations("profile"), getTranslations("account"), getTranslations("forum"), load(username), getSession()]);
   if (!user) notFound();
   const posts = await backend<Paginated<Post>>(`/forum/posts?author=${encodeURIComponent(user.username)}&sort=new`).catch(() => null);
 
@@ -36,6 +36,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
               {user.city ? ` · ${user.city}` : ""}
             </p>
             {user.bio ? <p style={{ marginTop: 8, maxWidth: "60ch" }}>{user.bio}</p> : null}
+            {user.machine_translated ? <p className="machine-note">{tf("machineTranslated")}</p> : null}
           </div>
           <dl className="l-cluster" style={{ ["--cluster" as string]: "32px", margin: 0 }}>
             <div><dt className="t-meta">{t("karma")}</dt><dd className="t-h3" style={{ margin: 0 }}>{user.karma}</dd></div>

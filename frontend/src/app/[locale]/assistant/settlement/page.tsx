@@ -5,11 +5,12 @@ import { AssistantChat } from "@/components/assistant/AssistantChat";
 import { PageHead } from "@/components/ui/PageHead";
 import { Link } from "@/i18n/navigation";
 import { getSession } from "@/server/session";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "assistant" });
-  return { title: t("title"), description: t("lead") };
+  return { title: t("title"), description: t("lead"), alternates: alternates(locale, "/assistant/settlement") };
 }
 
 export default async function AssistantPage({

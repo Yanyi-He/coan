@@ -8,6 +8,7 @@ from django.db.models import Q
 
 from apps.core.fields import EncryptedTextField
 from apps.core.models import TimeStampedModel
+from apps.core.translation import Translatable
 
 TOPICS = (
     "resume",
@@ -32,7 +33,11 @@ TOPICS = (
 TOPIC_CHOICES = [(t, t) for t in TOPICS]
 
 
-class MentorshipProfile(TimeStampedModel):
+class MentorshipProfile(Translatable, TimeStampedModel):
+    # City is a place name, shown through apps.core.places, not translated
+    TRANSLATED_FIELDS = ("headline", "occupation", "bio")
+    SOURCE_LANGUAGE_FIELD = "text_language"
+
     class Role(models.TextChoices):
         MENTOR = "mentor"
         MENTEE = "mentee"
@@ -93,6 +98,8 @@ class MentorshipProfile(TimeStampedModel):
     offers = ArrayField(models.CharField(max_length=32, choices=TOPIC_CHOICES), default=list, blank=True)
     needs = ArrayField(models.CharField(max_length=32, choices=TOPIC_CHOICES), default=list, blank=True)
     bio = models.TextField(max_length=1500)
+    # The language the member wrote the profile in (detected); see apps.core.translation
+    text_language = models.CharField(max_length=2, default="en")
     contact_method = models.CharField(max_length=12, choices=ContactMethod.choices)
     contact_value = EncryptedTextField()
     capacity = models.PositiveSmallIntegerField(default=2, validators=[MinValueValidator(1), MaxValueValidator(8)])

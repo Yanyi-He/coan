@@ -34,10 +34,10 @@ check "/healthz reports the database and the cache" has "$(curl -s "$BASE/health
 if [[ $LOCAL == 1 ]]; then  # probes inside the server (load tests, a local uptime agent) send their own host
   check "/healthz answers whatever host the probe sends" is "$(code -H "Host: probe.invalid" "$BASE/healthz")" 200
 fi
-for page in /zh /en /zh/about /zh/forum /zh/events /zh/employment /zh/language /en/mentorship /en/shop; do
+for page in /en /zh /en/about /en/forum /en/events /en/employment /en/language /zh/mentorship /zh/shop; do
   check "page $page answers 200" is "$(code "$BASE$page")" 200
 done
-check "a page without data is served from the cache" has "$(curl -sI "$BASE/zh/about")" '^x-nextjs-cache: (HIT|STALE)'
+check "a page without data is served from the cache" has "$(curl -sI "$BASE/en/about")" '^x-nextjs-cache: (HIT|STALE)'
 headers=$(curl -sI "$BASE/zh")
 for h in "strict-transport-security: max-age" "x-content-type-options: nosniff" "x-frame-options: deny" \
   "referrer-policy:" "permissions-policy:" "x-request-id:"; do

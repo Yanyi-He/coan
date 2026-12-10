@@ -26,7 +26,7 @@ class Subscriber(TimeStampedModel):
     # Random, so links in emails never contain the address. The unsubscribe link is this token;
     # the confirmation link is this token signed with a timestamp.
     token = models.CharField(max_length=40, unique=True, default=new_token, editable=False)
-    lang = models.CharField(max_length=2, default="zh")
+    lang = models.CharField(max_length=2, default="en")
     status = models.CharField(max_length=14, choices=Status.choices, default=Status.PENDING, db_index=True)
     consent_text = models.TextField(help_text="The consent wording the person agreed to, as shown.")
     consent_source = models.CharField(max_length=40, default="footer")

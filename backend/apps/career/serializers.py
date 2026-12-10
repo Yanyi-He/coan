@@ -63,7 +63,9 @@ class ReviewListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ResumeReview
-        fields = ["id", "status", "job_title", "job", "fit", "is_sample", "error_code", "created_at", "expires_at"]
+        fields = [
+            "id", "status", "job_title", "job", "fit", "is_sample", "error_code", "created_at", "expires_at", "lang",
+        ]  # fmt: skip
 
     def get_fit(self, obj: ResumeReview) -> str | None:
         return _fit(obj)
@@ -75,7 +77,7 @@ class ReviewDetailSerializer(ReviewListSerializer):
     progress = serializers.SerializerMethodField()
 
     class Meta(ReviewListSerializer.Meta):
-        fields = [*ReviewListSerializer.Meta.fields, "lang", "awaiting", "finished_at", "stages", "progress", "result"]
+        fields = [*ReviewListSerializer.Meta.fields, "awaiting", "finished_at", "stages", "progress", "result"]
 
     def get_stages(self, obj: ResumeReview) -> list[dict[str, Any]]:
         from agent_runtime.career.pipeline import STAGE_NAMES

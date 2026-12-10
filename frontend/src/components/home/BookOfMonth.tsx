@@ -41,8 +41,8 @@ export async function BookOfMonth({ locale }: { locale: string }) {
           <div className="book__body">
             <Seal month={month} ring={t("seal")} />
             <h3 className="book__title">
-              {BOOK.title}
-              <span lang="en">{BOOK.subtitle}</span>
+              {t("title")}
+              <span>{t("subtitle")}</span>
             </h3>
             <p className="book__byline">
               {t("author")} · {BOOK.year}
@@ -77,7 +77,7 @@ export async function BookOfMonth({ locale }: { locale: string }) {
                 <li>
                   <a href={BOOK.publisher.url} target="_blank" rel="noopener noreferrer">
                     <span className="book__chip-mark" aria-hidden="true">{BOOK.publisher.name.charAt(0)}</span>
-                    {BOOK.publisher.name}
+                    <span translate="no">{BOOK.publisher.name}</span>
                   </a>
                 </li>
               </ul>

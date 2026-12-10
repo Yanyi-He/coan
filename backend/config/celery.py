@@ -46,6 +46,10 @@ app.conf.beat_schedule = {
         "task": "career.reconcile",
         "schedule": 120.0,
     },
+    "core-translate-backlog": {
+        "task": "core.translate_backlog",
+        "schedule": crontab(minute=35, hour="*/2"),
+    },
     "core-outbox-relay": {
         "task": "core.outbox_relay",
         "schedule": 30.0,

@@ -40,7 +40,8 @@ export async function loginAction(_prev: FormState, form: FormData): Promise<For
       : state;
   }
   await createSession(tokens);
-  redirect({ href: safeNext(form.get("next")), locale: tokens.user.preferred_language ?? (await getLocale()) });
+  // Stay in the language the member is browsing in; preferred_language only chooses the email language
+  redirect({ href: safeNext(form.get("next")), locale: await getLocale() });
   return { ok: true };
 }
 
@@ -74,7 +75,7 @@ export async function registerAction(_prev: FormState, form: FormData): Promise<
     return toFormState(err);
   }
   await createSession(tokens);
-  redirect({ href: "/account?welcome=1", locale: parsed.data.preferred_language });
+  redirect({ href: "/account?welcome=1", locale: await getLocale() });
   return { ok: true };
 }
 

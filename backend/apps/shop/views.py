@@ -11,6 +11,9 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.fields import require_text_in
+from apps.core.i18n import get_request_lang
+
 from . import selectors, services
 from . import serializers as s
 from .models import Product, Redemption
@@ -31,6 +34,7 @@ class ProductListView(ListAPIView):
             max_points=int(max_points) if max_points and max_points.isdigit() else None,
             in_stock=p.get("in_stock") == "1",
             q=p.get("q"),
+            lang=get_request_lang(self.request),
         )
 
 
@@ -39,6 +43,11 @@ class ProductDetailView(RetrieveAPIView):
     permission_classes = [permissions.AllowAny]
     lookup_field = "slug"
     queryset = Product.objects.filter(is_active=True).select_related("donated_by")
+
+    def retrieve(self, request: Request, *args, **kwargs) -> Response:  # type: ignore[no-untyped-def]
+        product = self.get_object()
+        require_text_in(product.name, get_request_lang(request))
+        return Response(self.get_serializer(product).data)
 
 
 class RedemptionListView(APIView):

@@ -12,7 +12,6 @@ import { Markdown } from "@/lib/markdown";
 import type { CommentNode } from "@/lib/types";
 
 import { ReportButton } from "./ReportButton";
-import { TranslateText } from "./TranslateText";
 import { VoteControl } from "./VoteControl";
 
 interface Props {
@@ -97,6 +96,8 @@ function Comment({ node, ctx }: { node: CommentNode; ctx: Ctx }) {
   const [collapsed, setCollapsed] = useState(false);
   const [replying, setReplying] = useState(false);
   const visible = node.status === "published" && node.author;
+  // Written in the other language and not translated yet: the reply keeps its place in the thread
+  const pending = Boolean(node.pending_translation);
   const isAccepted = ctx.accepted === node.id;
 
   return (
@@ -121,14 +122,14 @@ function Comment({ node, ctx }: { node: CommentNode; ctx: Ctx }) {
         </div>
         {collapsed ? null : (
           <>
-            {visible ? (
+            {visible && pending ? <p className="comment__pending t-meta">{t("pendingTranslation")}</p> : null}
+            {visible && !pending ? (
               <div className="comment__body prose">
-                <TranslateText text={node.body} language={node.language}>
-                  <Markdown text={node.body} />
-                </TranslateText>
+                <Markdown text={node.body} />
+                {node.machine_translated ? <p className="machine-note">{t("machineTranslated")}</p> : null}
               </div>
             ) : null}
-            {visible ? (
+            {visible && !pending ? (
               <div className="comment__actions">
                 <VoteControl target="comments" id={node.id} score={node.score} myVote={node.my_vote} row />
                 {ctx.viewerId && !ctx.locked ? (

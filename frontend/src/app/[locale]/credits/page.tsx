@@ -5,11 +5,12 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Photo } from "@/components/ui/Photo";
 import { AVATAR_CREDIT, AVATAR_PRESETS, avatarSrc } from "@/content/avatars";
 import { PHOTOS, sourceName } from "@/content/photos";
+import { alternates } from "@/lib/alternates";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "credits" });
-  return { title: t("title") };
+  return { title: t("title"), alternates: alternates(locale, "/credits") };
 }
 
 /**
@@ -34,15 +35,19 @@ export default async function CreditsPage({ params }: { params: Promise<{ locale
                 <p className="credits__caption">{locale === "zh" ? p.caption.zh : p.caption.en}</p>
                 <dl>
                   <dt>{t("author")}</dt>
-                  <dd>{p.author}</dd>
+                  <dd translate="no">{p.author}</dd>
                   <dt>{t("license")}</dt>
-                  <dd>
-                    {p.licenseUrl ? <a href={p.licenseUrl} rel="license noopener" target="_blank">{p.license}</a> : p.license}
-                  </dd>
+                  {p.usage === "cover" ? (
+                    <dd>{t("coverUse")}</dd>
+                  ) : (
+                    <dd translate="no">
+                      {p.licenseUrl ? <a href={p.licenseUrl} rel="license noopener" target="_blank">{p.license}</a> : p.license}
+                    </dd>
+                  )}
                   {p.source ? (
                     <>
                       <dt>{t("source")}</dt>
-                      <dd>
+                      <dd translate="no">
                         <a href={p.source} rel="noopener" target="_blank">{sourceName(p)}</a>
                       </dd>
                     </>
@@ -54,8 +59,8 @@ export default async function CreditsPage({ params }: { params: Promise<{ locale
         </ul>
       </section>
       <section className="g-wrap community-section section-rule">
-        <h2 className="t-h2">{locale === "zh" ? "社区活动照片" : "Community photographs"}</h2>
-        <p className="t-lead" style={{ marginTop: 18 }}>{locale === "zh" ? "植树活动照片由 COAN 提供。2025 年的照片用于往期回顾，另外三张记录了 2026 年 10 月 18 日的活动。" : "Tree-planting photographs were provided by COAN. The 2025 photograph illustrates the archive; the other three document 18 October 2026."}</p>
+        <h2 className="t-h2">{t("community.title")}</h2>
+        <p className="t-lead" style={{ marginTop: 18 }}>{t("community.body")}</p>
       </section>
       <section className="g-wrap ed-section ed-section--rule" aria-labelledby="avatars-h">
         <div className="g-12">
@@ -69,11 +74,11 @@ export default async function CreditsPage({ params }: { params: Promise<{ locale
             </ul>
             <dl>
               <dt>{t("author")}</dt>
-              <dd>
+              <dd translate="no">
                 <a href={AVATAR_CREDIT.styleUrl} rel="noopener" target="_blank">{AVATAR_CREDIT.style}</a>, {AVATAR_CREDIT.creator}
               </dd>
               <dt>{t("license")}</dt>
-              <dd>
+              <dd translate="no">
                 <a href={AVATAR_CREDIT.licenseUrl} rel="license noopener" target="_blank">{AVATAR_CREDIT.license}</a>
               </dd>
               <dt>{t("source")}</dt>
@@ -91,12 +96,12 @@ export default async function CreditsPage({ params }: { params: Promise<{ locale
             <p>{t("map.body")}</p>
             <dl>
               <dt>{t("map.places")}</dt>
-              <dd>
+              <dd translate="no">
                 <a href="https://www.geonames.org/" rel="noopener" target="_blank">GeoNames</a>,{" "}
                 <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>
               </dd>
               <dt>{t("map.land")}</dt>
-              <dd>
+              <dd translate="no">
                 <a href="https://github.com/toddkarin/global-land-mask" rel="noopener" target="_blank">global-land-mask</a>{" "}
                 (MIT), NOAA GLOBE
               </dd>

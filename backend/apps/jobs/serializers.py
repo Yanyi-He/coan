@@ -4,24 +4,43 @@ from typing import Any
 
 from rest_framework import serializers
 
+from apps.core.i18n import get_request_lang
+from apps.core.places import place_in
+
 from .adapters.adzuna import ATTRIBUTION_URL
 from .models import JobPosting
 
 
 class JobCardSerializer(serializers.ModelSerializer):
+    """In the reader's language: the title (Chinese once translated, see apps.jobs.titles) and the
+    place. Company names stay as the employer writes them."""
+
+    title = serializers.SerializerMethodField()
+    title_lang = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
     source = serializers.SerializerMethodField()
 
     class Meta:
         model = JobPosting
         fields = [
-            "id", "title", "company", "location", "city", "province", "country", "remote", "category",
+            "id", "title", "title_lang", "company", "location", "city", "province", "country", "remote", "category",
             "employment_type", "posted_at", "url", "source",
         ]  # fmt: skip
 
+    def _lang(self) -> str:
+        return get_request_lang(self.context.get("request"))
+
+    def get_title(self, obj: JobPosting) -> str:
+        return obj.title_zh if self._lang() == "zh" and obj.title_zh else obj.title
+
+    def get_title_lang(self, obj: JobPosting) -> str:
+        """ "en" when the Chinese site shows an untranslated title (a job opened by its address)."""
+        return "zh" if self._lang() == "zh" and obj.title_zh else "en"
+
     def get_location(self, obj: JobPosting) -> str:
-        place = ", ".join(p for p in (obj.city, obj.province) if p)
-        return place or obj.location_raw[:120]
+        lang = self._lang()
+        place = place_in(obj.city, obj.province, obj.country, lang)
+        return place or ("" if lang == "zh" else obj.location_raw[:120])
 
     def get_source(self, obj: JobPosting) -> dict[str, Any]:
         src = obj.source

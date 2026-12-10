@@ -7,11 +7,12 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.i18n import get_request_lang
 from apps.core.pagination import StandardPagination
 
 from . import selectors
 from .serializers import JobCardSerializer, JobDetailSerializer, JobSummarySerializer
-from .services import SUMMARY_CACHE_KEY
+from .services import summary_cache_key
 
 SUMMARY_TTL = 60 * 30
 
@@ -38,7 +39,7 @@ class JobListView(generics.ListAPIView):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):  # type: ignore[no-untyped-def]
-        return selectors.search(self.request.query_params)
+        return selectors.search(self.request.query_params, get_request_lang(self.request))
 
 
 class JobSummaryView(APIView):
@@ -49,10 +50,11 @@ class JobSummaryView(APIView):
     @extend_schema(responses=JobSummarySerializer)
     def get(self, request: Request) -> Response:
         # Serialised data is cached; every crawl that changes postings clears it
-        data = cache.get(SUMMARY_CACHE_KEY)
+        lang = get_request_lang(request)
+        data = cache.get(summary_cache_key(lang))
         if data is None:
-            data = JobSummarySerializer(selectors.summary()).data
-            cache.set(SUMMARY_CACHE_KEY, data, SUMMARY_TTL)
+            data = JobSummarySerializer(selectors.summary(lang), context={"request": request}).data
+            cache.set(summary_cache_key(lang), data, SUMMARY_TTL)
         return Response(data)
 
 

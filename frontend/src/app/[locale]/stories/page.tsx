@@ -13,12 +13,13 @@ import { formatDate } from "@/lib/format";
 import { text } from "@/content/resources";
 import { STATIC_STORIES } from "@/content/stories";
 import { listStoriesState, mediaUrl } from "@/server/cms";
+import { alternates } from "@/lib/alternates";
 
 export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "stories" });
-  return { title: t("title"), description: t("lead") };
+  return { title: t("title"), description: t("lead"), alternates: alternates(locale, "/stories") };
 }
 export default async function StoriesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

@@ -19,6 +19,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.fields import i18n
+from apps.core.translation import detect_source_language, set_human_translation
 
 User = get_user_model()
 
@@ -74,6 +75,7 @@ COMMUNITIES = [
     ),
 ]
 
+# username, nickname, city, province, year landed, bio, the bio in the other language
 MEMBERS = [
     (
         "lin_wei",
@@ -82,13 +84,39 @@ MEMBERS = [
         "ON",
         2023,
         "Software engineer. Landed in 2023, happy to help with tech job hunting.",
+        "软件工程师，2023 年落地，乐意帮大家找科技行业的工作。",
     ),
-    ("chen_yu", "陈雨", "Markham", "ON", 2024, "两个孩子的妈妈，正在研究学区和托儿。"),
-    ("zhang_hao", "张浩", "Vancouver", "BC", 2022, "Accountant, CPA candidate."),
-    ("li_na", "李娜", "Toronto", "ON", 2025, "刚落地多伦多，什么都想问。"),
-    ("wang_jie", "Wang Jie", "Mississauga", "ON", 2019, "Nurse, went through the NNAS process. Ask me anything."),
+    (
+        "chen_yu",
+        "陈雨",
+        "Markham",
+        "ON",
+        2024,
+        "两个孩子的妈妈，正在研究学区和托儿。",
+        "Mother of two, looking into school zones and child care.",
+    ),
+    ("zhang_hao", "张浩", "Vancouver", "BC", 2022, "Accountant, CPA candidate.", "会计，正在考 CPA。"),
+    (
+        "li_na",
+        "李娜",
+        "Toronto",
+        "ON",
+        2025,
+        "刚落地多伦多，什么都想问。",
+        "Just landed in Toronto, with questions about everything.",
+    ),
+    (
+        "wang_jie",
+        "Wang Jie",
+        "Mississauga",
+        "ON",
+        2019,
+        "Nurse, went through the NNAS process. Ask me anything.",
+        "护士，走过 NNAS 认证流程，欢迎提问。",
+    ),
 ]
 
+# community, author, kind, title, body, (title, body) in the other language
 POSTS = [
     (
         "newcomers",
@@ -96,6 +124,11 @@ POSTS = [
         "question",
         "落地第一周应该先办哪些事？",
         "刚到多伦多三天，手机卡已经办好了。SIN、银行卡、OHIP 应该按什么顺序办？有没有需要预约的？",
+        (
+            "What should I sort out in my first week?",
+            "I arrived in Toronto three days ago and already have a phone plan. In what order should I get my SIN, "
+            "a bank account and OHIP? Do any of them need an appointment?",
+        ),
     ),
     (
         "housing",
@@ -103,6 +136,11 @@ POSTS = [
         "question",
         "房东要求一次付 6 个月房租，合法吗？",
         "看了 North York 一个两室公寓，房东说因为我们没有加拿大信用记录，要先付半年房租。这在安省合法吗？有没有其他办法？",
+        (
+            "My landlord wants six months' rent up front. Is that legal?",
+            "We viewed a two-bedroom apartment in North York. The landlord says that because we have no Canadian "
+            "credit history, we have to pay half a year's rent first. Is that legal in Ontario? Are there other options?",
+        ),
     ),
     (
         "careers",
@@ -112,6 +150,12 @@ POSTS = [
         "When I arrived I sent 200 applications and heard nothing. Three things changed my results:\n\n"
         "1. I rewrote my résumé around outcomes, not responsibilities.\n2. I went to two meetups a week and asked for "
         "referrals instead of jobs.\n3. I practised behavioural interviews with a mentor from COAN.\n\nHappy to answer questions.",
+        (
+            "从零面试到三份录用：我的求职改变了什么",
+            "刚来的时候我投了 200 份简历，没有任何回音。后来三件事改变了结果：\n\n"
+            "1. 围绕成果而不是职责重写简历。\n2. 每周参加两次行业聚会，请人内推，而不是直接要工作。\n"
+            "3. 和 COAN 的一位导师练习行为面试。\n\n有问题欢迎提问。",
+        ),
     ),
     (
         "money",
@@ -120,6 +164,13 @@ POSTS = [
         "新移民第一年报税的 5 个常见错误",
         "做了几年报税志愿者，总结几个新移民最常见的问题：\n\n1. 没有申报入境日期\n2. 以为没收入就不用报税\n"
         "3. 漏报海外资产（T1135）\n4. 不知道可以申请 GST/HST 抵免和牛奶金\n5. 找了收费很高但不专业的代理",
+        (
+            "5 common tax mistakes in a newcomer's first year",
+            "After a few years as a volunteer tax preparer, these are the problems I see most often:\n\n"
+            "1. Not reporting your date of entry\n2. Assuming you don't need to file if you had no income\n"
+            "3. Leaving out foreign assets (T1135)\n4. Not knowing about the GST/HST credit and the Canada Child Benefit\n"
+            "5. Paying a lot for an agent who doesn't know the rules",
+        ),
     ),
     (
         "immigration",
@@ -128,6 +179,10 @@ POSTS = [
         "PR card renewal — how early should I apply?",
         "My PR card expires next spring and I travel for work. How long is processing right now, and is it safe "
         "to travel while the renewal is in progress?",
+        (
+            "枫叶卡续签要提前多久申请？",
+            "我的枫叶卡明年春天到期，工作上经常出差。现在审理要多久？续签期间出境安全吗？",
+        ),
     ),
     (
         "life",
@@ -135,6 +190,11 @@ POSTS = [
         "text",
         "第一次在多伦多过冬，求装备清单",
         "从广州来的，完全没有过冬经验。羽绒服、雪地靴、手套要买什么级别的？在哪里买性价比高？",
+        (
+            "My first Toronto winter: what gear do I need?",
+            "I'm from Guangzhou and have never lived through a real winter. What kind of down jacket, snow boots and "
+            "gloves should I buy, and where can I find good value?",
+        ),
     ),
     (
         "family",
@@ -142,6 +202,10 @@ POSTS = [
         "question",
         "Kindergarten registration: public or Catholic board?",
         "We're in Markham with a 4-year-old. What's the practical difference between the public and Catholic boards?",
+        (
+            "幼儿园报名：选公立还是天主教教育局？",
+            "我们住在万锦，孩子 4 岁。公立和天主教教育局在实际上有什么区别？",
+        ),
     ),
 ]
 
@@ -236,7 +300,7 @@ EVENTS = [
         "会计行业咖啡交流",
         "CPA candidates and practising accountants share pathways and job leads.",
         "CPA 在读和执业会计师分享入行路径与工作机会。",
-        "Café near Union Station",
+        "Union Station",
         "Toronto",
         False,
         12,
@@ -305,6 +369,8 @@ PRODUCTS = [
     ),
 ]
 
+# username, headline, education, occupation, industry, offers, languages, city, province, capacity,
+# (headline, occupation) in Chinese. The bio is the member's bio.
 MENTORS = [
     (
         "lin_wei",
@@ -317,6 +383,7 @@ MENTORS = [
         "Toronto",
         "ON",
         3,
+        ("软件工程师，帮你准备科技行业求职", "软件工程师"),
     ),
     (
         "wang_jie",
@@ -329,6 +396,7 @@ MENTORS = [
         "Mississauga",
         "ON",
         2,
+        ("注册护士，走过 NNAS 和 CNO 认证流程", "注册护士"),
     ),
     (
         "zhang_hao",
@@ -341,6 +409,7 @@ MENTORS = [
         "Vancouver",
         "BC",
         2,
+        ("会计师：报税、银行和 CPA 路径", "高级会计师"),
     ),
 ]
 
@@ -406,7 +475,7 @@ class Command(BaseCommand):
             admin.save()
             account_signals.user_registered.send(sender=User, user=admin)
             self.stdout.write(f"Admin login: coan_admin / {password}")
-        for username, name, city, province, year, bio in MEMBERS:
+        for username, name, city, province, year, bio, bio_other in MEMBERS:
             user, created = User.objects.get_or_create(
                 username=username,
                 defaults={
@@ -422,7 +491,10 @@ class Command(BaseCommand):
             )
             if created:
                 user.set_password("demo-password-123")
+                user.bio_language = detect_source_language(bio)
                 user.save()
+                other = "en" if user.bio_language == "zh" else "zh"
+                set_human_translation(user, other, {"bio": bio_other})
                 account_signals.user_registered.send(sender=User, user=user)
         return admin
 
@@ -523,12 +595,13 @@ class Command(BaseCommand):
             return
         users = {u.username: u for u in User.objects.filter(username__in=[m[0] for m in MEMBERS])}
         created = []
-        for community, author, kind, title, body in POSTS:
-            created.append(
-                forum.create_post(
-                    users[author], community=Community.objects.get(slug=community), title=title, body=body, kind=kind
-                )
+        for community, author, kind, title, body, (title_other, body_other) in POSTS:
+            post = forum.create_post(
+                users[author], community=Community.objects.get(slug=community), title=title, body=body, kind=kind
             )
+            other = "en" if post.language == "zh" else "zh"
+            set_human_translation(post, other, {"title": title_other, "body": body_other, "flair": post.flair})
+            created.append(post)
         first = created[0]
         reply = forum.create_comment(
             users["wang_jie"],
@@ -538,15 +611,35 @@ class Command(BaseCommand):
                 "3）有了住址证明后去 ServiceOntario 申请 OHIP。OHIP 现在没有等待期，但还是建议买一个月的私人保险过渡。"
             ),
         )
-        forum.create_comment(users["li_na"], post=first, parent=reply, body="太有用了，谢谢！明天就去。")
+        set_human_translation(
+            reply,
+            "en",
+            {
+                "body": "Suggested order: 1) get your SIN at the airport or at Service Canada on the day you land; "
+                "2) open a bank account with your passport, COPR and SIN; 3) once you have proof of address, apply "
+                "for OHIP at ServiceOntario. There is no waiting period for OHIP now, but a month of private "
+                "insurance to bridge the gap is still a good idea."
+            },
+        )
+        thanks = forum.create_comment(users["li_na"], post=first, parent=reply, body="太有用了，谢谢！明天就去。")
+        set_human_translation(thanks, "en", {"body": "Really helpful, thank you! I'll go tomorrow."})
         forum.accept_answer(users["li_na"], first, reply)
-        forum.create_comment(
+        deposit = forum.create_comment(
             users["zhang_hao"],
             post=created[1],
             body=(
                 "安省法律规定房东最多只能收一个月房租作为押金（用作最后一个月租金）。房东可以要求你提前付更多，"
-                "但不能强制。可以提供工作 offer、存款证明或担保人来代替。"
+                "但不能强制。可以提供录用通知、存款证明或担保人来代替。"
             ),
+        )
+        set_human_translation(
+            deposit,
+            "en",
+            {
+                "body": "In Ontario a landlord can only collect one month's rent as a deposit (applied to the last "
+                "month). They can ask you to pay more in advance, but they can't require it. You can offer a job "
+                "offer letter, proof of savings or a guarantor instead."
+            },
         )
         for voter in ("chen_yu", "zhang_hao", "li_na", "wang_jie"):
             if voter != "lin_wei":
@@ -612,9 +705,9 @@ class Command(BaseCommand):
     def seed_mentorship(self) -> None:
         from apps.mentorship import services as mentorship
 
-        for username, headline, edu, occupation, industry, offers, langs, city, prov, cap in MENTORS:
+        for username, headline, edu, occupation, industry, offers, langs, city, prov, cap, zh in MENTORS:
             user = User.objects.get(username=username)
-            mentorship.upsert_profile(
+            profile, _ = mentorship.upsert_profile(
                 user,
                 "mentor",
                 {
@@ -637,14 +730,16 @@ class Command(BaseCommand):
                     "public_consent": True,
                 },
             )
+            bio_zh = next(m[6] for m in MEMBERS if m[0] == username)
+            set_human_translation(profile, "zh", {"headline": zh[0], "occupation": zh[1], "bio": bio_zh})
         mentee = User.objects.get(username="li_na")
-        mentorship.upsert_profile(
+        profile, _ = mentorship.upsert_profile(
             mentee,
             "mentee",
             {
-                "headline": "New in Toronto, looking for a first job in tech",
+                "headline": "刚到多伦多，想找第一份科技行业的工作",
                 "education": "master",
-                "occupation": "Data analyst",
+                "occupation": "数据分析师",
                 "industry": "tech",
                 "immigration_status": "permanent_resident",
                 "gender": "female",
@@ -658,6 +753,15 @@ class Command(BaseCommand):
                 "contact_method": "wechat",
                 "contact_value": "li_na_wx",
                 "public_consent": True,
+            },
+        )
+        set_human_translation(
+            profile,
+            "en",
+            {
+                "headline": "New in Toronto, looking for a first job in tech",
+                "occupation": "Data analyst",
+                "bio": "Just landed, hoping to find a first job in data analysis.",
             },
         )
         self.seed_demo_directory()
@@ -687,7 +791,7 @@ class Command(BaseCommand):
                 user.save()
                 account_signals.user_registered.send(sender=User, user=user)
             lang = d["lang"]
-            mentorship.upsert_profile(
+            profile, _ = mentorship.upsert_profile(
                 user,
                 d["role"],
                 {
@@ -708,6 +812,8 @@ class Command(BaseCommand):
                     "public_consent": True,
                 },
             )
+            other = "en" if lang == "zh" else "zh"
+            set_human_translation(profile, other, {f: d[f][other] for f in ("headline", "occupation", "bio")})
             # Labelled "Sample" in the directory; requests to these profiles are refused
             MentorshipProfile.objects.filter(user=user, role=d["role"]).update(
                 is_sample=True, is_open=d.get("active", 0) < d.get("capacity", 1)

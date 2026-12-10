@@ -7,6 +7,8 @@ from django.db import models
 from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.translation import Translatable
+
 from .avatars import default_preset_for, preset_url
 
 
@@ -42,7 +44,11 @@ class CoanUserManager(UserManager):
         return self.get(**{field: username})
 
 
-class User(AbstractUser):
+class User(Translatable, AbstractUser):
+    # The bio is shown in the interface language only (apps.core.translation); the city through apps.core.places
+    TRANSLATED_FIELDS = ("bio",)
+    SOURCE_LANGUAGE_FIELD = "bio_language"
+
     class Role(models.TextChoices):
         MEMBER = "member", _("Member")
         MODERATOR = "moderator", _("Moderator")
@@ -54,15 +60,18 @@ class User(AbstractUser):
 
     email = models.EmailField(_("email address"), unique=True)
     display_name = models.CharField(max_length=60, blank=True)
+    # How a Chinese nickname is spelled on the English site (pinyin by default, editable in settings)
+    name_latin = models.CharField(max_length=60, blank=True)
     avatar = models.ImageField(upload_to=avatar_path, blank=True)
     avatar_preset = models.CharField(
         max_length=16, blank=True, help_text="Cartoon avatar id (peep-01 … peep-24); an uploaded photo takes precedence"
     )
     bio = models.CharField(max_length=280, blank=True)
     city = models.CharField(max_length=80, blank=True)
+    bio_language = models.CharField(max_length=2, default="en")
     province = models.CharField(max_length=2, choices=Province.choices, blank=True)
     arrived_year = models.PositiveSmallIntegerField(null=True, blank=True)
-    preferred_language = models.CharField(max_length=2, choices=Language.choices, default=Language.ZH)
+    preferred_language = models.CharField(max_length=2, choices=Language.choices, default=Language.EN)
     role = models.CharField(max_length=16, choices=Role.choices, default=Role.MEMBER)
     email_verified_at = models.DateTimeField(null=True, blank=True)
     referral_code = models.CharField(max_length=12, unique=True, default=_referral_code)
