@@ -10,6 +10,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Link } from "@/i18n/navigation";
 import { initialFormState } from "@/lib/errors";
 import { useKeepValues } from "@/lib/useKeepValues";
+import { useRefreshSessionOnLeave } from "@/lib/useSession";
 import { registerAction } from "@/server/actions/auth";
 
 export function RegisterForm({ referral }: { referral?: string }) {
@@ -18,6 +19,7 @@ export function RegisterForm({ referral }: { referral?: string }) {
   const locale = useLocale();
   const [state, action] = useActionState(registerAction, initialFormState);
   const keep = useKeepValues(state);
+  useRefreshSessionOnLeave();
   const err = (name: string) => (state.fields?.[name] ? t(`errors.${name}`) : undefined);
 
   return (

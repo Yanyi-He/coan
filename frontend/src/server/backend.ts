@@ -83,10 +83,13 @@ export function backendUrl(path: string): string {
 export async function backend<T>(path: string, init: BackendInit = {}): Promise<T> {
   const lang = await getLocale().catch(() => "zh");
   // A cacheable call (revalidate) must not read the request headers: that would make the page dynamic.
-  // Its result is shared by every visitor anyway, so there is no visitor address to forward.
-  const incoming = init.revalidate === undefined ? await incomingHeaders() : new Headers();
+  // Its result is shared by every visitor anyway, so there is no visitor address to forward. It also
+  // sends no request ID: Next.js keys its fetch cache on the request headers, and a fresh random ID
+  // on every call would mean the cache never hits.
+  const cacheable = init.revalidate !== undefined;
+  const forwarded = cacheable ? new Headers() : forwardedHeaders(await incomingHeaders());
   const headers: Record<string, string> = {
-    ...Object.fromEntries(forwardedHeaders(incoming)),
+    ...Object.fromEntries(forwarded),
     "Accept-Language": lang,
     ...init.headers,
   };

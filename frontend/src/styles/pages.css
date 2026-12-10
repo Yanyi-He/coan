@@ -88,7 +88,8 @@
 @media (max-width: 1080px) {
   .with-aside,
   .with-aside--left {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): a bare 1fr track cannot shrink below its widest child and pushes the page sideways */
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .aside-sticky {

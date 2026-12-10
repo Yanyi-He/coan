@@ -22,7 +22,7 @@ export const NAV_ITEMS = [
 ] as const;
 
 /**
- * Fixed bar: 56px, or 72px on wide screens where Donate and Contact sit under the account controls. It is transparent with light text over photographs and red/slate panels
+ * Fixed bar: 56px, or 76px on wide screens where Donate and Contact sit under the account controls. It is transparent with light text over photographs and red/slate panels
  * (anything marked data-tone="dark"), and paper-coloured with ink text elsewhere.
  */
 export async function SiteHeader() {

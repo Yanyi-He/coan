@@ -7,6 +7,7 @@ import { ExpressionCarousel } from "@/components/language/ExpressionCarousel";
 import { SpeakingPartnerCard } from "@/components/language/SpeakingPartnerCard";
 import { WeeklyReadFeature } from "@/components/language/WeeklyReadFeature";
 import { LoadState } from "@/components/ui/LoadState";
+import { FlowSteps } from "@/components/ui/FlowSteps";
 import { PageHead } from "@/components/ui/PageHead";
 import { Photo, photoCredit } from "@/components/ui/Photo";
 import { PhotoBand } from "@/components/ui/PhotoBand";
@@ -108,7 +109,7 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
       <div className="night" data-tone="dark">
         <div className="l-container showcase">
           <div className="section-row"><h2 className="t-h2">{t("coach.title")}</h2></div>
-          <ol className="flow-line">{flow.map((s) => <li key={s}>{s}</li>)}</ol>
+          <FlowSteps steps={flow} label={t("coach.title")} />
           <div className="showcase__cta">
             <span className="showcase__status">{t("coach.status")}</span>
             <Link className="text-link" href="/assistant/language">{t("coach.more")}</Link>

@@ -9,12 +9,14 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Link } from "@/i18n/navigation";
 import { initialFormState } from "@/lib/errors";
 import { useKeepValues } from "@/lib/useKeepValues";
+import { useRefreshSessionOnLeave } from "@/lib/useSession";
 import { loginAction } from "@/server/actions/auth";
 
 export function LoginForm({ next }: { next?: string }) {
   const t = useTranslations("auth.login");
   const [state, action] = useActionState(loginAction, initialFormState);
   const keep = useKeepValues(state);
+  useRefreshSessionOnLeave();
 
   return (
     <form ref={keep.ref} onSubmit={keep.onSubmit} action={action} noValidate>

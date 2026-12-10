@@ -47,6 +47,10 @@ The home page map is drawn from GeoNames city populations (CC BY 4.0, via geonam
 
 New landscape and object photographs come from Unsplash (Unsplash License) and are registered in `frontend/src/content/photos.json` with author, source page and focal point; `/credits` lists them. Locations in captions come from the photographers' own descriptions. A trail photograph from outside Canada was rejected in favour of Algonquin Park so the landscapes stay Canadian.
 
+## Assistant beaver (2026-12)
+
+COAN's own illustrations of a beaver (at a laptop, waving, thinking, running, serving a tray), supplied by the project owner in 2026-12. The sources are in `frontend/assets/assistant/`; `npm run art:assistant` trims them and writes the webp poses and the round avatar crops to `frontend/public/images/coan/assistant/`. They are used only as the AI assistant's avatar and state art, at 160px or smaller, never as page decoration.
+
 ## Book of the month
 
 Covers are the publisher's cover images, shown only to identify the book being recommended; only the current month's cover is kept in the repository. Summaries and reasons for recommending are COAN's own words. Editions and honours are named only when a source confirms them.
@@ -69,7 +73,7 @@ Checked 2026-11-18. The glyphs are small, single-colour "follow COAN" links, dra
 - X, Instagram, Xiaohongshu: SVG paths from [Simple Icons](https://simpleicons.org/) 16.38.0. The icon data is CC0 1.0; the marks remain trademarks of their owners.
   - X: [brand toolkit](https://about.x.com/en/who-we-are/brand-toolkit). Use is subject to X's trademark guidelines.
   - Instagram: [brand resources](https://about.meta.com/brand/resources/instagram/instagram-brand/). The guidance allows a general "Follow us on…" call to action alongside other networks and says the brand must not be the most prominent element.
-  - Xiaohongshu: no public brand guidelines were found; Simple Icons lists the source as [pro.xiaohongshu.com](https://pro.xiaohongshu.com).
+  - Xiaohongshu: no public brand guidelines were found; Simple Icons lists the source as [pro.xiaohongshu.com](https://pro.xiaohongshu.com). The mark is the Chinese wordmark, so the icon appears in the Chinese interface only.
 - LinkedIn: Simple Icons no longer ships it, so the path comes from [Bootstrap Icons](https://icons.getbootstrap.com/) 1.13.2 (MIT). LinkedIn's official [in] logo is at [brand.linkedin.com/downloads](https://brand.linkedin.com/en-us/downloads).
 
 None of the guidance read so far forbids a single-colour glyph used as a profile link. When the accounts open, replace these paths with each platform's own downloadable asset if its guidelines require it.

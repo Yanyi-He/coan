@@ -5,9 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { api, readEventStream } from "@/lib/api";
 import { Markdown } from "@/lib/markdown";
+import { savePendingQuestion, takePendingQuestion } from "@/lib/pendingQuestion";
 import type { AgentSession, AgentTurn, Citation } from "@/lib/types";
 
 import { TurnTrace, type Trace } from "./TurnTrace";
@@ -21,6 +22,8 @@ interface ChatTurn {
   turnId: number | null;
   rating: number | null;
   streaming: boolean;
+  /** Set when today's model budget is spent and the answer comes from the guides alone. */
+  offline?: boolean;
   error?: string;
 }
 
@@ -33,6 +36,13 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [draft, setDraft] = useState("");
+  const router = useRouter();
+  const signInHref = `/login?next=${encodeURIComponent("/assistant/settlement")}`;
+  // A visitor's question waits in sessionStorage while they sign in, then is asked on return.
+  const askAfterSignIn = (question: string) => {
+    savePendingQuestion(question);
+    router.push(signInHref);
+  };
   const [busy, setBusy] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -117,8 +127,15 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
                   policyVersion: data.policy_version as number },
               }));
               break;
+            case "notice":
+              if (data.code === "daily_limit") patch(key, (tr) => ({ ...tr, offline: true }));
+              break;
             case "error":
-              patch(key, (tr) => ({ ...tr, streaming: false, error: t("errors.unavailable") }));
+              patch(key, (tr) => ({
+                ...tr,
+                streaming: false,
+                error: data.code === "daily_limit" ? t("errors.dailyLimit") : t("errors.unavailable"),
+              }));
               break;
           }
         }
@@ -139,11 +156,16 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
     [busy, locale, patch, queryClient, sessionId, t],
   );
 
+  // A question from a link, or one carried over a sign-in, is asked once the member is signed in.
   useEffect(() => {
-    if (signedIn && initialQuery && !autoAsked.current) {
-      autoAsked.current = true;
-      void ask(initialQuery);
+    if (autoAsked.current) return;
+    autoAsked.current = true;
+    if (!signedIn) {
+      if (initialQuery) savePendingQuestion(initialQuery);
+      return;
     }
+    const question = initialQuery || takePendingQuestion();
+    if (question) void ask(question);
   }, [ask, initialQuery, signedIn]);
 
   async function openSession(id: number) {
@@ -219,7 +241,7 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
             <div className="chat-intro">
               <div className="starter-grid">
                 {starters.map((s) => (
-                  <button key={s.q} type="button" onClick={() => (signedIn ? ask(s.q) : setDraft(s.q))}>
+                  <button key={s.q} type="button" onClick={() => (signedIn ? void ask(s.q) : askAfterSignIn(s.q))}>
                     <small>{s.topic}</small>
                     {s.q}
                   </button>
@@ -249,7 +271,7 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
           ) : (
             <div className="c-notice" style={{ maxWidth: 820, margin: "0 auto" }}>
               {t("signInPrompt")}{" "}
-              <Link className="c-link" href={`/login?next=${encodeURIComponent(`/assistant/settlement${draft ? `?q=${encodeURIComponent(draft)}` : ""}`)}`}>
+              <Link className="c-link" href={signInHref}>
                 {t("signIn")}
               </Link>
             </div>
@@ -276,6 +298,7 @@ function TurnView({ turn, onRated }: { turn: ChatTurn; onRated: (rating: number)
       <div className="msg-user">{turn.query}</div>
       <div className="msg-assistant">
         <TurnTrace trace={turn.trace} streaming={turn.streaming} />
+        {turn.offline ? <p className="c-notice" role="status">{t("notice.dailyLimit")}</p> : null}
         <div className="msg-assistant__body prose" data-streaming={turn.streaming && Boolean(turn.answer)}>
           {turn.answer ? (
             <Markdown

@@ -27,7 +27,8 @@ bootstrap: up migrations migrate seed  ## One-shot local setup
 test: test-backend test-frontend
 
 test-backend:  ## Django + agent tests against PostgreSQL
-	$(COMPOSE) exec backend pytest
+	# The container runs with the dev settings; tests need their own (local cache, eager Celery, in-memory mail)
+	$(COMPOSE) exec -e DJANGO_SETTINGS_MODULE=config.settings.test backend pytest
 
 test-agent:    ## Agent runtime only — no database or network needed
 	cd backend && python -m pytest agent_runtime -q

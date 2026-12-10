@@ -129,9 +129,11 @@ services:
 
   beat:
     <<: *app
-    command: ["celery", "-A", "config", "beat", "-l", "info", "-s", "/tmp/celerybeat-schedule"]
+    # The schedule file's mtime does not move (mmap on tmpfs); the scheduler touches /tmp/beat-alive on
+    # every tick instead (backend/apps/core/beat.py). Ticks are at most 30 s apart.
+    command: ["celery", "-A", "config", "beat", "-l", "info", "-s", "/tmp/celerybeat-schedule", "-S", "apps.core.beat:HeartbeatScheduler"]
     healthcheck:
-      test: ["CMD-SHELL", "find /tmp -maxdepth 1 -name 'celerybeat-schedule*' -mmin -10 | grep -q ."]
+      test: ["CMD-SHELL", "find /tmp -maxdepth 1 -name beat-alive -mmin -3 | grep -q ."]
       interval: 60s
       timeout: 5s
       retries: 3

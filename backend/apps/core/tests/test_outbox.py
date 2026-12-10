@@ -76,6 +76,16 @@ def test_an_email_delivered_twice_is_sent_once(mailoutbox):
     assert len(mailoutbox) == 2
 
 
+@pytest.mark.django_db
+def test_a_rebuilt_database_does_not_reuse_delivery_keys():
+    first = OutboxMessage.objects.create(task="x", available_at=timezone.now())
+    key = outbox.delivery_key(first)
+    assert outbox.delivery_key(OutboxMessage.objects.get(pk=first.pk)) == key  # stable across redeliveries
+    OutboxMessage.objects.all().delete()
+    again = OutboxMessage.objects.create(pk=first.pk, task="x", available_at=timezone.now())
+    assert outbox.delivery_key(again) != key  # same id after a rebuild, different message
+
+
 @pytest.mark.django_db(transaction=True)
 def test_queue_email_goes_through_the_outbox(mailoutbox):
     from apps.core.tasks import queue_email

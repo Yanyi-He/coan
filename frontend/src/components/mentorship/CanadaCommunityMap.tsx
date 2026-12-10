@@ -43,7 +43,8 @@ export function CanadaCommunityMap() {
       {!matches.length ? <p className="atlas-no-results" role="status">{t("noResults")}</p> : null}
       <div className="atlas-body">
         <div className="atlas-canvas">
-          <svg viewBox="0 0 1000 680" role="group" aria-label={t("mapLabel")}>
+          {/* Small provinces are small targets; the table below offers every province as a full-size button */}
+          <svg viewBox="0 0 1000 680" role="group" aria-label={t("mapLabel")} data-equivalent-control>
             <title>{t("mapLabel")}</title>
             <desc>{t("mapDescription")}</desc>
             <g transform={`translate(500 340) scale(${zoom}) translate(${-cx} ${-cy})`}>

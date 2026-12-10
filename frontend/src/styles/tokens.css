@@ -144,9 +144,11 @@
 }
 
 /* Wide screens show the full nav and a second header row (Donate, Contact); the bar grows to fit.
-   The breakpoint matches the nav collapse in community.css. */
-@media (min-width: 1281px) {
+   This is the exact complement of the nav collapse, (max-width: 1280px) in community.css. A
+   min-width: 1281px query would leave fractional widths (browser zoom) matching neither, with both
+   rows showing in a 56px bar. */
+@media not all and (max-width: 1280px) {
   :root {
-    --header-h: 72px;
+    --header-h: 76px;
   }
 }

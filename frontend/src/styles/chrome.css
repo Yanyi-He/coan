@@ -1,5 +1,6 @@
 /* Site header ------------------------------------------------------------------
- * Fixed 56px bar. Light tone: paper background, ink text, hairline below.
+ * Fixed bar, 56px; 76px on wide screens, where a second row (Donate, Contact) sits under the
+ * 32px account controls. Light tone: paper background, ink text, hairline below.
  * Dark tone (over photos and red/slate panels): transparent with light text.
  */
 .site-header {
@@ -103,6 +104,7 @@
 
 /* Account controls; on wide screens a second, smaller row (Donate, Contact) sits underneath */
 .header-actions {
+  position: relative; /* the account menu opens below both rows */
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -127,8 +129,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: 24px;
-  padding: 0 10px;
+  height: 22px;
+  padding: 0 9px;
   border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
   border-radius: var(--r-pill);
   color: inherit;
@@ -139,11 +141,11 @@
   transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease;
 }
 
-/* The pill stays small; its hit area is 44px tall */
+/* The pill stays small; its hit area is 30px tall and stays inside the bar */
 .header-utility__link::after {
   content: "";
   position: absolute;
-  inset: -10px -4px;
+  inset: -4px -3px;
 }
 
 .header-utility__link:hover,
@@ -201,6 +203,20 @@
   background: currentColor;
 }
 
+/* In the bar every control in the first row is 32px tall */
+.header-actions .lang-switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding-block: 0;
+  line-height: 1;
+}
+
+.header-actions .lang-switch a[aria-current="true"]::after {
+  bottom: 5px;
+}
+
 .site-header[data-tone="dark"] .c-btn--primary {
   background: #fff;
   border-color: #fff;
@@ -211,7 +227,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
+  height: 28px;
   padding: 0 10px;
   border: 1px solid currentColor;
   border-radius: var(--r-pill);
@@ -231,8 +247,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border: 0;
   border-radius: var(--r-control);
   background: none;
@@ -264,8 +280,13 @@
   text-align: center;
 }
 
+/* The menu is positioned against .header-actions, so it opens below the Donate / Contact row */
 .user-menu {
-  position: relative;
+  position: static;
+}
+
+.user-menu .c-avatar {
+  --size: 28px;
 }
 
 .user-menu > button {
@@ -280,8 +301,9 @@
 
 .user-menu__panel {
   position: absolute;
+  z-index: 2;
   right: 0;
-  top: calc(100% + 10px);
+  top: calc(100% + 8px);
   min-width: 240px;
   padding: var(--s-2);
   border: 1px solid var(--line);
@@ -444,7 +466,7 @@ html:has(.menu-sheet[open]) {
   font-size: var(--fs-lg);
 }
 
-@media (max-width: 1179px) {
+@media (max-width: 1280px) {
   .site-header__inner {
     grid-template-columns: 1fr auto;
   }
@@ -550,15 +572,16 @@ html:has(.menu-sheet[open]) {
 }
 
 .site-footer__col:nth-child(1) {
-  grid-column: 7 / span 2;
+  grid-column: 6 / span 2;
 }
 
 .site-footer__col:nth-child(2) {
-  grid-column: 9 / span 2;
+  grid-column: 8 / span 2;
 }
 
+/* The newsletter column is three tracks wide, so the field, button and icons have room */
 .site-footer__col:nth-child(3) {
-  grid-column: 11 / span 2;
+  grid-column: 10 / span 3;
 }
 
 .site-footer .t-label {
@@ -627,7 +650,7 @@ html:has(.menu-sheet[open]) {
 }
 
 .site-footer__about {
-  grid-column: 7 / span 4;
+  grid-column: 6 / span 4;
   grid-row: 2;
   align-self: end;
   max-width: 44ch;
@@ -736,22 +759,29 @@ html:has(.menu-sheet[open]) {
   }
 }
 
-/* Footer social icons: single colour, lighter until hovered; accounts not yet open stay dim */
-.social-links {
+/* Footer social icons: single colour, lighter until hovered; accounts not yet open stay dim.
+   Selectors are scoped to .site-footer so the footer's own list and link rules
+   (.site-footer ul, .site-footer li a) do not reset their spacing or add hairlines. */
+.site-footer .social-links {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
   margin: var(--s-6) 0 0;
   padding: 0;
   list-style: none;
 }
 
+.site-footer .social-links a,
 .social-links a,
 .social-links__pending {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-top: 0;
+  border-bottom: 0;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   border-radius: 50%;
   color: inherit;

@@ -9,6 +9,7 @@ everything back, so stock and balance can never go negative.
 from __future__ import annotations
 
 import secrets
+from collections.abc import Iterable
 from typing import Any
 
 from django.conf import settings
@@ -139,21 +140,66 @@ def redeem(
     return order
 
 
+OPEN_STATUSES = {Redemption.Status.PLACED, Redemption.Status.READY}
+
+
 @transaction.atomic
 def cancel_redemption(actor: Any, order: Redemption) -> Redemption:
+    """Members cancel their own orders until they are prepared; staff can also cancel prepared ones."""
     order = Redemption.objects.select_for_update().select_related("product", "user").get(pk=order.pk)
     if order.user_id != actor.pk and not actor.is_staff:
         raise DomainError("Not your order.", code="forbidden", status_code=403)
-    if order.status != Redemption.Status.PLACED:
+    cancellable = OPEN_STATUSES if actor.is_staff else {Redemption.Status.PLACED}
+    if order.status not in cancellable:
         raise Conflict("This order can no longer be cancelled.", code="not_cancellable")
+    _cancel_and_refund(order, note=f"Order R{order.pk:06d} cancelled")
+    _notify_cancelled(order, actor)
+    return order
+
+
+def _cancel_and_refund(order: Redemption, *, note: str) -> None:
+    """Cancel a locked open order, put the stock back and return the points."""
     order.status = Redemption.Status.CANCELLED
     order.save(update_fields=["status", "updated_at"])
     Product.objects.filter(pk=order.product_id).update(
         stock=F("stock") + order.quantity, redeemed_count=F("redeemed_count") - order.quantity
     )
     spend_txn = PointTransaction.objects.get(user=order.user, idempotency_key=f"redemption:{order.pk}")
-    points.refund(order.user, spend_txn, note=f"Order R{order.pk:06d} cancelled")
-    return order
+    points.refund(order.user, spend_txn, note=note)
+
+
+def _notify_cancelled(order: Redemption, actor: Any) -> None:
+    # notify() skips members cancelling their own orders
+    notify(
+        order.user,
+        Notification.Verb.ORDER_UPDATED,
+        actor=actor,
+        target_type="redemption",
+        target_id=order.pk,
+        data={"status": Redemption.Status.CANCELLED},
+    )
+
+
+def retire_products(slugs: Iterable[str]) -> tuple[int, int]:
+    """Take products off the shop and cancel their open orders, refunding the points.
+
+    Safe to run more than once. Each order is cancelled in its own transaction, so one failure
+    leaves the rest done and a rerun picks up where it stopped. Returns (products retired, orders
+    cancelled).
+    """
+    slugs = list(slugs)
+    retired = Product.objects.filter(slug__in=slugs, is_active=True).update(is_active=False)
+    cancelled = 0
+    open_orders = Redemption.objects.filter(product__slug__in=slugs, status__in=OPEN_STATUSES)
+    for pk in open_orders.values_list("pk", flat=True):
+        with transaction.atomic():
+            order = Redemption.objects.select_for_update().select_related("product", "user").get(pk=pk)
+            if order.status not in OPEN_STATUSES:
+                continue
+            _cancel_and_refund(order, note=f"Order R{order.pk:06d} cancelled: item withdrawn")
+            _notify_cancelled(order, None)
+            cancelled += 1
+    return retired, cancelled
 
 
 @transaction.atomic

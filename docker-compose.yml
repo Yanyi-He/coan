@@ -67,9 +67,10 @@ services:
     <<: *backend
     command: celery -A config worker -l info --concurrency 2 --prefetch-multiplier 1 -Q agents -n agents@%h
 
+  # The schedule file goes to /tmp so beat does not write into the bind-mounted source tree.
   beat:
     <<: *backend
-    command: celery -A config beat -l info
+    command: celery -A config beat -l info -s /tmp/celerybeat-schedule -S apps.core.beat:HeartbeatScheduler
 
   frontend:
     build: ./frontend

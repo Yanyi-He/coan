@@ -61,24 +61,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <p className="hero__lead" data-reveal style={{ ["--i" as string]: 2 }}>
             {t("hero.lead")}
           </p>
-          {nextEvent ? (
-            <Link href={`/events/${nextEvent.slug}`} className="hero__feature glass glass--dark" data-reveal style={{ ["--i" as string]: 3 }}>
-              <span>
-                <span className="hero__feature-label">{t("hero.nextEvent")}</span>
-                <span className="hero__feature-title">{nextEvent.title}</span>
-                <time dateTime={nextEvent.starts_at}>{formatDate(nextEvent.starts_at, locale)}</time>
-              </span>
-              <Photo id="thousand-islands" sizes="160px" className="hero__feature-img" />
-            </Link>
-          ) : (
-            <Link href="/about" className="hero__feature glass glass--dark" data-reveal style={{ ["--i" as string]: 3 }}>
-              <span>
-                <span className="hero__feature-label">{t("hero.aboutLabel")}</span>
-                <span className="hero__feature-title">{t("hero.aboutTitle")}</span>
-              </span>
-              <Photo id="coan-planting-volunteers" sizes="160px" className="hero__feature-img" />
-            </Link>
-          )}
+          {/* Always "Who we are": upcoming events have their own band further down the page */}
+          <Link href="/about" className="hero__feature glass glass--dark" data-reveal style={{ ["--i" as string]: 3 }}>
+            <span>
+              <span className="hero__feature-label">{t("hero.aboutLabel")}</span>
+              <span className="hero__feature-title">{t("hero.aboutTitle")}</span>
+            </span>
+            <Photo id="coan-planting-volunteers" sizes="160px" className="hero__feature-img" />
+          </Link>
         </div>
         {/* After the text in source order, so keyboard users reach the content before the photo controls */}
         <HeroSlideshow

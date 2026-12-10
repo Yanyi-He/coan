@@ -16,3 +16,4 @@ staticfiles
 .env
 .env.*
 .DS_Store
+celerybeat-schedule*

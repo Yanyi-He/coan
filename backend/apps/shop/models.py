@@ -12,7 +12,7 @@ class Product(TimeStampedModel):
     class Category(models.TextChoices):
         ESSENTIALS = "essentials"  # transit cards, groceries
         MERCH = "merch"  # COAN goods
-        SERVICE = "service"  # résumé review, tax clinic slot
+        SERVICE = "service"  # résumé review, mock interview, practice partners
         EXPERIENCE = "experience"  # museum passes, workshops
         COMMUNITY_ITEM = "community_item"  # donated by members
 

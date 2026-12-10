@@ -9,7 +9,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { Link, usePathname } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { useSession } from "@/lib/useSession";
+import { useClearSession, useSession } from "@/lib/useSession";
 import { logoutAction } from "@/server/actions/auth";
 
 import { LocaleSwitch } from "./LocaleSwitch";
@@ -22,6 +22,7 @@ interface Unread {
 export function AccountArea({ items }: { items: { href: string; label: string }[] }) {
   const t = useTranslations("nav");
   const { user, loading } = useSession();
+  const clearSession = useClearSession();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -105,7 +106,7 @@ export function AccountArea({ items }: { items: { href: string; label: string }[
                 <Link role="menuitem" href="/account/orders">{t("orders")}</Link>
                 <Link role="menuitem" href="/mentorship/matches">{t("myMentorship")}</Link>
                 <Link role="menuitem" href="/account/settings">{t("settings")}</Link>
-                <form action={logoutAction}>
+                <form action={logoutAction} onSubmit={clearSession}>
                   <button role="menuitem" type="submit">{t("logout")}</button>
                 </form>
               </div>
@@ -176,7 +177,7 @@ export function AccountArea({ items }: { items: { href: string; label: string }[
                   <li><Link href="/messages">{t("messages")}</Link></li>
                   <li><Link href="/notifications">{t("notifications")}</Link></li>
                   <li>
-                    <form action={logoutAction}>
+                    <form action={logoutAction} onSubmit={clearSession}>
                       <button type="submit">{t("logout")}</button>
                     </form>
                   </li>

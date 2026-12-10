@@ -12,12 +12,15 @@ export type SocialKey = "x" | "instagram" | "xiaohongshu" | "linkedin";
 export interface SocialAccount {
   key: SocialKey;
   href: string | null;
+  /** Interface languages the icon appears in; all when omitted. The Xiaohongshu mark is the
+   *  Chinese wordmark 小红书, so it stays out of the English interface. */
+  locales?: readonly string[];
 }
 
 export const SOCIAL: readonly SocialAccount[] = [
   { key: "x", href: null },
   { key: "instagram", href: null },
-  { key: "xiaohongshu", href: null },
+  { key: "xiaohongshu", href: null, locales: ["zh"] },
   { key: "linkedin", href: null },
 ];
 

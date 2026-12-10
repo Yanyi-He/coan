@@ -12,7 +12,8 @@ import type { Paginated, PointRule, Product } from "@/lib/types";
 import { backend } from "@/server/backend";
 import { getSession } from "@/server/session";
 
-const CATEGORIES = ["essentials", "service", "experience", "merch", "community_item"] as const;
+// The shop offers volunteer services and items donated by members; it sells nothing COAN has to buy.
+const CATEGORIES = ["service", "community_item"] as const;
 const SORTS = ["featured", "popular", "newest", "price_asc", "price_desc"] as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

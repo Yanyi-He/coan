@@ -60,9 +60,16 @@ def _task(name: str) -> Any:
     return task
 
 
+def delivery_key(msg: OutboxMessage) -> str:
+    """Identifies one outbox message across redeliveries. The primary key alone is not enough: ids
+    start again at 1 when a database is rebuilt, while Redis keeps the "already sent" marks for a
+    week, so new emails would be skipped as duplicates. Creation time in microseconds tells them apart."""
+    return f"{msg.pk}-{int(msg.created_at.timestamp() * 1_000_000)}"
+
+
 def _send(msg: OutboxMessage) -> None:
     task = _task(msg.task)  # apply_async, unlike send_task, also runs in eager mode (tests)
-    options: dict[str, Any] = {"headers": {"request_id": msg.request_id, "outbox_id": msg.pk}}
+    options: dict[str, Any] = {"headers": {"request_id": msg.request_id, "outbox_id": delivery_key(msg)}}
     if msg.queue:
         options["queue"] = msg.queue
     if msg.countdown:

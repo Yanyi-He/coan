@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AuthShell } from "@/components/auth/AuthShell";
+import { SessionRefresh } from "@/components/auth/SessionRefresh";
 import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/errors";
 import { backend } from "@/server/backend";
@@ -29,6 +30,7 @@ export default async function VerifyEmailPage({
 
   return (
     <AuthShell>
+      {outcome === "ok" ? <SessionRefresh /> : null}
       <h1 className="t-h2">{t(`${outcome}.title`)}</h1>
       <p className="t-lead" style={{ marginTop: 12 }}>{t(`${outcome}.body`)}</p>
       <p style={{ marginTop: 28 }}>

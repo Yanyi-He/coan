@@ -4,6 +4,7 @@ node_modules/
 out/
 *.tsbuildinfo
 __pycache__/
+celerybeat-schedule*
 *.pyc
 .pytest_cache/
 .ruff_cache/
@@ -38,3 +39,8 @@ deploy/.env
 deploy/rehearsal.env
 deploy/dumps/
 deploy/.deployed-tag
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/.auth/

@@ -24,8 +24,13 @@ class ReviewListCreateView(APIView):
     parser_classes = [MultiPartParser]
     throttle_scope = "career"
 
-    def get_throttles(self):  # only starting a review is throttled by scope
-        return [ScopedRateThrottle()] if self.request.method == "POST" else super().get_throttles()
+    def get_throttles(self):
+        # Only starting a review counts against the "career" scope; reading the list (every visit to
+        # the page) must not use up the hourly allowance for new reviews.
+        throttles = super().get_throttles()
+        if self.request.method == "POST":
+            return throttles
+        return [t for t in throttles if not isinstance(t, ScopedRateThrottle)]
 
     def get(self, request: Request) -> Response:
         rows = ResumeReview.objects.filter(user=request.user)[:LIST_LIMIT]

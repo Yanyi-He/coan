@@ -1,0 +1,94 @@
+import { randomBytes } from "node:crypto";
+
+import { expect, open, test } from "./fixtures";
+
+/**
+ * End-to-end flows against the local stack (frontend, backend, worker, Mailpit). The header must
+ * reflect sign-in and sign-out at once, without waiting for the session cache to expire.
+ */
+
+const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:8025";
+const SERVICE_SLUGS = ["resume-review", "interview-practice", "language-partner", "coding-partner"];
+const RETIRED_SLUGS = ["presto-25", "grocery-50", "rom-pass", "coan-tote", "coan-toque", "tax-clinic"];
+
+// Wide enough for the full header; at 1280px and below the account menu moves into the menu sheet.
+test.use({ viewport: { width: 1440, height: 900 } });
+
+const signedInHeader = ".site-header .user-menu";
+const loginLink = ".site-header a.header-link[href*='/login']";
+
+/** The newest verification link Mailpit received for this address (the worker sends it shortly after sign-up). */
+async function verificationLink(email: string): Promise<string> {
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    const search = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
+    const { messages } = (await search.json()) as { messages: { ID: string }[] };
+    if (messages.length) {
+      const message = (await (await fetch(`${MAILPIT}/api/v1/message/${messages[0]!.ID}`)).json()) as { Text: string };
+      const match = message.Text.match(/https?:\/\/\S+\/verify-email\?token=[^\s>"]+/);
+      if (match) return match[0];
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error(`no verification email for ${email}`);
+}
+
+test("sign-up shows the member in the header at once, and the emailed link verifies them", async ({ page }) => {
+  const id = randomBytes(4).toString("hex");
+  const email = `e2e-${id}@example.test`;
+  await open(page, "/en/register");
+  await page.fill("input[name=email]", email);
+  await page.fill("input[name=username]", `e2e_${id}`);
+  await page.fill("input[name=password]", `pw-${randomBytes(8).toString("hex")}`);
+  await page.check("input[name=accept_terms]");
+  await Promise.all([page.waitForURL(/\/account\?welcome=1/), page.click("form button[type=submit]")]);
+  await expect(page.locator(signedInHeader)).toBeVisible();
+  await expect(page.locator(loginLink)).toHaveCount(0);
+
+  const link = new URL(await verificationLink(email));
+  await open(page, link.pathname + link.search);
+  await expect(page.locator("main h1")).toHaveText(/Email confirmed/);
+  await expect(page.locator(signedInHeader)).toBeVisible();
+});
+
+test("sign-in and sign-out update the header at once", async ({ page }) => {
+  const username = process.env.E2E_USERNAME;
+  const password = process.env.E2E_PASSWORD;
+  test.skip(!username || !password, "set E2E_USERNAME and E2E_PASSWORD");
+  await open(page, "/en/login");
+  await page.fill("input[name=username]", username!);
+  await page.fill("input[name=password]", password!);
+  await Promise.all([page.waitForURL((u) => !u.pathname.endsWith("/login")), page.click("form button[type=submit]")]);
+  await expect(page.locator(signedInHeader)).toBeVisible();
+
+  await page.click(`${signedInHeader} > button`);
+  await Promise.all([page.waitForURL((u) => /^\/(en|zh)\/?$/.test(u.pathname)), page.click(".user-menu__panel form button[type=submit]")]);
+  await expect(page.locator(loginLink)).toBeVisible();
+  await expect(page.locator(signedInHeader)).toHaveCount(0);
+});
+
+test("the shop lists only volunteer services and member donations", async ({ page }) => {
+  await open(page, "/en/shop");
+  const slugs = await page
+    .locator(".product-card")
+    .evaluateAll((cards) => cards.map((a) => (a.getAttribute("href") ?? "").split("/").pop() ?? ""));
+  expect(slugs.length).toBeGreaterThan(0);
+  for (const slug of slugs) expect(RETIRED_SLUGS).not.toContain(slug);
+  for (const slug of SERVICE_SLUGS) expect(slugs).toContain(slug);
+  await expect(page.locator(".c-tabs a")).toHaveCount(3); // All, Services, From members
+});
+
+test("a question asked before signing in is asked after signing in", async ({ page }) => {
+  const username = process.env.E2E_USERNAME;
+  const password = process.env.E2E_PASSWORD;
+  test.skip(!username || !password, "set E2E_USERNAME and E2E_PASSWORD");
+  const question = "How do I apply for a SIN?";
+  await open(page, `/en/assistant/settlement?q=${encodeURIComponent(question)}`);
+  await page.click(".composer-bar a[href*='/login']");
+  await page.waitForURL(/\/login/);
+  expect(page.url()).not.toContain("SIN"); // the question never travels in a URL
+  await page.fill("input[name=username]", username!);
+  await page.fill("input[name=password]", password!);
+  await Promise.all([page.waitForURL(/\/assistant\/settlement$/), page.click("form button[type=submit]")]);
+  await expect(page.locator(".chat-log")).toContainText(question);
+});
