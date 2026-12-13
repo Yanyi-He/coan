@@ -29,6 +29,9 @@ EMAIL_PORT=1025
 EMAIL_USE_TLS=0
 DEFAULT_FROM_EMAIL="COAN <noreply@coan.example>"
 LLM_PROVIDER=offline
+# Cloudflare's published Turnstile test keys: the widget always passes and siteverify accepts its token
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 ENV
   echo "wrote $ENV_FILE"
 fi

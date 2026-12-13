@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 
 import { Field } from "@/components/ui/Field";
 import { FormMessage } from "@/components/ui/FormMessage";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { Turnstile } from "@/components/ui/Turnstile";
 import { Link } from "@/i18n/navigation";
 import { initialFormState } from "@/lib/errors";
 import { useKeepValues } from "@/lib/useKeepValues";
@@ -17,6 +18,8 @@ export function LoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState(loginAction, initialFormState);
   const keep = useKeepValues(state);
   useRefreshSessionOnLeave();
+  const challenged = useRef(false);
+  if (state.code === "challenge_required" || state.code === "challenge_failed") challenged.current = true;
 
   return (
     <form ref={keep.ref} onSubmit={keep.onSubmit} action={action} noValidate>
@@ -39,6 +42,7 @@ export function LoginForm({ next }: { next?: string }) {
       <p style={{ margin: "12px 0 28px" }}>
         <Link className="c-link t-small" href="/forgot-password">{t("forgot")}</Link>
       </p>
+      {challenged.current ? <Turnstile action="login" resetKey={state} /> : null}
       <SubmitButton pendingLabel={t("pending")} block>
         {t("submit")}
       </SubmitButton>

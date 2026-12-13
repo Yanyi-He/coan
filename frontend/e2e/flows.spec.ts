@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 import { expect, open, test } from "./fixtures";
 
@@ -49,6 +50,40 @@ test("sign-up shows the member in the header at once, and the emailed link verif
   await open(page, link.pathname + link.search);
   await expect(page.locator("main h1")).toHaveText(/Email confirmed/);
   await expect(page.locator(signedInHeader)).toBeVisible();
+});
+
+test("a member can download their data and close their account", async ({ page }) => {
+  const id = randomBytes(4).toString("hex");
+  const email = `e2e-${id}@example.test`;
+  const password = `pw-${randomBytes(8).toString("hex")}`;
+  await open(page, "/en/register");
+  await page.fill("input[name=email]", email);
+  await page.fill("input[name=username]", `e2e_${id}`);
+  await page.fill("input[name=password]", password);
+  await page.check("input[name=accept_terms]");
+  await Promise.all([page.waitForURL(/\/account\?welcome=1/), page.click("form button[type=submit]")]);
+
+  await open(page, "/en/account/settings");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("a[href='/api/bff/me/export']")]);
+  expect(download.suggestedFilename()).toMatch(/^coan-account-\d{4}-\d{2}-\d{2}\.json$/);
+  const exported = JSON.parse(readFileSync((await download.path())!, "utf8")) as { account: { email: string } };
+  expect(exported.account.email).toBe(email);
+
+  const close = page.locator("form.close-account");
+  await close.locator("button[type=submit]").click();
+  await expect(close.locator(".c-error")).toHaveCount(2); // password and confirmation are both required
+  await close.locator("input[name=password]").fill(password);
+  await close.locator("input[name=confirm]").check();
+  await Promise.all([page.waitForURL(/\/en\/goodbye$/), close.locator("button[type=submit]").click()]);
+  await expect(page.locator("main h1")).toHaveText("Your account is closed");
+  await expect(page.locator(loginLink)).toBeVisible();
+
+  await open(page, "/en/login");
+  await page.fill("input[name=username]", `e2e_${id}`);
+  await page.fill("input[name=password]", password);
+  await page.click("form button[type=submit]");
+  await expect(page.locator("form [role=alert]").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/login/);
 });
 
 test("sign-in and sign-out update the header at once", async ({ page }) => {

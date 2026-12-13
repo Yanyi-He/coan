@@ -20,6 +20,7 @@ from django.utils.text import slugify
 
 from apps.core.exceptions import Conflict, DomainError
 from apps.core.fields import tr
+from apps.core.permissions import ensure_verified
 from apps.core.tasks import queue_email
 from apps.core.text import detect_lang
 from apps.notifications.models import Notification
@@ -61,6 +62,7 @@ def redeem(
     shipping: dict[str, str] | None = None,
     note: str = "",
 ) -> Redemption:
+    ensure_verified(user)
     if quantity < 1:
         raise DomainError("Quantity must be at least 1.", code="invalid_quantity")
     existing = Redemption.objects.filter(user=user, idempotency_key=idempotency_key).first()
@@ -231,6 +233,7 @@ def advance_redemption(staff: Any, order: Redemption, status: str) -> Redemption
 
 @transaction.atomic
 def submit_donation(user: Any, data: dict[str, Any], photos: list[Any] | None = None) -> Donation:
+    ensure_verified(user)
     donation = Donation.objects.create(donor=user, **data)
     for image in (photos or [])[:6]:
         donation.photos.create(image=image)

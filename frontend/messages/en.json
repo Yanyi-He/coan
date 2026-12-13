@@ -111,12 +111,16 @@
       "already_requested": "You already have a speaking session this week.",
       "not_cancellable": "This request can't be cancelled here any more. Reply to the coordinator's email instead.",
       "idempotency_key_required": "Something went wrong. Please try again.",
-      "email_unverified": "Verify your email address first.",
+      "email_unverified": "Verify your email address first. You can resend the link from your account page.",
       "review_in_progress": "A review is already running. Start a new one when it finishes.",
       "quota_exceeded": "You have used today's reviews. Try again tomorrow.",
       "reviews_paused": "Reviews are paused for now. Please try again later.",
       "not_awaiting": "This review is not waiting for you.",
-      "too_large": "The file is too large. Upload one under 5 MB."
+      "too_large": "The file is too large. Upload one under 5 MB.",
+      "challenge_required": "Please complete the security check, then try again.",
+      "challenge_failed": "The security check didn't go through. Please try again.",
+      "wrong_password": "That password is incorrect.",
+      "staff_account": "Staff accounts are closed by an administrator."
     },
     "notFound": {
       "title": "We can't find that page",
@@ -1116,7 +1120,8 @@
       "toLanguage": "Go to Language learning"
     },
     "notice": {
-      "dailyLimit": "Today's online answers are used up, so this answer comes from our guides only."
+      "dailyLimit": "Today's online answers are used up, so this answer comes from our guides only.",
+      "memberLimit": "You've used today's online answers, so this answer comes from our guides only. Your allowance resets tomorrow."
     }
   },
   "mentorship": {
@@ -1665,7 +1670,26 @@
       "newPassword": "New password",
       "passwordHelp": "At least 10 characters.",
       "changePassword": "Change password",
-      "pointsNote": "Updating your profile earns 2 points (once a day). Completing it earns 20."
+      "pointsNote": "Updating your profile earns 2 points (once a day). Completing it earns 20.",
+      "data": {
+        "title": "Your data",
+        "body": "Download a copy of everything COAN stores about your account.",
+        "download": "Download my data"
+      },
+      "close": {
+        "title": "Close your account",
+        "deleted": "Deleted at once: your profile and photo, mentorship contact details and introductions, assistant conversations, résumé reviews, private messages you sent, notifications, and forms you sent us.",
+        "withdrawn": "Open orders are cancelled and their points refunded; registrations for events that haven't started are cancelled.",
+        "kept": "Kept without your name: the points ledger and past orders and donations, which our records depend on. Your posts and comments are emptied and marked deleted, so threads stay readable.",
+        "password": "Your password",
+        "confirm": "I understand that a closed account can't be restored.",
+        "submit": "Close my account",
+        "pending": "Closing…",
+        "errors": {
+          "password": "Enter your password.",
+          "confirm": "Tick the box to confirm."
+        }
+      }
     },
     "orders": {
       "title": "Orders and donations",
@@ -2591,5 +2615,10 @@
       "donate": "Donate",
       "shop": "Redeem points"
     }
+  },
+  "goodbye": {
+    "title": "Your account is closed",
+    "body": "Your personal data has been deleted. Thank you for being part of COAN.",
+    "home": "Back to the home page"
   }
 }

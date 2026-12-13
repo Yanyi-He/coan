@@ -7,6 +7,7 @@ import { AvatarPicker } from "@/components/ui/AvatarPicker";
 import { Field } from "@/components/ui/Field";
 import { FormMessage } from "@/components/ui/FormMessage";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { Turnstile } from "@/components/ui/Turnstile";
 import { Link } from "@/i18n/navigation";
 import { initialFormState } from "@/lib/errors";
 import { useKeepValues } from "@/lib/useKeepValues";
@@ -68,6 +69,7 @@ export function RegisterForm({ referral }: { referral?: string }) {
         </label>
         {err("accept_terms") ? <p className="c-error">{err("accept_terms")}</p> : null}
       </div>
+      <Turnstile action="register" resetKey={state} />
       <div style={{ marginTop: 28 }}>
         <SubmitButton pendingLabel={t("pending")} block>
           {t("submit")}

@@ -14,6 +14,7 @@ const schema = z.object({
   message: z.string().trim().min(CONTACT_MESSAGE_MIN).max(CONTACT_MESSAGE_MAX),
   consent: z.literal("on"),
   website: z.string().max(200).default(""),
+  turnstile_token: z.string().max(2048).optional(),
 });
 
 /** Same rules as the API; the honeypot (`website`) is forwarded so the API decides what to drop. */
@@ -24,9 +25,9 @@ export async function sendContactAction(_prev: FormState, form: FormData): Promi
     for (const issue of parsed.error.issues) fields[String(issue.path[0])] = issue.code;
     return { ok: false, code: "validation_error", fields };
   }
-  const { name, email, topic, message, website } = parsed.data;
+  const { name, email, topic, message, website, turnstile_token } = parsed.data;
   try {
-    await backend("/contact/messages", { method: "POST", body: { name, email, topic, message, website, consent: true } });
+    await backend("/contact/messages", { method: "POST", body: { name, email, topic, message, website, consent: true, turnstile_token } });
   } catch (err) {
     return toFormState(err);
   }

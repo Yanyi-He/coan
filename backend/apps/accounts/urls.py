@@ -15,5 +15,7 @@ urlpatterns = [
     path("me", views.MeView.as_view(), name="me"),
     path("me/avatar", views.AvatarView.as_view(), name="me-avatar"),
     path("me/dashboard", views.DashboardView.as_view(), name="me-dashboard"),
+    path("me/export", views.ExportView.as_view(), name="me-export"),
+    path("me/delete", views.DeleteAccountView.as_view(), name="me-delete"),
     path("users/<str:username>", views.PublicProfileView.as_view(), name="user-profile"),
 ]

@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+from typing import Any
+
+from django.conf import settings
+from django.core.cache import cache
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import Count, Q, Sum
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, status
+from rest_framework.exceptions import AuthenticationFailed, ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,8 +19,10 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from apps.core import turnstile
+
+from . import lifecycle, services
 from . import serializers as s
-from . import services
 from .models import User
 
 
@@ -24,6 +34,7 @@ class RegisterView(APIView):
     def post(self, request: Request) -> Response:
         ser = s.RegisterSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
+        turnstile.verify(request, request.data.get("turnstile_token"))
         data = ser.validated_data
         user = services.register_user(
             email=data["email"],
@@ -43,8 +54,24 @@ class RegisterView(APIView):
 
 
 class LoginView(TokenObtainPairView):
+    """After LOGIN_CHALLENGE_AFTER failed attempts from one address, sign-in also needs a Turnstile check."""
+
     serializer_class = s.LoginSerializer
     throttle_scope = "auth"
+    FAILURE_WINDOW_SECONDS = 15 * 60
+
+    def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        key = f"auth:login-failures:{turnstile.client_ip(request)}"
+        if cache.get(key, 0) >= settings.LOGIN_CHALLENGE_AFTER:
+            turnstile.verify(request, request.data.get("turnstile_token"))
+        try:
+            response = super().post(request, *args, **kwargs)
+        except (AuthenticationFailed, ValidationError):
+            if cache.add(key, 1, self.FAILURE_WINDOW_SECONDS) is False:
+                cache.incr(key)
+            raise
+        cache.delete(key)
+        return response
 
 
 class RefreshView(TokenRefreshView):
@@ -199,3 +226,32 @@ class DashboardView(APIView):
                 "unread_notifications": Notification.objects.filter(recipient=user, read_at__isnull=True).count(),
             }
         )
+
+
+class ExportView(APIView):
+    """GET → the member's data as a JSON download (PIPEDA principle 9, individual access)."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_scope = "account_export"
+
+    def get(self, request: Request) -> JsonResponse:
+        data = lifecycle.export_account(request.user)
+        response = JsonResponse(data, encoder=DjangoJSONEncoder, json_dumps_params={"ensure_ascii": False, "indent": 2})
+        stamp = timezone.localdate().isoformat()
+        response["Content-Disposition"] = f'attachment; filename="coan-account-{stamp}.json"'
+        response["Cache-Control"] = "no-store"
+        return response
+
+
+class DeleteAccountView(APIView):
+    """POST {password} → close the account (apps.accounts.lifecycle). The BFF then ends the session."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_scope = "auth"
+
+    @extend_schema(request=s.DeleteAccountSerializer)
+    def post(self, request: Request) -> Response:
+        ser = s.DeleteAccountSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        lifecycle.delete_account(request.user, password=ser.validated_data["password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)

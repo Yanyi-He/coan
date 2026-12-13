@@ -6,6 +6,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core import turnstile
 from apps.core.i18n import get_request_lang
 
 from . import services
@@ -25,6 +26,7 @@ class ApplicationCreateView(APIView):
     def post(self, request: Request) -> Response:
         ser = VolunteerApplicationSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
+        turnstile.verify(request, request.data.get("turnstile_token"))
         data = {k: v for k, v in ser.validated_data.items() if k != "consent"}
         application = services.submit_application(user=request.user, lang=get_request_lang(request), **data)
         return Response(VolunteerApplicationSerializer(application).data, status=status.HTTP_201_CREATED)

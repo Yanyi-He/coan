@@ -25,7 +25,13 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
 
+if not TURNSTILE_SECRET_KEY and env("TURNSTILE_DISABLED", "0") != "1":  # noqa: F405
+    raise ImproperlyConfigured(
+        "Set TURNSTILE_SECRET_KEY (Cloudflare's test secret works for rehearsals) or TURNSTILE_DISABLED=1."
+    )
+
 if dsn := env("SENTRY_DSN"):
     import sentry_sdk
 
-    sentry_sdk.init(dsn=dsn, traces_sample_rate=0.1, send_default_pii=False)
+    # Request bodies carry questions, résumés and form text: never send them with error reports
+    sentry_sdk.init(dsn=dsn, traces_sample_rate=0.1, send_default_pii=False, max_request_body_size="never")

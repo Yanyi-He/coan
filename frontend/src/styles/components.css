@@ -899,3 +899,21 @@ fieldset.c-card > legend + * {
 .avatar-optional[open] {
   padding-bottom: var(--s-4);
 }
+
+/* Cloudflare Turnstile (components/ui/Turnstile.tsx): takes no room until Cloudflare asks the visitor something */
+.turnstile:empty {
+  display: none;
+}
+
+.turnstile:not(:empty) {
+  margin-top: var(--s-5);
+}
+
+/* Account settings: what closing an account deletes, withdraws and keeps */
+.close-account__terms {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-4);
+  padding-left: 1.1em;
+  color: var(--text-muted);
+}

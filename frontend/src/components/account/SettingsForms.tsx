@@ -11,9 +11,14 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { avatarSrc, isPresetSrc } from "@/content/avatars";
 import { type FormState, initialFormState } from "@/lib/errors";
 import type { Me } from "@/lib/types";
-import { useRefreshSession } from "@/lib/useSession";
+import { useRefreshSession, useRefreshSessionOnLeave } from "@/lib/useSession";
 import { useKeepValues } from "@/lib/useKeepValues";
-import { changePasswordAction, chooseAvatarAction, updateProfileAction } from "@/server/actions/account";
+import {
+  changePasswordAction,
+  chooseAvatarAction,
+  deleteAccountAction,
+  updateProfileAction,
+} from "@/server/actions/account";
 
 const PROVINCES = ["", "AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"];
 
@@ -150,3 +155,53 @@ export function PasswordSettings() {
     </form>
   );
 }
+
+/** A copy of everything stored about the account, as JSON (PIPEDA principle 9). */
+export function DataSettings() {
+  const t = useTranslations("account.settings.data");
+  return (
+    <section className="c-card c-card--pad" aria-labelledby="data-title">
+      <h2 id="data-title" className="t-h4" style={{ marginBottom: 12 }}>{t("title")}</h2>
+      <p className="t-small">{t("body")}</p>
+      <div style={{ marginTop: 20 }}>
+        {/* A plain link: the BFF proxy streams the file with Django's Content-Disposition */}
+        <a className="c-btn c-btn--secondary" href="/api/bff/me/export" download>
+          {t("download")}
+        </a>
+      </div>
+    </section>
+  );
+}
+
+export function CloseAccount() {
+  const t = useTranslations("account.settings.close");
+  const [state, action] = useActionState(deleteAccountAction, initialFormState);
+  // The form unmounts only after the action has ended the session and redirected to /goodbye
+  useRefreshSessionOnLeave();
+  const err = (name: string) => (state.fields?.[name] ? t(`errors.${name}`) : undefined);
+  return (
+    <form action={action} className="c-card c-card--pad close-account" aria-labelledby="close-title" noValidate>
+      <h2 id="close-title" className="t-h4" style={{ marginBottom: 12 }}>{t("title")}</h2>
+      <ul className="close-account__terms t-small">
+        <li>{t("deleted")}</li>
+        <li>{t("withdrawn")}</li>
+        <li>{t("kept")}</li>
+      </ul>
+      <FormMessage state={state} />
+      <div style={{ marginTop: 12 }}>
+        <Field id="close_password" label={t("password")} error={err("password")}>
+          {(p) => <input {...p} name="password" type="password" className="c-input" autoComplete="current-password" required />}
+        </Field>
+      </div>
+      <label className="c-check" style={{ marginTop: 16 }}>
+        <input type="checkbox" name="confirm" required aria-invalid={err("confirm") ? true : undefined} />
+        <span>{t("confirm")}</span>
+      </label>
+      {err("confirm") ? <p className="c-error" role="alert">{err("confirm")}</p> : null}
+      <div style={{ marginTop: 24 }}>
+        <SubmitButton pendingLabel={t("pending")} variant="danger">{t("submit")}</SubmitButton>
+      </div>
+    </form>
+  );
+}
+

@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { Field } from "@/components/ui/Field";
 import { FormMessage } from "@/components/ui/FormMessage";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { Turnstile } from "@/components/ui/Turnstile";
 import { CONTACT_MESSAGE_MAX, CONTACT_TOPICS, type ContactTopic } from "@/lib/contact";
 import { initialFormState } from "@/lib/errors";
 import { useKeepValues } from "@/lib/useKeepValues";
@@ -70,6 +71,7 @@ export function ContactForm({
         <span>{t("consent")}</span>
       </label>
       {err("consent") ? <p className="c-error" role="alert">{err("consent")}</p> : null}
+      <Turnstile action="contact" resetKey={state} />
       <div className="apply__actions">
         <SubmitButton pendingLabel={t("sending")}>{t("submit")}</SubmitButton>
       </div>

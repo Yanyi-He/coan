@@ -90,7 +90,7 @@ def test_a_review_runs_end_to_end_offline(member):
 @pytest.mark.django_db
 def test_login_consent_and_verified_email_are_required(make_user):
     assert APIClient().post(URL, {}, format="multipart").status_code in (401, 403)
-    unverified = client_for(make_user())
+    unverified = client_for(make_user(email_verified_at=None))
     assert start(unverified).data["error"]["code"] == "email_unverified"
     verified = client_for(make_user(email_verified_at=timezone.now()))
     with mock.patch("apps.career.services._enqueue"):

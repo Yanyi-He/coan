@@ -6,6 +6,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core import turnstile
 from apps.core.i18n import get_request_lang
 
 from . import services
@@ -22,6 +23,7 @@ class ContactMessageCreateView(APIView):
     def post(self, request: Request) -> Response:
         ser = ContactMessageSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
+        turnstile.verify(request, request.data.get("turnstile_token"))
         data = ser.validated_data
         if data.get("website"):
             # Honeypot filled in: answer like a success so the bot learns nothing, store nothing.

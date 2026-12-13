@@ -23,7 +23,8 @@ interface ChatTurn {
   rating: number | null;
   streaming: boolean;
   /** Set when today's model budget is spent and the answer comes from the guides alone. */
-  offline?: boolean;
+  /** Answered from the guides alone: the site's model budget or this member's daily allowance ran out. */
+  offline?: "site" | "member";
   error?: string;
 }
 
@@ -129,7 +130,8 @@ export function AssistantChat({ signedIn, initialQuery }: { signedIn: boolean; i
               }));
               break;
             case "notice":
-              if (data.code === "daily_limit") patch(key, (tr) => ({ ...tr, offline: true }));
+              if (data.code === "daily_limit") patch(key, (tr) => ({ ...tr, offline: "site" }));
+              if (data.code === "user_daily_limit") patch(key, (tr) => ({ ...tr, offline: "member" }));
               break;
             case "error":
               patch(key, (tr) => ({
@@ -307,7 +309,9 @@ function TurnView({ turn, onRated }: { turn: ChatTurn; onRated: (rating: number)
       <div className="msg-user">{turn.query}</div>
       <div className="msg-assistant">
         <TurnTrace trace={turn.trace} streaming={turn.streaming} />
-        {turn.offline ? <p className="c-notice" role="status">{t("notice.dailyLimit")}</p> : null}
+        {turn.offline ? (
+          <p className="c-notice" role="status">{t(turn.offline === "member" ? "notice.memberLimit" : "notice.dailyLimit")}</p>
+        ) : null}
         <div className="msg-assistant__body prose" data-streaming={turn.streaming && Boolean(turn.answer)}>
           {turn.answer ? (
             <Markdown

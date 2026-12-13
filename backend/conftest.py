@@ -15,7 +15,11 @@ def make_user(db: Any):
     from apps.accounts import signals
 
     def factory(**overrides: Any):
+        from django.utils import timezone
+
         n = next(_seq)
+        # Members are verified unless a test says otherwise: most features need a verified email
+        overrides.setdefault("email_verified_at", timezone.now())
         user = get_user_model().objects.create_user(
             username=overrides.pop("username", f"member{n}"),
             email=overrides.pop("email", f"member{n}@example.com"),

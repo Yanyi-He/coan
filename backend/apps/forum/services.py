@@ -7,7 +7,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from apps.core.exceptions import Conflict, DomainError
-from apps.core.permissions import is_moderator
+from apps.core.permissions import ensure_verified, is_moderator
 from apps.core.text import detect_lang
 from apps.core.translate import request_translation
 from apps.notifications.models import Notification
@@ -20,8 +20,7 @@ POPULAR_THRESHOLD = 10
 
 
 def _ensure_can_write(user: Any) -> None:
-    if not user.is_active:
-        raise DomainError("Your account is not active.", code="inactive", status_code=403)
+    ensure_verified(user)
 
 
 @transaction.atomic

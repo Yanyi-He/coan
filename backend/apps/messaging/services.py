@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.core.exceptions import DomainError
+from apps.core.permissions import ensure_verified
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 
@@ -44,6 +45,7 @@ def get_or_create_conversation(user: Any, other: Any) -> Conversation:
 
 @transaction.atomic
 def send_message(sender: Any, conversation: Conversation, body: str) -> Message:
+    ensure_verified(sender)
     participants = list(conversation.participants.select_related("user"))
     if sender.pk not in {p.user_id for p in participants}:
         raise DomainError("Not a participant.", code="forbidden", status_code=403)

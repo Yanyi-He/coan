@@ -7,6 +7,7 @@ from dataclasses import asdict
 from datetime import timedelta
 from typing import Any
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
@@ -14,7 +15,7 @@ from django.utils import timezone
 from agent_runtime.gateway import BudgetExceeded
 from agent_runtime.text import jaccard
 from agent_runtime.types import ChatMessage, TurnResult, UserContext
-from apps.core import outbox
+from apps.core import outbox, quota
 from apps.core.exceptions import DomainError
 from apps.core.text import redact_pii
 
@@ -78,6 +79,10 @@ def stream_turn(user: Any, session: AgentSession, raw_query: str) -> Iterator[st
     offline = site_governor().headroom() <= 0
     if offline:
         yield sse("notice", {"code": "daily_limit"})
+    elif not quota.take(f"agent.member:{user.pk}", limit=settings.ASSISTANT_USER_DAILY_LIMIT):
+        # Each member's own allowance, so one account cannot spend the whole site's budget
+        offline = True
+        yield sse("notice", {"code": "user_daily_limit"})
     try:
         for event in build_agent(offline=offline).run(query, history, ctx):
             if event.type == "done":

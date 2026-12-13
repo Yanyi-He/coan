@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.exceptions import Conflict, DomainError
+from apps.core.permissions import ensure_verified
 from apps.core.tasks import queue_email
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
@@ -47,6 +48,7 @@ def _admin_url(req: SpeakingRequest) -> str:
 
 def request_session(user: Any, *, topic: str, level: str, availability: str, idempotency_key: str) -> SpeakingRequest:
     """Take a slot and spend 30 points in one transaction; either both happen or neither does."""
+    ensure_verified(user)
     key = f"speaking:{idempotency_key}"
     existing = SpeakingRequest.objects.filter(user=user, points_txn__idempotency_key=key).first()
     if existing:

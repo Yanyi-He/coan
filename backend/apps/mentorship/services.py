@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from apps.accounts import services as account_services
 from apps.core.exceptions import Conflict, DomainError
+from apps.core.permissions import ensure_verified
 from apps.core.places import normalize_city
 from apps.core.tasks import queue_email
 from apps.core.translate import request_translation
@@ -49,6 +50,7 @@ def upsert_profile(user: Any, role: str, data: dict[str, Any]) -> tuple[Mentorsh
     headline, introduction, topics, city and languages. The nickname and avatar belong to the
     account and can be changed here in the same transaction.
     """
+    ensure_verified(user)
     clean = {k: v for k, v in data.items() if k in PROFILE_FIELDS}
     if "city" in clean:
         clean["city"] = normalize_city(clean["city"])
@@ -86,6 +88,7 @@ def active_match_for_mentee(profile: MentorshipProfile) -> Match | None:
 
 @transaction.atomic
 def request_mentor(user: Any, mentor_profile: MentorshipProfile, message: str) -> MatchRequest:
+    ensure_verified(user)
     mentee = MentorshipProfile.objects.filter(user=user, role=MentorshipProfile.Role.MENTEE).first()
     if mentee is None:
         raise DomainError("Create your mentee profile first.", code="mentee_profile_required")

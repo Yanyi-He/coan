@@ -1,13 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getLocale } from "next-intl/server";
 import { z } from "zod";
+
+import { redirect } from "@/i18n/navigation";
 
 import { type FormState, toFormState } from "@/lib/errors";
 import type { Me } from "@/lib/types";
 
 import { backend } from "../backend";
-import { getSession, updateSession } from "../session";
+import { destroySession, getSession, updateSession } from "../session";
 
 const profileSchema = z.object({
   display_name: z.string().trim().min(1).max(60),
@@ -63,5 +66,25 @@ export async function changePasswordAction(_prev: FormState, form: FormData): Pr
   } catch (err) {
     return toFormState(err);
   }
+  return { ok: true };
+}
+
+/**
+ * Closes the account (apps/accounts/lifecycle.py), then ends the session here: Django has already
+ * revoked the refresh tokens, and the Redis session must not outlive the account.
+ */
+export async function deleteAccountAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const password = form.get("password");
+  const fields: Record<string, string> = {};
+  if (typeof password !== "string" || !password) fields.password = "required";
+  if (form.get("confirm") !== "on") fields.confirm = "required";
+  if (Object.keys(fields).length) return { ok: false, code: "validation_error", fields };
+  try {
+    await backend("/me/delete", { method: "POST", body: { password } });
+  } catch (err) {
+    return toFormState(err);
+  }
+  await destroySession();
+  redirect({ href: "/goodbye", locale: await getLocale() });
   return { ok: true };
 }

@@ -5,6 +5,7 @@ from typing import Any
 from django.conf import settings
 from rest_framework import serializers
 
+from apps.core.images import clean_image
 from apps.core.serializers import I18nTextField, UserSummarySerializer
 
 from .models import Donation, Product, Redemption
@@ -87,7 +88,8 @@ class DonationWriteSerializer(serializers.ModelSerializer):
         for photo in photos:
             if photo.size > settings.MAX_IMAGE_UPLOAD_BYTES:
                 raise serializers.ValidationError("Each photo must be 5 MB or smaller.")
-        return photos
+        # Donated items are photographed at home: location data must not survive the upload
+        return [clean_image(photo, max_side=2048) for photo in photos]
 
 
 class DonationSerializer(serializers.ModelSerializer):

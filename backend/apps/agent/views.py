@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from agent_runtime.checklist import landing_checklist
+from apps.core.permissions import ensure_verified
 
 from . import selectors, services
 from .models import AgentFeedback, AgentSession, AgentTurn
@@ -75,6 +76,7 @@ class AskView(APIView):
     throttle_scope = "agent"
 
     def post(self, request: Request, pk: int) -> StreamingHttpResponse:
+        ensure_verified(request.user)  # checked before the stream starts, so it is a normal 403
         session = get_object_or_404(AgentSession, pk=pk, user=request.user)
         query = str(request.data.get("query", "")).strip()
         if not query:  # validate before streaming starts, so errors are a normal 400

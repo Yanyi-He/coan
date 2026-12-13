@@ -20,7 +20,7 @@ from django.utils.text import slugify
 
 from apps.core.exceptions import Conflict, DomainError
 from apps.core.fields import tr
-from apps.core.permissions import is_moderator
+from apps.core.permissions import ensure_verified, is_moderator
 from apps.core.tasks import queue_email
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
@@ -62,6 +62,7 @@ def _unique_slug(title: dict[str, str]) -> str:
 
 @transaction.atomic
 def create_event(user: Any, data: dict[str, Any]) -> Event:
+    ensure_verified(user)
     if data["ends_at"] <= data["starts_at"]:
         raise DomainError("The end time must be after the start time.", code="invalid_time")
     if data["starts_at"] <= timezone.now():
@@ -174,6 +175,7 @@ def _close_event(event: Event, status: str, *, actor: Any, reason: str) -> None:
 # Registration
 # ---------------------------------------------------------------------------
 def register(user: Any, event: Event, *, note: str = "") -> Registration:
+    ensure_verified(user)
     if event.status != Event.Status.PUBLISHED:
         raise DomainError("Registration is closed for this event.", code="registration_closed")
     if event.starts_at <= timezone.now():

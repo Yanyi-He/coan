@@ -30,3 +30,20 @@ class IsAuthorOrModeratorOrReadOnly(BasePermission):
             return True
         owner = getattr(obj, getattr(view, "author_attr", self.author_attr), None)
         return owner == request.user or is_moderator(request.user)
+
+
+def ensure_verified(user: Any) -> None:
+    """Writing anything others can see, spending points or using the model needs a verified email.
+
+    Raised from the service layer, so every entry point (API, admin actions, tests) gets the same rule.
+    Staff accounts are created by an administrator and skip the check.
+    """
+    from apps.core.exceptions import DomainError
+
+    if not (user and user.is_authenticated):
+        raise DomainError("Sign in first.", code="not_authenticated", status_code=401)
+    if not user.is_active:
+        raise DomainError("Your account is not active.", code="inactive", status_code=403)
+    if user.is_staff or getattr(user, "email_verified_at", None) is not None:
+        return
+    raise DomainError("Verify your email address first.", code="email_unverified", status_code=403)

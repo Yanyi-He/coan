@@ -28,6 +28,7 @@ const schema = z.object({
   city: z.string().trim().max(80).default(""),
   portfolio_url: z.string().trim().url().max(200).or(z.literal("")).default(""),
   consent: z.literal("on"),
+  turnstile_token: z.string().max(2048).optional(),
 });
 
 /** Validates on the server first (same rules as the API), then forwards to Django as multipart. */
@@ -51,7 +52,7 @@ export async function applyVolunteerAction(_prev: FormState, form: FormData): Pr
 
   const body = new FormData();
   for (const [key, value] of Object.entries(parsed.data)) {
-    if (key === "roles" || key === "consent") continue;
+    if (key === "roles" || key === "consent" || value === undefined) continue;
     body.append(key, String(value));
   }
   for (const role of parsed.data.roles) body.append("roles", role);

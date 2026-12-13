@@ -11,6 +11,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core import turnstile
 from apps.core.fields import require_text_in
 from apps.core.i18n import get_request_lang
 
@@ -99,6 +100,7 @@ class DonationListView(APIView):
         # Multipart: request.data merges fields and files; ListField reads repeated "photos" parts.
         ser = s.DonationWriteSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
+        turnstile.verify(request, request.data.get("turnstile_token"))
         validated = dict(ser.validated_data)
         donation = services.submit_donation(request.user, validated, validated.pop("photos", []))
         return Response(s.DonationSerializer(donation).data, status=status.HTTP_201_CREATED)

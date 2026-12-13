@@ -28,7 +28,7 @@ def _avatar(path: str, preset: str, username: str) -> str | None:
 def monthly_leaderboard(limit: int = 10, *, lang: str = "en") -> list[dict[str, Any]]:
     since = timezone.now() - timedelta(days=30)
     rows = (
-        PointTransaction.objects.filter(created_at__gte=since, delta__gt=0)
+        PointTransaction.objects.filter(created_at__gte=since, delta__gt=0, user__is_active=True)
         .exclude(rule_code__in=["signup", "redemption_refund"])
         .values(
             "user_id", "user__username", "user__display_name", "user__name_latin", "user__avatar", "user__avatar_preset"

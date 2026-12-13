@@ -77,6 +77,8 @@ class User(Translatable, AbstractUser):
     referral_code = models.CharField(max_length=12, unique=True, default=_referral_code)
     referred_by = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="referrals")
     marketing_opt_in = models.BooleanField(default=False)
+    # Set when the member closes the account (apps.accounts.lifecycle); the row stays, emptied
+    deleted_at = models.DateTimeField(null=True, blank=True)
 
     objects = CoanUserManager()
 

@@ -215,6 +215,7 @@ REST_FRAMEWORK = {
         "newsletter": "5/hour",
         "newsletter_link": "30/hour",
         "career": "10/hour",
+        "account_export": "5/hour",
     },
 }
 
@@ -286,6 +287,12 @@ ORG_MAILING_ADDRESS = env("ORG_MAILING_ADDRESS", "")
 # Newsletter emails sent per day; the email provider's free tier is a daily cap shared with
 # transactional mail, so issues to a long list go out over several days.
 NEWSLETTER_DAILY_LIMIT = int(env("NEWSLETTER_DAILY_LIMIT", "80"))
+# Cloudflare Turnstile on public forms (apps.core.turnstile). Empty secret = checks off (dev, tests).
+TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", "")
+# Failed sign-ins from one address before the form asks for a Turnstile check
+LOGIN_CHALLENGE_AFTER = int(env("LOGIN_CHALLENGE_AFTER", "3"))
+# Settlement advisor answers per member per day that may use the model; after that, offline answers
+ASSISTANT_USER_DAILY_LIMIT = int(env("ASSISTANT_USER_DAILY_LIMIT", "20"))
 
 # Machine translation of member content (apps.core.translate). Its own share of the daily model
 # budget, and the headroom it leaves for résumé reviews; past either it waits for the next day.

@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AccountNav } from "@/components/account/AccountNav";
-import { AvatarSettings, PasswordSettings, ProfileSettings } from "@/components/account/SettingsForms";
+import {
+  AvatarSettings,
+  CloseAccount,
+  DataSettings,
+  PasswordSettings,
+  ProfileSettings,
+} from "@/components/account/SettingsForms";
 import type { Me } from "@/lib/types";
 import { backend } from "@/server/backend";
 
@@ -21,7 +27,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       <h1 className="t-h1" style={{ marginBottom: 32 }}>{t("title")}</h1>
       <AccountNav />
       <div className="with-aside">
-        <ProfileSettings me={me} />
+        <div className="l-stack" style={{ ["--stack" as string]: "24px" }}>
+          <ProfileSettings me={me} />
+          <DataSettings />
+          <CloseAccount />
+        </div>
         <div className="l-stack" style={{ ["--stack" as string]: "24px" }}>
           <AvatarSettings me={me} />
           <PasswordSettings />

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
 import { Field } from "@/components/ui/Field";
+import { Turnstile } from "@/components/ui/Turnstile";
 import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/errors";
 
@@ -101,6 +102,7 @@ export function DonationForm() {
           {(p) => <input {...p} name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple className="c-input" />}
         </Field>
       </div>
+      <Turnstile action="donate" resetKey={error} />
       <div className="l-cluster" style={{ marginTop: 28, justifyContent: "flex-end" }}>
         <button type="submit" className="c-btn c-btn--primary c-btn--lg" disabled={state === "sending"}>
           {state === "sending" ? t("sending") : t("submit")}

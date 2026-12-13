@@ -25,6 +25,8 @@ function safeNext(value: FormDataEntryValue | null): string {
 const loginSchema = z.object({
   username: z.string().trim().min(1).max(254),
   password: z.string().min(1).max(128),
+  // Only sent once the API asks for a check (after repeated failures)
+  turnstile_token: z.string().max(2048).optional(),
 });
 
 export async function loginAction(_prev: FormState, form: FormData): Promise<FormState> {
@@ -55,6 +57,7 @@ const registerSchema = z.object({
   preferred_language: z.enum(["zh", "en"]),
   referral_code: z.string().trim().max(12).optional(),
   accept_terms: z.literal("on"),
+  turnstile_token: z.string().max(2048).optional(),
 });
 
 export async function registerAction(_prev: FormState, form: FormData): Promise<FormState> {

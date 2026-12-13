@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { Field } from "@/components/ui/Field";
 import { FormMessage } from "@/components/ui/FormMessage";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { Turnstile } from "@/components/ui/Turnstile";
 import { ResumeField } from "@/components/volunteer/ResumeField";
 import { initialFormState } from "@/lib/errors";
 import { AVAILABILITY_OPTIONS, LANGUAGE_OPTIONS, VOLUNTEER_ROLES, type VolunteerRole } from "@/lib/volunteer";
@@ -105,6 +106,7 @@ export function ApplyForm({ initialRole }: { initialRole?: VolunteerRole }) {
       </label>
       {err("consent") ? <p className="c-error" role="alert">{err("consent")}</p> : null}
 
+      <Turnstile action="volunteer" resetKey={state} />
       <div className="apply__actions">
         <SubmitButton pendingLabel={t("form.sending")}>{t("form.submit")}</SubmitButton>
       </div>

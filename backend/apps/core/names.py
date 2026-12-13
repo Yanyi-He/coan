@@ -89,5 +89,10 @@ def name_in(display_name: str, name_latin: str, username: str, lang: str) -> str
     return name
 
 
+CLOSED_ACCOUNT = {"en": "Deleted member", "zh": "已注销用户"}
+
+
 def display_name_for(user: Any, lang: str) -> str:
+    if getattr(user, "deleted_at", None):
+        return CLOSED_ACCOUNT["zh" if lang == "zh" else "en"]
     return name_in(user.display_name, getattr(user, "name_latin", ""), user.username, lang)

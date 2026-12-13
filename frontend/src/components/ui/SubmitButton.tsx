@@ -10,7 +10,7 @@ export function SubmitButton({
 }: {
   children: string;
   pendingLabel: string;
-  variant?: "primary" | "ink" | "secondary";
+  variant?: "primary" | "ink" | "secondary" | "danger";
   block?: boolean;
 }) {
   const { pending } = useFormStatus();

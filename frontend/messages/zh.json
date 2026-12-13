@@ -111,12 +111,16 @@
       "already_requested": "你本周已经申请过口语练习了。",
       "not_cancellable": "这条申请已不能在这里取消，请直接回复协调员的邮件。",
       "idempotency_key_required": "出了点问题，请再试一次。",
-      "email_unverified": "请先验证邮箱。",
+      "email_unverified": "请先验证邮箱。可以在账户页重新发送验证链接。",
       "review_in_progress": "你有一次评审正在进行，完成后再开始新的。",
       "quota_exceeded": "今天的评审次数已经用完，明天再试。",
       "reviews_paused": "评审暂时停止接收，请稍后再试。",
       "not_awaiting": "这次评审不在等待状态。",
-      "too_large": "文件太大了，请上传 5 MB 以内的文件。"
+      "too_large": "文件太大了，请上传 5 MB 以内的文件。",
+      "challenge_required": "请先完成安全验证，再试一次。",
+      "challenge_failed": "安全验证没有通过，请再试一次。",
+      "wrong_password": "密码不正确。",
+      "staff_account": "工作人员账号需要由管理员注销。"
     },
     "notFound": {
       "title": "找不到这个页面",
@@ -1116,7 +1120,8 @@
       "toLanguage": "前往语言学习"
     },
     "notice": {
-      "dailyLimit": "今天的在线回答次数已经用完，这条回答只依据站内指南。"
+      "dailyLimit": "今天的在线回答次数已经用完，这条回答只依据站内指南。",
+      "memberLimit": "你今天的在线回答次数已经用完，这条回答只依据站内指南，明天会恢复。"
     }
   },
   "mentorship": {
@@ -1665,7 +1670,26 @@
       "newPassword": "新密码",
       "passwordHelp": "至少 10 位。",
       "changePassword": "修改密码",
-      "pointsNote": "更新资料可获得 2 积分（每天一次），完善资料可获得 20 积分。"
+      "pointsNote": "更新资料可获得 2 积分（每天一次），完善资料可获得 20 积分。",
+      "data": {
+        "title": "你的数据",
+        "body": "下载一份 COAN 为你的账号保存的全部数据。",
+        "download": "下载我的数据"
+      },
+      "close": {
+        "title": "注销账号",
+        "deleted": "立即删除：个人资料和头像、结伴联系方式和介绍、助手对话、简历评审、你发出的私信、通知，以及你提交给我们的表单。",
+        "withdrawn": "未完成的兑换会取消并退回积分，尚未开始的活动报名会取消。",
+        "kept": "去掉姓名后保留：积分流水、过去的兑换和捐赠记录，我们的账目依赖这些记录。你的帖子和评论会被清空并标为已删除，讨论串仍然可读。",
+        "password": "你的密码",
+        "confirm": "我知道账号注销后无法恢复。",
+        "submit": "注销账号",
+        "pending": "正在注销…",
+        "errors": {
+          "password": "请输入密码。",
+          "confirm": "请勾选确认。"
+        }
+      }
     },
     "orders": {
       "title": "订单与捐赠",
@@ -2591,5 +2615,10 @@
       "donate": "捐赠",
       "shop": "兑换积分"
     }
+  },
+  "goodbye": {
+    "title": "你的账号已注销",
+    "body": "你的个人数据已经删除。感谢你曾经参与 COAN。",
+    "home": "回到首页"
   }
 }

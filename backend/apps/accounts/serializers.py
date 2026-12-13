@@ -8,11 +8,14 @@ from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from apps.core.i18n import get_request_lang
+from apps.core.images import clean_image
 from apps.core.names import display_name_for, has_han
 from apps.core.places import city_in
 
 from .avatars import AVATAR_PRESETS
 from .models import User
+
+AVATAR_MAX_SIDE = 512  # shown at 96px at most; 512 covers 4x screens
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -122,9 +125,8 @@ class AvatarSerializer(serializers.Serializer):
     def validate_avatar(self, value: Any) -> Any:
         if value.size > settings.MAX_IMAGE_UPLOAD_BYTES:
             raise serializers.ValidationError("Images must be 5 MB or smaller.")
-        if getattr(value, "content_type", "") not in {"image/jpeg", "image/png", "image/webp"}:
-            raise serializers.ValidationError("Use a JPEG, PNG or WebP image.")
-        return value
+        # Decoded and re-encoded: the type comes from the bytes, and EXIF/GPS never reaches storage
+        return clean_image(value, max_side=AVATAR_MAX_SIDE)
 
 
 class PublicUserSerializer(serializers.ModelSerializer):
@@ -190,3 +192,7 @@ class ChangePasswordSerializer(serializers.Serializer):
             raise serializers.ValidationError({"current_password": "Incorrect password."})
         validate_password(attrs["new_password"], user)
         return attrs
+
+
+class DeleteAccountSerializer(serializers.Serializer):
+    password = serializers.CharField(max_length=128, trim_whitespace=False)
