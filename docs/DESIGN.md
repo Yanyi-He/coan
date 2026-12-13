@@ -403,6 +403,15 @@ LLM 提供方可替换：`AnthropicProvider`、`OpenAICompatibleProvider`、`Off
 - 输入长度与频率限制；PII（电话、证件号）在写入轨迹前做脱敏。
 - 知识库文档带 `reviewed_at`，过期 180 天自动在后台标黄提醒人工复核。
 
+### 6.5 Chat now 入口（2026-12，第一步）
+
+全站右下角的深色按钮（`components/concierge/ChatLauncher.tsx`），带河狸头像。每个会话第一次访问 6 秒后弹出一次提示小卡。落地顾问聊天页和登录、注册、找回密码、验证邮箱页不显示。
+
+- 面板是非模态对话区（`ChatPanel.tsx`，桌面 400×600，520px 以下全屏）：打开时焦点移进输入框，Esc 关闭并把焦点还给按钮，回复在 `aria-live` 区域播报。面板代码在指针移上按钮或获得焦点时才加载，按钮本身不增加首屏的面板代码。
+- 第一步不调用模型。快捷按钮直接导航；输入的问题按 `content/concierge.ts` 的中英关键词表匹配（英文按整词，含复数和 -ing；中文按子串，按长度加权），最多给 3 个站内入口。
+- 落地类问题（签证、报税、医保、银行……）和匹配不到的问题都给一个「问落地顾问」按钮。问题经 `sessionStorage` 带到 `/assistant/settlement`，不放进 URL，登录回来后自动提问。
+- 第二步（上线后）接入模型理解自由输入：`POST /agent/concierge`，匿名可用，每 IP 每小时 20 次、全站每日上限、隐形 Turnstile，模型只返回路由 key。
+
 ## 7. API 约定
 
 - 前缀 `/api/v1/`；OpenAPI 由 drf-spectacular 生成在 `/api/schema/`，Swagger 在 `/api/docs/`。
@@ -510,7 +519,7 @@ GET    /cms/api/v2/pages/?type=cms.StoryPage&locale=zh   (Wagtail)
   - 所有图片登记在 `frontend/src/content/photos.json`，包括来源、作者、许可、焦点位置（`object-position`）和加载前显示的三段色调。
   - 目前是安省风景占位图，来自 Wikimedia Commons（CC BY / CC BY-SA 4.0）和 Unsplash（Unsplash 许可），由 `npm run photos` 下载到 `public/images/ontario/`。`/credits` 页面列出全部署名，并注明图片经过裁切和缩放。不再使用 CC 2.0 / 3.0 的图片：这两个版本一旦署名出错授权即自动终止，没有 4.0 的 30 天补正期。
   - 换成组织活动照片时只需修改这个 JSON，见同目录的 README。
-- **插图（重要）：** 不用卡通人物头像、拟人插画或「AI 风」的示意图来装饰页面。需要配图时用真实的高清照片；需要示意时用符号化的细线图（点、圆环、线条、简单几何），颜色取自品牌色。会员头像只出现在代表真实会员的地方（个人主页、结伴名录）。
+- **插图（重要）：** 不用卡通人物头像、拟人插画或「AI 风」的示意图来装饰页面。需要配图时用真实的高清照片；需要示意时用符号化的细线图（点、圆环、线条、简单几何），颜色取自品牌色。会员头像只出现在代表真实会员的地方（个人主页、结伴名录）。唯一的例外是 AI 助手的河狸形象（负责人 2026-12 提供，登记在 `CONTENT-SOURCES.md`）：只当助手的头像和状态图，最大 160px，不进首屏、大幅版面或装饰位置。四个专职助手的卡片继续用细线符号。
 - **文案克制（重要）：** 不给每个标题配一行小字说明。页头、区块标题、卡片标题、链接列表、招聘平台、指南卡片下面都不放解释性副标题或地区标签。标题本身要写到不需要解释；确实必要的信息（日期、价格、名额、状态）写成数据，而不是一句说明。这类「标题 + 一行小字」的排法是典型的 AI 模板痕迹。例外只有：法律或隐私必须说明的事项、表单字段的填写提示、照片署名。就业帮助页已经按此清理，新页面一律遵守。
 - **页面骨架：**
   - 首页：首屏 → 两段色宣言与「夜晚地图」（深色场景）→ 使命三栏（信息、参与、连结）→ 「我们做什么」（`ReviewDemo` + 三栏）→ 在招岗位滚动条 → 项目与服务白卡（活动、就业帮助、落地助手、结伴计划、论坛、志愿招募）→ 社区（三栏 + 植树故事引文）→ 论坛动态列表 → 「加入我们」三卡 → 本月推荐书目 → 页脚。
@@ -557,6 +566,22 @@ GET    /cms/api/v2/pages/?type=cms.StoryPage&locale=zh   (Wagtail)
 - 加密字段支持密钥轮换（MultiFernet，`rotate_field_key`）；解不开的值原样保留，不会被空字符串覆盖。
 - BFF 刷新 token 用带随机 owner token 的 Redis 锁，只有持锁者能释放。
 
+### 9.1 上线安全（2026-12）
+
+- **验证邮箱门槛：** `apps.core.permissions.ensure_verified` 挡住未验证邮箱的账号：发帖和评论、私信、发起和报名活动、结伴档案和申请、口语预约、积分兑换、捐赠、落地顾问提问（403 `email_unverified`）。工作人员不受限。
+- **落地顾问每人每日上限：** `ASSISTANT_USER_DAILY_LIMIT`（默认 20）。超过后这一轮只依据站内指南作答，界面提示「今天的在线回答次数已经用完」，和全站费用上限的提示分开。
+- **Turnstile：** 注册、联系表单、志愿者申请、捐赠必须带令牌；登录在同一地址 15 分钟内失败 3 次（`LOGIN_CHALLENGE_AFTER`）后才要求。站点密钥由 `/api/turnstile` 在运行时下发（镜像在 CI 里构建，不带环境变量）；组件用 `interaction-only`，大多数访客看不到。Cloudflare 不可达时拒绝（fail closed）。没配 `TURNSTILE_SECRET_KEY` 时开发环境放行；生产缺密钥直接启动失败，除非显式设 `TURNSTILE_DISABLED=1`。
+- **图片清洗：** 头像和捐赠照片经 `apps.core.images.clean_image`：Pillow 按内容判断格式（只收 JPEG、PNG、WebP，不看扩展名），限 4000 万像素，按 EXIF 方向摆正后缩放（头像 512px、捐赠 2048px），重新编码成 WebP，丢掉 EXIF、XMP 和 ICC，文件名换成随机 UUID。
+- **数据导出：** `GET /me/export` 返回账号的全部数据（JSON 附件，`no-store`，每小时 5 次），包括用同一邮箱提交的表单和订阅。私信只导出本人发出的。
+- **注销账号：** `POST /me/delete`（要密码，工作人员账号不能自助注销），在一个事务里（`apps/accounts/lifecycle.py`）：
+  - 撤回进行中的事：未完成兑换取消并退分，未开始的活动报名取消，等候中的口语预约释放，进行中的结伴结束、待处理申请撤回。
+  - 删除：头像、结伴联系方式和档案、助手对话和反馈、简历评审、本人发出的私信、通知、屏蔽、收藏、表单、订阅。文件在提交后删除。
+  - 保留但去掉姓名：积分流水、兑换和捐赠记录（清空收货信息和备注）、帖子和评论（清空并标为已删除，讨论串结构不变）。账号改名 `deleted-<id>`，邮箱释放，显示为「已注销用户」，refresh token 全部拉黑。
+- **Sentry：** `max_request_body_size="never"`，请求体（表单、提问）不进错误报告。
+- **法律页面：** `/privacy`（按 PIPEDA 十项原则）、`/terms`、`/accessibility`，正文在 `frontend/src/content/legal.ts`，每句话都对应代码里的实际行为，改代码时同步改。服务商只写类别。联系邮箱取 `CONTACT_EMAIL`，没配时链接到联系页；通信地址只在配了 `ORG_MAILING_ADDRESS` 时显示。
+- **最后一道错误页：** `app/global-error.tsx` 在语言布局本身出错时接管，自带 `<html>` 和内联样式，按地址选中文或英文。
+- **依赖更新：** Dependabot 每周一按生态各开一个合并的次版本 PR（npm、pip、Docker 基础镜像、生产服务镜像、GitHub Actions）；Postgres 大版本不自动升。
+
 ## 10. 测试策略
 
 | 层 | 工具 | 重点 |
@@ -564,7 +589,8 @@ GET    /cms/api/v2/pages/?type=cms.StoryPage&locale=zh   (Wagtail)
 | 纯逻辑 | pytest | Bandit 后验、倾向分、OPE 无偏性、BM25/RRF、积分规则、热度排序 |
 | 服务层 | pytest-django（PostgreSQL） | 并发报名（多线程 + `transaction=True`）、积分幂等、mentee 唯一约束、兑换回滚 |
 | API | DRF APIClient | 权限、限流、错误格式 |
-| 前端 | Vitest + Testing Library（11 个测试文件） | 组件（通知、岗位、评审报告、语言、地图）、BFF 代理的超时与大小上限、流式解析、Markdown 白名单。浏览器端到端测试（Playwright）和 axe 扫描尚未实现 |
+| 前端 | Vitest + Testing Library（14 个测试文件） | 组件（通知、岗位、评审报告、语言、地图）、BFF 代理的超时与大小上限、流式解析、Markdown 白名单、Chat now 关键词路由 |
+| 浏览器 | Playwright（`frontend/e2e/`，对本地整套服务） | 流程：注册验证、登录退出、导出与注销、商城、登录前提问、语言记忆、Chat now；布局扫描（五个宽度 × 两种语言：横向溢出、遮挡、点击目标、文字重叠）；单语纯度扫描。axe 扫描尚未实现 |
 | 并发与恢复 | pytest-django | 全站花费上限在 40 个线程并发下恰好放行 16 个；评审只能领取一次；丢失租约后写不进；恢复从最后完成的阶段继续并沿用预算 |
 | 模型评测 | `manage.py career_eval` | 6 个虚构案例：匹配结论、不新增数字、输出语言、计划条数、评审齐全、分数排序（[docs/evals](evals/README.md)） |
 | 整栈 | `deploy/rehearse.sh`、`smoke.sh`、`restore-drill.sh`（CI job `stack`，两核约束） | 生产镜像用生产脚本部署，然后从外部检查：页面状态码与缓存、响应头与上限、后台隔离、指标、按访客限流、一次评审走完 outbox 和队列；迁移前的转储可以恢复 |

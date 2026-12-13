@@ -1,0 +1,65 @@
+# Weekly dependency updates, grouped so each ecosystem opens at most one minor/patch PR a week.
+# Major versions arrive as separate PRs: they usually need code changes (Next, Django, React).
+#
+# Backend: Dependabot edits backend/pyproject.toml only. The pinned locks in backend/requirements/
+# are compiled by `make lock`, so run it on the Dependabot branch and commit the result; CI's
+# lock-check fails until then.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Toronto
+    open-pull-requests-limit: 5
+    groups:
+      frontend-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Toronto
+    open-pull-requests-limit: 5
+    groups:
+      backend-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories: [/frontend, /backend]
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Toronto
+    groups:
+      base-images:
+        update-types: [minor, patch]
+
+  # Pinned service images in production: Postgres, Redis, Caddy, cloudflared
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Toronto
+    groups:
+      service-images:
+        update-types: [minor, patch]
+    ignore:
+      # A Postgres major version changes the on-disk format: it needs a dump and restore, not a PR
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Toronto
+    groups:
+      actions:
+        update-types: [minor, patch]
