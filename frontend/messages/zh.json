@@ -2620,5 +2620,13 @@
     "title": "你的账号已注销",
     "body": "你的个人数据已经删除。感谢你曾经参与 COAN。",
     "home": "回到首页"
+  },
+  "legal": {
+    "contents": "本页内容",
+    "effective": "生效日期：{date}",
+    "reviewed": "最近审阅：{date}",
+    "contactPage": "「联系我们」页面",
+    "mail": "通信地址",
+    "fullPolicy": "阅读全文"
   }
 }

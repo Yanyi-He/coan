@@ -2620,5 +2620,13 @@
     "title": "Your account is closed",
     "body": "Your personal data has been deleted. Thank you for being part of COAN.",
     "home": "Back to the home page"
+  },
+  "legal": {
+    "contents": "On this page",
+    "effective": "Effective {date}",
+    "reviewed": "Last reviewed {date}",
+    "contactPage": "the Contact us page",
+    "mail": "Mail",
+    "fullPolicy": "Read the full text"
   }
 }

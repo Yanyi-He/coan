@@ -52,9 +52,9 @@ export async function SiteFooter() {
         <div className="site-footer__bottom">
           <span>{t("rights", { year })}</span>
           <span className="site-footer__legal">
-            <Link href="/about#privacy">{t("privacy")}</Link>
-            <Link href="/about#terms">{t("terms")}</Link>
-            <Link href="/about#accessibility">{t("accessibility")}</Link>
+            <Link href="/privacy">{t("privacy")}</Link>
+            <Link href="/terms">{t("terms")}</Link>
+            <Link href="/accessibility">{t("accessibility")}</Link>
             <Link href="/credits">{t("credits")}</Link>
           </span>
         </div>

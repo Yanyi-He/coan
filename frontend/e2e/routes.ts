@@ -29,6 +29,10 @@ export const PUBLIC_ROUTES = [
   "login",
   "register",
   "forgot-password",
+  "privacy",
+  "terms",
+  "accessibility",
+  "goodbye",
 ] as const;
 
 /** Pages that need a signed-in member (the crawl uses the E2E account when one is configured). */

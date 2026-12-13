@@ -19,7 +19,7 @@ const POLICIES = ["privacy", "terms", "accessibility"] as const;
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("about");
+  const [t, tl] = await Promise.all([getTranslations("about"), getTranslations("legal")]);
   const values = t.raw("values.items") as { word: string; body: string }[];
   const mission = t.raw("mission.body") as string[];
 
@@ -126,6 +126,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
               <div key={s} id={s}>
                 <h3 className="t-h3">{t(`policies.${s}.title`)}</h3>
                 <p>{t(`policies.${s}.body`)}</p>
+                <Link className="c-link-arrow" href={`/${s}`}>{tl("fullPolicy")}</Link>
               </div>
             ))}
           </div>

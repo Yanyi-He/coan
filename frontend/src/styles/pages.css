@@ -1278,3 +1278,129 @@
 .story-article__actions {
   margin-top: var(--s-6);
 }
+
+/* Privacy policy, terms and accessibility statement (components/legal/LegalPage.tsx) */
+.legal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-10);
+  padding-block: var(--s-16) var(--section);
+}
+
+.legal__toc ol {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+  font-size: var(--fs-sm);
+}
+
+.legal__toc li {
+  counter-increment: toc;
+}
+
+.legal__toc a {
+  display: flex;
+  gap: var(--s-3);
+  padding-block: 2px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.legal__toc a::before {
+  content: counter(toc);
+  min-width: 1.5em;
+  color: var(--granite-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.legal__toc a:hover {
+  color: var(--text);
+}
+
+.legal__body {
+  max-width: var(--measure);
+}
+
+.legal__dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-6);
+  margin: 0 0 var(--s-8);
+  padding-bottom: var(--s-6);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.legal__section {
+  scroll-margin-top: calc(var(--header-h) + var(--s-6));
+}
+
+.legal__section + .legal__section {
+  margin-top: var(--s-10);
+}
+
+.legal__section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: var(--lh-snug);
+}
+
+.legal__num {
+  min-width: 1.4em;
+  color: var(--granite-400);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.legal__section p,
+.legal__section li {
+  line-height: var(--lh-body);
+}
+
+:lang(zh) .legal__section p,
+:lang(zh) .legal__section li {
+  line-height: var(--lh-body-zh);
+}
+
+.legal__section p + p,
+.legal__section p + ul,
+.legal__section ul + p {
+  margin-top: var(--s-4);
+}
+
+.legal__section ul {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.legal__section a {
+  color: var(--lake-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .legal {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: var(--s-16);
+  }
+
+  .legal__toc {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-8));
+    align-self: start;
+  }
+}
