@@ -2555,5 +2555,41 @@
     },
     "pause": "暂停评审动画",
     "play": "播放评审动画"
+  },
+  "concierge": {
+    "launcher": "在线咨询",
+    "nudge": "改简历、练英语、找导师、做志愿者，都可以在这里问我。",
+    "dismiss": "关闭提示",
+    "title": "COAN 助手",
+    "close": "关闭",
+    "greeting": "你好，我是 COAN 助手，可以帮你找到网站上合适的入口。",
+    "helps": "简历评审、找工作、练英语、找导师、植树和捡垃圾这样的志愿活动、结识同行，还有落地生活的问题。",
+    "topics": "主题",
+    "placeholder": "用自己的话问",
+    "inputLabel": "你的问题",
+    "send": "发送",
+    "you": "你",
+    "matched": "可以从这里开始：",
+    "settlement": "这像是落地生活的问题，落地顾问会给出带来源的回答。",
+    "none": "我没能把它对应到某个页面。开放式的问题可以问落地顾问，也可以直接联系 COAN。",
+    "handoff": "去问落地顾问",
+    "routes": {
+      "resume": "改简历",
+      "jobs": "找工作",
+      "english": "学英语",
+      "mentor": "找导师",
+      "volunteerDays": "参加志愿活动",
+      "networking": "结识同行",
+      "settlement": "问落地问题",
+      "contact": "联系 COAN",
+      "interview": "预约模拟面试",
+      "coding": "找刷题伴侣",
+      "weekly": "读每周一文",
+      "events": "看全部活动",
+      "forum": "去论坛提问",
+      "joinTeam": "加入 COAN 志愿团队",
+      "donate": "捐赠",
+      "shop": "兑换积分"
+    }
   }
 }

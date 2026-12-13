@@ -9,6 +9,18 @@ export const test = base.extend({
     const octet = () => 1 + Math.floor(Math.random() * 250);
     await use({ "X-Real-IP": `10.${octet()}.${octet()}.${octet()}` });
   },
+  // The Chat now nudge appears once per session after a few seconds; mark it seen so it never lands
+  // on top of a page mid-measurement.
+  page: async ({ page }, use) => {
+    await page.addInitScript(() => {
+      try {
+        sessionStorage.setItem("coan:concierge-nudge", "1");
+      } catch {
+        /* ignore */
+      }
+    });
+    await use(page);
+  },
 });
 
 export { expect };

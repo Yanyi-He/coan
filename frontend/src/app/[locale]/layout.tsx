@@ -20,6 +20,7 @@ import "@/styles/interaction.css";
 import "@/styles/glass.css";
 import "@/styles/career.css";
 import "@/styles/demo.css";
+import "@/styles/concierge.css";
 
 import type { Metadata, Viewport } from "next";
 import { Albert_Sans } from "next/font/google";
@@ -28,6 +29,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { ChatLauncher } from "@/components/concierge/ChatLauncher";
 import { Intro } from "@/components/home/Intro";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -98,6 +100,7 @@ export default async function LocaleLayout({
             <SiteHeader />
             <main id="main">{children}</main>
             <SiteFooter />
+            <ChatLauncher />
             <PointerGlow />
           </Providers>
         </NextIntlClientProvider>

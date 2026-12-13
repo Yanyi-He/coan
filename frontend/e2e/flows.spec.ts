@@ -104,3 +104,37 @@ test("English comes first, and choosing Chinese is remembered", async ({ page, c
   await open(page, "/");
   await expect(page).toHaveURL(/\/zh$/);
 });
+
+test("Chat now sends quick topics and typed questions to the right pages", async ({ page }) => {
+  await open(page, "/en/events");
+  await page.click(".concierge-fab");
+  const panel = page.getByRole("dialog", { name: "COAN assistant" });
+  await expect(panel).toBeVisible();
+  await expect(panel.locator(".concierge-composer__input")).toBeFocused();
+
+  // Escape closes the panel and gives focus back to the button
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(page.locator(".concierge-fab")).toBeFocused();
+
+  // A quick topic navigates without typing anything
+  await page.click(".concierge-fab");
+  await Promise.all([page.waitForURL(/\/en\/mentorship$/), panel.getByRole("link", { name: "Find a mentor" }).click()]);
+
+  // A typed question is matched to pages, in either language
+  await page.click(".concierge-fab");
+  await panel.locator(".concierge-composer__input").fill("周末想去植树");
+  await page.keyboard.press("Enter");
+  await Promise.all([
+    page.waitForURL(/\/en\/events\?category=volunteering$/),
+    panel.locator(".concierge-routes").getByRole("link", { name: "Volunteer days" }).click(),
+  ]);
+
+  // An open question is handed to the settlement advisor through sessionStorage, not the URL
+  await page.click(".concierge-fab");
+  await panel.locator(".concierge-composer__input").fill("How do I get a health card?");
+  await page.keyboard.press("Enter");
+  await Promise.all([page.waitForURL(/\/en\/assistant\/settlement$/), panel.locator(".concierge-handoff").last().click()]);
+  expect(await page.evaluate(() => sessionStorage.getItem("coan:pending-question"))).toBe("How do I get a health card?");
+  await expect(page.locator(".concierge-fab")).toHaveCount(0); // the advisor page has its own chat
+});

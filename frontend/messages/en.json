@@ -2555,5 +2555,41 @@
     },
     "pause": "Pause the review animation",
     "play": "Play the review animation"
+  },
+  "concierge": {
+    "launcher": "Chat now",
+    "nudge": "Résumé help, English practice, mentors, volunteering: ask me here.",
+    "dismiss": "Dismiss",
+    "title": "COAN assistant",
+    "close": "Close",
+    "greeting": "Hi, I'm the COAN assistant. I can point you to the right place on this site.",
+    "helps": "Résumé reviews, jobs, English practice, mentors, volunteer days like tree planting and litter pickup, meeting people in your field, and questions about settling in.",
+    "topics": "Topics",
+    "placeholder": "Ask in your own words",
+    "inputLabel": "Your question",
+    "send": "Send",
+    "you": "You",
+    "matched": "Here's where to start.",
+    "settlement": "That sounds like a settling-in question. The settlement advisor answers these with sources.",
+    "none": "I couldn't match that to a page. The settlement advisor takes open questions, or you can contact COAN.",
+    "handoff": "Ask the settlement advisor",
+    "routes": {
+      "resume": "Résumé review",
+      "jobs": "Open jobs",
+      "english": "Practise English",
+      "mentor": "Find a mentor",
+      "volunteerDays": "Volunteer days",
+      "networking": "Networking",
+      "settlement": "Settling in",
+      "contact": "Contact COAN",
+      "interview": "Mock interview",
+      "coding": "Coding practice partner",
+      "weekly": "Weekly article",
+      "events": "All events",
+      "forum": "Community forum",
+      "joinTeam": "Volunteer with COAN",
+      "donate": "Donate",
+      "shop": "Redeem points"
+    }
   }
 }

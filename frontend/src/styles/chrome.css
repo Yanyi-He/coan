@@ -676,7 +676,8 @@ html:has(.menu-sheet[open]) {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--s-3) var(--s-6);
-  padding-block: var(--s-5) var(--s-6);
+  /* The bottom padding clears the fixed Chat now button (48px tall, 16px from the edge, concierge.css) */
+  padding-block: var(--s-5) calc(var(--s-6) + 64px + env(safe-area-inset-bottom, 0px));
   font-size: var(--fs-sm);
 }
 
