@@ -9,7 +9,7 @@ from rest_framework import serializers
 from apps.jobs.models import JobPosting
 from apps.volunteers.resume import _looks_like
 
-from .models import ResumeReview
+from .models import AttestedFact, ResumeReview
 
 JD_MIN, JD_MAX = 200, 12_000
 EXTENSIONS = (".pdf", ".docx")
@@ -75,14 +75,35 @@ class ReviewDetailSerializer(ReviewListSerializer):
     stages = serializers.SerializerMethodField()
     result = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
+    tailoring = serializers.SerializerMethodField()
 
     class Meta(ReviewListSerializer.Meta):
-        fields = [*ReviewListSerializer.Meta.fields, "awaiting", "finished_at", "stages", "progress", "result"]
+        fields = [
+            *ReviewListSerializer.Meta.fields,
+            "awaiting", "finished_at", "stages", "progress", "result", "tailoring", "rating",
+        ]  # fmt: skip
 
     def get_stages(self, obj: ResumeReview) -> list[dict[str, Any]]:
         from agent_runtime.career.pipeline import STAGE_NAMES
 
         return [{"name": n, "done": n in obj.artifacts} for n in STAGE_NAMES]
+
+    def get_tailoring(self, obj: ResumeReview) -> dict[str, Any]:
+        """Where the second part stands. The header holds the member's own contact details, for the export form."""
+        from . import tailoring
+
+        out: dict[str, Any] = {
+            "available": tailoring.can_start(obj),
+            "can_decide": tailoring.can_decide(obj),
+            "ready": "confirm" in obj.artifacts,
+            "rounds_done": sum(1 for k in obj.artifacts if k.startswith("round_")),
+            "max_rounds": tailoring.cfg()["REWRITE_LOOPS"] + 1,
+            "selected": "select" in obj.artifacts,
+        }
+        if out["can_decide"]:
+            header = tailoring.vault_of(obj).header
+            out["header"] = {"name": header[0] if header else "", "lines": header[1:]}
+        return out
 
     def get_progress(self, obj: ResumeReview) -> dict[str, Any]:
         reviewers = obj.events.filter(type="reviewer.completed").values_list("payload", flat=True)
@@ -96,3 +117,62 @@ class ReviewDetailSerializer(ReviewListSerializer):
         from .services import result_for
 
         return result_for(obj) if obj.artifacts else {}
+
+
+# -- the tailored version -----------------------------------------------------------------------------
+class AttestationSerializer(serializers.Serializer):
+    id = serializers.CharField(max_length=20)
+    has = serializers.BooleanField()
+    detail = serializers.CharField(max_length=300, allow_blank=True, required=False, default="")
+
+
+class MetricAnswerSerializer(serializers.Serializer):
+    id = serializers.CharField(max_length=20)
+    text = serializers.CharField(max_length=300, allow_blank=True)
+
+
+class TailorSerializer(serializers.Serializer):
+    attestations = AttestationSerializer(many=True, required=False, default=list, max_length=12)
+    metrics = MetricAnswerSerializer(many=True, required=False, default=list, max_length=12)
+    allow_improvement = serializers.BooleanField(required=False, default=False)
+
+
+class ChangeDecisionSerializer(serializers.Serializer):
+    change_id = serializers.CharField(max_length=20)
+    action = serializers.ChoiceField(choices=["accept", "reject", "edit"])
+    text = serializers.CharField(max_length=400, allow_blank=True, required=False, default="")
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if attrs["action"] == "edit" and not attrs["text"].strip():
+            raise serializers.ValidationError({"text": "Write the line, or reject the change."}, code="required")
+        return attrs
+
+
+class TitleDecisionSerializer(serializers.Serializer):
+    path = serializers.CharField(max_length=80)
+    keep = serializers.BooleanField()
+
+
+class HeaderSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120)
+    lines = serializers.ListField(child=serializers.CharField(max_length=200, allow_blank=True), max_length=6)
+
+
+class DecisionsSerializer(serializers.Serializer):
+    changes = ChangeDecisionSerializer(many=True, max_length=80)
+    restored = serializers.ListField(
+        child=serializers.CharField(max_length=80), required=False, default=list, max_length=200
+    )
+    title_changes = TitleDecisionSerializer(many=True, required=False, default=list, max_length=20)
+    header = HeaderSerializer(required=False)
+
+
+class FeedbackSerializer(serializers.Serializer):
+    rating = serializers.IntegerField(min_value=1, max_value=5)
+    comment = serializers.CharField(max_length=1000, allow_blank=True, required=False, default="")
+
+
+class FactSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AttestedFact
+        fields = ["id", "kind", "keyword", "question", "about", "text", "source", "updated_at"]

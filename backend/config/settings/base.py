@@ -216,6 +216,8 @@ REST_FRAMEWORK = {
         "newsletter": "5/hour",
         "newsletter_link": "30/hour",
         "career": "10/hour",
+        "career_tailor": "20/hour",
+        "career_export": "60/hour",
         "account_export": "5/hour",
     },
 }
@@ -400,6 +402,20 @@ CAREER_REVIEWS = {
     "MAX_SECONDS": 480,
     # How often a run whose worker went silent is resumed from its last finished stage before it fails
     "MAX_RECOVERIES": 1,
+}
+
+# The tailored version a member may ask for after a review: rewrite, gates, final read, at most REWRITE_LOOPS
+# rounds of feedback. It has its own budget; a normal run sends 5-11 requests (docs/AGENT-PLATFORM.md §7.10).
+CAREER_TAILORING = {
+    "ENABLED": env_bool("CAREER_TAILORING_ENABLED", True),
+    "SITE_PER_DAY": int(env("CAREER_TAILORING_SITE_PER_DAY", "30")),
+    "MAX_TRIES": 3,  # per review; only a run that failed can be started again
+    "REWRITE_LOOPS": 2,
+    "MAX_PAGES": 2,
+    "MAX_CALLS": 32,
+    "MAX_TOKENS": 160_000,
+    "MAX_SECONDS": 480,
+    "REWARD": {"accepted": 0.5, "truth": 0.2, "outcome": 0.2, "cost": 1.0},
 }
 
 LOGGING = {

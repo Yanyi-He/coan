@@ -47,7 +47,7 @@ def _rows(qs: Any, *fields: str) -> list[dict[str, Any]]:
 def export_account(user: Any) -> dict[str, Any]:
     """Everything stored about `user`, as plain JSON-ready data. Other members' personal data is left out."""
     from apps.agent.models import AgentSession
-    from apps.career.models import ResumeReview
+    from apps.career.models import AttestedFact, ResumeReview
     from apps.contact.models import ContactMessage
     from apps.events.models import Event, Registration
     from apps.forum.models import Comment, Post, SavedPost
@@ -214,8 +214,22 @@ def export_account(user: Any) -> dict[str, Any]:
             "jd_text",
             "inputs",
             "artifacts",
+            "contacts",
+            "allow_improvement",
+            "rating",
+            "comment",
             "created_at",
             "finished_at",
+        ),
+        "career_facts": _rows(
+            AttestedFact.objects.filter(user=user).order_by("created_at"),
+            "kind",
+            "keyword",
+            "question",
+            "about",
+            "text",
+            "source",
+            "created_at",
         ),
         "notifications": _rows(
             Notification.objects.filter(recipient=user).order_by("created_at"),
@@ -267,7 +281,7 @@ def _yours(user: Any) -> Q:
 
 def delete_account(user: Any, *, password: str) -> None:
     from apps.agent.models import AgentFeedback, AgentSession
-    from apps.career.models import ResumeReview
+    from apps.career.models import AttestedFact, ResumeReview
     from apps.contact.models import ContactMessage
     from apps.events import services as events
     from apps.events.models import Registration
@@ -353,6 +367,7 @@ def delete_account(user: Any, *, password: str) -> None:
             if review.resume_file:
                 files.append(review.resume_file)
         ResumeReview.objects.filter(user=user).delete()
+        AttestedFact.objects.filter(user=user).delete()
         for application in VolunteerApplication.objects.filter(_yours(user)):
             if application.resume:
                 files.append(application.resume)

@@ -267,7 +267,9 @@ class Loop:
             return []
         path = lists[-1]
         original = self.sources.bullets[path]
-        words = list(dict.fromkeys(f.keyword.strip() for f in missing))
+        capitals = sum(w.strip()[:1].isupper() for w in original.split(",")) * 2 > len(original.split(","))
+        words = [f.keyword.strip() for f in missing]
+        words = list(dict.fromkeys(w[:1].upper() + w[1:] if capitals else w for w in words))
         separator = "、" if "、" in original and "," not in original else ", "
         return [
             Change(

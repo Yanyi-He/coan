@@ -96,6 +96,19 @@ def test_the_postings_words_may_name_what_a_supporting_line_shows(ir):
     assert truth.check("Stakeholder management: wrote onboarding notes", cases.NOTES, sources)
 
 
+def test_a_line_that_shows_part_of_a_requirement_may_use_its_plain_words_but_no_tool():
+    ir = parse("X\nEXPERIENCE\nDeveloper, Acme\n- Added pytest tests for every new endpoint\nSKILLS\nPython")
+    path = "experience[1].entries[0].bullets[0]"
+    jd = job("automated tests")
+    jd.requirements[0].keywords = ["automated tests", "CI pipelines", "Jenkins"]
+    gap = GapAnalysis(items=[GapItem(requirement_id="r1", bucket="partial", support=[path], matched_by="alias")])
+    sources = truth.Sources(ir, jd, [], gap)
+    assert truth.check("Wrote automated tests with pytest for every new endpoint", path, sources) == []
+    assert truth.check("Wrote automated tests in CI pipelines for every new endpoint", path, sources)
+    assert truth.check("Wrote automated tests with pytest and Jenkins", path, sources)
+    assert truth.check("Wrote automated tests with pytest", path, truth.Sources(ir, jd))
+
+
 def test_a_line_that_takes_in_a_confirmed_skill_must_keep_everything():
     original = "Built REST APIs in Python and Django for Maple Ledger"
     revised = "Built REST APIs in Python on Kubernetes"

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status
 from rest_framework.parsers import MultiPartParser
@@ -8,11 +9,20 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from agent_runtime.career.schemas import Decisions
 from apps.core.i18n import get_request_lang
 
-from . import services
-from .models import ResumeReview
-from .serializers import CreateReviewSerializer, ReviewDetailSerializer, ReviewListSerializer
+from . import services, tailoring
+from .models import AttestedFact, ResumeReview
+from .serializers import (
+    CreateReviewSerializer,
+    DecisionsSerializer,
+    FactSerializer,
+    FeedbackSerializer,
+    ReviewDetailSerializer,
+    ReviewListSerializer,
+    TailorSerializer,
+)
 
 LIST_LIMIT = 20
 
@@ -65,3 +75,82 @@ class ReviewContinueView(APIView):
     def post(self, request: Request, pk: str) -> Response:
         review = services.continue_review(get_object_or_404(ResumeReview, pk=pk, user=request.user))
         return Response(ReviewDetailSerializer(review).data, status=status.HTTP_202_ACCEPTED)
+
+
+class _ReviewAction(APIView):
+    """One member's review; anyone else gets a 404."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def review(self, request: Request, pk: str) -> ResumeReview:
+        return get_object_or_404(ResumeReview, pk=pk, user=request.user)
+
+
+class ReviewTailorView(_ReviewAction):
+    """Answer the chair's questions and start the tailored version."""
+
+    throttle_scope = "career_tailor"
+
+    def post(self, request: Request, pk: str) -> Response:
+        ser = TailorSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        review = tailoring.start(self.review(request, pk), **ser.validated_data)
+        review.refresh_from_db()
+        return Response(ReviewDetailSerializer(review).data, status=status.HTTP_202_ACCEPTED)
+
+
+class ReviewDecisionsView(_ReviewAction):
+    throttle_scope = "career_export"
+
+    def post(self, request: Request, pk: str) -> Response:
+        ser = DecisionsSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        data = dict(ser.validated_data)
+        header = data.pop("header", None)
+        review = tailoring.decide(self.review(request, pk), Decisions.model_validate(data), header)
+        return Response(ReviewDetailSerializer(review).data)
+
+
+class ReviewExportView(_ReviewAction):
+    """The finished résumé as PDF or Word, or the review itself as a PDF. Made on request, never stored."""
+
+    throttle_scope = "career_export"
+
+    def get(self, request: Request, pk: str, kind: str) -> HttpResponse:
+        file = tailoring.export(self.review(request, pk), kind)
+        response = HttpResponse(file.data, content_type=file.content_type)
+        response["Content-Disposition"] = f'attachment; filename="{file.filename}"'
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
+class ReviewReadbackView(_ReviewAction):
+    throttle_scope = "career_export"
+
+    def get(self, request: Request, pk: str) -> Response:
+        response = Response(tailoring.read_as_hiring_system(self.review(request, pk)))
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
+class ReviewFeedbackView(_ReviewAction):
+    def post(self, request: Request, pk: str) -> Response:
+        ser = FeedbackSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        tailoring.rate(self.review(request, pk), **ser.validated_data)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class FactListView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        return Response({"results": FactSerializer(AttestedFact.objects.filter(user=request.user), many=True).data})
+
+
+class FactDetailView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def delete(self, request: Request, pk: int) -> Response:
+        get_object_or_404(AttestedFact, pk=pk, user=request.user).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

@@ -181,9 +181,9 @@ def test_unreadable_file_fails_cleanly_and_is_deleted(member):
 def test_purge_removes_expired_reviews(member):
     with mock.patch("apps.career.services._enqueue"):
         start(client_for(member))
-    assert services.purge() == {"expired": 0}
+    assert services.purge() == {"expired": 0, "outcomes": 0}
     ResumeReview.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
-    assert services.purge() == {"expired": 1}
+    assert services.purge() == {"expired": 1, "outcomes": 0}
     assert not ResumeReview.objects.exists()
 
 

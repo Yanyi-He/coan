@@ -7,7 +7,7 @@ fit, ATS, writing, which lines stay, every gate, totals) is computed in code.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -197,6 +197,13 @@ class PlanItem(BaseModel):
     action: Literal["rewrite", "merge", "reorder", "remove", "add_detail"]
     rationale: str
     finding_ids: list[str] = Field(default_factory=list)
+
+    @field_validator("priority", mode="before")
+    @classmethod
+    def ranked_items_share_the_last_level(cls, value: Any) -> Any:
+        """Models often rank ten items 1 to 10. The order is what matters, so 6 and beyond count as 5: asking for
+        the whole plan again over this cost more than a third of a run."""
+        return min(value, 5) if isinstance(value, int) else value
 
 
 class AttestRequest(BaseModel):

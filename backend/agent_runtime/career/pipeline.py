@@ -67,8 +67,12 @@ def _squash(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().casefold()
 
 
+def facts_in(inputs: dict[str, Any]) -> list[Fact]:
+    return [Fact.model_validate(f) for f in inputs.get("facts") or []]
+
+
 def facts_of(ctx: RunContext) -> list[Fact]:
-    return [Fact.model_validate(f) for f in ctx.inputs.get("facts") or []]
+    return facts_in(ctx.inputs)
 
 
 # -- stages ----------------------------------------------------------------------------------

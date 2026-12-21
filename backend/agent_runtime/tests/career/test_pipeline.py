@@ -215,6 +215,13 @@ def test_chair_plan_references_are_checked(jd_text, resume_text):
     assert fixes == 3
 
 
+def test_priorities_past_the_scale_count_as_the_last_level():
+    item = {"id": "p1", "target": "document", "action": "rewrite", "rationale": "x"}
+    assert [PlanItem(**item, priority=n).priority for n in (1, 5, 9)] == [1, 5, 5]
+    with pytest.raises(ValueError):
+        PlanItem(**item, priority=0)
+
+
 def test_offline_fixtures_never_look_real(jd_text, resume_text):
     ctx = context(MemoryStore(), OfflineLLM(), jd_text, resume_text, scoring_runs=1)
     execute(ctx, STAGES)

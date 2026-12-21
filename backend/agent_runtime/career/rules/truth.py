@@ -77,13 +77,19 @@ class Sources:
         spellings.sort(key=len, reverse=True)
         known = "|".join(map(re.escape, spellings)) or "(?!)"
         self.spellings = re.compile(rf"(?<![\w-])(?:{known})(?![\w-])", re.I)
-        # A requirement the gap analysis found in other words: its keywords may name what those lines describe
+        # The gap analysis tied some lines to requirements. A line that shows a requirement in other words may use
+        # its keywords; one that shows part of it may use the ordinary phrases ("automated tests" for a line
+        # about pytest) but no tool or name, and the entailment check then judges the sentence.
         self.same_meaning: dict[str, set[str]] = {}
         requirements = {r.id: r for r in self.jd.requirements}
         for item in self.gap.items if self.gap else []:
-            if item.bucket == "has" and item.matched_by == "semantic" and item.requirement_id in requirements:
-                for path in item.support:
-                    self.same_meaning.setdefault(path, set()).update(requirements[item.requirement_id].keywords)
+            if item.bucket == "gap" or item.requirement_id not in requirements:
+                continue
+            words = requirements[item.requirement_id].keywords
+            if not (item.bucket == "has" and item.matched_by == "semantic"):
+                words = [w for w in words if not names(f"a {w}") and not any(mentions(t, w) for t in SKILL_TERMS)]
+            for path in item.support:
+                self.same_meaning.setdefault(path, set()).update(words)
 
     def confirmed(self) -> list[Fact]:
         """Skills the member confirmed that the résumé does not mention yet."""

@@ -94,7 +94,7 @@ CHAIR_TASK = """Task: chair the panel. You do not score. Turn the reviewers' fin
 <panel> into one revision plan for the member.
 
 - items: at most ten changes. Merge findings that say the same thing and settle conflicts between
-  reviewers. priority 1 is the most important. target is a bullet id, a section name or "document";
+  reviewers. priority goes from 1 (most important) to 5. target is a bullet id, a section name or "document";
   finding_ids lists the findings each item comes from; action is rewrite, merge, reorder, remove or
   add_detail; id: p1, p2, ...
 - attest_requests: for requirements listed in <gaps>, ask the member whether they have the skill, one

@@ -8,6 +8,9 @@ requests, tokens and seconds on every run that carries over when the run continu
 Durable execution (docs/adr/0005-durable-runs.md): runs are published through the transactional
 outbox, claimed with a fencing token (`attempt`), heartbeated while they run, and reconciled every two
 minutes: a run whose worker went silent continues from its last finished stage on another worker, once.
+
+A finished review can go on to a tailored version (apps/career/tailoring.py): the same row and the same
+machinery with a second set of stages and a budget of its own.
 """
 
 from __future__ import annotations
@@ -27,12 +30,14 @@ from django.db import connection, connections, transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from agent_runtime.career.pipeline import STAGES, report
+from agent_runtime.career.pipeline import STAGES, TAILOR_STAGES, report
+from agent_runtime.career.redact import Vault
 from agent_runtime.career.text import for_member
 from agent_runtime.harness import Budget, BudgetExceeded, ModelUnavailable, RunContext, StageFailed, execute
 from apps.agent.runtime_factory import get_client, price_table, site_governor
 from apps.core import outbox, quota
 from apps.core.exceptions import DomainError
+from apps.core.text import redact_pii
 
 from .models import ResumeReview
 from .store import DjangoRunStore, LeaseLost
@@ -49,6 +54,21 @@ MIN_SPEND_HEADROOM = 0.05
 
 def cfg() -> dict[str, Any]:
     return settings.CAREER_REVIEWS
+
+
+def limits(review: ResumeReview) -> dict[str, Any]:
+    """The budget settings of the phase the run is in."""
+    return settings.CAREER_TAILORING if review.phase == ResumeReview.Phase.TAILOR else cfg()
+
+
+def stages_of(review: ResumeReview) -> tuple[Any, ...]:
+    return (*STAGES, *TAILOR_STAGES) if review.phase == ResumeReview.Phase.TAILOR else STAGES
+
+
+def status_after_failure(review: ResumeReview) -> str:
+    """The finished review stays readable when only the tailored version failed."""
+    tailoring = review.phase == ResumeReview.Phase.TAILOR
+    return ResumeReview.Status.SUCCEEDED if tailoring else ResumeReview.Status.FAILED
 
 
 def _start_of_today() -> datetime:
@@ -87,12 +107,33 @@ def create_review(*, user: Any, upload: Any, jd_text: str, job: Any, lang: str) 
             job_title=job.title if job else "",
             jd_text=jd_text,
             file_ext=f".{ext}",
+            inputs={"facts": facts_for(user)},
             expires_at=timezone.now() + timedelta(days=c["RETENTION_DAYS"]),
             queued_at=timezone.now(),
         )
         review.resume_file.save(f"upload.{ext}", upload, save=True)
         _enqueue(review.pk)
     return review
+
+
+def facts_for(user: Any, lines: dict[str, str] | None = None) -> list[dict[str, Any]]:
+    """The member's confirmed facts as the runtime reads them. A number is only usable next to the line it
+    belongs to, so it is left out when the résumé (`lines`: path -> text) no longer has that line."""
+    paths = {text: path for path, text in (lines or {}).items()}
+    out = []
+    for f in user.attested_facts.order_by("created_at"):
+        if f.kind == f.Kind.METRIC and f.about not in paths:
+            continue
+        out.append(
+            {
+                "id": f"fact:{f.pk}",
+                "kind": f.kind,
+                "keyword": f.keyword,
+                "text": redact_pii(f.text),  # sent to the model
+                "target": paths.get(f.about, "") if f.about else "",
+            }
+        )
+    return out
 
 
 def _enqueue(review_id: Any) -> None:
@@ -172,12 +213,12 @@ def run_review(review_id: str) -> str | None:
     review = _claim(review_id)
     if review is None:
         return None
-    c = cfg()
+    c, budget_of = cfg(), limits(review)
     budget = Budget.restore(
         (review.usage or {}).get("budget"),
-        max_calls=c["MAX_CALLS"],
-        max_tokens=c["MAX_TOKENS"],
-        max_seconds=c["MAX_SECONDS"],
+        max_calls=budget_of["MAX_CALLS"],
+        max_tokens=budget_of["MAX_TOKENS"],
+        max_seconds=budget_of["MAX_SECONDS"],
     )
     store = DjangoRunStore(review, attempt=review.attempt, budget=budget)
     review.is_sample = not getattr(get_client("strong"), "available", True)
@@ -186,7 +227,11 @@ def run_review(review_id: str) -> str | None:
         with review.resume_file.open("rb") as f:
             return f.read(), f"resume{review.file_ext}"
 
-    resources: dict[str, Any] = {"memo": cache}  # JD analyses of site postings, shared across runs
+    def keep_contacts(vault: Vault) -> None:
+        store.guarded().update(contacts=vault.model_dump_json())
+
+    # memo: JD analyses of site postings, shared across runs
+    resources: dict[str, Any] = {"memo": cache, "keep_contacts": keep_contacts}
     if review.resume_file:
         resources["read_resume"] = read_resume
     ctx = RunContext(
@@ -202,6 +247,8 @@ def run_review(review_id: str) -> str | None:
             "scoring_runs": c["SCORING_RUNS"],
             "parallelism": c["PARALLELISM"],
             "warm_cache": c["WARM_CACHE"],
+            "rewrite_loops": settings.CAREER_TAILORING["REWRITE_LOOPS"],
+            "max_pages": settings.CAREER_TAILORING["MAX_PAGES"],
         },
         resources=resources,
         prices=price_table(),
@@ -211,9 +258,9 @@ def run_review(review_id: str) -> str | None:
     )
     heartbeat = Heartbeat(review.pk, review.attempt)
     heartbeat.start()
-    status, error, awaiting = ResumeReview.Status.FAILED, "", {}
+    status, error, awaiting = status_after_failure(review), "", {}
     try:
-        outcome = execute(ctx, STAGES)
+        outcome = execute(ctx, stages_of(review))
     except LeaseLost:
         log.warning("career.lease_lost", extra={"review": str(review.pk), "attempt": review.attempt})
         return None
@@ -235,7 +282,7 @@ def run_review(review_id: str) -> str | None:
             status = ResumeReview.Status.SUCCEEDED
     finally:
         heartbeat.stop()
-    store.emit(f"run.{'failed' if status == ResumeReview.Status.FAILED else status}", {"error": error} if error else {})
+    store.emit(f"run.{'failed' if error else status}", {"error": error, "phase": review.phase} if error else {})
     try:
         store.flush()
     except LeaseLost:
@@ -260,21 +307,26 @@ def run_review(review_id: str) -> str | None:
 
 
 def result_for(review: ResumeReview) -> dict[str, Any]:
-    artifacts = {
-        s.name: s.output.model_validate(review.artifacts[s.name]) for s in STAGES if s.name in review.artifacts
+    return for_member(report(artifacts_of(review)), lang=review.lang)
+
+
+def artifacts_of(review: ResumeReview) -> dict[str, Any]:
+    return {
+        s.name: s.output.model_validate(review.artifacts[s.name])
+        for s in (*STAGES, *TAILOR_STAGES)
+        if s.name in review.artifacts
     }
-    return for_member(report(artifacts), lang=review.lang)
 
 
 def _fail(review: ResumeReview, code: str, now: datetime) -> None:
     if review.resume_file:
         review.resume_file.delete(save=False)
-    review.status, review.error_code, review.finished_at = ResumeReview.Status.FAILED, code, now
+    review.status, review.error_code, review.finished_at = status_after_failure(review), code, now
     review.save(update_fields=["status", "error_code", "finished_at", "resume_file"])
 
 
 def _has_budget_left(review: ResumeReview) -> bool:
-    c, spent = cfg(), (review.usage or {}).get("budget") or {}
+    c, spent = limits(review), (review.usage or {}).get("budget") or {}
     return (
         spent.get("requests", 0) < c["MAX_CALLS"]
         and spent.get("input_tokens", 0) + spent.get("output_tokens", 0) < c["MAX_TOKENS"]
@@ -323,9 +375,16 @@ def reconcile(now: datetime | None = None) -> dict[str, int]:
 
 
 def purge() -> dict[str, int]:
-    """Delete expired reviews (nightly)."""
-    expired = 0
+    """Delete expired reviews (nightly). Of a review whose member allowed it, the counts and scores stay."""
+    from .tailoring import record_outcome
+
+    expired = kept = 0
     for review in ResumeReview.objects.filter(expires_at__lt=timezone.now()).iterator():
+        try:
+            with transaction.atomic():
+                kept += record_outcome(review)
+        except Exception:  # deleting on time is the promise; the counts are only nice to have
+            log.exception("career.outcome_not_recorded", extra={"review": str(review.pk)})
         delete_review(review)
         expired += 1
-    return {"expired": expired}
+    return {"expired": expired, "outcomes": kept}
