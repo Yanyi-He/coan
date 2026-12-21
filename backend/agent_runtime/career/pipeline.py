@@ -1,4 +1,10 @@
-"""The S3a pipeline: intake → analyze_jd → gap → fit → panel → chair (docs/AGENT-PLATFORM.md §7.3).
+"""The pipeline (docs/AGENT-PLATFORM.md §7.3), in two parts.
+
+STAGES, the review:          intake → analyze_jd → gap → fit → panel → chair
+TAILOR_STAGES, on request:   select → rewrite (rewrite → gates → final read, looped) → confirm
+
+The second part starts only when the member asks for it, after they have answered the chair's questions.
+"confirm" pauses the run; the member's decisions are applied by finalize.py without a worker.
 
     ctx = RunContext(store, llm_for, Budget(...), lang="zh", inputs={"jd_text": ...},
                      resources={"read_resume": lambda: (data, "cv.pdf")})
@@ -9,7 +15,9 @@ Inputs: jd_text (required), job_title and jd_source="posting" (the job is a post
 continue_if_far (the member chose to go on after a "far" fit), and from settings scoring_runs,
 parallelism and warm_cache. The résumé comes from resources["read_resume"] (bytes, filename) or
 inputs["resume_text"]. resources["memo"] (optional, get/set) caches the analysis of site postings,
-which are public and shared by every member who reviews against them.
+which are public and shared by every member who reviews against them. resources["keep_contacts"] (optional)
+receives the Vault with the contact details taken out of the résumé; without it they are discarded.
+For tailoring: facts (the member's confirmed facts, as Fact dicts), rewrite_loops and max_pages.
 """
 
 from __future__ import annotations
@@ -25,13 +33,29 @@ from ..structured import StructuredOutputError
 from . import prompts
 from .chair import chair
 from .extract import ExtractionError, extract
-from .gap import apply_semantic, fit, keyword_gap
+from .gap import apply_attested, apply_semantic, fit, keyword_gap
 from .panel import disagreements, review_all
 from .parse import parse
-from .redact import redact
+from .redact import bind_vault, redact_with_vault
 from .rubric import load as load_rubric
 from .rules import ats, writing
-from .schemas import FitVerdict, GapAnalysis, Intake, JDAnalysis, PanelResult, RevisionPlan, SemanticMatches
+from .rules.truth import Sources
+from .schemas import (
+    Fact,
+    FinalResume,
+    FitVerdict,
+    GapAnalysis,
+    Intake,
+    JDAnalysis,
+    PanelResult,
+    ResumeIR,
+    RevisionPlan,
+    Selection,
+    SemanticMatches,
+    Tailored,
+)
+from .shortlist import select
+from .tailor import Loop, tailor
 
 MIN_REVIEWERS = 2
 MAX_JD_CHARS = 12_000
@@ -41,6 +65,10 @@ MEMO_SECONDS = 7 * 24 * 3600
 def _squash(text: str) -> str:
     text = text.replace("’", "'").replace("“", '"').replace("”", '"')
     return re.sub(r"\s+", " ", text).strip().casefold()
+
+
+def facts_of(ctx: RunContext) -> list[Fact]:
+    return [Fact.model_validate(f) for f in ctx.inputs.get("facts") or []]
 
 
 # -- stages ----------------------------------------------------------------------------------
@@ -57,7 +85,10 @@ def intake(ctx: RunContext) -> Intake:
         truncated = any(e.get("rule") == "truncated" for e in extracted.events)
         for event in extracted.events:
             ctx.emit("guardrail", {"rule": event["rule"], "action": "removed", "chars": event["chars"]})
-    ir = parse(redact(text))
+    redacted = redact_with_vault(text)
+    ir = parse(redacted.text)
+    if "keep_contacts" in ctx.resources:
+        ctx.resources["keep_contacts"](bind_vault(ir, redacted))
     if not ir.bullets():
         raise StageFailed("no_bullets", "No experience or project lines were found in the résumé.")
     return Intake(ir=ir, hidden_chars=hidden, truncated=truncated)
@@ -123,7 +154,7 @@ def panel_context(ctx: RunContext) -> SharedContext:
 
 def gap(ctx: RunContext) -> GapAnalysis:
     ir, jd = ctx.artifacts["intake"].ir, ctx.artifacts["analyze_jd"]  # type: ignore[attr-defined]
-    result = keyword_gap(ir, jd)
+    result = apply_attested(keyword_gap(ir, jd), ir, jd, facts_of(ctx))
     open_items = [i for i in result.items if i.bucket != "has"]
     if not open_items:
         return result
@@ -195,6 +226,44 @@ STAGES = (
 STAGE_NAMES = tuple(s.name for s in STAGES)
 
 
+def select_stage(ctx: RunContext) -> Selection:
+    a = ctx.artifacts
+    return select(ctx, panel_context(ctx), a["intake"].ir, a["analyze_jd"])  # type: ignore[attr-defined,arg-type]
+
+
+def sources_from(artifacts: dict[str, BaseModel], facts: list[Fact]) -> Sources:
+    ir, jd, gap_a = artifacts["intake"].ir, artifacts["analyze_jd"], artifacts["gap"]  # type: ignore[attr-defined]
+    return Sources(ir, jd, facts, gap_a)  # type: ignore[arg-type]
+
+
+def rewrite_stage(ctx: RunContext) -> Tailored:
+    a = ctx.artifacts
+    loop = Loop(
+        ctx=ctx,
+        ir=a["intake"].ir,  # type: ignore[attr-defined]
+        jd=a["analyze_jd"],  # type: ignore[arg-type]
+        plan=a["chair"],  # type: ignore[arg-type]
+        selection=a["select"],  # type: ignore[arg-type]
+        sources=sources_from(a, facts_of(ctx)),
+        shared=panel_context(ctx),
+    )
+    return tailor(loop)
+
+
+def confirm_stage(ctx: RunContext) -> AwaitUser:
+    """Always pauses. The artifact of this stage is written when the member's decisions arrive (finalize.py)."""
+    offered: Tailored = ctx.artifacts["rewrite"]  # type: ignore[assignment]
+    return AwaitUser("changes", {"changes": len(offered.changes)})
+
+
+TAILOR_STAGES = (
+    Stage("select", Selection, select_stage),
+    Stage("rewrite", Tailored, rewrite_stage),
+    Stage("confirm", FinalResume, confirm_stage),
+)
+TAILOR_STAGE_NAMES = tuple(s.name for s in TAILOR_STAGES)
+
+
 # -- report ----------------------------------------------------------------------------------
 def report(artifacts: dict[str, BaseModel]) -> dict[str, Any]:
     """The member-facing result, built from whatever stages have finished."""
@@ -231,4 +300,38 @@ def report(artifacts: dict[str, BaseModel]) -> dict[str, Any]:
         out["panel"] = {**p.model_dump(), "disagreements": [d.model_dump() for d in disagreements(p.reviews)]}
     if isinstance(artifacts.get("chair"), RevisionPlan):
         out["plan"] = artifacts["chair"].model_dump()
+    tailored = artifacts.get("rewrite")
+    selection = artifacts.get("select")
+    if isinstance(tailored, Tailored) and isinstance(selection, Selection) and isinstance(intake_a, Intake):
+        out["tailored"] = tailored_report(intake_a.ir, selection, tailored)
+    if isinstance(artifacts.get("confirm"), FinalResume):
+        out["final"] = artifacts["confirm"].model_dump(exclude={"new_facts"})
     return out
+
+
+def tailored_report(ir: ResumeIR, selection: Selection, tailored: Tailored) -> dict[str, Any]:
+    """What the member decides on. Flags and scores stay out: they are for the run's record."""
+    gates = tailored.gates
+    return {
+        "changes": [c.model_dump(exclude={"plan_item_ids", "support"}) for c in tailored.changes],
+        "dropped": [d.model_dump() for d in tailored.dropped],
+        "hidden": selection.with_decision("hide"),
+        "pages_before": selection.pages_before,
+        "pages_after": selection.pages_after,
+        "title_changes": [t.model_dump() for t in gates.title_changes],
+        "audits": [a.model_dump() for a in tailored.audits],
+        "ats_before": gates.ats_before.overall,
+        "ats_after": gates.ats_after.overall,
+        "ats_drops": gates.ats_drops,
+        "unplaced_keywords": tailored.unplaced_keywords,
+        "questions": [q.model_dump() for q in tailored.questions],
+        "rounds": len(tailored.rounds),
+        "stop": tailored.stop,
+        # Where each line sits, so that a change can be shown under its job
+        "entries": {
+            f"{s.kind}[{si}].entries[{ei}]": e.heading or s.title
+            for si, s in enumerate(ir.sections)
+            for ei, e in enumerate(s.entries)
+            if s.kind != "header"
+        },
+    }

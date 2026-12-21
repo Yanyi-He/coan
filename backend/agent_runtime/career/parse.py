@@ -32,12 +32,24 @@ HEADINGS: dict[str, tuple[str, ...]] = {
         "work history",
         "relevant experience",
         "volunteer experience",
+        "volunteering",
+        "volunteer work",
         "工作经历",
         "工作经验",
         "实习经历",
+        "志愿经历",
+        "志愿者经历",
     ),
     "education": ("education", "education and training", "academic background", "教育背景", "教育经历"),
-    "projects": ("projects", "selected projects", "project experience", "项目经历", "项目经验"),
+    "projects": (
+        "projects",
+        "selected projects",
+        "personal projects",
+        "academic projects",
+        "project experience",
+        "项目经历",
+        "项目经验",
+    ),
     "skills": (
         "skills",
         "technical skills",
@@ -46,14 +58,38 @@ HEADINGS: dict[str, tuple[str, ...]] = {
         "competencies",
         "languages",
         "certifications",
+        "certificates",
+        "licences and certifications",
+        "licenses and certifications",
         "技能",
         "专业技能",
         "证书",
+        "语言能力",
+    ),
+    # Read, reviewed and exported as they are; without these a heading like "Awards" would look like a job
+    "other": (
+        "awards",
+        "honours and awards",
+        "honors and awards",
+        "awards and honours",
+        "publications",
+        "interests",
+        "hobbies",
+        "activities",
+        "extracurricular activities",
+        "leadership",
+        "references",
+        "additional information",
+        "获奖情况",
+        "荣誉奖项",
+        "兴趣爱好",
+        "其他",
     ),
 }
 _HEADING_INDEX = {alias: kind for kind, aliases in HEADINGS.items() for alias in aliases}
 
-BULLET = re.compile(r"^\s*(?:[•●▪◦‣∙·\-–—*]|\d+[.)])\s+")
+# A round or square mark is a bullet even when nothing separates it from the text; a dash or number needs a space
+BULLET = re.compile(r"^\s*(?:[•●▪◦‣∙○■]\s*|(?:[·\-–—*]|\d+[.)])\s+)")
 DATE = re.compile(
     r"(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+)?(?:19|20)\d{2}"
     r"(?:\s*[-–—to至]+\s*(?:(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+)?(?:19|20)\d{2}|present|current|now|至今))?",
@@ -62,7 +98,8 @@ DATE = re.compile(
 
 
 def _norm(line: str) -> str:
-    return re.sub(r"[^\w一-鿿 ]+", "", line).strip().lower()
+    line = re.sub(r"[^\w一-鿿 ]+", "", line.replace("&", " and "))
+    return re.sub(r"\s+", " ", line).strip().lower()
 
 
 HEADER_LINE_MAX = 120
@@ -77,6 +114,28 @@ def _heading_kind(line: str) -> str | None:
     if not text or len(text) > 40 or BULLET.match(text):
         return None
     return _HEADING_INDEX.get(_norm(text))
+
+
+_OPEN_ENDED = re.compile(
+    r"(?:[,;:&/–—-]|"
+    r"\b(?:and|or|the|a|an|of|to|for|in|on|at|by|with|from|as|that|which|using|per|into|while|than))$",
+    re.I,
+)
+
+
+def continues_bullet(previous: str, line: str) -> bool:
+    """Whether an unmarked line carries on the bullet above it (text pasted or extracted without positions).
+    Only unmistakable cases: the bullet stops mid-phrase, or the line starts in lower case and holds no date."""
+    if DATE.search(line) and not line[:1].islower():
+        return False
+    return bool(_OPEN_ENDED.search(previous)) or line[:1].islower()
+
+
+def _wraps(kind: str, previous: str) -> bool:
+    """A summary is prose, so an unfinished sentence goes on in the next line; a skills list goes on after a comma."""
+    if kind == "summary":
+        return len(previous) > 60 and not previous.endswith((".", "!", "?", "。", "！", "？"))
+    return kind == "skills" and previous.endswith((",", "，", "、", "&", "/"))
 
 
 def parse(text: str) -> ResumeIR:
@@ -121,6 +180,9 @@ def parse(text: str) -> ResumeIR:
             current, entry = new_section("summary", ""), None
         bullet_text = BULLET.sub("", line) if BULLET.match(line) else None
         if current.kind in ("experience", "projects", "education") and bullet_text is None:
+            if entry is not None and entry.bullets and continues_bullet(entry.bullets[-1].text, line):
+                entry.bullets[-1].text += f" {line}"
+                continue
             # A non-bullet line opens an entry; a short line right after an entry header without bullets
             # (company, location, dates) extends that header instead.
             if entry is not None and not entry.bullets and len(line) <= 90:
@@ -136,6 +198,9 @@ def parse(text: str) -> ResumeIR:
             continue
         if entry is None:
             entry = new_entry("")
+        if bullet_text is None and entry.bullets and _wraps(current.kind, entry.bullets[-1].text):
+            entry.bullets[-1].text += f" {line}"
+            continue
         entry.bullets.append(Bullet(id=f"{entry.id}b{len(entry.bullets)}", text=bullet_text or line))
     return ResumeIR(sections=sections)
 

@@ -5,6 +5,7 @@ pydantic
 pyyaml
 pdfminer.six
 python-docx
+reportlab
 httpx
 pytest
 ruff

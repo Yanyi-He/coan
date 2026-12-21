@@ -27,6 +27,7 @@ dependencies = [
     "pyyaml>=6.0",
     "python-docx>=1.1",       # MIT: résumé text extraction (DOCX)
     "pdfminer.six>=20240706",  # MIT: résumé text extraction (PDF), with character size and colour
+    "reportlab>=5.0",  # BSD: exported résumés (PDF); draws text only, needs no browser or display
     "gunicorn>=23.0",
     "whitenoise>=6.7",
     "sentry-sdk>=2.14",

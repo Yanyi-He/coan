@@ -1,7 +1,8 @@
-"""Artifacts of each stage (docs/AGENT-PLATFORM.md §7.6, minimal fields for S3a).
+"""Artifacts of each stage (docs/AGENT-PLATFORM.md §7.6).
 
-Models produce JDAnalysis, the semantic part of GapAnalysis, Review and RevisionPlan; the rest
-(ResumeIR parsing checks, gap buckets, fit, ATS, writing, totals) is computed in code.
+Models produce JDAnalysis, the semantic part of GapAnalysis, Review, RevisionPlan, relevance scores,
+rewritten lines, entailment verdicts and the final read; the rest (ResumeIR parsing checks, gap buckets,
+fit, ATS, writing, which lines stay, every gate, totals) is computed in code.
 """
 
 from __future__ import annotations
@@ -97,7 +98,7 @@ class GapItem(BaseModel):
     requirement_id: str
     bucket: Bucket
     support: list[str] = Field(default_factory=list, description="Paths of bullets that support it.")
-    matched_by: Literal["exact", "alias", "semantic", "none"] = "none"
+    matched_by: Literal["exact", "alias", "semantic", "attested", "none"] = "none"
 
 
 class GapAnalysis(BaseModel):
@@ -240,3 +241,227 @@ class PanelResult(BaseModel):
     reviews: list[Review]
     ats: ATSReport
     writing: WritingReport
+
+
+# -- facts the member confirmed ----------------------------------------------------------------
+class Fact(BaseModel):
+    """Something the member told us in their own words. Together with the résumé it is all a rewrite may use."""
+
+    id: str  # "fact:<n>", citable as support
+    kind: Literal["skill", "metric", "detail"]
+    keyword: str = ""  # for a skill: the posting's word for it
+    text: str = ""
+    target: str = ""  # for a metric: the path of the line it belongs to
+
+
+# -- select -----------------------------------------------------------------------------------
+class RelevanceScore(BaseModel):
+    path: str
+    relevance: float = Field(ge=0, le=1)
+
+
+class RelevanceReply(BaseModel):
+    scores: list[RelevanceScore]
+
+
+Decision = Literal["keep", "condense", "hide"]
+
+
+class BulletChoice(BaseModel):
+    path: str
+    relevance: float
+    decision: Decision
+    source: Literal["llm", "keyword_fallback"]
+
+
+class Selection(BaseModel):
+    bullets: list[BulletChoice]
+    pages_before: int = 1
+    pages_after: int = 1
+
+    def with_decision(self, decision: Decision) -> list[str]:
+        return [b.path for b in self.bullets if b.decision == decision]
+
+
+# -- rewrite -----------------------------------------------------------------------------------
+class DraftChange(BaseModel):
+    """What the rewriter returns for one line. It addresses the line by path; code applies the change."""
+
+    path: str = Field(description="The id of the line, exactly as written in the résumé.")
+    revised: str = Field(description="The whole new line, without a bullet mark.")
+    reason: str = Field(description="One short sentence for the member: what changed and why.")
+    plan_item_ids: list[str] = Field(default_factory=list)
+    support: list[str] = Field(
+        default_factory=list, description="Ids of other lines, or fact ids, that this line now draws on."
+    )
+
+
+class RewriteReply(BaseModel):
+    changes: list[DraftChange] = Field(default_factory=list, max_length=40)
+
+
+class Change(BaseModel):
+    id: str
+    path: str
+    original: str
+    revised: str
+    reason: str = ""
+    plan_item_ids: list[str] = Field(default_factory=list)
+    support: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list, description="Confirmed skills this change adds.")
+    source: Literal["model", "code"] = "model"
+
+
+# -- gates -------------------------------------------------------------------------------------
+FlagKind = Literal[
+    "protected",
+    "new_number",
+    "new_entity",
+    "new_skill",
+    "unsupported_claim",
+    "lost_fact",
+    "placement",
+    "writing",
+]
+
+
+class TruthFlag(BaseModel):
+    change_id: str
+    path: str
+    kind: FlagKind
+    detail: str = ""
+    action: Literal["dropped", "regenerated"] = "dropped"
+
+
+class DroppedChange(BaseModel):
+    """A rewrite that did not pass a gate, kept so that the member can see what was turned down and why."""
+
+    path: str
+    original: str
+    revised: str
+    kind: FlagKind
+    detail: str = ""
+
+
+class TitleChange(BaseModel):
+    path: str
+    original: str = Field(description="The job titles the résumé states.")
+    revised: str = Field(description="The title the new text uses.")
+
+
+class EntailmentItem(BaseModel):
+    change_id: str
+    supported: bool
+    unsupported: str = Field(default="", description="The words that the sources do not support, if any.")
+
+
+class EntailmentReply(BaseModel):
+    items: list[EntailmentItem]
+
+
+class GateReport(BaseModel):
+    flags: list[TruthFlag] = Field(default_factory=list)
+    checked: int = 0  # changes proposed this round
+    first_pass: int = 0  # of those, passed every gate without a second try
+    writing: WritingReport
+    ats_before: ATSReport
+    ats_after: ATSReport
+    ats_drops: list[str] = Field(default_factory=list)
+    title_changes: list[TitleChange] = Field(default_factory=list)
+    passed: bool
+
+
+# -- final read ----------------------------------------------------------------------------------
+class AuditNote(BaseModel):
+    target: str = Field(description='A line id, or "document".')
+    issue: str
+
+
+class AuditReply(BaseModel):
+    verdict: Literal["advance", "maybe", "reject"]
+    summary: str = Field(description="Two sentences: would this résumé go to the next round, and why.")
+    strongest: list[str] = Field(default_factory=list, max_length=3, description="Line ids.")
+    weakest: list[str] = Field(default_factory=list, max_length=3, description="Line ids.")
+    would_probe: list[str] = Field(default_factory=list, max_length=4)
+    notes: list[AuditNote] = Field(default_factory=list, max_length=6)
+
+
+class Audit(AuditReply):
+    role: Literal["hr", "hm"]
+
+
+# -- the loop ------------------------------------------------------------------------------------
+class Round(BaseModel):
+    number: int
+    changes: list[Change]  # everything that has passed so far, this round's changes included
+    dropped: list[DroppedChange] = Field(default_factory=list)
+    gates: GateReport
+    audits: list[Audit]
+    score: float
+
+
+StopReason = Literal["passed", "max_rounds", "no_gain", "no_feedback"]
+
+
+class RoundSummary(BaseModel):
+    number: int
+    score: float
+    proposed: int
+    accepted: int
+    dropped: int
+    verdicts: dict[str, str]
+
+
+class Tailored(BaseModel):
+    """The version offered to the member: the best round, not necessarily the last one."""
+
+    changes: list[Change]
+    dropped: list[DroppedChange] = Field(default_factory=list)
+    gates: GateReport
+    audits: list[Audit]
+    rounds: list[RoundSummary]
+    stop: StopReason
+    unplaced_keywords: list[str] = Field(default_factory=list)
+    questions: list[MetricRequest] = Field(default_factory=list)
+
+
+# -- the member's decisions ------------------------------------------------------------------------
+class ChangeDecision(BaseModel):
+    change_id: str
+    action: Literal["accept", "reject", "edit"]
+    text: str = Field(default="", max_length=600)
+
+
+class TitleDecision(BaseModel):
+    path: str
+    keep: bool
+
+
+class Decisions(BaseModel):
+    changes: list[ChangeDecision] = Field(default_factory=list, max_length=80)
+    restored: list[str] = Field(default_factory=list, max_length=200)
+    title_changes: list[TitleDecision] = Field(default_factory=list, max_length=20)
+
+
+class EditWarning(BaseModel):
+    """What a member's own edit adds beyond the résumé. They know their own history: shown, never blocked."""
+
+    change_id: str
+    kind: FlagKind
+    detail: str
+
+
+class FinalResume(BaseModel):
+    """The version the member settled on. `texts` holds only the lines that differ from the résumé."""
+
+    decisions: Decisions
+    texts: dict[str, str] = Field(default_factory=dict)
+    hidden: list[str] = Field(default_factory=list)
+    accepted: int = 0
+    rejected: int = 0
+    edited: int = 0
+    warnings: list[EditWarning] = Field(default_factory=list)
+    new_facts: list[Fact] = Field(default_factory=list)
+    ats: ATSReport
+    writing: WritingReport
+    pages: int = 1

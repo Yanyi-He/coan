@@ -4,23 +4,68 @@ PDF: read character by character with pdfminer.six (MIT) so text a reader cannot
 before anything else happens: white or near-white glyphs, glyphs smaller than MIN_FONT_SIZE, and
 glyphs outside the page. Applicant-tracking tricks ("white-fonting" keywords) are a known way to
 game screeners, and anything dropped is reported as a guardrail event.
+A bullet that wraps onto a second line is one bullet: a line without a bullet mark that starts where the
+bullet's text starts (a hanging indent) is joined to the line above.
 DOCX: python-docx (MIT), paragraphs and table cells in order; runs that are hidden, white or tiny
-are dropped the same way.
+are dropped the same way. A paragraph is a bullet when its style is a list style or it carries numbering.
 """
 
 from __future__ import annotations
 
 import io
+import re
 from dataclasses import dataclass, field
 
 MIN_FONT_SIZE = 4.0  # points
 MAX_CHARS = 30_000
+_MARK = re.compile(r"^\s*(?:[•●▪◦‣∙·○■–—*-]|\d+[.)])\s*")
 
 
 class ExtractionError(Exception):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
+
+
+@dataclass
+class _Line:
+    """One visible line of a PDF page. x is its left edge; text_x is where the text after a bullet mark starts."""
+
+    text: str
+    x: float
+    text_x: float
+    top: float
+    bottom: float
+
+    @property
+    def height(self) -> float:
+        return max(self.top - self.bottom, 1.0)
+
+
+def _join_wrapped(lines: list[_Line]) -> list[str]:
+    """Join the continuation lines of a wrapped bullet. The indent decides: an entry heading starts at the
+    margin, left of the bullet's text, while a continuation starts under that text."""
+    out: list[str] = []
+    bullet: _Line | None = None  # the bullet being continued, with its last line's position
+    for line in lines:
+        marked = bool(_MARK.match(line.text)) and line.text_x > line.x
+        if bullet is not None and not marked:
+            hangs = abs(line.x - bullet.text_x) <= 3.0 and bullet.text_x - bullet.x > 3.0
+            gap = bullet.bottom - line.top
+            if hangs and -0.5 * line.height <= gap <= 0.9 * line.height:
+                out[-1] = _glue(out[-1], line.text)
+                bullet.bottom = line.bottom
+                continue
+        out.append(line.text)
+        bullet = line if marked else None
+    return out
+
+
+def _glue(first: str, second: str) -> str:
+    if first.endswith("-") and first[-2:-1].isalpha() and second[:1].islower():
+        return first + second  # "full-" + "stack": a hyphenated word broken at its hyphen
+    cjk = re.compile(r"[\u3000-\u9fff\uff00-\uffef]")
+    return first + second if cjk.match(first[-1:]) and cjk.match(second[:1]) else f"{first} {second}"
 
 
 @dataclass
@@ -48,6 +93,20 @@ def _near_white(color: object) -> bool:
     return False
 
 
+def _placed(text: str, chars: list) -> _Line:  # type: ignore[type-arg]
+    ink = [c for c in chars if c.get_text().strip()]
+    mark = _MARK.match(text)
+    after = len(mark.group(0).replace(" ", "").replace("\t", "")) if mark else 0
+    body = ink[after:] or ink
+    return _Line(
+        text=text,
+        x=ink[0].x0,
+        text_x=body[0].x0,
+        top=max(c.y1 for c in ink),
+        bottom=min(c.y0 for c in ink),
+    )
+
+
 def extract_pdf(data: bytes) -> Extracted:
     from pdfminer.high_level import extract_pages
     from pdfminer.layout import LAParams, LTChar, LTTextContainer, LTTextLine
@@ -59,6 +118,7 @@ def extract_pdf(data: bytes) -> Extracted:
     try:
         for page in extract_pages(io.BytesIO(data), laparams=LAParams()):
             x0, y0, x1, y1 = page.bbox
+            page_lines: list[_Line] = []
             for element in page:
                 if not isinstance(element, LTTextContainer):
                     continue
@@ -66,6 +126,7 @@ def extract_pdf(data: bytes) -> Extracted:
                     if not isinstance(line, LTTextLine):
                         continue
                     kept = []
+                    chars: list[LTChar] = []
                     for ch in line:
                         if not isinstance(ch, LTChar):
                             kept.append(ch.get_text())
@@ -82,9 +143,11 @@ def extract_pdf(data: bytes) -> Extracted:
                             hidden += 1
                         else:
                             kept.append(ch.get_text())
+                            chars.append(ch)
                     text = "".join(kept).strip()
                     if text:
-                        lines.append(text)
+                        page_lines.append(_placed(text, chars))
+            lines.extend(_join_wrapped(page_lines))
     except (PDFEncryptionError, PDFPasswordIncorrect) as exc:
         raise ExtractionError("encrypted", "This PDF is password-protected. Upload an unprotected copy.") from exc
     except PDFSyntaxError as exc:
@@ -121,23 +184,47 @@ def extract_docx(data: bytes) -> Extracted:
             out.append(run.text)
         return "".join(out)
 
-    lines = []
-    for paragraph in document.paragraphs:
+    def is_bullet(paragraph) -> bool:  # type: ignore[no-untyped-def]
+        # Word stores a bullet either as a list style or as numbering set on an ordinary paragraph
+        style = paragraph.style
+        while style is not None:
+            if "List" in (style.name or "") and "Paragraph" not in (style.name or ""):
+                return True
+            if style.element.pPr is not None and style.element.pPr.numPr is not None:
+                return True
+            style = style.base_style
+        own = paragraph._p.pPr
+        return own is not None and own.numPr is not None
+
+    lines: list[str] = []
+
+    def add(paragraph) -> None:  # type: ignore[no-untyped-def]
         text = visible_text(paragraph).strip()
         if text:
-            prefix = "• " if (paragraph.style is not None and "List" in (paragraph.style.name or "")) else ""
-            lines.append(prefix + text)
-    for table in document.tables:
-        for row in table.rows:
-            for cell in row.cells:
-                for paragraph in cell.paragraphs:
-                    text = visible_text(paragraph).strip()
-                    if text:
-                        lines.append(text)
+            marked = is_bullet(paragraph) and not _MARK.match(text)
+            lines.extend(("• " if marked and i == 0 else "") + t for i, t in enumerate(_soft_lines(text)))
+
+    for block in document.iter_inner_content():
+        if hasattr(block, "rows"):
+            seen = set()  # a merged cell is listed once per column it spans
+            for row in block.rows:
+                for cell in row.cells:
+                    if cell._tc in seen:
+                        continue
+                    seen.add(cell._tc)
+                    for paragraph in cell.paragraphs:
+                        add(paragraph)
+        else:
+            add(block)
     text = "\n".join(lines)
     if len(text.strip()) < 200:
         raise ExtractionError("no_text", "We couldn't find enough text in this Word file.")
     return _done(text, hidden)
+
+
+def _soft_lines(text: str) -> list[str]:
+    """A paragraph with line breaks (Shift+Enter) holds several lines, such as a job title over an employer."""
+    return [t.strip() for t in text.split("\n") if t.strip()]
 
 
 def _done(text: str, hidden: int) -> Extracted:

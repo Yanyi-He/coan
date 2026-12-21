@@ -38,6 +38,16 @@ VERBATIM = frozenset(
         "matched_by",
         "family",
         "title",
+        "original",
+        "revised",
+        "texts",
+        "hidden",
+        "entries",
+        "strongest",
+        "weakest",
+        "detail",
+        "unplaced_keywords",
+        "decisions",
     }
 )
 

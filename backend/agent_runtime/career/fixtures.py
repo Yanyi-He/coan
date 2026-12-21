@@ -13,7 +13,15 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from ..llm import OfflineLLM
-from .schemas import JDAnalysis, RevisionPlan, SemanticMatches
+from .schemas import (
+    AuditReply,
+    EntailmentReply,
+    JDAnalysis,
+    RelevanceReply,
+    RevisionPlan,
+    RewriteReply,
+    SemanticMatches,
+)
 
 BULLET_ID = re.compile(r"^\[([a-z]+\[\d+\]\.entries\[\d+\]\.bullets\[\d+\])\]", re.M)
 LIST_MARK = re.compile(r"^\s*(?:[•●▪◦‣∙·\-–—*]|\d+[.)])\s+")
@@ -170,10 +178,67 @@ def chair_fixture(system: str, convo: Sequence[Any]) -> dict:
     return {"summary": sample, "items": items, "attest_requests": attest, "metric_requests": []}
 
 
+def _ids(user: str, tag: str = "lines") -> list[dict]:
+    return json.loads(_block(tag, user) or "[]")
+
+
+def relevance_fixture(system: str, convo: Sequence[Any]) -> dict:
+    return {"scores": [{"path": row["id"], "relevance": 0.5} for row in _ids(_user(convo))]}
+
+
+# Changes of wording only: an offline run must stay as true as a real one, and pass the same checks
+_REWORD = (
+    (re.compile(r"^Responsible for (\w)", re.I), lambda m: m.group(1).upper()),
+    (re.compile(r"^Helped with (\w)", re.I), lambda m: "Supported " + m.group(1)),
+    (re.compile(r"^Built\b"), lambda m: "Created"),
+    (re.compile(r"^Wrote\b"), lambda m: "Produced"),
+    (re.compile(r"^负责"), lambda m: "承担"),
+)
+
+
+def rewrite_fixture(system: str, convo: Sequence[Any]) -> dict:
+    _, sample = _sample(system)
+    user = _user(convo)
+    lines = dict(
+        re.findall(r"^\[([a-z]+\[\d+\]\.entries\[\d+\]\.bullets\[\d+\])\] (.*)$", _block("resume", user), re.M)
+    )
+    changes = []
+    for row in _ids(user):
+        text = lines.get(row["id"], "")
+        for pattern, change in _REWORD:
+            revised = pattern.sub(change, text)
+            if revised != text:
+                changes.append({"path": row["id"], "revised": revised, "reason": sample})
+                break
+    return {"changes": changes[:8]}
+
+
+def entailment_fixture(system: str, convo: Sequence[Any]) -> dict:
+    items = json.loads(_block("items", _user(convo)) or "[]")
+    return {"items": [{"change_id": i["change_id"], "supported": True, "unsupported": ""} for i in items]}
+
+
+def audit_fixture(system: str, convo: Sequence[Any]) -> dict:
+    zh, sample = _sample(system)
+    bullets = BULLET_ID.findall(_user(convo))
+    return {
+        "verdict": "maybe",
+        "summary": sample,
+        "strongest": bullets[:2],
+        "weakest": bullets[-1:],
+        "would_probe": ["示例：这项工作的规模有多大？" if zh else "Sample: how large was this work?"],
+        "notes": [],
+    }
+
+
 def register() -> None:
     OfflineLLM.register_fixture(JDAnalysis, jd_fixture)
     OfflineLLM.register_fixture(SemanticMatches, semantic_fixture)
     OfflineLLM.register_fixture(RevisionPlan, chair_fixture)
+    OfflineLLM.register_fixture(RelevanceReply, relevance_fixture)
+    OfflineLLM.register_fixture(RewriteReply, rewrite_fixture)
+    OfflineLLM.register_fixture(EntailmentReply, entailment_fixture)
+    OfflineLLM.register_fixture(AuditReply, audit_fixture)
 
 
 register()

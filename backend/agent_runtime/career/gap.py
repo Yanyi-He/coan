@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 
-from .schemas import FitVerdict, GapAnalysis, GapItem, JDAnalysis, ResumeIR, SemanticMatches
+from .schemas import Fact, FitVerdict, GapAnalysis, GapItem, JDAnalysis, ResumeIR, SemanticMatches
 
 ALIASES: dict[str, tuple[str, ...]] = {
     "javascript": ("js", "ecmascript"),
@@ -120,6 +120,26 @@ def keyword_gap(ir: ResumeIR, jd: JDAnalysis) -> GapAnalysis:
             GapItem(requirement_id=req.id, bucket=bucket, support=support[:5], matched_by=how if found else "none")
         )
     return GapAnalysis(items=items)
+
+
+def apply_attested(gap: GapAnalysis, ir: ResumeIR, jd: JDAnalysis, facts: list[Fact]) -> GapAnalysis:
+    """Skills the member confirmed in an earlier review count, so they are not asked about twice."""
+    if not facts:
+        return gap
+    whole = norm(ir.text())
+    confirmed = {f.id: norm(f"{f.keyword} {f.text}") for f in facts}
+    reqs = {r.id: r for r in jd.requirements}
+    for item in gap.items:
+        req = reqs[item.requirement_id]
+        keywords = req.keywords or [req.text]
+        missing = [k for k in keywords if not _shows(k, whole)[0]]
+        cited = [fid for fid, text in confirmed.items() if any(_shows(k, text)[0] for k in missing)]
+        if missing and cited:
+            left = [k for k in missing if not any(_shows(k, confirmed[fid])[0] for fid in cited)]
+            item.bucket = "partial" if left else "has"
+            item.matched_by = "attested"
+            item.support = list(dict.fromkeys([*item.support, *cited]))[:5]
+    return gap
 
 
 def _stem(word: str) -> str:
