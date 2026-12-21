@@ -403,7 +403,9 @@ def test_an_edit_is_kept_and_what_it_adds_becomes_a_fact(offered):
     final = decide(changes=[ChangeDecision(change_id=ids[B2], action="edit", text=f"  {text}\n")])
     assert final.texts == {B2: text} and final.edited == 1
     assert {w.kind for w in final.warnings} >= {"new_number", "new_skill"}
-    assert [(f.kind, f.keyword) for f in final.new_facts] == [("skill", "gitlab"), ("metric", "")]
+    # Named the way the member wrote it, not the way the word list has it
+    assert [(f.kind, f.keyword) for f in final.new_facts] == [("skill", "GitLab"), ("metric", "")]
+    assert "GitLab" in {w.detail for w in final.warnings}
 
 
 def test_a_title_change_can_be_turned_back(offered):

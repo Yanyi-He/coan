@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
 import { Field } from "@/components/ui/Field";
+import { FileInput } from "@/components/ui/FileInput";
 import { Turnstile } from "@/components/ui/Turnstile";
 import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/errors";
@@ -99,7 +100,7 @@ export function DonationForm() {
       ) : null}
       <div style={{ marginTop: 20 }}>
         <Field id="photos" label={t("photos")} help={t("photosHelp")}>
-          {(p) => <input {...p} name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple className="c-input" />}
+          {(p) => <FileInput {...p} name="photos" accept="image/jpeg,image/png,image/webp" multiple />}
         </Field>
       </div>
       <Turnstile action="donate" resetKey={error} />

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 
+import { FactList } from "@/components/career/FactList";
 import { ReviewForm } from "@/components/career/ReviewForm";
 import { ReviewDemo } from "@/components/career/ReviewDemo";
 import { PageHead } from "@/components/ui/PageHead";
 import { Link } from "@/i18n/navigation";
-import { JD_MIN, type ReviewSummary } from "@/lib/career";
+import { type Fact, JD_MIN, type ReviewSummary } from "@/lib/career";
 import type { JobDetail, Me } from "@/lib/types";
 import { backend, backendOrNull } from "@/server/backend";
 import { getSession } from "@/server/session";
@@ -33,12 +34,13 @@ export default async function CareerAdvisorPage({
   const [{ job: jobId }, t, ta, tc, format, session] = await Promise.all([
     searchParams, getTranslations("assistant.career"), getTranslations("assistant"), getTranslations("common"), getFormatter(), getSession(),
   ]);
-  const [job, me, mine] = await Promise.all([
+  const [job, me, mine, confirmed] = await Promise.all([
     jobId && /^\d+$/.test(jobId)
       ? backend<JobDetail>(`/jobs/${jobId}`, { auth: false, revalidate: 300 }).catch(() => null)
       : null,
     session ? backendOrNull<Me>("/me").catch(() => session.user) : null,
     session ? backend<{ results: ReviewSummary[] }>("/career/reviews").catch(() => null) : null,
+    session ? backend<{ results: Fact[] }>("/career/facts").catch(() => null) : null,
   ]);
   const next = `/assistant/career${job ? `?job=${job.id}` : ""}`;
   const facts = t.raw("facts") as { label: string; value: string }[];
@@ -103,6 +105,8 @@ export default async function CareerAdvisorPage({
           </div>
         </section>
       ) : null}
+
+      {confirmed ? <FactList initial={confirmed.results} /> : null}
 
       <div className="night" data-tone="dark">
         <div className="l-container showcase">

@@ -272,6 +272,70 @@ fieldset.c-card > legend + * {
   outline-offset: 2px;
 }
 
+/* File input: our own face, with the native input lying over it (components/ui/FileInput.tsx) */
+.c-file {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.c-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.c-file__face {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 56px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--paper);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.c-file__button {
+  flex: none;
+  padding: 6px var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-button);
+  background: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.c-file__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c-file__name[translate="no"] {
+  color: var(--text);
+}
+
+.c-file input:hover + .c-file__face {
+  border-color: var(--lake-700);
+}
+
+.c-file input:focus-visible + .c-file__face {
+  border-color: var(--lake-700);
+  box-shadow: 0 0 0 3px rgba(28, 65, 85, 0.18);
+}
+
+.c-file input[aria-invalid="true"] + .c-file__face {
+  border-color: var(--maple-600);
+}
+
 /* Notices ------------------------------------------------------------------ */
 .c-notice {
   padding: var(--s-3) var(--s-4);

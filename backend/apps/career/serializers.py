@@ -65,7 +65,8 @@ class ReviewListSerializer(serializers.ModelSerializer):
     class Meta:
         model = ResumeReview
         fields = [
-            "id", "status", "job_title", "job", "fit", "is_sample", "error_code", "created_at", "expires_at", "lang",
+            "id", "status", "phase", "job_title", "job", "fit", "is_sample", "error_code",
+            "created_at", "expires_at", "lang",
         ]  # fmt: skip
 
     def get_fit(self, obj: ResumeReview) -> str | None:
@@ -162,7 +163,7 @@ class TitleDecisionSerializer(serializers.Serializer):
 
 
 class HeaderSerializer(serializers.Serializer):
-    name = serializers.CharField(max_length=120)
+    name = serializers.CharField(max_length=120, allow_blank=True)
     lines = serializers.ListField(child=serializers.CharField(max_length=200, allow_blank=True), max_length=6)
 
 

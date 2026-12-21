@@ -55,7 +55,10 @@
       "en": "English",
       "zh": "Chinese"
     },
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "chooseFile": "Choose a file",
+    "chooseFiles": "Choose files",
+    "noFile": "No file chosen"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -120,7 +123,11 @@
       "challenge_required": "Please complete the security check, then try again.",
       "challenge_failed": "The security check didn't go through. Please try again.",
       "wrong_password": "That password is incorrect.",
-      "staff_account": "Staff accounts are closed by an administrator."
+      "staff_account": "Staff accounts are closed by an administrator.",
+      "cannot_tailor": "This review can't be rewritten now. Refresh the page.",
+      "not_ready": "This isn't ready yet. Decide on the changes first.",
+      "export_failed": "The file could not be made in a form hiring systems can read. Try the other format.",
+      "too_many_facts": "You have saved as many facts as we can keep. Delete some on the career advisor page."
     },
     "notFound": {
       "title": "We can't find that page",
@@ -893,7 +900,7 @@
     "back": "AI assistants",
     "career": {
       "title": "Career advisor",
-      "description": "Reads your résumé against one job: first how well it fits, then four reviewers score it separately, then a ranked list of changes.",
+      "description": "Reads your résumé against one job: how well it fits, what four reviewers think, what to change, and a rewritten version you approve line by line.",
       "startTitle": "Review my résumé",
       "signIn": "Sign in to upload a résumé. Only you can see your reviews.",
       "signInCta": "Sign in to start",
@@ -904,7 +911,8 @@
         "Your résumé is read and your name, phone, email and address are replaced with placeholders",
         "The job's requirements are listed and checked against your résumé one by one",
         "A recruiter, a hiring manager, a peer and a newcomer career coach score it without seeing each other",
-        "The chair merges their advice into one list and asks you for missing numbers and skills"
+        "The chair merges their advice into one list and asks you for missing numbers and skills",
+        "It rewrites your résumé for this job; you accept, reject or edit each change, then download it as PDF or Word"
       ],
       "facts": [
         {
@@ -943,7 +951,7 @@
         "jdPlaceholder": "Paste the whole job description, including duties and requirements.",
         "jdOptional": "The description comes from the job listing. Paste a fuller version here if you have one.",
         "jdHint": "At least {min} characters.",
-        "consent": "I agree that COAN may use a third-party language model service to process this résumé and job description for this review. Names and contact details in the header are replaced first.",
+        "consent": "I agree that COAN may use a third-party language model service to process this résumé and job description. My name and contact details are replaced first; COAN keeps them encrypted with this review so that a downloaded résumé can include them.",
         "submit": "Start the review",
         "submitting": "Uploading…",
         "limits": "3 reviews a day per member, one at a time.",
@@ -1013,14 +1021,16 @@
             "model_unavailable": "The review service is busy right now. Please try again in a few minutes.",
             "timeout": "This review ran too long and was stopped. Please try again later.",
             "stalled": "The review was interrupted. Please start again.",
-            "internal_error": "Something went wrong. Please try again later."
+            "internal_error": "Something went wrong. Please try again later.",
+            "truth_check_failed": "The rewritten lines could not be checked, so none are shown. Please try again later."
           }
         },
         "expires": "Kept until {date}.",
         "delete": "Delete this review",
         "confirmDelete": "Delete it",
         "keep": "Keep",
-        "ready": "Your review is ready"
+        "ready": "Your review is ready",
+        "saveReport": "Download the review (PDF)"
       },
       "report": {
         "verdict": "Verdict",
@@ -1051,7 +1061,6 @@
           "other": "Other"
         },
         "questions": "What we need from you",
-        "questionsNote": "Answer only with what is true. Once rewriting opens, you can answer here.",
         "requirements": "Requirements check",
         "requirement": "Requirement",
         "kind": "Type",
@@ -1118,6 +1127,108 @@
           "stock_phrase": "Stock phrase",
           "mixed_tense": "Mixed tense",
           "repeated_opening": "Repeated opening"
+        }
+      },
+      "tailor": {
+        "start": {
+          "title": "What we need from you",
+          "titlePlain": "Rewrite it for this job",
+          "yes": "Yes",
+          "no": "No",
+          "detail": "Where and how did you use it?",
+          "metric": "Leave blank if you don't know",
+          "note": "Answer only with what is true. A rewrite may use your résumé and these answers, nothing else.",
+          "allow": "COAN may keep the scores and counts of this review, without any text or my name, to improve the advisor.",
+          "submit": "Rewrite my résumé for this job",
+          "submitting": "Starting…",
+          "retry": "The rewrite did not finish. Your review and your answers are saved.",
+          "conflict": "One answer says yes, but its note says no. Change one of the two."
+        },
+        "progress": {
+          "title": "Rewriting",
+          "stages": {
+            "select": "Choose what stays",
+            "rewrite": "Rewrite and check",
+            "decide": "Your decision"
+          },
+          "round": "Round {round} of up to {max}"
+        },
+        "tabs": {
+          "label": "Résumé and review",
+          "tailored": "Rewritten résumé",
+          "report": "Review"
+        },
+        "decide": {
+          "title": "Decide on each change",
+          "count": "{decided} of {total} decided",
+          "acceptAll": "Accept all",
+          "accept": "Accept",
+          "reject": "Keep original",
+          "edit": "Edit",
+          "before": "Original",
+          "after": "Rewrite",
+          "yourWording": "Your wording",
+          "addedByCode": "Added to your skills because you confirmed it.",
+          "adds": "Adds what you confirmed: {skills}",
+          "titleChange": "This line uses the title “{revised}”. Your résumé says “{original}”. Accept it only if your employer would describe your job that way.",
+          "warn": "Your wording adds “{detail}”, which your résumé does not mention. Be ready to explain it in an interview.",
+          "warnLink": "Your wording leaves out a link or contact detail that was in this line.",
+          "none": "No line needed a change for this job.",
+          "unplaced": "You confirmed these, but no line fits them: {skills}",
+          "hidden": "Left out to fit two pages. Tick to put back.",
+          "restore": "Put back:",
+          "questions": "If it is true, add it yourself",
+          "dropped": "{count, plural, one {# rewrite} other {# rewrites}} turned down by our checks",
+          "kinds": {
+            "protected": "Changes a name, title, school or date",
+            "new_number": "Adds a number you did not give",
+            "new_entity": "Adds a name you did not mention",
+            "new_skill": "Adds a skill you did not confirm",
+            "unsupported_claim": "Says more than your résumé does",
+            "lost_fact": "Leaves out a fact",
+            "placement": "Repeats a skill too often",
+            "writing": "Reads poorly"
+          },
+          "readers": "Final read",
+          "verdicts": {
+            "advance": "Would move it forward",
+            "maybe": "Undecided",
+            "reject": "Would not move it forward"
+          },
+          "probe": "You may be asked",
+          "fromTo": "{from} → {to}",
+          "header": "Name and contact details",
+          "name": "Name",
+          "lines": "Contact lines, one per line",
+          "headerNote": "Only for the exported file. No AI sees them.",
+          "undecided": "Lines you don't decide on keep the original wording.",
+          "save": "Save and continue",
+          "saving": "Saving…",
+          "checkNotes": "Saved. Read the notes beside your own wording, then continue."
+        },
+        "final": {
+          "title": "Your résumé is ready",
+          "changed": "Lines changed",
+          "keywords": "Applicant tracking match",
+          "pages": "Pages",
+          "pdf": "Download PDF",
+          "docx": "Download Word",
+          "preparing": "Preparing…",
+          "change": "Change my decisions",
+          "read": "What a hiring system reads",
+          "readOk": "Every line was found, in order.",
+          "readLoss": "{count, plural, one {# line was} other {# lines were}} not found or out of order.",
+          "rate": "How useful was this?",
+          "rateValue": "{value} out of 5",
+          "comment": "Anything to add? (optional)",
+          "send": "Send",
+          "thanks": "Thank you."
+        },
+        "facts": {
+          "title": "What you told us",
+          "delete": "Delete",
+          "deleteOne": "Delete: {subject}",
+          "showAll": "Show all {count}"
         }
       }
     },
@@ -2523,7 +2634,9 @@
       "match": "Match requirements",
       "fit": "Fit check",
       "panel": "Panel review",
-      "plan": "Combine advice"
+      "plan": "Combine advice",
+      "rewrite": "Rewrite and check",
+      "export": "Export"
     },
     "upload": {
       "size": "2 pages · 184 KB",
@@ -2589,7 +2702,8 @@
     "notes": {
       "redact": "Contact details are removed before any model sees them.",
       "parallel": "Four reviewers work in parallel and never see each other's notes.",
-      "invent": "Numbers you didn't give become questions. Nothing is invented."
+      "invent": "Numbers you didn't give become questions. Nothing is invented.",
+      "guard": "Every rewritten line is checked against your résumé and your answers."
     },
     "summary": {
       "title": "How a résumé review works:",
@@ -2597,10 +2711,28 @@
       "two": "The posting's must-haves are quoted and each is matched against the résumé as has, partial or gap, followed by a fit check.",
       "three": "Four reviewers (recruiter, hiring manager, newcomer career coach, peer practitioner) score in parallel, alongside an ATS keyword check and writing-rule checks.",
       "four": "A chair combines their findings into a revision plan. Numbers the résumé doesn't give become questions for you.",
-      "five": "The review is usually ready in under a minute."
+      "five": "The review is usually ready in under a minute.",
+      "six": "If you ask for it, the résumé is rewritten for this job. Every line is checked against the résumé and your answers, and you accept, reject or edit each change.",
+      "seven": "You download the finished résumé as PDF or Word. The files are read back first, to confirm that hiring systems can read every line."
     },
     "pause": "Pause the review animation",
-    "play": "Play the review animation"
+    "play": "Play the review animation",
+    "rewriting": "Rewriting",
+    "exported": "Résumé ready",
+    "rewrite": {
+      "title": "Rewritten lines",
+      "accepted": {
+        "before": "Responsible for sales dashboards",
+        "after": "Built Power BI sales dashboards that 12 stores use to plan stock",
+        "state": "Accepted"
+      },
+      "refused": {
+        "before": "Prepared weekly reports for managers",
+        "after": "Cut weekly reporting time by 40%",
+        "state": "Turned down: not your number"
+      }
+    },
+    "readback": "Every line readable by hiring systems"
   },
   "concierge": {
     "launcher": "Chat now",

@@ -20,6 +20,22 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   return data as T;
 }
 
+/** Save a file served by the API. The response is read first, so an error is shown on the page, not saved. */
+export async function download(path: string, fallbackName: string): Promise<void> {
+  const res = await fetch(`/api/bff${path}`);
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as { error?: ErrorBody };
+    throw new ApiError(res.status, data.error);
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /** Parse a text/event-stream response into {event, data} frames. */
 export async function* readEventStream(
   response: Response,

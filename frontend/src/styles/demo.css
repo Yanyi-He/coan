@@ -212,6 +212,7 @@
 .rdemo__checks > span,
 .rdemo__plan li,
 .rdemo__done,
+.rdemo__edits li,
 .rdemo__bucket {
   opacity: 0;
   transform: translateY(6px);
@@ -225,6 +226,7 @@
 .rdemo__checks > span[data-on],
 .rdemo__plan li[data-on],
 .rdemo__done[data-on],
+.rdemo__edits li[data-on],
 .rdemo__bucket[data-on] {
   opacity: 1;
   transform: none;
@@ -582,6 +584,39 @@
   border: solid #fff;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
+}
+
+/* 5. Rewrite */
+.rdemo__edits {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rdemo__edits li {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 14px;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--r-card);
+}
+
+.rdemo__before {
+  color: var(--rd-muted);
+}
+
+.rdemo__after {
+  font-weight: 600;
+  transition: color 300ms var(--rd-ease);
+}
+
+.rdemo__after[data-refused] {
+  color: var(--rd-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--rd-gap);
 }
 
 /* Annotation cards over the window edges ---------------------------------------- */

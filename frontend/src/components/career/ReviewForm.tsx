@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { FileInput } from "@/components/ui/FileInput";
 import { useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { JD_MAX, JD_MIN, type ReviewDetail, uploadProblem } from "@/lib/career";
@@ -72,10 +73,8 @@ export function ReviewForm({ job }: { job: Job | null }) {
     <form className="cr-form" onSubmit={submit} noValidate aria-describedby={failure ? "cr-failure" : undefined}>
       <div className="cr-field">
         <label className="cr-label" htmlFor="cr-resume">{t("resume")}</label>
-        <input
+        <FileInput
           id="cr-resume"
-          className="cr-file"
-          type="file"
           accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           aria-invalid={Boolean(errors.resume)}
           aria-describedby="cr-resume-hint"

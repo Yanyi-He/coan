@@ -7,7 +7,8 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
  * An animated product frame that walks through one résumé review, stage by stage, in step with the
  * real pipeline (agent_runtime/career/pipeline.py STAGES): read the résumé with contact details
  * replaced, analyse the posting, match requirements, judge fit, four reviewers in parallel plus two
- * code checks, then the chair's revision plan. Everything shown is interface, not results: no names,
+ * code checks, the chair's revision plan, then TAILOR_STAGES: the rewrite with its fact check, the
+ * member's decisions, and the exported files. Everything shown is interface, not results: no names,
  * no outcome numbers, no testimonials.
  *
  * Timing lives in PHASES; every element says from which phase it shows (on(n)). The loop pauses
@@ -15,12 +16,21 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
  * The animated frame is aria-hidden; screen readers get the same steps as a list.
  */
 
-// How long each phase lasts, in ms. About 18 s per loop.
-const PHASES = [900, 1000, 1500, 1400, 1700, 1500, 1200, 700, 700, 800, 1300, 900, 1500, 1300, 2300, 700] as const;
-const FINAL = PHASES.length - 2; // the "review ready" frame
+// How long each phase lasts, in ms. About 26 s per loop.
+const PHASES = [
+  900, 1000, 1500, // upload
+  1400, 1700, 1500, // match
+  1200, 700, 700, 800, 1300, // panel
+  900, 1400, 1300, 1700, // plan
+  1500, 2000, 1400, // rewrite
+  1100, 2400, // export
+  700, // fade
+] as const;
+const FINAL = PHASES.length - 2; // the "résumé ready" frame
 
-type Pane = "upload" | "match" | "panel" | "plan";
-const paneOf = (p: number): Pane => (p < 3 ? "upload" : p < 6 ? "match" : p < 11 ? "panel" : "plan");
+type Pane = "upload" | "match" | "panel" | "plan" | "rewrite" | "export";
+const paneOf = (p: number): Pane =>
+  p < 3 ? "upload" : p < 6 ? "match" : p < 11 ? "panel" : p < 15 ? "plan" : p < 18 ? "rewrite" : "export";
 
 const REQS = [
   { key: "sql", bucket: "has" },
@@ -48,11 +58,21 @@ const STAGES = [
   { key: "fit", at: 5, done: 6 },
   { key: "panel", at: 6, done: 11 },
   { key: "plan", at: 11, done: 14 },
+  { key: "rewrite", at: 15, done: 18 },
+  { key: "export", at: 18, done: 19 },
 ] as const;
 const NOTES = [
   { key: "redact", from: 2, to: 5, side: "left" },
   { key: "parallel", from: 6, to: 10, side: "right" },
   { key: "invent", from: 12, to: 14, side: "left" },
+  { key: "guard", from: 16, to: 17, side: "right" },
+] as const;
+// What the title bar says from which phase on
+const STATUS = [
+  { from: 19, key: "exported", done: true },
+  { from: 15, key: "rewriting", done: false },
+  { from: 14, key: "ready", done: true },
+  { from: 0, key: "running", done: false },
 ] as const;
 
 const delay = (ms: number): CSSProperties => ({ ["--d" as string]: `${ms}ms` });
@@ -105,6 +125,7 @@ export function ReviewDemo({ className = "" }: { className?: string }) {
   const pane = paneOf(phase);
   const fading = phase === PHASES.length - 1;
   const paused = !running;
+  const status = STATUS.find((s) => phase >= s.from)!;
 
   return (
     <figure ref={root} className={`rdemo ${className}`} data-fading={fading || undefined}>
@@ -114,8 +135,8 @@ export function ReviewDemo({ className = "" }: { className?: string }) {
             <span className="rdemo__dots"><i /><i /><i /></span>
             <span className="rdemo__app">{t("app")}</span>
             <span className="rdemo__timer" data-on={on(2) || undefined}>
-              <span className="rdemo__spin" data-done={on(14) || undefined} />
-              {on(14) ? t("ready") : t("running")}
+              <span className="rdemo__spin" data-done={status.done || undefined} />
+              {t(status.key)}
             </span>
           </div>
           <div className="rdemo__body">
@@ -234,6 +255,44 @@ export function ReviewDemo({ className = "" }: { className?: string }) {
                   {t("done")}
                 </p>
               </section>
+
+              {/* 5. Rewritten lines: one the member accepts, one the fact check turns down */}
+              <section className="rdemo__pane" data-show={pane === "rewrite" || undefined}>
+                <p className="rdemo__head">{t("rewrite.title")}</p>
+                <ul className="rdemo__edits">
+                  <li data-on={on(15) || undefined}>
+                    <span className="rdemo__before">{t("rewrite.accepted.before")}</span>
+                    <span className="rdemo__after">{t("rewrite.accepted.after")}</span>
+                    <span className="rdemo__bucket" data-bucket="has" data-on={on(17) || undefined}>{t("rewrite.accepted.state")}</span>
+                  </li>
+                  <li data-on={on(15) || undefined} style={delay(220)}>
+                    <span className="rdemo__before">{t("rewrite.refused.before")}</span>
+                    <span className="rdemo__after" data-refused={on(16) || undefined}>{t("rewrite.refused.after")}</span>
+                    <span className="rdemo__bucket" data-bucket="gap" data-on={on(16) || undefined}>{t("rewrite.refused.state")}</span>
+                  </li>
+                </ul>
+              </section>
+
+              {/* 6. The files, read back the way a hiring system reads them */}
+              <section className="rdemo__pane" data-show={pane === "export" || undefined}>
+                <div className="rdemo__files">
+                  {(["Resume.pdf", "Resume.docx"] as const).map((name, i) => (
+                    <div key={name} className="rdemo__file" data-on={on(18) || undefined} style={delay(i * 160)}>
+                      <span className={`rdemo__doc${i ? " rdemo__doc--job" : ""}`} />
+                      <b translate="no">{name}</b>
+                    </div>
+                  ))}
+                </div>
+                <div className="rdemo__page">
+                  {[34, 92, 86, 78, 30, 88, 70].map((w, i) => (
+                    <span key={i} className={`rdemo__line${i % 4 ? "" : " rdemo__line--h"}`} style={{ width: `${w}%` }} />
+                  ))}
+                </div>
+                <p className="rdemo__done" data-on={on(19) || undefined}>
+                  <span className="rdemo__check" />
+                  {t("readback")}
+                </p>
+              </section>
             </div>
           </div>
         </div>
@@ -248,7 +307,7 @@ export function ReviewDemo({ className = "" }: { className?: string }) {
       <figcaption className="u-visually-hidden">
         {t("summary.title")}
         <ol>
-          {(["one", "two", "three", "four", "five"] as const).map((k) => (
+          {(["one", "two", "three", "four", "five", "six", "seven"] as const).map((k) => (
             <li key={k}>{t(`summary.${k}`)}</li>
           ))}
         </ol>

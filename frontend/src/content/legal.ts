@@ -21,7 +21,7 @@ const list = (...items: [string, string][]): Block => ({ list: items.map(([en, z
 export const PRIVACY: LegalDoc = {
   title: { en: "Privacy policy", zh: "隐私政策" },
   effective: "2026-12-20",
-  reviewed: "2026-12-13",
+  reviewed: "2026-12-21",
   sections: [
     {
       id: "accountability",
@@ -76,8 +76,16 @@ export const PRIVACY: LegalDoc = {
             "在线咨询：你输入的问题会在去掉邮箱、电话等身份信息后发送给 AI 服务，用来推荐合适的页面。我们不保存对话内容，它只留在你的浏览器标签页里。",
           ],
           [
-            "Résumé reviews: the file you upload is deleted as soon as it has been read. We keep the extracted text with your name and contact details replaced by placeholders, the job posting and the report, for 30 days.",
-            "简历评审：你上传的文件读取后立即删除。我们保存提取出的文字（姓名和联系方式已替换为占位符）、岗位描述和评审报告，保存 30 天。",
+            "Résumé reviews: the file you upload is deleted as soon as it has been read. We keep the extracted text with your name and contact details replaced by placeholders, the job posting, the report and the rewritten version, for 30 days. Your name and contact details are kept encrypted beside them for the same time, only so that the résumé you download can include them.",
+            "简历评审：你上传的文件读取后立即删除。我们保存提取出的文字（姓名和联系方式已替换为占位符）、岗位描述、评审报告和改写后的版本，保存 30 天。姓名和联系方式在同一期限内另外加密保存，只用来填回你下载的简历。",
+          ],
+          [
+            "Career answers: when you tell the career advisor about a skill or a number, we keep your answer so that you are not asked again. You can see and delete these answers on the career advisor page.",
+            "求职问答：你告诉求职顾问的技能和数字会保存下来，下次不再重复提问。你可以在求职顾问页查看和删除。",
+          ],
+          [
+            "If you tick the box that lets us improve the advisor: the scores, counts and rating of that review, without any text, your name or your account.",
+            "如果你勾选「用来改进求职顾问」：保存那次评审的分数、次数和你的评分，不含任何文字，也不含你的姓名和账号。",
           ],
           [
             "Forms you send us (volunteer applications, the contact form, speaking-practice requests): the details you enter, including a résumé if you attach one, to reply and follow up.",
@@ -118,8 +126,8 @@ export const PRIVACY: LegalDoc = {
           ],
           ["Email delivery: sends account emails, event reminders and the newsletter.", "邮件发送：发送账号邮件、活动提醒和通讯。"],
           [
-            "AI services: answer settlement and Chat now questions, review résumés and translate member posts between English and Chinese. They receive only the text needed for the task, with contact details removed or replaced by placeholders.",
-            "AI 服务：回答落地问题和在线咨询、评审简历，并在英文和中文之间翻译会员的帖子。它们只收到完成任务所需的文字，联系方式已去掉或替换为占位符。",
+            "AI services: answer settlement and Chat now questions, review and rewrite résumés, and translate member posts between English and Chinese. They receive only the text needed for the task, with contact details removed or replaced by placeholders.",
+            "AI 服务：回答落地问题和在线咨询、评审和改写简历，并在英文和中文之间翻译会员的帖子。它们只收到完成任务所需的文字，联系方式已去掉或替换为占位符。",
           ],
           [
             "Error monitoring: technical details of errors, never the contents of forms or questions.",
@@ -138,13 +146,15 @@ export const PRIVACY: LegalDoc = {
       blocks: [
         list(
           ["Account, posts, messages, assistant conversations and points: until you close your account.", "账号、帖子、私信、助手对话和积分：直到你注销账号。"],
-          ["Résumé reviews: 30 days, then deleted automatically.", "简历评审：30 天，之后自动删除。"],
+          ["Résumé reviews, with the encrypted contact details: 30 days, then deleted automatically. You can delete one sooner.", "简历评审和其中加密的联系方式：30 天，之后自动删除；你也可以提前删除。"],
+          ["Career answers: until you delete them or close your account.", "求职问答：保存到你删除或注销账号为止。"],
+          ["Scores kept to improve the career advisor: they carry no text and no link to you, so they stay.", "用来改进求职顾问的分数：不含文字，也无法对应到你，所以会保留。"],
           ["Forms you send us: until you ask us to delete them or close your account.", "你提交的表单：直到你要求删除或注销账号。"],
           ["Server logs: overwritten as they rotate.", "服务器日志：循环覆盖。"],
         ),
         p(
-          "When you close your account, your profile and photo, mentorship contact details, assistant conversations, résumé reviews, the private messages you sent, notifications and the forms you sent us are deleted at once. Your posts and comments are emptied and marked deleted. The points ledger and past orders and donations stay without your name, because our records depend on them.",
-          "注销账号时，你的个人资料和头像、结伴联系方式、助手对话、简历评审、你发出的私信、通知和你提交的表单会立即删除。你的帖子和评论会被清空并标为已删除。积分流水和过去的兑换、捐赠记录会去掉你的姓名后保留，因为我们的账目依赖这些记录。",
+          "When you close your account, your profile and photo, mentorship contact details, assistant conversations, résumé reviews and career answers, the private messages you sent, notifications and the forms you sent us are deleted at once. Your posts and comments are emptied and marked deleted. The points ledger and past orders and donations stay without your name, because our records depend on them.",
+          "注销账号时，你的个人资料和头像、结伴联系方式、助手对话、简历评审和求职问答、你发出的私信、通知和你提交的表单会立即删除。你的帖子和评论会被清空并标为已删除。积分流水和过去的兑换、捐赠记录会去掉你的姓名后保留，因为我们的账目依赖这些记录。",
         ),
       ],
     },

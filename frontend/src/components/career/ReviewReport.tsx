@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import type { Bucket, ReviewReport as Report } from "@/lib/career";
 
@@ -13,8 +14,19 @@ function Meter({ value, label }: { value: number; label: string }) {
   );
 }
 
-/** The finished review: fit, requirements, the panel, the chair's plan, and the code checks. */
-export function ReviewReport({ report, hiddenText }: { report: Report; hiddenText: boolean }) {
+/**
+ * The finished review: fit, requirements, the panel, the chair's plan, and the code checks.
+ * `ask` replaces the chair's questions with a form that answers them, while a rewrite can be started.
+ */
+export function ReviewReport({
+  report,
+  hiddenText,
+  ask,
+}: {
+  report: Report;
+  hiddenText: boolean;
+  ask?: (plan: NonNullable<Report["plan"]>, where: (target: string) => ReactNode) => ReactNode;
+}) {
   const t = useTranslations("assistant.career.report");
   const bullets = report.resume?.bullets ?? {};
   const where = (target: string) =>
@@ -60,7 +72,8 @@ export function ReviewReport({ report, hiddenText }: { report: Report; hiddenTex
         </section>
       ) : null}
 
-      {plan && (plan.attest_requests.length || plan.metric_requests.length) ? (
+      {plan && ask ? ask(plan, where) : null}
+      {plan && !ask && (plan.attest_requests.length || plan.metric_requests.length) ? (
         <section className="cr-section" aria-labelledby="cr-ask-h">
           <h2 id="cr-ask-h" className="cr-h2">{t("questions")}</h2>
           <ul className="cr-questions">
@@ -69,7 +82,6 @@ export function ReviewReport({ report, hiddenText }: { report: Report; hiddenTex
               <li key={q.id}>{q.question}<span className="cr-questions__about" lang="en">{where(q.target)}</span></li>
             ))}
           </ul>
-          <p className="cr-hint">{t("questionsNote")}</p>
         </section>
       ) : null}
 

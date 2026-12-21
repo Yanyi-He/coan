@@ -43,9 +43,10 @@ def finalize(
         if not placeholders_kept(change.original, text):
             warnings.append(EditWarning(change_id=change.id, kind="protected", detail="contact_or_link"))
         for flag in truth.check(text, change.path, sources, change.support):
-            warnings.append(EditWarning(change_id=change.id, kind=flag.kind, detail=flag.detail))
+            detail = _as_written(flag.detail, text)
+            warnings.append(EditWarning(change_id=change.id, kind=flag.kind, detail=detail))
             if flag.kind == "new_skill":
-                facts.append(Fact(id="", kind="skill", keyword=flag.detail, text=text, target=change.path))
+                facts.append(Fact(id="", kind="skill", keyword=detail, text=text, target=change.path))
         # One fact per line, holding the member's sentence: a bare number would mean nothing later
         if unsupported(text, sources.figures, change.original, elsewhere=sources.resume):
             facts.append(Fact(id="", kind="metric", text=text, target=change.path))
@@ -65,3 +66,9 @@ def finalize(
         writing=writing.check(final),
         pages=pages(document(ir, texts=texts, hidden=set(hidden), header=_HEADER)),
     )
+
+
+def _as_written(term: str, text: str) -> str:
+    """The term with the member's own capital letters: the word lists are in lower case."""
+    at = text.lower().find(term.lower())
+    return text[at : at + len(term)] if at >= 0 else term

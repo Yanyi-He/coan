@@ -14,6 +14,8 @@ export type Bucket = "has" | "partial" | "gap";
 export interface ReviewSummary {
   id: string;
   status: ReviewStatus;
+  /** "tailor" once the member asked for a rewritten version */
+  phase: "review" | "tailor";
   job_title: string;
   job: number | null;
   fit: FitVerdict | null;
@@ -57,6 +59,73 @@ export interface ReviewReport {
     attest_requests: { id: string; requirement_id: string; keyword: string; question: string }[];
     metric_requests: { id: string; target: string; question: string }[];
   };
+  tailored?: Tailored;
+  final?: FinalResume;
+}
+
+export type FlagKind =
+  | "protected" | "new_number" | "new_entity" | "new_skill" | "unsupported_claim" | "lost_fact" | "placement" | "writing";
+export type Verdict = "advance" | "maybe" | "reject";
+
+export interface Change {
+  id: string;
+  path: string;
+  original: string;
+  revised: string;
+  reason: string;
+  /** Confirmed skills this line now names */
+  keywords: string[];
+  source: "model" | "code";
+}
+
+export interface Tailored {
+  changes: Change[];
+  dropped: { path: string; original: string; revised: string; kind: FlagKind; detail: string }[];
+  hidden: string[];
+  title_changes: { path: string; original: string; revised: string }[];
+  audits: { role: "hr" | "hm"; verdict: Verdict; summary: string; would_probe: string[] }[];
+  ats_before: number;
+  ats_after: number;
+  unplaced_keywords: string[];
+  questions: { id: string; target: string; question: string }[];
+  /** Entry path → its heading, to show each change under its job */
+  entries: Record<string, string>;
+}
+
+export type DecisionAction = "accept" | "reject" | "edit";
+export interface ChangeDecision { change_id: string; action: DecisionAction; text?: string }
+
+export interface FinalResume {
+  decisions: { changes: ChangeDecision[]; restored: string[] };
+  texts: Record<string, string>;
+  hidden: string[];
+  accepted: number;
+  edited: number;
+  rejected: number;
+  warnings: { change_id: string; kind: FlagKind; detail: string }[];
+  ats: { overall: number };
+  pages: number;
+}
+
+export interface Tailoring {
+  available: boolean;
+  can_decide: boolean;
+  ready: boolean;
+  selected: boolean;
+  rounds_done: number;
+  max_rounds: number;
+  /** The member's own contact details, for the export form only */
+  header?: { name: string; lines: string[] };
+}
+
+export interface Fact {
+  id: number;
+  kind: "skill" | "metric";
+  keyword: string;
+  question: string;
+  about: string;
+  text: string;
+  source: "answer" | "edit";
 }
 
 export interface ReviewDetail extends ReviewSummary {
@@ -65,6 +134,13 @@ export interface ReviewDetail extends ReviewSummary {
   stages: { name: (typeof STAGES)[number]; done: boolean }[];
   progress: { reviewers_done: string[]; hidden_text: boolean };
   result: ReviewReport;
+  tailoring: Tailoring;
+  rating: number | null;
+}
+
+/** "experience[1].entries[0].bullets[2]" → "experience[1].entries[0]" */
+export function entryOf(path: string): string {
+  return path.replace(/\.bullets\[\d+\]$/, "");
 }
 
 export function isActive(status: ReviewStatus): boolean {
