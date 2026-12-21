@@ -11,6 +11,9 @@ import { useEffect, useRef } from "react";
  *
  * `resetKey`: pass the form's last result. A token is single-use, so after each submission the
  * widget fetches a fresh one.
+ *
+ * `onToken`: for callers that send the token themselves instead of submitting the form. Called with
+ * each token, and with null when there will be none (no site key, or the script could not load).
  */
 
 type TurnstileApi = {
@@ -53,15 +56,26 @@ function loadScript(): Promise<TurnstileApi> {
   return scriptPromise;
 }
 
-export function Turnstile({ action, resetKey }: { action: string; resetKey?: unknown }) {
+export function Turnstile({
+  action,
+  resetKey,
+  onToken,
+}: {
+  action: string;
+  resetKey?: unknown;
+  onToken?: (token: string | null) => void;
+}) {
   const locale = useLocale();
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
+  const report = useRef(onToken);
+  report.current = onToken;
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       const key = await siteKey();
+      if (!key && !cancelled) report.current?.(null);
       if (!key || cancelled || !box.current) return;
       try {
         const api = await loadScript();
@@ -74,9 +88,12 @@ export function Turnstile({ action, resetKey }: { action: string; resetKey?: unk
           theme: "light",
           language: locale === "zh" ? "zh-cn" : "en",
           "response-field-name": "turnstile_token",
+          callback: (token: string) => report.current?.(token),
+          "error-callback": () => report.current?.(null),
         });
       } catch {
-        /* the backend will answer challenge_required, and the form shows why */
+        // The backend will answer challenge_required, and the form shows why
+        if (!cancelled) report.current?.(null);
       }
     })();
     return () => {

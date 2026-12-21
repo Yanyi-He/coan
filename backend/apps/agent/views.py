@@ -12,9 +12,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from agent_runtime.checklist import landing_checklist
+from apps.core.i18n import get_request_lang
 from apps.core.permissions import ensure_verified
 
-from . import selectors, services
+from . import concierge, selectors, services
 from .models import AgentFeedback, AgentSession, AgentTurn
 
 
@@ -121,6 +122,37 @@ class SignalView(APIView):
         turn = get_object_or_404(AgentTurn.objects.select_related("session"), pk=pk)
         services.record_signal(request.user, turn, str(request.data.get("type", "")))
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ConciergeSerializer(serializers.Serializer):
+    question = serializers.CharField(max_length=concierge.MAX_QUESTION_CHARS)
+    previous = serializers.ListField(
+        child=serializers.CharField(max_length=concierge.MAX_QUESTION_CHARS),
+        required=False,
+        default=list,
+        max_length=concierge.MAX_PREVIOUS,
+    )
+
+
+class ConciergeView(APIView):
+    """POST {question, previous?, turnstile_token?, pass?} → {mode: "model", reply, routes, handoff_settlement}
+    or {mode: "keywords", reason}. `pass` in the reply replaces the Turnstile token next time."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_scope = "concierge"
+
+    def post(self, request: Request) -> Response:
+        ser = ConciergeSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        new_pass = concierge.check_visitor(
+            request, token=request.data.get("turnstile_token"), given_pass=request.data.get("pass")
+        )
+        data = concierge.answer(
+            ser.validated_data["question"], ser.validated_data["previous"], get_request_lang(request)
+        )
+        if new_pass:
+            data["pass"] = new_pass
+        return Response(data)
 
 
 class ChecklistView(APIView):

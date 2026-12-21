@@ -20,6 +20,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from apps.core import turnstile
+from apps.core.throttling import visitor_network
 
 from . import lifecycle, services
 from . import serializers as s
@@ -61,7 +62,7 @@ class LoginView(TokenObtainPairView):
     FAILURE_WINDOW_SECONDS = 15 * 60
 
     def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        key = f"auth:login-failures:{turnstile.client_ip(request)}"
+        key = f"auth:login-failures:{visitor_network(request)}"
         if cache.get(key, 0) >= settings.LOGIN_CHALLENGE_AFTER:
             turnstile.verify(request, request.data.get("turnstile_token"))
         try:

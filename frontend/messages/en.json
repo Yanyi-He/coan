@@ -2621,7 +2621,10 @@
       "joinTeam": "Volunteer with COAN",
       "donate": "Donate",
       "shop": "Redeem points"
-    }
+    },
+    "thinking": "Looking for the right place…",
+    "aiNotice": "Answered by AI. Please leave out personal details; messages aren't saved.",
+    "limit": "The assistant has answered all it can for now, so here are the closest pages."
   },
   "goodbye": {
     "title": "Your account is closed",

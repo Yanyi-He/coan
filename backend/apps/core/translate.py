@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import date
 from typing import Any
 
 from django.apps import apps as django_apps
@@ -132,14 +131,11 @@ def request_bilingual(obj: BilingualText) -> None:
 # -- budget ---------------------------------------------------------------------------------------
 def budget_allows() -> bool:
     """Translation's own daily share of the model budget, and a floor kept free for résumé reviews."""
-    from apps.agent.models import SpendDay
-    from apps.agent.runtime_factory import site_governor
+    from apps.agent.spend import share_allows
 
-    row = SpendDay.objects.filter(day=date.today(), feature="translate").first()
-    spent = (row.spent_micros + row.reserved_micros) / 1_000_000 if row else 0.0
-    if spent >= settings.TRANSLATE_DAILY_SPEND_LIMIT:
-        return False
-    return site_governor().headroom() > settings.TRANSLATE_RESERVE_FOR_REVIEWS
+    return share_allows(
+        "translate", settings.TRANSLATE_DAILY_SPEND_LIMIT, keep_free=settings.TRANSLATE_RESERVE_FOR_REVIEWS
+    )
 
 
 # -- the model call -------------------------------------------------------------------------------

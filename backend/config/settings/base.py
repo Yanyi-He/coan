@@ -200,15 +200,16 @@ REST_FRAMEWORK = {
     # Django is reachable only from the BFF and Caddy, so rate limits count per visitor, not per BFF.
     "NUM_PROXIES": int(env("TRUSTED_PROXY_COUNT", "1")),
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
-        "rest_framework.throttling.UserRateThrottle",
-        "rest_framework.throttling.ScopedRateThrottle",
+        "apps.core.throttling.AnonThrottle",
+        "apps.core.throttling.UserThrottle",
+        "apps.core.throttling.ScopedThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": "60/min",
         "user": "240/min",
         "auth": "10/min",
         "agent": "20/min",
+        "concierge": "20/hour",
         "write": "30/min",
         "volunteer": "5/hour",
         "contact": "5/hour",
@@ -367,6 +368,16 @@ AGENT = {
     "POLICY": env("AGENT_POLICY", "linear_ts"),  # linear_ts | linucb | epsilon_greedy
     "CRITIC_THRESHOLD": float(env("AGENT_CRITIC_THRESHOLD", "0.55")),
     "KNOWLEDGE_STALE_DAYS": 180,
+}
+
+# Chat now (apps.agent.concierge). Open to visitors without an account, so it has a small daily share of
+# the model budget, leaves room for résumé reviews, and falls back to keyword matching in the browser.
+CONCIERGE = {
+    "ENABLED": env_bool("CONCIERGE_ENABLED", True),
+    "SITE_PER_DAY": int(env("CONCIERGE_SITE_PER_DAY", "300")),
+    "DAILY_SPEND": float(env("CONCIERGE_DAILY_SPEND_LIMIT", "0.10")),
+    "RESERVE_FOR_REVIEWS": float(env("CONCIERGE_RESERVE_FOR_REVIEWS", "0.30")),
+    "MAX_SECONDS": 12.0,
 }
 
 # Résumé review panel (apps.career). Every limit exists to cap what a run, a member and the whole

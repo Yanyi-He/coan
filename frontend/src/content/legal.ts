@@ -72,6 +72,10 @@ export const PRIVACY: LegalDoc = {
             "落地顾问：你的提问（在保存或发送之前会去掉邮箱、电话等身份信息）、回答和你的评价。如果你填写了省份、城市和来加拿大的年份，会用来让回答更贴合你的情况。评价用来帮助顾问选择更好的回答方式。",
           ],
           [
+            "Chat now: the question you type is sent to an AI service with email addresses, phone numbers and similar identifiers removed, to suggest the right page. We do not save the conversation; it stays in your browser tab.",
+            "在线咨询：你输入的问题会在去掉邮箱、电话等身份信息后发送给 AI 服务，用来推荐合适的页面。我们不保存对话内容，它只留在你的浏览器标签页里。",
+          ],
+          [
             "Résumé reviews: the file you upload is deleted as soon as it has been read. We keep the extracted text with your name and contact details replaced by placeholders, the job posting and the report, for 30 days.",
             "简历评审：你上传的文件读取后立即删除。我们保存提取出的文字（姓名和联系方式已替换为占位符）、岗位描述和评审报告，保存 30 天。",
           ],
@@ -114,8 +118,8 @@ export const PRIVACY: LegalDoc = {
           ],
           ["Email delivery: sends account emails, event reminders and the newsletter.", "邮件发送：发送账号邮件、活动提醒和通讯。"],
           [
-            "AI services: answer settlement questions, review résumés and translate member posts between English and Chinese. They receive only the text needed for the task, with contact details removed or replaced by placeholders.",
-            "AI 服务：回答落地问题、评审简历，并在英文和中文之间翻译会员的帖子。它们只收到完成任务所需的文字，联系方式已去掉或替换为占位符。",
+            "AI services: answer settlement and Chat now questions, review résumés and translate member posts between English and Chinese. They receive only the text needed for the task, with contact details removed or replaced by placeholders.",
+            "AI 服务：回答落地问题和在线咨询、评审简历，并在英文和中文之间翻译会员的帖子。它们只收到完成任务所需的文字，联系方式已去掉或替换为占位符。",
           ],
           [
             "Error monitoring: technical details of errors, never the contents of forms or questions.",

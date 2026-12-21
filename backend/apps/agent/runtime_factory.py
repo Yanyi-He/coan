@@ -15,7 +15,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from agent_runtime.agent import SettlementAgent
-from agent_runtime.gateway import Meter, MeteredLLM, PriceTable
+from agent_runtime.gateway import Budget, Meter, MeteredLLM, PriceTable
 from agent_runtime.llm import LLM, build_llm
 from agent_runtime.policy import build_policy
 from agent_runtime.retrieval import HybridRetriever
@@ -38,7 +38,17 @@ def policy_version_key(name: str) -> str:
 # LLM
 # ---------------------------------------------------------------------------
 PROFILES = ("fast", "strong", "judge")
-FEATURES = ("assistant", "career", "translate", "weekly_read", "jobs_classify", "eval", "other")
+FEATURES = (
+    "assistant",
+    "career",
+    "coach",
+    "concierge",
+    "translate",
+    "weekly_read",
+    "jobs_classify",
+    "eval",
+    "other",
+)
 
 
 def get_client(profile: str | None = None) -> LLM:
@@ -82,14 +92,26 @@ def site_governor() -> DatabaseGovernor:
     return DatabaseGovernor(settings.AGENT["DAILY_SPEND_LIMIT"])
 
 
-def get_llm(profile: str | None = None, *, feature: str = "other") -> MeteredLLM:
+def get_llm(
+    profile: str | None = None,
+    *,
+    feature: str = "other",
+    max_calls: int | None = None,
+    max_seconds: float | None = None,
+) -> MeteredLLM:
     """A client for `feature` whose every request counts against the site's daily spend cap.
+
+    `max_calls` and `max_seconds` also cap this client: requests (retries and repairs included) and the
+    time from now, for callers that answer someone waiting on a page.
 
     Raises agent_runtime.gateway.BudgetExceeded("spend") when the cap has no room; callers fall back to
     their offline behaviour (the assistant answers from the knowledge base alone)."""
     if feature not in FEATURES:
         raise ValueError(f"Unknown feature {feature!r}; expected one of {', '.join(FEATURES)}")
-    meter = Meter(prices=price_table(), governor=site_governor(), feature=feature)
+    budget = None
+    if max_calls is not None or max_seconds is not None:
+        budget = Budget(max_calls=max_calls or 40, max_seconds=max_seconds or 480.0)
+    meter = Meter(prices=price_table(), budget=budget, governor=site_governor(), feature=feature)
     return MeteredLLM(get_client(profile), meter)
 
 

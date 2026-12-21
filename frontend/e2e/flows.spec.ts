@@ -165,6 +165,20 @@ test("Chat now sends quick topics and typed questions to the right pages", async
     panel.locator(".concierge-routes").getByRole("link", { name: "Volunteer days" }).click(),
   ]);
 
+  // With the model on, its words are shown with the pages it picked (the test server has no key, so the
+  // reply is supplied here; the endpoint itself is covered by apps/agent/tests/test_concierge.py)
+  await page.route("**/api/bff/agent/concierge", (route) =>
+    route.fulfill({
+      json: { mode: "model", reply: "A mentor can help you plan your first months.", routes: ["mentor"], handoff_settlement: false },
+    }),
+  );
+  await page.click(".concierge-fab");
+  await panel.locator(".concierge-composer__input").fill("I don't know where to begin");
+  await page.keyboard.press("Enter");
+  await expect(panel.getByText("A mentor can help you plan your first months.")).toBeVisible();
+  await expect(panel.locator(".concierge-turn").last().getByRole("link", { name: "Find a mentor" })).toBeVisible();
+  await page.unroute("**/api/bff/agent/concierge");
+
   // An open question is handed to the settlement advisor through sessionStorage, not the URL
   await page.click(".concierge-fab");
   await panel.locator(".concierge-composer__input").fill("How do I get a health card?");

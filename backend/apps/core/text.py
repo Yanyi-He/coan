@@ -10,6 +10,10 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _SIN = re.compile(r"(?<!\d)\d{3}[\s-]?\d{3}[\s-]?\d{3}(?!\d)")
 
 
+def has_han(text: str) -> bool:
+    return bool(_CJK.search(text or ""))
+
+
 def detect_lang(text: str) -> str:
     """Return 'zh' when CJK characters make up a meaningful share of letters."""
     if not text:

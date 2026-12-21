@@ -363,9 +363,37 @@
   align-self: stretch;
 }
 
+/* While the model answers: the beaver thinks, and the line under it fades in and out */
+.concierge-thinking {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.concierge-thinking img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.concierge-thinking p {
+  margin: 0;
+  animation: concierge-wait 1.6s ease-in-out infinite;
+}
+
+@keyframes concierge-wait {
+  50% {
+    opacity: 0.45;
+  }
+}
+
 .concierge-composer {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   gap: var(--s-2);
   padding: var(--s-3);
   border-top: 1px solid var(--line);
@@ -404,6 +432,22 @@
   cursor: pointer;
 }
 
+.concierge-composer .turnstile {
+  flex: 0 0 100%;
+}
+
+.concierge-composer .turnstile:empty {
+  display: none;
+}
+
+.concierge-composer__notice {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
 .concierge-composer__send:disabled {
   background: var(--frost-2);
   color: var(--granite-400);
@@ -427,7 +471,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .concierge-nudge,
-  .concierge-panel {
+  .concierge-panel,
+  .concierge-thinking p {
     animation: none;
   }
 

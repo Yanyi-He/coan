@@ -43,6 +43,20 @@ def _update(day: date, feature: str, condition: dict[str, Any] | None = None, **
     return done
 
 
+def share_allows(feature: str, limit: float, *, keep_free: float) -> bool:
+    """Whether a feature that is nice to have may still spend today: under its own daily share, and with
+    more than `keep_free` of the site's budget left for the features people wait on (résumé reviews).
+
+    Checked before a call, not reserved, so a few calls in flight can pass the share by their own cost.
+    The site-wide cap below is the hard limit."""
+    from django.conf import settings
+
+    row = SpendDay.objects.filter(day=timezone.localdate(), feature=feature).first()
+    if row and row.spent_micros >= limit * MICROS:
+        return False
+    return limit > 0 and DatabaseGovernor(settings.AGENT["DAILY_SPEND_LIMIT"]).headroom() > keep_free
+
+
 @dataclass(frozen=True)
 class Reservation:
     day: date
