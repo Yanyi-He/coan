@@ -147,6 +147,11 @@ def _period_of(m: re.Match[str]) -> float:
     return _PERIOD[(m.group("p") or _ADVERB[m.group("adv").lower()]).lower()]
 
 
+def periods_in(text: str) -> str:
+    """The rate words of a question ("How many reports a month?"), which its answer ("About 40") leaves out."""
+    return " ".join(m.group(0) for m in _ANY_PERIOD.finditer(text))
+
+
 def quantities(text: str) -> list[Quantity]:
     """Every quantity in a line. Digits inside a name (S3, p95, EC2) belong to the name, not here."""
     out: list[Quantity] = []

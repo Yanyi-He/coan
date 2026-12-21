@@ -78,6 +78,41 @@ def test_faithful_rewrites_pass_in_another_field(office, path, text):
     assert truth.dropped_facts(office.bullets[path], text, strict=False) == []
 
 
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "No, only MySQL",
+        "no PostgreSQL experience",
+        "Never used it",
+        "I haven't",
+        "Not yet",
+        "没有，只用过 MySQL",
+        "没用过",
+    ],
+)
+def test_a_note_that_says_no_is_noticed(answer):
+    assert truth.denies(answer)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    ["", "Yes, for two years", "Not only at work: also in school", "Nocode tools and SQL", "Notebooks, daily", "有，两年", "无锡的项目里用过"],
+)  # fmt: skip
+def test_a_note_that_says_yes_is_not_mistaken_for_a_no(answer):
+    assert not truth.denies(answer)
+
+
+def test_an_answer_takes_its_period_from_the_question_and_nothing_else(ir):
+    path = ir.bullets()[1][0]
+    asked = Fact(id="fact:1", kind="metric", question="How many of the 9 Kubernetes jobs ran a month?", text="About 37")
+    sources = truth.Sources(ir, job("Kubernetes"), [asked])
+    base = sources.bullets[path]
+    assert truth.check(f"{base}, about 37 a month", path, sources) == []
+    assert [f.kind for f in truth.check(f"{base}, about 37 a day", path, sources)] == ["new_number"]
+    assert [f.kind for f in truth.check(f"{base}, 9 a month", path, sources)] == ["new_number"]
+    assert [f.kind for f in truth.check(f"{base} on Kubernetes", path, sources)] == ["new_skill"]
+
+
 def test_a_confirmed_skill_is_a_source(ir):
     text = "Helped move six services to Docker and Kubernetes on AWS"
     before = truth.Sources(ir, job(*KEYWORDS))

@@ -48,3 +48,35 @@ The model was the same for every profile. Costs are in US dollars at the provide
 - **Three samples per reviewer** cost 1.87 times as much as one (most of the input is cached) and took 40% longer. Scores stayed within the run-to-run range of single samples.
 
 After the fixes, `flask-to-backend` is judged stretch (SQL partial instead of a gap) and every check passes.
+
+## The truth guard (2026-12-20)
+
+`backend/agent_runtime/career/evals/truth_cases.py` holds rewrites written by hand for two invented résumés. *Injected* rewrites add something the résumé does not say (a number, a tool, a name, a promotion); *faithful* rewrites say the same in other words. The rules in `career/rules/truth.py` run without a model, and every case is a test in CI.
+
+| Set | Injected caught, first run | Faithful flagged, first run | Now |
+| --- | --- | --- | --- |
+| Developer résumé (35 injected, 21 faithful) | 9 of the 56 cases were judged wrongly; the rules were then tuned on this set | | 35/35, 0/21 |
+| Office and bookkeeping résumé (24 injected, 16 faithful), written after that tuning | 23/24 | 1/16 | 24/24, 0/16 |
+
+The second set is the honest figure for text the rules had not seen: 96% caught, 6% false alarms. Both of its faults are fixed (a drop from 12% to 7% no longer supports "5%"; "weekly for five dentists" no longer reads as a weekly rate), so neither set is held out any more. The next change to the rules needs a new one.
+
+The rules see words and numbers, not meaning: "Led code reviews" for "Helped with code reviews" passes them. That is the job of the entailment check, a separate model call that must return a verdict for every line; a line without one is dropped.
+
+## Tailoring with the real model (2026-12-21)
+
+Three synthetic cases, from review to exported files. The model played the candidate and answered the chair's first questions. One change in four was rejected.
+
+| Case | Requests | Cost (USD) | Seconds | Changes passed at first try | Final readers (recruiter, manager) | Read back from PDF and DOCX |
+| --- | --- | --- | --- | --- | --- | --- |
+| `flask-to-backend` | 9 | 0.0059 | 11 | 7/7 | maybe, maybe | 100%, in order |
+| `analyst-to-backend` (far) | 13 | 0.0066 | 13 | 4/6 | reject, reject | 100%, in order |
+| `junior-to-senior-frontend` (far) | 13 | 0.0065 | 13 | 3/5 | reject, reject | 100%, in order |
+
+The review before it takes 7 requests, about US$0.009 and 13 seconds.
+
+### What the runs showed
+
+- **An answer needs its question.** In the first runs most of the member's numbers were dropped: the check saw "About 40 a month" and could not know what was counted. Questions now travel with their answers, and the period a question names ("How many reports a month?") counts as stated.
+- **A "yes" can say no.** One simulated candidate ticked yes and wrote "No PostgreSQL experience", and PostgreSQL reached the skills list. The API now sends such an answer back.
+- **The second round rarely helps.** In all three cases it scored no higher than the first and the loop stopped there. What is missing in a far match is experience, which no rewrite can add; the final readers say so. Whether a second round earns its cost is a question for the golden set.
+

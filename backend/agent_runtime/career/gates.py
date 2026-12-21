@@ -16,7 +16,7 @@ from ..structured import StructuredOutputError
 from . import prompts
 from .rules import ats, truth, writing
 from .rules.truth import Flag, Sources
-from .schemas import ATSReport, Change, EntailmentReply, JDAnalysis, ResumeIR, TitleChange, WritingReport
+from .schemas import ATSReport, Change, EntailmentReply, Fact, JDAnalysis, ResumeIR, TitleChange, WritingReport
 
 MAX_CONFIRMED_BULLETS = 2  # besides the skills list and the summary
 MAX_LINE = 400
@@ -106,10 +106,15 @@ def evidence(change: Change, sources: Sources) -> list[str]:
         out += [b.text for b in e.bullets if b.text != change.original]
     out += [t for t in sources.support_text(change.support) if t not in out]
     for f in sources.facts:
-        text = f"{f.keyword}: {f.text}" if f.keyword else f.text
-        if (f.keyword in change.keywords or f.target == change.path) and text not in out:
-            out.append(f"The member confirmed: {text}")
+        if f.keyword in change.keywords or f.target == change.path:
+            out.append(f"The member confirmed: {confirmed(f)}")
     return out
+
+
+def confirmed(fact: Fact) -> str:
+    if fact.question and fact.text:
+        return f"asked “{fact.question}”, they answered “{fact.text}”"
+    return f"{fact.keyword}: {fact.text}" if fact.keyword else fact.text
 
 
 def with_keywords(change: Change, sources: Sources) -> Change:

@@ -457,3 +457,16 @@ def test_feedback_leaves_out_protected_and_hidden_lines(offered):
 def test_facts_must_name_their_kind():
     with pytest.raises(ValueError):
         Fact(id="fact:1", kind="wish")  # type: ignore[arg-type]
+
+
+def test_an_answer_is_checked_together_with_its_question(jd_text, resume_text):
+    """ "About 40" alone supports nothing: the check needs to know what was counted."""
+    asked = "How many reports a month did you write?"
+    fact = {"id": "fact:2", "kind": "metric", "question": asked, "text": "About 40", "target": B3}
+    line = "Wrote about 40 SQL reports a month in PostgreSQL that the finance team used for month-end close"
+    llm = Client(rewrite=[{"changes": [change(B3, line)]}], hr=[audit("advance")], hm=[audit("advance")])
+    ctx, _ = run(jd_text, resume_text, llm, facts=[fact])
+    assert [c.revised for c in tailored(ctx).changes] == [line]
+    judged = next(text for role, _, text in llm.calls if role == "judge")
+    assert f"asked “{asked}”, they answered “About 40”" in judged
+    assert asked in next(text for role, _, text in llm.calls if role == "rewrite")

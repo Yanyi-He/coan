@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import io
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -158,7 +158,7 @@ class Page:
         for i, row in enumerate(rows):
             self.need(style.lead)
             if i == 0:
-                self.line(MARGIN + style.indent - 11, "•", style)
+                self.line(MARGIN + style.indent - 11, "•", replace(style, size=style.size + 3))
             self.line(MARGIN + style.indent, row, style)
             self.y -= style.lead
         self.y -= style.after

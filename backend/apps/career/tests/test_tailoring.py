@@ -154,6 +154,14 @@ def test_only_yes_answers_to_questions_we_asked_count(reviewed):
     assert AttestedFact.objects.count() == 0
 
 
+def test_a_yes_with_a_note_that_says_no_is_sent_back(reviewed):
+    client, review = reviewed
+    res = tailor(client, review, attestations=[{"id": "a1", "has": True, "detail": "No, only Docker"}])
+    assert res.status_code == 400 and "answer_conflict" in str(res.data)
+    review.refresh_from_db()
+    assert review.phase == "review" and AttestedFact.objects.count() == 0
+
+
 def test_contact_details_in_an_answer_do_not_reach_the_model(reviewed):
     client, review = reviewed
     tailor(client, review, attestations=[{"id": "a1", "has": True, "detail": "Ask my boss at boss@example.com"}])

@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 from ..gap import ALIASES, _present, _shows, norm
 from ..schemas import Fact, FlagKind, GapAnalysis, JDAnalysis, ResumeIR
-from .numbers import lost, unsupported
+from .numbers import lost, periods_in, unsupported
 
 # Tools and credentials a rewriter might slip in. The posting's own keywords are added for each run.
 SKILL_TERMS = tuple(
@@ -66,6 +66,8 @@ class Sources:
         self.resume = self.ir.text()
         self.facts_text = "\n".join(f"{f.keyword} {f.text}" for f in self.facts)
         self.everything = f"{self.resume}\n{self.facts_text}"
+        # For numbers, one text per answer, with the period its question names
+        self.figures = [f"{f.text} {periods_in(f.question)}".strip() for f in self.facts]
         self.everything_norm = norm(self.everything)
         self.resume_norm = norm(self.resume)
         self.by_id = {f.id: f for f in self.facts}
@@ -131,6 +133,18 @@ def new_skills(text: str, path: str, sources: Sources) -> list[str]:
     return list(dict.fromkeys(canon.get(t.lower(), t) for t in found))
 
 
+_DENIAL = re.compile(
+    r"^\W*(?:nope|never|none|no|not(?!\s+only)|(?:i\s+)?(?:haven['’]?t|have\s+not|have\s+never|don['’]?t|do\s+not|"
+    r"didn['’]?t|did\s+not))\b|^\W*(?:没有|没用过|没做过|没接触过|从未|从没|不会|暂无|无经验|否)",
+    re.I,
+)
+
+
+def denies(answer: str) -> bool:
+    """ "No, only MySQL" as the note to a "yes": the skill must not end up on the résumé."""
+    return bool(_DENIAL.search(answer))
+
+
 def names(text: str) -> list[str]:
     """Words that look like names: capitalised inside a sentence, or carrying capitals or digits anywhere."""
     out = []
@@ -167,7 +181,7 @@ def new_names(text: str, path: str, sources: Sources) -> list[str]:
 def check(text: str, path: str, sources: Sources, support: list[str] | None = None) -> list[Flag]:
     """What `text` adds that no source states. `support` are the lines and facts the change says it draws on."""
     original = sources.bullets.get(path, "")
-    drawn_on = [*sources.support_text(support or []), sources.facts_text]
+    drawn_on = [*sources.support_text(support or []), *sources.figures]
     flags = [Flag("new_number", q.raw) for q in unsupported(text, drawn_on, original, elsewhere=sources.resume)]
     skills = new_skills(text, path, sources)
     flags += [Flag("new_skill", s) for s in skills]

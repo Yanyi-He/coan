@@ -6,6 +6,7 @@ from typing import Any
 from django.conf import settings
 from rest_framework import serializers
 
+from agent_runtime.career.rules.truth import denies
 from apps.jobs.models import JobPosting
 from apps.volunteers.resume import _looks_like
 
@@ -124,6 +125,13 @@ class AttestationSerializer(serializers.Serializer):
     id = serializers.CharField(max_length=20)
     has = serializers.BooleanField()
     detail = serializers.CharField(max_length=300, allow_blank=True, required=False, default="")
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if attrs["has"] and denies(attrs["detail"]):
+            raise serializers.ValidationError(
+                {"detail": "You chose yes, but your note says no."}, code="answer_conflict"
+            )
+        return attrs
 
 
 class MetricAnswerSerializer(serializers.Serializer):

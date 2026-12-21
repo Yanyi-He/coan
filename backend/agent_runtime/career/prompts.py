@@ -125,7 +125,8 @@ the new line is clearly better; an empty list is a valid answer. For each change
 - decision "condense": shorten the line to at most 15 words and keep its strongest fact.
 - A fact of kind "skill" is a skill the member confirmed. Work it into {placement} where it truly belongs, and
   keep everything else that line says. Do not touch the skills list; that is done for you.
-- A fact of kind "metric" is the member's own number for the line in "target": use it there.
+- A fact of kind "metric" is the member's answer to "question" about the line in "target": use it there and say
+  what the number counts, as the question does. Leave it out if it does not fit the line.
 - support: ids of any other lines or facts the new line draws on.
 - plan_item_ids: the plan items it carries out.
 - reason: one short sentence for the member, in {language}, on what changed and why.{feedback}"""

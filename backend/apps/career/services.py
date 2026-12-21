@@ -129,6 +129,7 @@ def facts_for(user: Any, lines: dict[str, str] | None = None) -> list[dict[str, 
                 "id": f"fact:{f.pk}",
                 "kind": f.kind,
                 "keyword": f.keyword,
+                "question": f.question,
                 "text": redact_pii(f.text),  # sent to the model
                 "target": paths.get(f.about, "") if f.about else "",
             }

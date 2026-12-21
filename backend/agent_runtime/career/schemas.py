@@ -257,6 +257,7 @@ class Fact(BaseModel):
     id: str  # "fact:<n>", citable as support
     kind: Literal["skill", "metric", "detail"]
     keyword: str = ""  # for a skill: the posting's word for it
+    question: str = ""  # what we asked: "About 40" says nothing without it
     text: str = ""
     target: str = ""  # for a metric: the path of the line it belongs to
 
