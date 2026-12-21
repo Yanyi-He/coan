@@ -2,6 +2,8 @@ from django.contrib import admin, messages
 from django.db.models import QuerySet
 from django.http import HttpRequest
 
+from apps.core.admin import BilingualAdmin
+
 from . import services
 from .models import Event, Registration
 
@@ -15,7 +17,7 @@ class RegistrationInline(admin.TabularInline):
 
 
 @admin.register(Event)
-class EventAdmin(admin.ModelAdmin):
+class EventAdmin(BilingualAdmin):
     list_display = ("slug", "origin", "status", "starts_at", "city", "registered_count", "capacity", "organizer")
     list_filter = ("origin", "status", "category", "is_online")
     search_fields = ("slug", "title", "organizer__username")

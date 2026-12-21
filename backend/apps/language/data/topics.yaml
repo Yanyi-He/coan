@@ -24,3 +24,31 @@ blocked:
   - arrest
   - prison
   - sanctions
+
+# Words that make an article useful to someone settling in Canada; each one found raises its score a little.
+relevant:
+  - canada
+  - canadian
+  - newcomer
+  - newcomers
+  - immigrant
+  - immigrants
+  - immigration
+  - refugee
+  - refugees
+  - citizenship
+  - settlement
+  - workplace
+  - employment
+  - jobs
+  - housing
+  - rent
+  - school
+  - students
+  - language
+  - community
+  - volunteer
+  - volunteers
+  - health
+  - transit
+  - winter

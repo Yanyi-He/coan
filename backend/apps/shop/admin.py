@@ -3,12 +3,14 @@ from django.contrib import admin, messages
 from django.db.models import QuerySet
 from django.http import HttpRequest
 
+from apps.core.admin import BilingualAdmin
+
 from . import services
 from .models import Donation, DonationPhoto, Product, Redemption
 
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(BilingualAdmin):
     list_display = ("slug", "category", "points_price", "stock", "redeemed_count", "is_active", "sort_weight")
     list_editable = ("stock", "is_active", "sort_weight")
     list_filter = ("category", "fulfillment", "is_active")

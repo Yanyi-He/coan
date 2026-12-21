@@ -16,6 +16,7 @@ RANGES = {
     "quiz": (5, 5),
 }
 _WS = re.compile(r"\s+")
+_HAN = re.compile(r"[㐀-鿿]")
 
 
 def _norm(text: str) -> str:
@@ -53,6 +54,7 @@ def check_notes(notes: LanguageNotes, sentences: dict[str, str]) -> list[str]:
         joined = " ".join(c.text.strip() for c in ls.chunks)
         if _norm(joined) != _norm(sentences[ls.sentence_id]):
             problems.append(f"long_sentences: chunks of {ls.sentence_id} don't reproduce the sentence")
+        problems += _english_problems(f"long_sentences: explanation_en of {ls.sentence_id}", ls.explanation_en)
     for v in notes.vocabulary:
         if v.sentence_id not in sentences:
             problems.append(f"vocabulary: unknown sentence_id {v.sentence_id} for '{v.word}'")
@@ -81,7 +83,15 @@ def check_summary(sq: SummaryQuiz) -> list[str]:
     for n, q in enumerate(sq.quiz, 1):
         if q.answer_index >= len(q.options):
             problems.append(f"quiz {n}: answer_index is outside the options")
+        problems += _english_problems(f"quiz {n}: explanation_en", q.explanation_en)
     return problems
+
+
+def _english_problems(where: str, text: str) -> list[str]:
+    """The English site shows no Chinese, so its explanations must exist and be in English."""
+    if not text.strip():
+        return [f"{where} is missing"]
+    return [f"{where} contains Chinese"] if _HAN.search(text) else []
 
 
 def _range_problems(counts: dict[str, int]) -> list[str]:

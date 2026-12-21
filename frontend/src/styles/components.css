@@ -466,6 +466,33 @@ fieldset.c-card > legend + * {
   animation: shimmer 1.4s linear infinite;
 }
 
+.page-skeleton__title {
+  height: 48px;
+  width: min(420px, 60%);
+}
+
+.page-skeleton__lead {
+  height: 20px;
+  width: min(560px, 80%);
+  margin-top: 16px;
+}
+
+.page-skeleton__rows {
+  display: grid;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.page-skeleton__row {
+  height: 96px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-skeleton {
+    animation: none;
+  }
+}
+
 @keyframes shimmer {
   to {
     background-position: -200% 0;

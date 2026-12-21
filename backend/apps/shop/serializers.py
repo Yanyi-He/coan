@@ -5,6 +5,7 @@ from typing import Any
 from django.conf import settings
 from rest_framework import serializers
 
+from apps.core.i18n import get_request_lang
 from apps.core.images import clean_image
 from apps.core.serializers import I18nTextField, UserSummarySerializer
 
@@ -42,9 +43,20 @@ class ProductListSerializer(serializers.ModelSerializer):
 class ProductDetailSerializer(ProductListSerializer):
     description = I18nTextField()
     donated_by = UserSummarySerializer(read_only=True)
+    machine_translated = serializers.SerializerMethodField()
 
     class Meta(ProductListSerializer.Meta):
-        fields = [*ProductListSerializer.Meta.fields, "description", "gallery", "per_user_limit", "donated_by"]
+        fields = [
+            *ProductListSerializer.Meta.fields,
+            "description",
+            "gallery",
+            "per_user_limit",
+            "donated_by",
+            "machine_translated",
+        ]
+
+    def get_machine_translated(self, obj: Product) -> bool:
+        return obj.machine_translated(get_request_lang(self.context.get("request")))
 
 
 class RedeemSerializer(serializers.Serializer):

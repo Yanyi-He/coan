@@ -33,6 +33,7 @@ class LongSentence(BaseModel):
     sentence_id: str
     chunks: list[Chunk] = Field(min_length=2)
     explanation_zh: str
+    explanation_en: str = Field("", description="The same explanation in plain English, for the English site")
 
 
 class VocabularyItem(BaseModel):
@@ -92,6 +93,7 @@ class QuizItem(BaseModel):
     options: list[str] = Field(min_length=3, max_length=4)
     answer_index: int = Field(ge=0, le=3)
     explanation_zh: str
+    explanation_en: str = Field("", description="The same explanation in English")
 
 
 class SummaryQuiz(BaseModel):

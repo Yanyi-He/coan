@@ -13,6 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t("title"), alternates: alternates(locale, "/credits") };
 }
 
+const REPOSITORY_URL = "https://github.com/Yanyi-He/coan";
+
 /**
  * Attribution for every photograph (required by the CC BY / CC BY-SA licences; given as a
  * courtesy for Unsplash photos) and the avatar library.
@@ -85,6 +87,18 @@ export default async function CreditsPage({ params }: { params: Promise<{ locale
               <dd>
                 <a href={AVATAR_CREDIT.toolUrl} rel="noopener" target="_blank">DiceBear</a>
               </dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+      <section className="g-wrap ed-section ed-section--rule" aria-labelledby="site-h">
+        <div className="g-12">
+          <h2 id="site-h" className="t-label ed-label ed-aside-label">{t("site.title")}</h2>
+          <div className="ed-main">
+            <p>{t("site.body")}</p>
+            <dl>
+              <dt>{t("site.source")}</dt>
+              <dd translate="no"><a href={REPOSITORY_URL} rel="noopener" target="_blank">GitHub</a></dd>
             </dl>
           </div>
         </div>

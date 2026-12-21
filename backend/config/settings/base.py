@@ -296,6 +296,10 @@ ASSISTANT_USER_DAILY_LIMIT = int(env("ASSISTANT_USER_DAILY_LIMIT", "20"))
 
 # Machine translation of member content (apps.core.translate). Its own share of the daily model
 # budget, and the headroom it leaves for résumé reviews; past either it waits for the next day.
+# Without a model key the offline model fills in placeholders ("(Sample summary.)"). Pages built from
+# them may be published on a developer's machine only; anywhere else they stay drafts.
+PUBLISH_OFFLINE_CONTENT = False
+
 TRANSLATION_ENABLED = env_bool("TRANSLATION_ENABLED", True)
 TRANSLATE_DAILY_SPEND_LIMIT = float(env("TRANSLATE_DAILY_SPEND_LIMIT", "0.20"))
 TRANSLATE_RESERVE_FOR_REVIEWS = float(env("TRANSLATE_RESERVE_FOR_REVIEWS", "0.30"))

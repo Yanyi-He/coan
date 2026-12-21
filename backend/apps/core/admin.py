@@ -147,6 +147,37 @@ class TranslatableAdmin(admin.ModelAdmin):
         self.message_user(request, f"{n} item(s) queued for translation. A person's translations are kept.")
 
 
+class BilingualAdmin(admin.ModelAdmin):
+    """For models that keep both languages in one field (events, shop items). Saving fills the half
+    nobody wrote; a half edited here counts as a person's from then on."""
+
+    def get_readonly_fields(self, request, obj=None):
+        return (*super().get_readonly_fields(request, obj), "translation_status")
+
+    @admin.display(description="Translation")
+    def translation_status(self, obj) -> str:
+        if obj.pk is None:
+            return "-"
+        parts = []
+        for lang in ("en", "zh"):
+            entry = obj.translation_entry(lang)
+            if not obj.gaps(lang):
+                parts.append(f"{lang}: by a person")
+            elif obj.is_filled(lang):
+                parts.append(f"{lang}: machine translation")
+            elif entry.get("state") == "failed":
+                parts.append(f"{lang}: needs staff ({entry.get('error', '')})")
+            else:
+                parts.append(f"{lang}: waiting")
+        return " · ".join(parts)
+
+    def save_model(self, request, obj, form, change):
+        from .translate import request_bilingual
+
+        super().save_model(request, obj, form, change)
+        request_bilingual(obj)
+
+
 @admin.register(TermTranslation)
 class TermTranslationAdmin(admin.ModelAdmin):
     """Job titles in Chinese (apps.jobs.titles). Correcting one marks it a person's version and

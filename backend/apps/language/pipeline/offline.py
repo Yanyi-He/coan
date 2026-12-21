@@ -41,6 +41,7 @@ def _notes(system: str, messages: Any) -> dict:
             "chunks": [{"text": " ".join(words[:mid]), "role": "subject and verb", "zh": "（前半句）"},
                        {"text": " ".join(words[mid:]), "role": "complement", "zh": "（后半句）"}],
             "explanation_zh": "（示例讲解）",
+            "explanation_en": "(Sample explanation.)",
         })  # fmt: skip
     seen: set[str] = set()
     vocab = []
@@ -75,6 +76,7 @@ def _summary(system: str, messages: Any) -> dict:
                 "options": ["A", "B", "C"],
                 "answer_index": 0,
                 "explanation_zh": "（示例）",
+                "explanation_en": "(Sample.)",
             }
             for i in range(1, 6)
         ],

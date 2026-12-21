@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
 import yaml
+from django.conf import settings
 from django.utils import timezone
 
 from ..models import ReadingSource, WeeklyRead
@@ -21,7 +23,12 @@ from .verify import verify_full_text, verify_guided
 log = logging.getLogger(__name__)
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-BLOCKED = tuple(yaml.safe_load((DATA / "topics.yaml").read_text())["blocked"])
+_TOPICS = yaml.safe_load((DATA / "topics.yaml").read_text())
+BLOCKED = tuple(_TOPICS["blocked"])
+RELEVANT = tuple(_TOPICS["relevant"])
+# Each relevant word found adds this much, up to the cap: enough to win between two readable articles,
+# not enough to pick one that is too long or too hard.
+RELEVANCE_STEP, RELEVANCE_CAP = 0.1, 0.4
 WORDS_IDEAL = (500, 900)
 WORDS_ALLOWED = (350, 1300)
 GOOD_LEVELS = {"B1", "B2", "C1"}
@@ -36,6 +43,15 @@ def monday(day: date) -> date:
 def is_blocked(candidate: Candidate) -> bool:
     haystack = " ".join([candidate.title, *candidate.categories]).lower()
     return any(f" {word} " in f" {haystack} " for word in BLOCKED)
+
+
+def relevance(candidate: Candidate, paragraphs: list[str]) -> float:
+    """How much the article has to do with settling in Canada (words listed in topics.yaml)."""
+    haystack = (
+        " " + re.sub(r"[^a-z]+", " ", " ".join([candidate.title, *candidate.categories, *paragraphs]).lower()) + " "
+    )
+    hits = sum(f" {word} " in haystack for word in RELEVANT)
+    return min(RELEVANCE_CAP, hits * RELEVANCE_STEP)
 
 
 def score(candidate: Candidate, recent_urls: set[str]) -> float | None:
@@ -55,7 +71,7 @@ def score(candidate: Candidate, recent_urls: set[str]) -> float | None:
     if candidate.published_at:
         age_days = (timezone.now() - candidate.published_at).days
         value -= min(0.3, max(0, age_days) / 60)
-    return value
+    return value + relevance(candidate, paragraphs)
 
 
 def fetch_candidates(sources: list[ReadingSource], client: Any) -> list[tuple[ReadingSource, Candidate]]:
@@ -177,6 +193,8 @@ def run_weekly(week: date, mode: str, *, llm: Any, client: Any, force: bool = Fa
 
     builder = build_full_text if mode == "full_text" else build_guided
     payload, source_text, problems, usage = builder(source, candidate, llm)
+    if not getattr(llm, "available", True) and not settings.PUBLISH_OFFLINE_CONTENT:
+        problems = ["model: the offline model writes placeholders; generate it again with a real model", *problems]
     status = WeeklyRead.Status.DRAFT if problems else WeeklyRead.Status.PUBLISHED
     obj, _ = WeeklyRead.objects.update_or_create(
         week=week, mode=mode,

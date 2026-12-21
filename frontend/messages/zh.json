@@ -719,7 +719,8 @@
       "nextDate": "下次日期待公布",
       "joinNext": "看看还有什么可以参与",
       "photoCredit": "照片由 COAN 提供"
-    }
+    },
+    "machineTranslated": "由 AI 翻译"
   },
   "assistant": {
     "title": "落地助手",
@@ -1584,7 +1585,8 @@
       ],
       "acceptTitle": "以下物品无法接收",
       "acceptBody": "儿童安全座椅、床垫、已开封食品、药品，以及被召回或损坏的物品。"
-    }
+    },
+    "machineTranslated": "由 AI 翻译"
   },
   "account": {
     "title": "我的主页",
@@ -2015,6 +2017,11 @@
     "community": {
       "title": "社区活动照片",
       "body": "植树活动照片由 COAN 提供。2025 年的照片用于往期回顾，另外三张记录了 2026 年 10 月 18 日的活动。"
+    },
+    "site": {
+      "title": "关于本站",
+      "body": "网站和背后的服务由 COAN 自己开发和维护：页面用 Next.js 和 React，数据用 Django 和 PostgreSQL，后台任务用 Redis 和 Celery。",
+      "source": "源代码"
     }
   },
   "avatars": {

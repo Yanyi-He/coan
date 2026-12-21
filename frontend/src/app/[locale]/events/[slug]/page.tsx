@@ -69,6 +69,7 @@ export default async function EventPage({
           <div className="prose">
             <Markdown text={event.body || event.summary} />
           </div>
+          {event.machine_translated ? <p className="machine-note">{t("machineTranslated")}</p> : null}
           {event.online_url ? (
             <p className="c-notice c-notice--success">
               {t("onlineLink")} <a className="c-link" href={event.online_url} target="_blank" rel="noopener noreferrer">{event.online_url}</a>

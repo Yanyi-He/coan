@@ -22,6 +22,8 @@ from apps.core.exceptions import Conflict, DomainError
 from apps.core.fields import tr
 from apps.core.permissions import ensure_verified, is_moderator
 from apps.core.tasks import queue_email
+from apps.core.translate import request_bilingual
+from apps.core.translation import merge_halves
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 
@@ -76,6 +78,7 @@ def create_event(user: Any, data: dict[str, Any]) -> Event:
         approved_at=timezone.now() if official else None,
         **{k: v for k, v in data.items() if k in EDITABLE_FIELDS},
     )
+    request_bilingual(event)
     signals.event_proposed.send(sender=Event, event=event)
     return event
 
@@ -88,11 +91,14 @@ def update_event(event: Event, user: Any, data: dict[str, Any]) -> Event:
     if "capacity" in data and data["capacity"] < event.registered_count:
         raise DomainError("Capacity can't be lower than the number of confirmed attendees.", code="capacity_too_low")
     for key, value in data.items():
-        if key in EDITABLE_FIELDS:
+        if key in Event.BILINGUAL_FIELDS:
+            setattr(event, key, merge_halves(getattr(event, key), value))
+        elif key in EDITABLE_FIELDS:
             setattr(event, key, value)
     if event.ends_at <= event.starts_at:
         raise DomainError("The end time must be after the start time.", code="invalid_time")
     event.save()
+    request_bilingual(event)
     if "capacity" in data:
         _promote_waitlist(event)
     return event

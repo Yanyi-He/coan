@@ -719,7 +719,8 @@
       "nextDate": "Next date to be announced",
       "joinNext": "Find another way to take part",
       "photoCredit": "Photos provided by COAN"
-    }
+    },
+    "machineTranslated": "Translated by AI"
   },
   "assistant": {
     "title": "Settlement assistant",
@@ -1584,7 +1585,8 @@
       ],
       "acceptTitle": "What we can't accept",
       "acceptBody": "Car seats, mattresses, opened food, medication and anything recalled or broken."
-    }
+    },
+    "machineTranslated": "Translated by AI"
   },
   "account": {
     "title": "Dashboard",
@@ -2015,6 +2017,11 @@
     "community": {
       "title": "Community photographs",
       "body": "Tree-planting photographs were provided by COAN. The 2025 photograph illustrates the archive; the other three document 18 October 2026."
+    },
+    "site": {
+      "title": "About this site",
+      "body": "The website and its services are written and run by COAN: Next.js and React for the pages, Django and PostgreSQL for the data, Redis and Celery for background work.",
+      "source": "Source code"
     }
   },
   "avatars": {

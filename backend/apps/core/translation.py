@@ -16,6 +16,10 @@ always see it. A model opts in with the `Translatable` mixin:
   when the source text changes.
 
 Items with no text at all (an empty bio) count as available in every language.
+
+Events and shop items store both languages side by side instead (`I18nField`, {"en": ..., "zh": ...}).
+The `BilingualText` mixin fills a missing half by machine and remembers which halves it wrote, so a
+half written or corrected by a person is never replaced.
 """
 
 from __future__ import annotations
@@ -95,6 +99,86 @@ class Translatable(models.Model):
             translated = {lang for lang in SUPPORTED_LANGS if self.valid_translation(lang)}
             self.langs = sorted({self.source_language} | translated)
         return self.langs
+
+
+def other_lang(lang: str) -> str:
+    return "en" if lang == "zh" else "zh"
+
+
+class BilingualText(models.Model):
+    """Fills the missing half of `I18nField`s and keeps track of what a machine wrote.
+
+    `machine_langs`: {"en": {"src": "<hash of the text translated>", "state": "pending"|"done"|"failed",
+                             "tries": 0, "f": {"title": "<hash of the machine's text>"}}}
+
+    A half counts as machine-written only while it still equals what the machine stored. Editing it,
+    through the site or the admin's raw JSON, makes it a person's text without any extra bookkeeping.
+    """
+
+    BILINGUAL_FIELDS: ClassVar[tuple[str, ...]] = ()  # the first one is the item's title
+
+    machine_langs = models.JSONField(default=dict, blank=True, editable=False)
+
+    class Meta:
+        abstract = True
+
+    def half(self, field: str, lang: str) -> str:
+        return ((getattr(self, field) or {}).get(lang) or "").strip()
+
+    def is_machine_half(self, field: str, lang: str) -> bool:
+        text = self.half(field, lang)
+        written = ((self.machine_langs or {}).get(lang) or {}).get("f", {}).get(field)
+        return bool(text) and written == text_hash(text)
+
+    def authored(self, field: str, lang: str) -> str:
+        return "" if self.is_machine_half(field, lang) else self.half(field, lang)
+
+    def gaps(self, lang: str) -> dict[str, str]:
+        """What a machine has to write in `lang`: each field a person wrote only in the other language."""
+        other = other_lang(lang)
+        return {f: self.authored(f, other) for f in self.BILINGUAL_FIELDS if self.authored(f, other)
+                and not self.authored(f, lang)}  # fmt: skip
+
+    def gap_hash(self, lang: str) -> str:
+        return content_hash(other_lang(lang), self.gaps(lang))
+
+    def translation_entry(self, lang: str) -> dict[str, Any]:
+        return (self.machine_langs or {}).get(lang) or {}
+
+    def is_filled(self, lang: str) -> bool:
+        """Nothing to do in `lang`: a person wrote it all, or the machine's halves match the source."""
+        entry = self.translation_entry(lang)
+        return not self.gaps(lang) or (entry.get("state") == "done" and entry.get("src") == self.gap_hash(lang))
+
+    def machine_translated(self, lang: str) -> bool:
+        return any(self.is_machine_half(f, lang) for f in self.BILINGUAL_FIELDS)
+
+    def drop_stale_halves(self) -> bool:
+        """Remove machine text whose source changed, so the site never shows an outdated translation."""
+        changed = False
+        for lang in SUPPORTED_LANGS:
+            entry = self.translation_entry(lang)
+            if not entry.get("f") or entry.get("src") == self.gap_hash(lang):
+                continue
+            for f in self.BILINGUAL_FIELDS:
+                if self.is_machine_half(f, lang):
+                    setattr(self, f, {k: v for k, v in (getattr(self, f) or {}).items() if k != lang})
+                    changed = True
+        return changed
+
+    @classmethod
+    def translation_candidates(cls) -> models.QuerySet:
+        """Rows worth translating (the backlog sweep and the metric look only at these)."""
+        return cls._default_manager.all()
+
+
+def text_hash(text: str) -> str:
+    return hashlib.sha256(text.strip().encode()).hexdigest()[:16]
+
+
+def merge_halves(current: dict[str, str] | None, incoming: dict[str, str]) -> dict[str, str]:
+    """Editing an item in one language keeps what the other language says."""
+    return {**(current or {}), **{k: v for k, v in incoming.items() if (v or "").strip()}}
 
 
 def content_hash(language: str, fields: dict[str, str], *, prompt: bool = True) -> str:

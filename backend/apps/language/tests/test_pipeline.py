@@ -10,7 +10,15 @@ from apps.language.pipeline import (
     text,
 )
 from apps.language.pipeline.feeds import parse_rss
-from apps.language.pipeline.run import build_full_text, is_blocked, monday, run_weekly, score
+from apps.language.pipeline.run import (
+    RELEVANCE_CAP,
+    build_full_text,
+    is_blocked,
+    monday,
+    relevance,
+    run_weekly,
+    score,
+)
 from apps.language.pipeline.schemas import WeeklyPayload
 from apps.language.pipeline.verify import verify_full_text, verify_guided
 
@@ -110,6 +118,8 @@ def _broken(payload: WeeklyPayload, **changes) -> WeeklyPayload:
         ({"vocabulary.0.sentence_id": "p99s1"}, "unknown sentence_id"),
         ({"long_sentences.0.chunks.0.text": "Something else"}, "don't reproduce"),
         ({"quiz": []}, "quiz: 0 items"),
+        ({"quiz.0.explanation_en": ""}, "quiz 1: explanation_en is missing"),
+        ({"long_sentences.0.explanation_en": "这句话的主语"}, "contains Chinese"),
     ],
 )
 def test_verification_catches_problems(source, change, expected):
@@ -124,7 +134,8 @@ def test_guided_payload_may_not_carry_article_text(source):
     assert any("must not contain article paragraphs" in p for p in problems)
 
 
-def test_run_weekly_publishes_and_is_idempotent(source):
+def test_run_weekly_publishes_and_is_idempotent(source, settings):
+    settings.PUBLISH_OFFLINE_CONTENT = True
     client = FeedClient()
     obj = run_weekly(date(2026, 11, 18), "full_text", llm=OfflineLLM(), client=client)
     assert obj.status == "published" and obj.week == date(2026, 11, 16) and obj.checks["problems"] == []
@@ -133,9 +144,23 @@ def test_run_weekly_publishes_and_is_idempotent(source):
     assert again.pk == obj.pk and WeeklyRead.objects.count() == 1 and client.calls == 1
 
 
-def test_failed_checks_leave_a_draft(source, monkeypatch):
+def test_placeholders_from_the_offline_model_are_never_published(source):
+    obj = run_weekly(date(2026, 11, 18), "full_text", llm=OfflineLLM(), client=FeedClient())
+    assert obj.status == "draft" and "offline model" in obj.checks["problems"][0]
+
+
+def test_newcomer_topics_win_between_readable_articles():
+    good, _politics = parse_rss(FEED)
+    paragraphs = text.html_to_paragraphs(good.body_html)
+    plain = relevance(good, ["Nothing in particular happens here."])
+    helped = relevance(good, [*paragraphs, "Newcomers to Canada look for jobs, housing and a school."])
+    assert plain < helped <= RELEVANCE_CAP
+
+
+def test_failed_checks_leave_a_draft(source, monkeypatch, settings):
     from apps.language.pipeline import verify
 
+    settings.PUBLISH_OFFLINE_CONTENT = True
     monkeypatch.setattr("apps.language.pipeline.run.verify_full_text", lambda payload, text: ["quiz: 0 items"])
     obj = run_weekly(date(2026, 11, 18), "full_text", llm=OfflineLLM(), client=FeedClient())
     assert obj.status == "draft" and obj.checks["problems"] == ["quiz: 0 items"]

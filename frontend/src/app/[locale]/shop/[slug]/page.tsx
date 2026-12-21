@@ -50,6 +50,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
             </p>
           </div>
           <div className="prose"><Markdown text={product.description} /></div>
+          {product.machine_translated ? <p className="machine-note">{t("machineTranslated")}</p> : null}
           <dl className="facts">
             <div><dt>{t("fulfillmentLabel")}</dt><dd>{t(`fulfillment.${product.fulfillment}`)}</dd></div>
             <div><dt>{t("stockLabel")}</dt><dd>{product.in_stock ? t("inStock", { n: product.stock }) : t("soldOut")}</dd></div>

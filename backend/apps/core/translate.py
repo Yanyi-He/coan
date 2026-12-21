@@ -15,6 +15,9 @@ Saving a post, comment, mentorship profile or bio asks for its translation in th
    `updated_at` (which orders the mentor directory) stays as it was.
 
 Until a translation exists the item is shown only in its own language (apps.core.translation).
+
+Events and shop items keep both languages in one field (`BilingualText`); the same task fills the half
+nobody wrote, with the same budget, checks and locks.
 """
 
 from __future__ import annotations
@@ -33,7 +36,7 @@ from pydantic import BaseModel, Field
 from . import outbox
 from .fields import SUPPORTED_LANGS
 from .text import detect_lang
-from .translation import Translatable
+from .translation import BilingualText, Translatable, merge_halves, text_hash
 
 log = logging.getLogger("apps.core.translate")
 
@@ -47,6 +50,7 @@ CHUNK_CHARS = {"zh": 900, "en": 2400}
 LANG_NAMES = {"en": "English", "zh": "Simplified Chinese"}
 
 TRANSLATED_MODELS = ("forum.post", "forum.comment", "mentorship.mentorshipprofile", "accounts.user")
+BILINGUAL_MODELS = ("events.event", "shop.product")
 
 _HAN = re.compile(r"[㐀-鿿]")
 _PROTECT = re.compile(
@@ -106,6 +110,23 @@ def request_translation(obj: Translatable) -> None:
     obj.translations = translations
     for lang in wanted:
         outbox.publish(TASK, label_of(obj), obj.pk, lang, queue=QUEUE)
+
+
+def request_bilingual(obj: BilingualText) -> None:
+    """Queue the halves nobody wrote. Call inside the transaction that saved `obj`."""
+    if not getattr(settings, "TRANSLATION_ENABLED", True):
+        return
+    changed = {f: getattr(obj, f) for f in obj.BILINGUAL_FIELDS} if obj.drop_stale_halves() else {}
+    machine = dict(obj.machine_langs or {})
+    wanted = [lang for lang in SUPPORTED_LANGS if not obj.is_filled(lang)]
+    for lang in wanted:
+        machine[lang] = {"src": obj.gap_hash(lang), "state": "pending", "tries": 0, "f": {}}
+    if not wanted and not changed:
+        return
+    type(obj).objects.filter(pk=obj.pk).update(machine_langs=machine, **changed)
+    obj.machine_langs = machine
+    for lang in wanted:
+        outbox.publish(TASK, obj._meta.label_lower, obj.pk, lang, queue=QUEUE)
 
 
 # -- budget ---------------------------------------------------------------------------------------
@@ -229,23 +250,89 @@ def _as_json(texts: list[str]) -> str:
 
 # -- the task body --------------------------------------------------------------------------------
 def _model(label: str) -> type[Translatable]:
-    if label not in TRANSLATED_MODELS:
+    if label not in (*TRANSLATED_MODELS, *BILINGUAL_MODELS):
         raise LookupError(label)
     return django_apps.get_model(label)  # type: ignore[return-value]
 
 
-def _write(model: type[Translatable], pk: int, lang: str, src: str, **entry: Any) -> bool:
-    """Store a translation entry under a row lock, unless the source changed meanwhile."""
-    with transaction.atomic():
-        obj = model.objects.select_for_update().filter(pk=pk).first()
-        if obj is None or obj.source_hash() != src:
-            return False
+class _MemberText:
+    """A `Translatable` as the task sees it: one source language, translations kept in JSON."""
+
+    def __init__(self, obj: Translatable, lang: str) -> None:
+        self.obj, self.lang = obj, lang
+
+    def skip(self) -> str | None:
+        if self.lang == self.obj.source_language or not self.obj.has_text():
+            return "skipped"
+        return "fresh" if self.obj.valid_translation(self.lang) else None
+
+    def source_hash(self) -> str:
+        return self.obj.source_hash()
+
+    def tries(self) -> int:
+        return int(((self.obj.translations or {}).get(self.lang) or {}).get("tries", 0))
+
+    def fields(self) -> tuple[dict[str, str], str]:
+        return self.obj.source_text(), self.obj.source_language
+
+    def store(self, src: str, *, fields: dict[str, str] | None = None, **entry: Any) -> dict[str, Any] | None:
+        obj, lang = self.obj, self.lang
         current = (obj.translations or {}).get(lang) or {}
         if current.get("by") == "human" and obj.valid_translation(lang):
-            return False  # a person's translation wins
+            return None  # a person's translation wins
+        if fields is not None:
+            entry["f"] = fields
         obj.translations = {**(obj.translations or {}), lang: {**current, "src": src, "by": "mt", **entry}}
         obj.refresh_langs()
-        model.objects.filter(pk=pk).update(translations=obj.translations, langs=obj.langs)
+        return {"translations": obj.translations, "langs": obj.langs}
+
+
+class _Halves:
+    """A `BilingualText` as the task sees it: the missing halves of its bilingual fields."""
+
+    def __init__(self, obj: BilingualText, lang: str) -> None:
+        self.obj, self.lang = obj, lang
+
+    def skip(self) -> str | None:
+        if not self.obj.gaps(self.lang):
+            return "skipped"
+        return "fresh" if self.obj.is_filled(self.lang) else None
+
+    def source_hash(self) -> str:
+        return self.obj.gap_hash(self.lang)
+
+    def tries(self) -> int:
+        entry = self.obj.translation_entry(self.lang)
+        return int(entry.get("tries", 0)) if entry.get("src") == self.source_hash() else 0
+
+    def fields(self) -> tuple[dict[str, str], str]:
+        return self.obj.gaps(self.lang), "en" if self.lang == "zh" else "zh"
+
+    def store(self, src: str, *, fields: dict[str, str] | None = None, **entry: Any) -> dict[str, Any] | None:
+        obj, lang = self.obj, self.lang
+        changes: dict[str, Any] = {}
+        written: dict[str, str] = {}
+        for name, text in (fields or {}).items():
+            changes[name] = merge_halves(getattr(obj, name), {lang: text})
+            written[name] = text_hash(text)
+        machine = {**(obj.machine_langs or {}), lang: {"src": src, "f": written, **entry}}
+        return {**changes, "machine_langs": machine}
+
+
+def _adapter(obj: Any, lang: str) -> _MemberText | _Halves:
+    return _Halves(obj, lang) if isinstance(obj, BilingualText) else _MemberText(obj, lang)
+
+
+def _write(model: Any, pk: int, lang: str, src: str, **entry: Any) -> bool:
+    """Store a translation under a row lock, unless the source changed meanwhile."""
+    with transaction.atomic():
+        obj = model.objects.select_for_update().filter(pk=pk).first()
+        if obj is None or _adapter(obj, lang).source_hash() != src:
+            return False
+        changes = _adapter(obj, lang).store(src, **entry)
+        if changes is None:
+            return False
+        model.objects.filter(pk=pk).update(**changes)
     return True
 
 
@@ -256,23 +343,24 @@ def run(label: str, pk: int, lang: str) -> str:
 
     model = _model(label)
     obj = model.objects.filter(pk=pk).first()
-    if obj is None or lang == obj.source_language or not obj.has_text():
+    if obj is None:
         return "skipped"
-    if obj.valid_translation(lang):
-        return "fresh"
+    item = _adapter(obj, lang)
+    if done := item.skip():
+        return done
     lock = f"translate:lock:{label}:{pk}:{lang}"
     if not cache.add(lock, 1, LOCK_SECONDS):
         return "locked"
     try:
-        src = obj.source_hash()
-        tries = int(((obj.translations or {}).get(lang) or {}).get("tries", 0))
+        src, tries = item.source_hash(), item.tries()
         if tries >= MAX_CHECK_FAILURES:
             return "needs_staff"
         if not budget_allows() or not _llm().available:
             _write(model, pk, lang, src, state="pending", tries=tries)
             return "deferred"
         try:
-            fields = translate_fields(obj.source_text(), source=obj.source_language, target=lang)
+            text, source = item.fields()
+            fields = translate_fields(text, source=source, target=lang)
         except BudgetExceeded:
             _write(model, pk, lang, src, state="pending", tries=tries)
             return "deferred"
@@ -282,7 +370,7 @@ def run(label: str, pk: int, lang: str) -> str:
             _write(model, pk, lang, src, state=state, tries=tries, error=str(exc)[:200])
             log.warning("translate.rejected", extra={"item": f"{label}:{pk}", "lang": lang, "reason": str(exc)})
             return state
-        written = _write(model, pk, lang, src, state="done", tries=tries, f=fields, error="")
+        written = _write(model, pk, lang, src, state="done", tries=tries, fields=fields, error="")
         return "done" if written else "stale"
     finally:
         cache.delete(lock)
@@ -306,6 +394,17 @@ def backlog(limit: int = 200) -> int:
                 with transaction.atomic():
                     outbox.publish(TASK, label, obj.pk, lang, queue=QUEUE)
                 queued += 1
+    for label in BILINGUAL_MODELS:
+        for obj in _model(label).translation_candidates().order_by("-pk").iterator(chunk_size=200):
+            for lang in SUPPORTED_LANGS:
+                if queued >= limit:
+                    return queued
+                failed = obj.translation_entry(lang).get("state") == "failed"
+                if obj.is_filled(lang) or (failed and obj.translation_entry(lang).get("src") == obj.gap_hash(lang)):
+                    continue
+                with transaction.atomic():
+                    outbox.publish(TASK, label, obj.pk, lang, queue=QUEUE)
+                queued += 1
     return queued
 
 
@@ -318,4 +417,7 @@ def pending_count() -> int:
             total += model.objects.filter(langs__len=1).exclude(bio="").count()
         else:
             total += model.objects.filter(langs__len=1).count()
+    for label in BILINGUAL_MODELS:
+        rows = _model(label).translation_candidates()
+        total += sum(any(not obj.is_filled(lang) for lang in SUPPORTED_LANGS) for obj in rows)
     return total

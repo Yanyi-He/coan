@@ -23,6 +23,7 @@ from apps.core.fields import tr
 from apps.core.permissions import ensure_verified
 from apps.core.tasks import queue_email
 from apps.core.text import detect_lang
+from apps.core.translate import request_bilingual
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 from apps.points import services as points
@@ -269,7 +270,7 @@ def review_donation(
             slug=f"{slugify(donation.title)[:50] or 'item'}-{secrets.token_hex(3)}",
             # Only the language the donor wrote in; the other interface lists it once it is translated
             name={detect_lang(donation.title): donation.title},
-            description={detect_lang(donation.title): donation.description},
+            description={detect_lang(donation.description): donation.description},
             category=Product.Category.COMMUNITY_ITEM,
             fulfillment=Product.Fulfillment.PICKUP,
             points_price=list_points_price,
@@ -277,6 +278,7 @@ def review_donation(
             per_user_limit=1,
             donated_by=donation.donor,
         )
+        request_bilingual(donation.listed_product)
     donation.save(update_fields=["status", "value_band", "reviewer", "reviewed_at", "review_note", "listed_product"])
     signals.donation_accepted.send(sender=Donation, donation=donation)
     donation.refresh_from_db(fields=["points_awarded"])

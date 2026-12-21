@@ -159,6 +159,8 @@ export interface EventDetail extends EventSummary {
   contact: { name: string; email?: string; phone?: string };
   approved_at: string | null;
   can_manage: boolean;
+  /** Part of the text shown here is a machine translation. */
+  machine_translated: boolean;
 }
 
 export type RegistrationStatus = "confirmed" | "waitlisted" | "pending_payment" | "cancelled";
@@ -316,6 +318,8 @@ export interface ProductDetail extends Product {
   gallery: string[];
   per_user_limit: number | null;
   donated_by: UserSummary | null;
+  /** Part of the text shown here is a machine translation. */
+  machine_translated: boolean;
 }
 
 export interface Redemption {

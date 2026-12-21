@@ -59,6 +59,7 @@ class EventDetailSerializer(EventListSerializer):
     online_url = serializers.SerializerMethodField()
     contact = serializers.SerializerMethodField()
     can_manage = serializers.SerializerMethodField()
+    machine_translated = serializers.SerializerMethodField()
 
     class Meta(EventListSerializer.Meta):
         fields = [
@@ -69,7 +70,11 @@ class EventDetailSerializer(EventListSerializer):
             "contact",
             "approved_at",
             "can_manage",
+            "machine_translated",
         ]
+
+    def get_machine_translated(self, obj: Event) -> bool:
+        return obj.machine_translated(get_request_lang(self.context.get("request")))
 
     def _viewer_is_in(self, obj: Event) -> bool:
         request = self.context.get("request")

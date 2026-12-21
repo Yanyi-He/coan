@@ -1,6 +1,6 @@
 """Prompts for the weekly reading. Bump PROMPT_VERSION whenever the wording changes."""
 
-PROMPT_VERSION = "2026-11-19.1"
+PROMPT_VERSION = "2026-12-21.1"
 
 READER = (
     "The readers are adult newcomers to Canada whose first language is Chinese and whose English is around "
@@ -20,7 +20,8 @@ LANGUAGE = (
     READER + "\n\nWrite study notes on the article as JSON with these parts:\n"
     "- long_sentences: 5 to 8 of the hardest sentences. Split each into 2 to 6 consecutive chunks that, joined "
     "in order, reproduce the sentence word for word; give each chunk's grammatical role and its Chinese "
-    "meaning, then a short Chinese explanation of how the sentence works.\n"
+    "meaning, then a short explanation of how the sentence works, once in Chinese (explanation_zh) and once in "
+    "plain English a B1 reader can follow (explanation_en, no Chinese characters).\n"
     "- vocabulary: 12 to 20 words worth learning at this level. The word must appear in the sentence you cite "
     "(an inflected form is fine). No names of people, places or organisations. Give part of speech, IPA, "
     "CEFR level, Chinese and English meanings, up to 4 common collocations, and a new example sentence with "
@@ -38,7 +39,8 @@ SUMMARY = (
     READER + "\n\nWrite: summary (3 to 4 sentences in English, and a Chinese version); discussion (exactly 3 open "
     "questions a learner could talk or write about, each in English and Chinese); quiz (exactly 5 "
     "multiple-choice comprehension questions in English with 3 or 4 options, the index of the correct option "
-    "starting at 0, and a short Chinese explanation). Answer only from the article."
+    "starting at 0, and a short explanation in Chinese (explanation_zh) and in English (explanation_en, no "
+    "Chinese characters)). Answer only from the article."
 )
 
 GUIDED = (

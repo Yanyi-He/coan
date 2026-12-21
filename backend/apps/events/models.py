@@ -5,16 +5,20 @@ import secrets
 from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
+from django.utils import timezone
 
 from apps.core.fields import I18nField
 from apps.core.models import TimeStampedModel
+from apps.core.translation import BilingualText
 
 
 def _checkin_token() -> str:
     return secrets.token_urlsafe(18)
 
 
-class Event(TimeStampedModel):
+class Event(BilingualText, TimeStampedModel):
+    BILINGUAL_FIELDS = ("title", "summary", "body")
+
     class Origin(models.TextChoices):
         OFFICIAL = "official"  # organised or endorsed by COAN
         COMMUNITY = "community"  # proposed by a member
@@ -86,6 +90,10 @@ class Event(TimeStampedModel):
 
     def __str__(self) -> str:
         return self.slug
+
+    @classmethod
+    def translation_candidates(cls) -> models.QuerySet[Event]:
+        return cls.objects.filter(status=cls.Status.PUBLISHED, ends_at__gte=timezone.now())
 
     @property
     def spots_left(self) -> int:

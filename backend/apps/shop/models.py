@@ -6,9 +6,12 @@ from django.db.models import Q
 
 from apps.core.fields import I18nField
 from apps.core.models import TimeStampedModel
+from apps.core.translation import BilingualText
 
 
-class Product(TimeStampedModel):
+class Product(BilingualText, TimeStampedModel):
+    BILINGUAL_FIELDS = ("name", "description")
+
     class Category(models.TextChoices):
         ESSENTIALS = "essentials"  # transit cards, groceries
         MERCH = "merch"  # COAN goods
@@ -47,6 +50,10 @@ class Product(TimeStampedModel):
 
     def __str__(self) -> str:
         return self.slug
+
+    @classmethod
+    def translation_candidates(cls) -> models.QuerySet[Product]:
+        return cls.objects.filter(is_active=True)
 
 
 class Redemption(TimeStampedModel):
