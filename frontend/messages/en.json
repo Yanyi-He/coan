@@ -874,7 +874,21 @@
         "crisis": "If you need to talk now, call or text 9-8-8 (Suicide Crisis Helpline), 24 hours a day.",
         "emergency": "If your safety is at risk, call 9-1-1."
       },
-      "howItWorks": "How the settlement advisor learns"
+      "howItWorks": "How the settlement advisor learns",
+      "map": {
+        "title": "Tell us what you need.",
+        "rest": "We'll take you to the right specialist, page or person.",
+        "ask": "Chat now",
+        "places": "Where the assistant can take you",
+        "nodes": {
+          "settlement": "Settling in",
+          "career": "Résumé review",
+          "language": "English",
+          "jobs": "Open jobs",
+          "mentors": "Mentors",
+          "events": "Events"
+        }
+      }
     },
     "back": "AI assistants",
     "career": {
@@ -1005,7 +1019,8 @@
         "expires": "Kept until {date}.",
         "delete": "Delete this review",
         "confirmDelete": "Delete it",
-        "keep": "Keep"
+        "keep": "Keep",
+        "ready": "Your review is ready"
       },
       "report": {
         "verdict": "Verdict",

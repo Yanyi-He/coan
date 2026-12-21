@@ -874,7 +874,21 @@
         "crisis": "如果现在就需要找人谈谈，可以拨打或发短信到 9-8-8（自杀危机求助热线），全天 24 小时。",
         "emergency": "如果有人身安全危险，请拨打 9-1-1。"
       },
-      "howItWorks": "落地顾问如何学习"
+      "howItWorks": "落地顾问如何学习",
+      "map": {
+        "title": "说说你需要什么，",
+        "rest": "我们带你找到合适的顾问、页面或人。",
+        "ask": "在线咨询",
+        "places": "助手可以带你去的地方",
+        "nodes": {
+          "settlement": "落地生活",
+          "career": "简历评审",
+          "language": "英语",
+          "jobs": "在招岗位",
+          "mentors": "导师",
+          "events": "活动"
+        }
+      }
     },
     "back": "AI 助手",
     "career": {
@@ -1005,7 +1019,8 @@
         "expires": "结果保存到 {date}。",
         "delete": "删除这次评审",
         "confirmDelete": "确认删除",
-        "keep": "保留"
+        "keep": "保留",
+        "ready": "评审完成了"
       },
       "report": {
         "verdict": "结论",

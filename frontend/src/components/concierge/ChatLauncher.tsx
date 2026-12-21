@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { usePathname } from "@/i18n/navigation";
+import { OPEN_CHAT_EVENT } from "@/lib/constants";
 
 /**
  * The Chat now button in the bottom-right corner. It stays a few KB: the panel is loaded on first
@@ -64,6 +65,13 @@ export function ChatLauncher() {
     setOpen(false);
     buttonRef.current?.focus();
   }, []);
+
+  // Buttons elsewhere on a page can open the panel (components/assistant/OpenChatButton.tsx)
+  useEffect(() => {
+    if (hidden) return;
+    window.addEventListener(OPEN_CHAT_EVENT, show);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, show);
+  }, [hidden, show]);
 
   // Moving to a page that hides the button closes the panel too
   useEffect(() => {

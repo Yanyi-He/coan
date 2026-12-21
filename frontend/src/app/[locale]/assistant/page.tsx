@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AgentSymbol } from "@/components/assistant/AgentSymbol";
+import { AssistantMap } from "@/components/assistant/AssistantMap";
 import { LogoEngraving } from "@/components/brand/Logo";
 import { PageHead } from "@/components/ui/PageHead";
 import { Link, redirect } from "@/i18n/navigation";
@@ -40,6 +41,7 @@ export default async function AssistantHub({
   return (
     <>
       <PageHead title={t("title")} />
+      <AssistantMap />
       <section className="lake-field agent-band" data-tone="dark" aria-labelledby="agents-h">
         <LogoEngraving className="lake-field__lines" />
         <div className="l-container">
@@ -61,7 +63,6 @@ export default async function AssistantHub({
               </li>
             ))}
           </ul>
-          <p className="agent-band__more"><Link href="/assistant/how-it-works">{t("howItWorks")}</Link></p>
         </div>
       </section>
     </>

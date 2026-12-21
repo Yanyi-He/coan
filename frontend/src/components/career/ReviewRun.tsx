@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -11,6 +12,18 @@ import { ReviewReport } from "./ReviewReport";
 
 const POLL_MS = 2500;
 
+const POSES = {
+  think: { src: "/images/coan/assistant/think.webp", width: 210, height: 320 },
+  run: { src: "/images/coan/assistant/run.webp", width: 274, height: 320 },
+  serve: { src: "/images/coan/assistant/serve.webp", width: 284, height: 320 },
+} as const;
+
+/** The assistant's state, drawn: waiting for a worker, working, done. The heading says it in words. */
+function Beaver({ pose }: { pose: keyof typeof POSES }) {
+  const { src, width, height } = POSES[pose];
+  return <Image className="cr-state__art" src={src} alt="" width={width} height={height} sizes="96px" />;
+}
+
 /** One review: live progress while it runs, the fit question when it pauses, then the report. */
 export function ReviewRun({ initial }: { initial: ReviewDetail }) {
   const t = useTranslations("assistant.career.run");
@@ -20,6 +33,8 @@ export function ReviewRun({ initial }: { initial: ReviewDetail }) {
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const active = isActive(review.status);
+  // "Your review is ready" is news only to someone who watched it run, not on every later visit
+  const [watched] = useState(isActive(initial.status));
 
   useEffect(() => {
     if (!active) return;
@@ -62,7 +77,10 @@ export function ReviewRun({ initial }: { initial: ReviewDetail }) {
 
       {review.status !== "succeeded" ? (
         <section className="cr-progress" aria-labelledby="cr-progress-h" aria-live="polite" aria-busy={active}>
-          <h2 id="cr-progress-h" className="cr-h2">{t(`status.${review.status}`)}</h2>
+          <div className="cr-state">
+            {active ? <Beaver pose={review.status === "queued" ? "think" : "run"} /> : null}
+            <h2 id="cr-progress-h" className="cr-h2">{t(`status.${review.status}`)}</h2>
+          </div>
           <ol className="cr-stages">
             {STAGES.map((name) => {
               const state = done.has(name) ? "done" : active && name === current ? "now" : "todo";
@@ -115,6 +133,12 @@ export function ReviewRun({ initial }: { initial: ReviewDetail }) {
         </section>
       ) : null}
 
+      {review.status === "succeeded" && watched ? (
+        <p className="cr-state cr-state--ready" role="status">
+          <Beaver pose="serve" />
+          <span>{t("ready")}</span>
+        </p>
+      ) : null}
       {review.status === "succeeded" ? <ReviewReport report={review.result} hiddenText={review.progress.hidden_text} /> : null}
 
       <footer className="cr-foot">

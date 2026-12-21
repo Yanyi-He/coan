@@ -182,6 +182,25 @@
 /* Run: progress ----------------------------------------------------------- */
 .cr-run { display: grid; gap: clamp(32px, 4vw, 56px); }
 
+/* The assistant's state beside its heading (illustration rule: docs/DESIGN.md §8) */
+.cr-state {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-5);
+  margin: 0 0 var(--s-6);
+}
+
+.cr-state .cr-h2 { margin: 0 0 var(--s-2); }
+.cr-state__art { flex: none; width: auto; height: 96px; }
+
+.cr-state--ready {
+  align-items: center;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-snug);
+}
+
 .cr-sample {
   margin: 0;
   padding: var(--s-3) var(--s-4);
