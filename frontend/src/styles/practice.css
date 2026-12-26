@@ -33,6 +33,7 @@
 .pr-side { padding-block: 16px; }
 .pr-note, .pr-credit, .pr-row time, .pr-wrap label { font-size: var(--fs-sm); color: var(--lake-500); }
 .pr-wrap .pr-credit, .pr-credit { margin-block: 32px; }
+.pr-credit a.text-link { min-height: 32px; max-width: 100%; overflow-wrap: anywhere; }
 .pr-consent { display: flex; align-items: start; gap: 12px; margin-block: 16px 24px; }
 .pr-consent input { width: 20px; height: 20px; accent-color: var(--lake); flex: none; }
 .pr-scenes, .pr-history { margin-top: 28px; }
