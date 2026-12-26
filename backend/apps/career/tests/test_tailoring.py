@@ -265,7 +265,14 @@ def test_a_failed_attempt_keeps_the_review_and_can_be_repeated(reviewed):
     assert detail["result"]["plan"] and detail["tailoring"]["available"]
     assert client.get(f"{URL}/{review.pk}/export/report").status_code == 200
 
+    review.refresh_from_db()
+    original = review.usage["review_budget"]
+    review.usage["budget"]["requests"] = 7
+    review.save(update_fields=["usage"])
     assert tailor(client, review).status_code == 202
+    review.refresh_from_db()
+    assert review.usage["review_budget"] == original
+    assert review.usage["budget"]["requests"] == 7
     detail = client.get(f"{URL}/{review.pk}").data
     assert detail["status"] == "awaiting_user" and detail["error_code"] == ""
 
@@ -368,3 +375,24 @@ def test_account_export_and_deletion_cover_the_new_data(reviewed, member):
     member.save()
     delete_account(member, password="a-long-test-password")
     assert not ResumeReview.objects.exists() and not AttestedFact.objects.exists()
+
+
+def test_personal_details_stay_out_of_review_and_both_files(member):
+    from .test_reviews import pdf_upload
+
+    client = client_for(member)
+    lines = [*RESPONSIBLE[:2], "Age: 34, Married, Toronto, ON", *RESPONSIBLE[2:]]
+    review = ResumeReview.objects.get(pk=start(client, resume=pdf_upload(lines)).data["id"])
+    base = f"{URL}/{review.pk}"
+    assert client.get(base).data["result"]["resume"]["personal"] == ["age", "marital"]
+    assert "Married" not in str(review.artifacts) + review.contacts
+    assert tailor(client, review).status_code == 202
+    decide(client, review)
+    for kind in ("pdf", "docx", "report"):
+        data = client.get(f"{base}/export/{kind}").content
+        text = extract(data, "cv.docx" if kind == "docx" else "cv.pdf").text
+        assert "Married" not in text and "Age: 34" not in text
+        if kind == "report":
+            assert "removed personal details" in text
+        else:
+            assert "Toronto, ON" in text and "alex.sample@example.com" in text

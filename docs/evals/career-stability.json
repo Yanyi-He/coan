@@ -1,0 +1,50 @@
+{
+  "run_at": "2026-12-26T06:21:14+00:00",
+  "mode": "offline",
+  "models": {
+    "fast": "offline",
+    "strong": "offline",
+    "judge": "offline"
+  },
+  "repeat": 10,
+  "stability": [
+    {
+      "case": "backend-fit",
+      "runs": "10/10",
+      "within_one": 1.0,
+      "identical": 1.0,
+      "wider": {},
+      "fit_verdicts": [
+        "fit"
+      ],
+      "interview_votes": {
+        "coach": [
+          null
+        ],
+        "hm": [
+          "maybe"
+        ],
+        "hr": [
+          null
+        ],
+        "peer": [
+          null
+        ]
+      },
+      "requirement_sets": 1,
+      "dimensions_compared": 11,
+      "dimensions_missing": [],
+      "code_scores_repeat": true,
+      "ats_identical": true,
+      "writing_identical": true,
+      "ats": [
+        0.773
+      ],
+      "writing": [
+        0.86
+      ],
+      "cost": 0.0
+    }
+  ],
+  "failed_cases": []
+}

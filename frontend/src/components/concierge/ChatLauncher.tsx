@@ -19,7 +19,7 @@ const loadPanel = () => import("./ChatPanel").then((m) => m.ChatPanel);
 const ChatPanel = dynamic(loadPanel, { ssr: false });
 
 /** Pages with their own chat or a form that needs the whole screen. */
-const HIDDEN_ON = ["/assistant/settlement", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email"];
+const HIDDEN_ON = ["/assistant/settlement", "/assistant/language", "/language/words", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email"];
 const NUDGE_KEY = "coan:concierge-nudge";
 const NUDGE_DELAY_MS = 6000;
 

@@ -79,13 +79,20 @@ class Loop:
     def __post_init__(self) -> None:
         self.hidden = set(self.selection.with_decision("hide"))
         self.condense = set(self.selection.with_decision("condense"))
+        # Lines the panel asked about, lines to shorten and lines the member gave a number for
+        self.in_plan = {i.target for i in self.plan.items} | self.condense | {f.target for f in self.sources.facts}
         self.priority: dict[str, int] = {}
         for item in self.plan.items:
             self.priority[item.id] = item.priority
 
     # -- proposing --------------------------------------------------------------------------------
     def editable(self) -> list[str]:
-        return [p for p, _ in self.ir.bullets() if p not in self.hidden and protected(p, self.ir) is None]
+        paths = [p for p, _ in self.ir.bullets() if p not in self.hidden and protected(p, self.ir) is None]
+        if self.ctx.inputs.get("rewrite_scope") == "plan":
+            # Lines that show part of a requirement stay open: a confirmed skill may need one to go into
+            open_ = self.in_plan | set(self.sources.same_meaning)
+            return [p for p in paths if p in open_ or p.startswith(("skills", "summary"))]
+        return paths
 
     def propose(self, feedback: list[dict]) -> list[DraftChange]:
         only = {f["target"] for f in feedback} if feedback else None
@@ -112,7 +119,8 @@ class Loop:
                 self.ctx.emit("guardrail", {"rule": "rewrite_reply", "action": "round_skipped"})
                 return []
             raise StageFailed("model_output_invalid", "The rewriter did not return valid changes.") from exc
-        return reply.changes
+        # The model can see the entire résumé. Only the requested lines are open in this round.
+        return [d for d in reply.changes if d.path in paths or protected(d.path, self.ir)]
 
     def retry(self, failed: list[tuple[Change, FlagKind, str]]) -> list[DraftChange]:
         rows = [

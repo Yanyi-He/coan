@@ -472,3 +472,24 @@ def test_an_answer_is_checked_together_with_its_question(jd_text, resume_text):
     judged = next(text for role, _, text in llm.calls if role == "judge")
     assert f"asked “{asked}”, they answered “About 40”" in judged
     assert asked in next(text for role, _, text in llm.calls if role == "rewrite")
+
+
+def test_duplicate_fact_verdicts_are_not_an_approval(jd_text, resume_text):
+    replies = [{"change_id": "c1.1", "supported": ok, "unsupported": ""} for ok in (False, True)]
+    llm = Client(
+        rewrite=[{"changes": [change(B2, "Supported code reviews for the team")]}],
+        judge=[{"items": replies}],
+        hr=[audit("advance")],
+        hm=[audit("advance")],
+    )
+    ctx, _ = run(jd_text, resume_text, llm)
+    assert [(d.kind, d.detail) for d in tailored(ctx).dropped] == [("unsupported_claim", "not_checked")]
+
+
+def test_unrelated_tasks_cannot_be_cited_as_evidence(jd_text, resume_text):
+    draft = change(B2, "Supported code reviews for the team")
+    draft["support"] = [B3]
+    llm = Client(rewrite=[{"changes": [draft]}], hr=[audit("advance")], hm=[audit("advance")])
+    run(jd_text, resume_text, llm)
+    judged = next(text for role, _, text in llm.calls if role == "judge")
+    assert "other_lines" not in judged and '"cited"' not in judged

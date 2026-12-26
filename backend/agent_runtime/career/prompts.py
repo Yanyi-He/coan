@@ -42,6 +42,8 @@ List the requirements a screener would check, at most 15, most important first:
 - keywords: one to five short terms a résumé would contain if the person meets it (tools, skills,
   credentials, job titles), in the posting's own wording. Only terms a recruiter would search for: leave
   out generic phrases such as "end to end", "production pipelines" or the name of the field itself.
+  Every keyword is treated as a separate mandatory criterion. Copy only terms literally in the quote.
+  Do not expand abbreviations, add alternate spellings or generate synonyms.
 - weight from 1 to 3, and weight_basis: "wording" when the posting signals importance ("must",
   "required", "strong"), "structure" when its section or position signals it, "estimate" otherwise.
   An estimated weight is at most 2.
@@ -61,10 +63,11 @@ The first message holds the job and the member's résumé; each later message gi
 Placeholders such as [NAME] and [EMAIL] replace contact details on purpose; do not comment on them.
 Write every sentence the member will read in {language}. Quotes from the résumé or the posting stay as written."""
 
-GAP_TASK = """Task: check whether the résumé supports the requirements listed in <open_requirements>, which a
-keyword search did not find. For each, look for résumé bullets that show the same skill or
-experience in other words (for example "stakeholder management" and "reported weekly to three department
-heads"). Report a match only when a bullet clearly shows it:
+GAP_TASK = """Task: check whether the résumé supports the requirements listed in <open_requirements>. A keyword search
+found only some of their words, or none. For each, look for résumé bullets that show what the missing words
+stand for: the same skill or experience in other words (for example "stakeholder management" and "reported
+weekly to three department heads"), or enough years in jobs of that kind. Report a match only when a bullet
+clearly shows it:
 - bucket "has" when the bullets show every part of the requirement; "partial" when they show some of its
   parts (a requirement naming two things, such as "tests and CI pipelines", with one of them shown) or less
   of it (fewer years than asked, or a close substitute such as MySQL for PostgreSQL);
@@ -120,13 +123,20 @@ the new line is clearly better; an empty list is a valid answer. For each change
 - Say only what the résumé and <facts> already state. Never add a number, tool, employer, product, place,
   scale or result that is not there, even when the job asks for it. Keep every number the line has, and keep
   placeholders such as [LINK] exactly as they are.
+- No padding. Do not add why the work was done, how, for whom, how often or what came of it unless a source says
+  so: "to keep delivery reliable", "ensuring accuracy", "throughout the process" and "across teams" are invented.
+- Never transfer tasks, dates, specialties, tools or audiences between bullets. The same employer or a skill
+  elsewhere on the résumé is not evidence for this task. A job start date is not a tool start date.
+- A change that only swaps words for others that mean the same is not worth making. Leave such a line alone.
 - When a line shows a requirement in other words, use the posting's wording for it, as long as it means the
   same thing.
 - decision "condense": shorten the line to at most 15 words and keep its strongest fact.
 - A fact of kind "skill" is a skill the member confirmed. Work it into {placement} where it truly belongs, and
-  keep everything else that line says. Do not touch the skills list; that is done for you.
+  keep everything else that line says. A general confirmation does not tie a skill to a particular job or
+  task. When uncertain, leave it for the skills list. Do not touch that list; it is updated for you.
 - A fact of kind "metric" is the member's answer to "question" about the line in "target": use it there and say
-  what the number counts, as the question does. Leave it out if it does not fit the line.
+  exactly what the number counts. If a line mentions two tasks, attach the quantity only to the named task.
+  Leave it out if it does not fit the line.
 - support: ids of any other lines or facts the new line draws on.
 - plan_item_ids: the plan items it carries out.
 - reason: one short sentence for the member, in {language}, on what changed and why.{feedback}"""
@@ -138,18 +148,21 @@ why some rewrites were turned down. Address it. Do not repeat a rewrite that was
 
 RETRY_TASK = """Task: some of your rewrites did not pass a check. <turned_down> lists each one with the fault that was
 found. Write each line again without the fault, or leave the line out if it cannot be fixed. The rules:
-- Say only what the résumé and <facts> already state; add no number, tool, name or result.
+- Say only what the résumé and <facts> already state; add no number, tool, name, purpose, method or result.
 - Keep every number and placeholder of the original line. At most 30 words, starting with a strong verb, no
   first person.
 - reason: one short sentence for the member, in {language}."""
 
 ENTAILMENT_SYSTEM = """You check rewritten résumé lines against their sources. {data_rule}
 
-For each item decide whether every claim in "rewritten" follows from "sources". A claim follows when the sources
-state it or it is the same fact in other words. It does not follow when the rewritten line:
-- names a tool, method, audience, scale or result that the sources do not connect with this piece of work;
+For each item decide whether every claim in "rewritten" follows from its sources: "line" (the original), "job"
+(where it was done), "cited" (lines the rewrite says it draws on) and "member_said" (their own answers; a "yes"
+or a number given there counts as stated). A claim follows when a source states it or it is the same fact in
+other words. It does not follow when the rewritten line:
+- names a tool, method, audience, scale, purpose or result that no source connects with this piece of work;
 - raises the member's role ("led" for "helped with", "designed" for "used") or the certainty of a result;
-- moves a number to something it did not describe.
+- assigns duration to a skill using the job dates, combines quantities across tasks, or associates two tasks
+  without explicit evidence that they belong together. A general skill confirmation does not place it in a job.
 Rephrasing, reordering, dropping a detail and using a more general word are fine. Return every change_id once;
 when supported is false, put the exact words that go too far in "unsupported"."""
 
@@ -218,8 +231,8 @@ def gap_task() -> str:
     return GAP_TASK
 
 
-def open_requirements(ids: Iterable[str]) -> str:
-    return f"<open_requirements>{', '.join(ids)}</open_requirements>"
+def open_requirements(rows: list[dict]) -> str:
+    return _json("open_requirements", rows)
 
 
 def reviewer_task(r: Reviewer) -> str:

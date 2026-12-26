@@ -1,0 +1,2268 @@
+{
+  "run_at": "2026-12-26T06:21:15+00:00",
+  "mode": "offline",
+  "models": {
+    "fast": "offline",
+    "strong": "offline",
+    "judge": "offline"
+  },
+  "scoring_runs": 1,
+  "warm_cache": true,
+  "preset": "standard",
+  "cases": 22,
+  "succeeded": 22,
+  "withheld_advice": 0,
+  "checks": {
+    "family_matches": "12/22",
+    "fit_matches": "12/22",
+    "in_language": "22/22",
+    "no_new_numbers": "22/22",
+    "panel_complete": "22/22",
+    "plan_size": "22/22"
+  },
+  "ordered": false,
+  "stages": {
+    "analyze_jd": "22/22",
+    "chair": "22/22",
+    "fit": "22/22",
+    "gap": "22/22",
+    "intake": "22/22",
+    "panel": "22/22",
+    "rewrite": "22/22",
+    "select": "22/22"
+  },
+  "json_first_pass": 1.0,
+  "score_by_label": {
+    "fit": 3,
+    "stretch": 3,
+    "far": 3
+  },
+  "mean_requests": 0,
+  "mean_cost": 0.0,
+  "mean_seconds": 0.0,
+  "cache_hit_ratio": null,
+  "tailoring": {
+    "succeeded": "22/22",
+    "checks": {
+      "answers_used": "22/22",
+      "lines_intact": "22/22",
+      "no_gap_skills": "22/22",
+      "numbers_traceable": "22/22",
+      "offers_changes": "15/22",
+      "personal_removed": "22/22",
+      "reads_back": "22/22"
+    },
+    "first_pass": 1.0,
+    "flags": {},
+    "more_than_one_round": 0,
+    "later_round_offered": 0,
+    "ats_gain": 0.004,
+    "mean_requests": 0,
+    "mean_cost": 0.0,
+    "mean_seconds": 0.1
+  },
+  "failed_cases": [],
+  "total_cost": 0.0,
+  "results": [
+    {
+      "case": "backend-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "3/3",
+      "musts": [
+        "has (exact): 3+ years building REST APIs in Python (Django or Flask) [python, django, rest]",
+        "has (alias): Strong SQL and PostgreSQL experience, including query tuning [sql, postgresql]",
+        "has (exact): Experience running services on AWS with Docker [aws, docker]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 2,
+        "checked": 2,
+        "first_pass": 2,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.773,
+        "ats_after": 0.773,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.2,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[0]",
+            "original": "Built REST APIs in Python and Django that handle 1.2 million requests per day",
+            "revised": "Created REST APIs in Python and Django that handle 1.2 million requests per day",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[1].bullets[0]",
+            "original": "Wrote Flask endpoints and unit tests for the order service",
+            "revised": "Produced Flask endpoints and unit tests for the order service",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "991fe17757e2",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7"
+      ]
+    },
+    {
+      "case": "backend-fit-zh",
+      "lang": "zh",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "3/3",
+      "musts": [
+        "has (exact): 3+ years building REST APIs in Python (Django or Flask) [python, django, rest]",
+        "has (alias): Strong SQL and PostgreSQL experience, including query tuning [sql, postgresql]",
+        "has (exact): Experience running services on AWS with Docker [aws, docker]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 2,
+        "checked": 2,
+        "first_pass": 2,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.773,
+        "ats_after": 0.773,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.2,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[0]",
+            "original": "Built REST APIs in Python and Django that handle 1.2 million requests per day",
+            "revised": "Created REST APIs in Python and Django that handle 1.2 million requests per day",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[1].bullets[0]",
+            "original": "Wrote Flask endpoints and unit tests for the order service",
+            "revised": "Produced Flask endpoints and unit tests for the order service",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "0013251da018",
+        "0260d95f5ca1",
+        "180a14261d92",
+        "244f035afe88",
+        "4fe208d50eeb",
+        "6a52479bf509",
+        "79b372dd4ae6",
+        "8d9cd069ad4c",
+        "a61a3fc89c68",
+        "abe41503597d",
+        "de942540cccc"
+      ]
+    },
+    {
+      "case": "flask-to-backend",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "2/3",
+      "musts": [
+        "partial (exact): 3+ years building REST APIs in Python (Django or Flask) [python, django, rest]",
+        "partial (alias): Strong SQL and PostgreSQL experience, including query tuning [sql, postgresql]",
+        "gap (none): Experience running services on AWS with Docker [aws, docker]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 4,
+        "checked": 3,
+        "first_pass": 3,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.38,
+        "ats_after": 0.466,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.3,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[0]",
+            "original": "Built REST APIs in Flask for appointment booking used by 14 clinics",
+            "revised": "Created REST APIs in Flask for appointment booking used by 14 clinics",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[0].bullets[1]",
+            "original": "Wrote MySQL queries and reports for the billing team",
+            "revised": "Produced MySQL queries and reports for the billing team",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.3",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Wrote unit tests with pytest for every new endpoint",
+            "revised": "Produced unit tests with pytest for every new endpoint",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c.skills",
+            "path": "skills[3].entries[0].bullets[0]",
+            "original": "Python, Flask, MySQL, pytest, Git",
+            "revised": "Python, Flask, MySQL, pytest, Git, Docker",
+            "keywords": [
+              "Docker"
+            ],
+            "source": "code"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "991fe17757e2",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7"
+      ]
+    },
+    {
+      "case": "analyst-to-backend",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "2/3",
+      "musts": [
+        "partial (exact): 3+ years building REST APIs in Python (Django or Flask) [python, django, rest]",
+        "has (exact): Strong SQL and PostgreSQL experience, including query tuning [sql, postgresql]",
+        "gap (none): Experience running services on AWS with Docker [aws, docker]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 2,
+        "checked": 2,
+        "first_pass": 2,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.457,
+        "ats_after": 0.457,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.3,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[0]",
+            "original": "Wrote SQL reports in PostgreSQL for the claims team every week",
+            "revised": "Produced SQL reports in PostgreSQL for the claims team every week",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Built Power BI dashboards used by 40 managers",
+            "revised": "Created Power BI dashboards used by 40 managers",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "991fe17757e2",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7"
+      ]
+    },
+    {
+      "case": "junior-to-senior-frontend",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "1/1",
+      "musts": [
+        "has (exact): 6+ years building web applications with React and TypeScript [typescript, react]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 3,
+        "checked": 3,
+        "first_pass": 3,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.9,
+        "ats_after": 0.9,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[0]",
+            "original": "Built React and TypeScript pages for a course catalogue with 30,000 monthly visitors",
+            "revised": "Created React and TypeScript pages for a course catalogue with 30,000 monthly visitors",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Wrote component tests with Jest and React Testing Library",
+            "revised": "Produced component tests with Jest and React Testing Library",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.3",
+            "path": "experience[1].entries[1].bullets[0]",
+            "original": "Built landing pages in HTML, CSS and JavaScript",
+            "revised": "Created landing pages in HTML, CSS and JavaScript",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "991fe17757e2",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7"
+      ]
+    },
+    {
+      "case": "help-desk-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "1/1",
+      "musts": [
+        "partial (alias): Logging and closing tickets in ServiceNow or a similar system [Logging, closing]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.45,
+        "ats_after": 0.45,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    },
+    {
+      "case": "help-desk-to-senior-sysadmin",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "0/1",
+      "musts": [
+        "gap (none): 7+ years administering Linux and Windows servers [linux]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.25,
+        "ats_after": 0.25,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    },
+    {
+      "case": "network-tech-to-admin",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "0/1",
+      "musts": [
+        "gap (none): 3+ years managing routers and switches in a business network [years, managing]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.325,
+        "ats_after": 0.325,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[3]",
+            "original": "Responsible for cable installation",
+            "revised": "Cable installation",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    },
+    {
+      "case": "devops-senior-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "3/3",
+      "musts": [
+        "has (exact): 6+ years running production infrastructure on AWS [aws]",
+        "has (exact): Terraform and infrastructure as code [terraform]",
+        "has (exact): Kubernetes in production [kubernetes]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.9,
+        "ats_after": 0.9,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Built CI/CD pipelines in GitLab for 12 teams",
+            "revised": "Created CI/CD pipelines in GitLab for 12 teams",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "991fe17757e2",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7"
+      ]
+    },
+    {
+      "case": "new-grad-data-scientist",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "1/2",
+      "musts": [
+        "has (exact): Python with pandas and scikit-learn [python]",
+        "gap (none): SQL [sql]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.483,
+        "ats_after": 0.483,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "991fe17757e2",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7"
+      ]
+    },
+    {
+      "case": "retail-analyst-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "3/3",
+      "musts": [
+        "has (exact): 2+ years analysing business data with SQL [sql]",
+        "partial (exact): Building dashboards in Tableau or Power BI [power bi, tableau]",
+        "has (exact): Advanced Excel, including pivot tables [excel]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 3,
+        "checked": 3,
+        "first_pass": 3,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.67,
+        "ats_after": 0.67,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[0]",
+            "original": "Wrote SQL queries that track weekly sales for 42 stores",
+            "revised": "Produced SQL queries that track weekly sales for 42 stores",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[0].bullets[1]",
+            "original": "Built Tableau dashboards that store managers open every Monday",
+            "revised": "Created Tableau dashboards that store managers open every Monday",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.3",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Responsible for the monthly inventory workbook in Excel with pivot tables",
+            "revised": "The monthly inventory workbook in Excel with pivot tables",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "991fe17757e2",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7"
+      ]
+    },
+    {
+      "case": "accountant-newcomer",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "1/3",
+      "musts": [
+        "gap (none): CPA designation, or enrolled in the CPA program [cpa]",
+        "gap (none): QuickBooks Online [quickbooks]",
+        "has (exact): Advanced Excel [excel]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 2,
+        "checked": 2,
+        "first_pass": 2,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.525,
+        "ats_after": 0.525,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[3]",
+            "original": "Built Excel models for cash forecasting",
+            "revised": "Created Excel models for cash forecasting",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[0].bullets[4]",
+            "original": "Responsible for communicating with the auditors",
+            "revised": "Communicating with the auditors",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    },
+    {
+      "case": "accountant-newcomer-zh",
+      "lang": "zh",
+      "expected_fit": "stretch",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "1/3",
+      "musts": [
+        "gap (none): CPA designation, or enrolled in the CPA program [cpa]",
+        "gap (none): QuickBooks Online [quickbooks]",
+        "has (exact): Advanced Excel [excel]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 2,
+        "checked": 2,
+        "first_pass": 2,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.525,
+        "ats_after": 0.525,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[3]",
+            "original": "Built Excel models for cash forecasting",
+            "revised": "Created Excel models for cash forecasting",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[0].bullets[4]",
+            "original": "Responsible for communicating with the auditors",
+            "revised": "Communicating with the auditors",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0013251da018",
+        "180a14261d92",
+        "244f035afe88",
+        "4fe208d50eeb",
+        "6a52479bf509",
+        "79b372dd4ae6",
+        "8d9cd069ad4c",
+        "a61a3fc89c68",
+        "abe41503597d",
+        "b6b19214d3a7",
+        "de942540cccc",
+        "ea0111279a50"
+      ]
+    },
+    {
+      "case": "marketing-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "1/1",
+      "musts": [
+        "has (alias): Writing posts for social media and email newsletters [Writing, posts]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.725,
+        "ats_after": 0.725,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[2].entries[0].bullets[3]",
+            "original": "Helped with the spring open house",
+            "revised": "Supported the spring open house",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    },
+    {
+      "case": "teacher-to-product",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "0/0",
+      "musts": [],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.312,
+        "ats_after": 0.312,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "991fe17757e2",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7"
+      ]
+    },
+    {
+      "case": "receptionist-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "1/1",
+      "musts": [
+        "partial (exact): Microsoft Office (Word, Excel, Outlook) [microsoft office, excel]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.483,
+        "ats_after": 0.483,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    },
+    {
+      "case": "cashier-to-office",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "1/1",
+      "musts": [
+        "partial (exact): Microsoft Office (Word, Excel, Outlook) [microsoft office, excel]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.483,
+        "ats_after": 0.483,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.0,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    },
+    {
+      "case": "civil-engineer-newcomer",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "1/2",
+      "musts": [
+        "gap (none): P.Eng. licence in Ontario [p.eng]",
+        "has (exact): AutoCAD Civil 3D [autocad]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.662,
+        "ats_after": 0.662,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    },
+    {
+      "case": "quality-engineer-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "1/1",
+      "musts": [
+        "has (exact): Root cause analysis and corrective actions [Root, cause]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.95,
+        "ats_after": 0.95,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[1].bullets[0]",
+            "original": "Wrote work instructions for 9 assembly stations",
+            "revised": "Produced work instructions for 9 assembly stations",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    },
+    {
+      "case": "developer-to-welder",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "0/1",
+      "musts": [
+        "gap (none): Shifts rotate weekly. Safety boots and gloves are provided. [Shifts, rotate]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 2,
+        "checked": 2,
+        "first_pass": 2,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.25,
+        "ats_after": 0.25,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[0]",
+            "original": "Built REST APIs in Python and Django that handle 1.2 million requests per day",
+            "revised": "Created REST APIs in Python and Django that handle 1.2 million requests per day",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[1].bullets[0]",
+            "original": "Wrote Flask endpoints and unit tests for the order service",
+            "revised": "Produced Flask endpoints and unit tests for the order service",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    },
+    {
+      "case": "warehouse-lead-fit-zh",
+      "lang": "zh",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "0/0",
+      "musts": [],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.859,
+        "ats_after": 0.859,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Responsible for loading trucks",
+            "revised": "Loading trucks",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "0013251da018",
+        "180a14261d92",
+        "244f035afe88",
+        "4fe208d50eeb",
+        "6a52479bf509",
+        "79b372dd4ae6",
+        "8d9cd069ad4c",
+        "a61a3fc89c68",
+        "abe41503597d",
+        "b6b19214d3a7",
+        "de942540cccc"
+      ]
+    },
+    {
+      "case": "nurse-to-support-worker",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0.0,
+      "seconds": 0.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "withheld_advice": 0,
+      "new_numbers": [],
+      "must_covered": "0/1",
+      "musts": [
+        "gap (none): Helping residents with bathing, dressing and meals [Helping, residents]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "no_feedback",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.25,
+        "ats_after": 0.25,
+        "requests": 0,
+        "cost": 0.0,
+        "seconds": 0.0,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[1]",
+            "original": "Wrote notes for every patient at the end of each shift",
+            "revised": "Produced notes for every patient at the end of each shift",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": null,
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0013251da018",
+        "15bc44eee967",
+        "2044faee3605",
+        "24a1f24440a5",
+        "32f65ef901a0",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "97c20db41630",
+        "a59db778c97b",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ddf545098b64"
+      ]
+    }
+  ]
+}

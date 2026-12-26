@@ -6,6 +6,16 @@ MANAGE := $(COMPOSE) exec backend python manage.py
 up:            ## Start the whole stack
 	$(COMPOSE) up -d --build
 
+.PHONY: api-status api-deepseek api-openai
+api-status:     ## Show the shared provider selection without sending a model request
+	$(MANAGE) promo_status
+
+api-deepseek:   ## Disable promotional requests immediately across web and workers
+	$(MANAGE) promo_status --use deepseek
+
+api-openai:     ## Opt into a configured, confirmed promotional grant with DeepSeek fallback
+	$(MANAGE) promo_status --use openai-promo
+
 down:
 	$(COMPOSE) down
 
@@ -42,6 +52,23 @@ lint:
 
 i18n:
 	cd frontend && npm run check:i18n
+
+# Runs from the host. The real provider and database use the caller's environment.
+.PHONY: eval eval-real eval-stability
+EVAL_PYTHON ?= $(if $(wildcard backend/.venv/bin/python),backend/.venv/bin/python,python3)
+EVAL := $(EVAL_PYTHON) backend/manage.py career_eval
+EVAL_DIR ?= docs/evals
+EVAL_JOBS ?= 4
+EVAL_ARGS ?=
+
+eval:  ## Synthetic cases, deterministic offline provider. No network or API key.
+	$(EVAL) --tailor --parallel $(EVAL_JOBS) --out $(EVAL_DIR)/career-offline.json $(EVAL_ARGS)
+
+eval-real:  ## Paid model calls, including the independent judge.
+	$(EVAL) --real --tailor --judge --parallel $(EVAL_JOBS) --out $(EVAL_DIR)/career-real.json $(EVAL_ARGS)
+
+eval-stability:  ## Repeat one panel ten times. Set EVAL_ARGS=--real for paid model calls.
+	$(EVAL) --repeat 10 --cases backend-fit --parallel $(EVAL_JOBS) --out $(EVAL_DIR)/career-stability.json $(EVAL_ARGS)
 
 ope:           ## Off-policy evaluation of candidate strategy policies
 	$(MANAGE) agent_ope_report

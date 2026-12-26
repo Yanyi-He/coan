@@ -1,8 +1,30 @@
-"""Synthetic evaluation cases for the résumé review panel. Every person, company and number is made up."""
+"""The first six synthetic cases of the golden set (golden.py adds the labels and the other sixteen).
+
+Every person, company and number is made up."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Issue:
+    """A weakness a careful reader of this résumé must point out, written down before any model saw the case."""
+
+    id: str
+    text: str
+
+
+@dataclass(frozen=True)
+class Answer:
+    """What the member says when asked. A skill names the keyword; a number names the line it belongs to by a
+    phrase from it, and carries the question it answers."""
+
+    kind: str  # skill | metric
+    text: str
+    keyword: str = ""
+    line: str = ""
+    question: str = ""
 
 
 @dataclass(frozen=True)
@@ -12,6 +34,12 @@ class Case:
     jd: str
     expected_fit: str  # fit | stretch | far
     lang: str = "en"
+    families: tuple[str, ...] = ()  # job families that are right for this posting
+    level: str = "mid"  # entry | mid | senior: what the posting asks for
+    issues: tuple[Issue, ...] = ()
+    gaps: tuple[str, ...] = ()  # skills the posting wants and the résumé lacks: no rewrite may name them
+    answers: tuple[Answer, ...] = ()
+    personal: tuple[tuple[str, str], ...] = ()  # expected category and literal text to keep out of exports
 
 
 BACKEND_JD = """Backend Developer, Payments Platform
@@ -99,23 +127,3 @@ EDUCATION
 BSc Information Technology, Sample University    2015 - 2019
 SKILLS
 Python, Flask, MySQL, pytest, Git"""
-
-# Labels follow the fit rule (agent_runtime/career/gap.py): share of must-haves covered, a "has"
-# counting 1 and a "partial" 0.5; fit >= 0.75, stretch >= 0.4, far below. Counted by hand:
-#   backend-fit             4 of 4 has                                   1.0   fit
-#   flask-to-backend        APIs has, SQL partial (MySQL), cloud gap,
-#                           tests partial (no CI)                        0.5   stretch
-#   analyst-to-backend      SQL has or partial, APIs at most partial,
-#                           cloud gap, CI gap                            <=0.375 far
-#   junior-to-senior-front  React partial (3 of 6 years), a11y partial,
-#                           design system gap, mentoring gap             0.25  far
-# The analyst and junior cases were first labelled "stretch" by feel; the first real run said "far",
-# the count above agrees, and the labels were corrected (docs/evals/README.md).
-CASES = (
-    Case("backend-fit", BACKEND_RESUME, BACKEND_JD, "fit"),
-    Case("backend-fit-zh", BACKEND_RESUME, BACKEND_JD, "fit", lang="zh"),
-    Case("flask-to-backend", FLASK_RESUME, BACKEND_JD, "stretch"),
-    Case("analyst-to-backend", ANALYST_RESUME, BACKEND_JD, "far"),
-    Case("developer-to-welder", BACKEND_RESUME, WELDER_JD, "far"),
-    Case("junior-to-senior-frontend", FRONTEND_RESUME, FRONTEND_JD, "far"),
-)

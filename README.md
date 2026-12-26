@@ -40,6 +40,10 @@ Placeholder photography (Ontario landscapes from Wikimedia Commons under CC BY /
 
 Volunteer applications from `/volunteer` are stored by the `volunteers` app (`POST /api/v1/volunteers/applications`, 5 per hour per visitor, one open application per email) and appear in the Django admin under *Volunteer recruitment*; set `VOLUNTEER_INBOX` to also email the team.
 
+**Software engineering English.** `/{locale}/language/words` offers 1,000 terms in 20 topics, bilingual examples, two practice modes and locally served audio. See [vocabulary sources](docs/CONTENT-SOURCES.md#software-engineering-vocabulary).
+
+**Provider selection for DeepSeek deployments.** Run `make api-status` to see all model profiles without making inference calls. `make api-deepseek` disables the promotional route across workers. `make api-openai` requires the [separate promotional configuration and billing checks](docs/OPENAI-CREDITS.md), plus an unspent grant. The default is off. Switching preserves usage and the site-wide daily limit.
+
 Without an LLM key the assistant runs in **offline mode**: it still chooses strategies, retrieves, cites and logs rewards, but writes answers extractively from the knowledge base. Set `ANTHROPIC_API_KEY` (or any OpenAI-compatible endpoint) for generated answers and translation of forum posts.
 
 ## Architecture

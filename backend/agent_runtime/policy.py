@@ -1,6 +1,7 @@
-"""Contextual-bandit policies for choosing the answering strategy (arm).
+"""Contextual-bandit policies: which answering strategy, or which tailoring preset, for this context.
 
-All policies expose:
+A `Space` says what is being chosen: the arms, the names of the context features and, if there are any,
+prior beliefs. All policies expose:
   * ``select(x, rng) -> Decision`` — chosen arm plus the logging propensity
   * ``action_probs(x) -> dict``     — the policy's action distribution (for OPE)
   * ``update(x, arm, reward)``      — online posterior / ridge update
@@ -9,7 +10,8 @@ All policies expose:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
 import numpy as np
@@ -48,6 +50,26 @@ PRIOR_MEANS: dict[str, np.ndarray] = {
     ),
     "decompose": _prior(bias=0.45, multi_question=0.25, length=0.15, smalltalk=-0.40),
 }
+
+
+@dataclass(frozen=True)
+class Space:
+    """One decision to learn: its arms, the names of its context features, and beliefs held before any data."""
+
+    name: str
+    arms: tuple[str, ...]
+    features: tuple[str, ...]
+    priors: Mapping[str, np.ndarray] = field(default_factory=dict)  # arm -> weights; missing means zero
+
+    @property
+    def dim(self) -> int:
+        return len(self.features)
+
+    def prior(self, arm: str) -> np.ndarray:
+        return self.priors.get(arm, np.zeros(self.dim))
+
+
+STRATEGY = Space(name="strategy", arms=ARMS, features=tuple(FEATURE_NAMES), priors=PRIOR_MEANS)
 
 
 @dataclass(frozen=True)
@@ -93,15 +115,16 @@ class _BasePolicy:
     def __init__(
         self,
         *,
-        arms: tuple[str, ...] = ARMS,
+        space: Space = STRATEGY,
         prior_precision: float = 2.0,
         version: int = 0,
         n_updates: int = 0,
         **params: Any,
     ) -> None:
-        self.arms_order = arms
+        self.space = space
+        self.arms_order = space.arms
         self.prior_precision = prior_precision
-        self.arms = {a: _RidgeArm(DIM, prior_precision, PRIOR_MEANS.get(a, np.zeros(DIM))) for a in arms}
+        self.arms = {a: _RidgeArm(space.dim, prior_precision, space.prior(a)) for a in space.arms}
         self.version = version
         self.n_updates = n_updates
         self.params = params
@@ -136,16 +159,17 @@ class _BasePolicy:
             "n_updates": self.n_updates,
             "prior_precision": self.prior_precision,
             "params": self.params,
-            "feature_names": list(FEATURE_NAMES),
+            "feature_names": list(self.space.features),
             "arms": {a: self.arms[a].state() for a in self.arms_order},
         }
 
     @classmethod
-    def from_state(cls, state: dict[str, Any]) -> _BasePolicy:
-        if state.get("feature_names") != list(FEATURE_NAMES):
+    def from_state(cls, state: dict[str, Any], space: Space = STRATEGY) -> _BasePolicy:
+        if state.get("feature_names") != list(space.features):
             # Feature definitions changed: start a fresh posterior rather than misread old statistics.
-            return cls(**state.get("params", {}))
+            return cls(space=space, **state.get("params", {}))
         policy = cls(
+            space=space,
             prior_precision=state["prior_precision"],
             version=state["version"],
             n_updates=state["n_updates"],
@@ -167,9 +191,9 @@ class _BasePolicy:
 class LinearThompsonSampling(_BasePolicy):
     """Linear Thompson Sampling (Agrawal & Goyal, 2013).
 
-    θ_a ~ N(μ_a, v² A_a⁻¹); play argmax_a θ_aᵀx. The logging propensity
-    P(a | x) has no closed form, so it is estimated by Monte-Carlo sampling
-    from the same posterior and clipped below at MIN_PROPENSITY.
+    Estimate P(argmax_a θ_aᵀx) with θ_a ~ N(μ_a, v² A_a⁻¹) by Monte Carlo.
+    Mix in uniform exploration, then sample from that exact distribution.
+    The logged probability includes the exploration floor used for selection.
     """
 
     name = "linear_ts"
@@ -191,15 +215,14 @@ class LinearThompsonSampling(_BasePolicy):
         rng = rng or np.random.default_rng(0)
         draws = self._sample_scores(np.asarray(x, dtype=float), self.mc_samples, rng)
         counts = np.bincount(np.argmax(draws, axis=1), minlength=len(self.arms_order)).astype(float)
-        probs = np.maximum(counts / counts.sum(), MIN_PROPENSITY)
-        probs /= probs.sum()
+        probs = MIN_PROPENSITY + (1 - len(self.arms_order) * MIN_PROPENSITY) * counts / counts.sum()
         return {a: float(p) for a, p in zip(self.arms_order, probs, strict=True)}
 
     def select(self, x: np.ndarray, rng: np.random.Generator | None = None) -> Decision:
         rng = rng or np.random.default_rng()
         x = np.asarray(x, dtype=float)
-        choice = self.arms_order[int(np.argmax(self._sample_scores(x, 1, rng)[0]))]
         probs = self.action_probs(x, rng)
+        choice = str(rng.choice(self.arms_order, p=[probs[a] for a in self.arms_order]))
         return Decision(choice, probs[choice], probs, self.expected_rewards(x))
 
 
@@ -253,15 +276,32 @@ class EpsilonGreedy(_BasePolicy):
         return Decision(arm, probs[arm], probs, self.expected_rewards(np.asarray(x, dtype=float)))
 
 
-POLICIES: dict[str, type[_BasePolicy]] = {
+class Uniform(_BasePolicy):
+    """Every arm equally often: the first thing to run, because its logs say something about every arm.
+    It keeps the same statistics as the others, so a switch to one of them starts from what was seen."""
+
+    name = "uniform"
+
+    def action_probs(self, x: np.ndarray) -> dict[str, float]:
+        return {a: 1 / len(self.arms_order) for a in self.arms_order}
+
+    def select(self, x: np.ndarray, rng: np.random.Generator | None = None) -> Decision:
+        rng = rng or np.random.default_rng()
+        x = np.asarray(x, dtype=float)
+        arm = str(rng.choice(self.arms_order))
+        return Decision(arm, 1 / len(self.arms_order), self.action_probs(x), self.expected_rewards(x))
+
+
+LEARNING: dict[str, type[_BasePolicy]] = {
     LinearThompsonSampling.name: LinearThompsonSampling,
     LinUCB.name: LinUCB,
     EpsilonGreedy.name: EpsilonGreedy,
 }
+POLICIES: dict[str, type[_BasePolicy]] = {**LEARNING, Uniform.name: Uniform}
 
 
-def build_policy(name: str, state: dict[str, Any] | None = None) -> _BasePolicy:
+def build_policy(name: str, state: dict[str, Any] | None = None, space: Space = STRATEGY) -> _BasePolicy:
     cls = POLICIES[name]
     if state and state.get("name") == name:
-        return cls.from_state(state)
-    return cls()
+        return cls.from_state(state, space)
+    return cls(space=space)

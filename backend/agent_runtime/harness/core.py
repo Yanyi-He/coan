@@ -169,6 +169,7 @@ class RunContext:
                 return
             started = time.monotonic()
             try:
+                client.begin_usage()
                 resp = client.complete(
                     shared.system, [{"role": "user", "content": shared.content}], max_tokens=WARM_MAX_TOKENS
                 )
@@ -215,6 +216,7 @@ class RunContext:
         messages = [*(context.turns() if context else []), {"role": "user", "content": body}]
         started = time.monotonic()
         pid = prompt_id(system, task)
+        llm.begin_usage()
         try:
             result = complete_json(
                 llm,
@@ -270,19 +272,22 @@ class RunContext:
         errors: list[list[str]] | None = None,
     ) -> None:
         input_tokens, cached_input_tokens, output_tokens = tokens
+        latency = time.monotonic() - started
+        model, cost = llm.billing() or (llm.model, self.prices.for_model(llm.model).cost(*tokens))
         row: dict[str, Any] = {
+            "at": int((time.time() - latency) * 1000),  # when the call began, ms since 1970
             "stage": self.stage,
             "agent": agent,
             "profile": profile,
-            "model": llm.model,
+            "model": model,
             "prompt": pid,
             "input_tokens": input_tokens,
             "cached_input_tokens": cached_input_tokens,
             "output_tokens": output_tokens,
-            "cost": round(self.prices.for_model(llm.model).cost(input_tokens, cached_input_tokens, output_tokens), 6),
+            "cost": round(cost, 6),
             "attempts": attempts,
             "ok": ok,
-            "latency_ms": int((time.monotonic() - started) * 1000),
+            "latency_ms": int(latency * 1000),
         }
         if errors:
             row["repair_errors"] = [[e[:160] for e in errs] for errs in errors]

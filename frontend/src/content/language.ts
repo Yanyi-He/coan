@@ -9,7 +9,6 @@ export const LANGUAGE_PHOTOS = {
 } as const;
 
 /** 词光 Word Atlas: app code MIT, word data CC BY 4.0 (Word Atlas contributors). */
-export const WORD_ATLAS_URL = "https://0xlei.tech/words/";
 export const WORD_ATLAS_REPO = "https://github.com/designfuchen/word-atlas";
 
 export const CLASS_LINKS = [

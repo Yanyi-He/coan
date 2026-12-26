@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { WordCredits } from "@/components/language/WordCredits";
 import { PageHero } from "@/components/ui/PageHero";
 import { Photo } from "@/components/ui/Photo";
 import { AVATAR_CREDIT, AVATAR_PRESETS, avatarSrc } from "@/content/avatars";
@@ -29,6 +30,7 @@ export default async function CreditsPage({ params }: { params: Promise<{ locale
     <>
       <PageHero title={t("title")} intro={t("lead")} tone="ink" />
       <section className="g-wrap ed-section">
+        <WordCredits />
         <ul className="credits">
           {photos.map((p) => (
             <li key={p.id}>

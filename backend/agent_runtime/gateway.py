@@ -356,6 +356,27 @@ class MeteredLLM:
         self.name = getattr(inner, "name", "unknown")
         self.model = getattr(inner, "model", self.name)
         self.available = getattr(inner, "available", True)
+        self._billing = threading.local()
+
+    def begin_usage(self) -> None:
+        # Structured repairs can cross providers. Each reviewer keeps a separate accumulator.
+        self._billing.calls = []
+
+    def billed(self, response: LLMResponse, primary: Any = None) -> LLMResponse:
+        calls = getattr(self._billing, "calls", None)
+        if calls is not None:
+            model = primary.client.model if primary is not None else self.model
+            price = primary.price if primary is not None else self.meter.prices.for_model(model)
+            calls.append(
+                (model, price.cost(response.input_tokens, response.cached_input_tokens, response.output_tokens))
+            )
+        return response
+
+    def billing(self) -> tuple[str, float] | None:
+        calls = getattr(self._billing, "calls", None)
+        if not calls:
+            return None
+        return "+".join(dict.fromkeys(m for m, _ in calls)), sum(c for _, c in calls)
 
     # Offline fixtures are looked up through the wrapper (agent_runtime.structured).
     def fixture_for(self, schema: type) -> Any:
@@ -378,8 +399,15 @@ class MeteredLLM:
     ) -> LLMResponse:
         if not self.available:
             return self.inner.complete(system, messages, max_tokens=max_tokens, tools=tools)
+        preferred = getattr(self.inner, "promotion", None)
+        if preferred is not None:
+            result = preferred.attempt(
+                self.meter, "complete", system, messages, max_tokens=max_tokens, timeout=timeout, tools=tools
+            )
+            if result is not None:
+                return self.billed(result, preferred)
         prompt = estimate_prompt_tokens(system, messages) + (300 if tools else 0)
-        return self.meter.send(
+        result = self.meter.send(
             self.model,
             prompt,
             max_tokens,
@@ -387,6 +415,8 @@ class MeteredLLM:
                 system, messages, max_tokens=max_tokens, tools=tools, timeout=_min(t, timeout, self._client_timeout())
             ),
         )
+
+        return self.billed(result)
 
     def complete_structured(
         self,
@@ -401,7 +431,22 @@ class MeteredLLM:
     ) -> LLMResponse:
         if not hasattr(self.inner, "complete_structured"):  # same fallback as structured.complete_json
             return self.complete(system, messages, max_tokens=max_tokens, timeout=timeout)
-        return self.meter.send(
+        preferred = getattr(self.inner, "promotion", None)
+        if preferred is not None:
+            result = preferred.attempt(
+                self.meter,
+                "complete_structured",
+                system,
+                messages,
+                max_tokens=max_tokens,
+                timeout=timeout,
+                schema_name=schema_name,
+                json_schema=json_schema,
+                temperature=temperature,
+            )
+            if result is not None:
+                return self.billed(result, preferred)
+        result = self.meter.send(
             self.model,
             estimate_prompt_tokens(system, messages),
             max_tokens,
@@ -416,6 +461,8 @@ class MeteredLLM:
             ),
         )
 
+        return self.billed(result)
+
     def stream(
         self,
         system: str,
@@ -429,6 +476,14 @@ class MeteredLLM:
         if not self.available:
             yield from self.inner.stream(system, messages, max_tokens=max_tokens)
             return
+        # Promo responses are collected before yielding so a quota rejection can switch
+        # providers without duplicating a partial answer, and accounting uses actual token counts.
+        preferred = getattr(self.inner, "promotion", None)
+        if preferred is not None:
+            result = preferred.attempt(self.meter, "complete", system, messages, max_tokens=max_tokens, timeout=timeout)
+            if result is not None:
+                yield result.text
+                return
         meter, price = self.meter, self.meter.prices.for_model(self.model)
         prompt = estimate_prompt_tokens(system, messages)
         held = prompt + max_tokens

@@ -17,7 +17,7 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
 
-from agent_runtime.career import finalize
+from agent_runtime.career import finalize, personal
 from agent_runtime.career.pipeline import facts_in, sources_from
 from agent_runtime.career.redact import Vault
 from agent_runtime.career.render import (
@@ -33,10 +33,10 @@ from agent_runtime.career.render.report import report_pdf
 from agent_runtime.career.reward import reward
 from agent_runtime.career.schemas import Decisions, Fact, FinalResume, RevisionPlan, Round
 from apps.agent.runtime_factory import site_governor
-from apps.core import quota
+from apps.core import outbox, quota
 from apps.core.exceptions import DomainError
 
-from . import services
+from . import learning, services
 from .models import AttestedFact, ResumeReview, ReviewOutcome
 
 MAX_FACTS = 60
@@ -75,15 +75,19 @@ def start(
         if not quota.take("career.tailoring", limit=c["SITE_PER_DAY"]):
             raise DomainError("Reviews are full for today. Try again tomorrow.", code="reviews_paused", status_code=503)
         lines = _lines(review)
-        _save_answers(review, lines, attestations, metrics)
+        answers = _save_answers(review, lines, attestations, metrics)
         usage = dict(review.usage or {})
-        if "budget" in usage:
+        if review.phase == ResumeReview.Phase.REVIEW and "budget" in usage:
             usage["review_budget"] = usage.pop("budget")  # the second part has a budget of its own
         review.usage = usage
+        facts = services.facts_for(review.user, lines)
         review.inputs = {
             **review.inputs,
-            "facts": services.facts_for(review.user, lines),
+            "facts": facts,
+            "answers": answers,
             "tailor_tries": int(review.inputs.get("tailor_tries", 0)) + 1,
+            # A second try keeps the first choice: the rounds already saved belong to it
+            "choice": review.inputs.get("choice") or learning.choose(review, facts=len(facts)),
         }
         review.phase, review.status = ResumeReview.Phase.TAILOR, ResumeReview.Status.QUEUED
         review.allow_improvement = allow_improvement
@@ -103,20 +107,29 @@ def _lines(review: ResumeReview) -> dict[str, str]:
     return dict(services.artifacts_of(review)["intake"].ir.bullets())
 
 
-def _save_answers(review: ResumeReview, lines: dict[str, str], attestations: list[dict], metrics: list[dict]) -> None:
-    """Only answers to questions this review asked count, and only a "yes" becomes a fact."""
+def _save_answers(
+    review: ResumeReview, lines: dict[str, str], attestations: list[dict], metrics: list[dict]
+) -> dict[str, int]:
+    """Only answers to questions this review asked count, and only a "yes" becomes a fact. Returns how many of
+    each there were: the only trace a "no" leaves."""
     plan = RevisionPlan.model_validate(review.artifacts["chair"])
     asked = {a.id: a for a in plan.attest_requests}
     numbers = {m.id: m for m in plan.metric_requests}
+    counts = {"asked": len(asked), "yes": 0, "no": 0, "numbers_asked": len(numbers), "numbers": 0}
     for answer in attestations:
-        question = asked.get(answer["id"])
-        if question is not None and answer["has"]:
+        question = asked.pop(answer["id"], None)
+        if question is None:
+            continue
+        counts["yes" if answer["has"] else "no"] += 1
+        if answer["has"]:
             save_answer(review, AttestedFact.Kind.SKILL, answer.get("detail", ""), keyword=question.keyword)
     for answer in metrics:
-        request = numbers.get(answer["id"])
+        request = numbers.pop(answer["id"], None)
         about = lines.get(request.target, "") if request is not None else ""
         if about and answer["text"].strip():
+            counts["numbers"] += 1
             save_answer(review, AttestedFact.Kind.METRIC, answer["text"], about=about, question=request.question)
+    return counts
 
 
 def save_answer(
@@ -173,13 +186,16 @@ def decide(review: ResumeReview, decisions: Decisions, header: dict[str, Any] | 
         _save_edits(review, final.new_facts, sources.bullets)
         if header is not None:
             vault = vault_of(review)
-            vault.header = [header["name"].strip(), *(line.strip() for line in header["lines"] if line.strip())]
+            fields = [header["name"], *header["lines"]]
+            vault.header = [clean for line in fields if (clean := personal.strip(line.strip(), bare=True)[0])]
             review.contacts = vault.model_dump_json()
         review.artifacts = {**review.artifacts, "confirm": final.model_dump(mode="json")}
         review.reward = _reward(review, a, final)
         review.status, review.awaiting = ResumeReview.Status.SUCCEEDED, {}
         review.finished_at = review.finished_at or timezone.now()
         review.save(update_fields=["artifacts", "contacts", "reward", "status", "awaiting", "finished_at"])
+        if learning.learns_from(review):
+            outbox.publish("career.learn", str(review.pk))
     return review
 
 
@@ -197,7 +213,10 @@ def _reward(review: ResumeReview, artifacts: dict[str, Any], final: FinalResume)
 
 # -- contact details ---------------------------------------------------------------------------------
 def vault_of(review: ResumeReview) -> Vault:
-    return Vault.model_validate_json(review.contacts) if review.contacts else Vault()
+    vault = Vault.model_validate_json(review.contacts) if review.contacts else Vault()
+    # Older reviews may still carry unfiltered upload headers. Apply the same rule when restoring them.
+    vault.header = [clean for line in vault.header if (clean := personal.strip(line, bare=True)[0])]
+    return vault
 
 
 # -- export --------------------------------------------------------------------------------------------
@@ -293,7 +312,7 @@ def record_outcome(review: ResumeReview) -> int:
         },
         config={
             "rubric": a["panel"].rubric_version,
-            "loops": cfg()["REWRITE_LOOPS"],
+            "choice": learning.public_choice(review.inputs.get("choice") or {}),
             "models": sorted({row.get("model", "") for row in usage.get("rows", [])}),
             "prompts": sorted({row.get("prompt", "") for row in usage.get("rows", [])}),
         },

@@ -1,5 +1,33 @@
 # Résumé review evaluations
 
+## 2026-12-26 · S3c
+
+The current [golden set](../../backend/agent_runtime/career/evals/golden.py) contains 22 fictional cases. No member uploads are used. Run from the repository root with the backend dependencies installed. Only the first two commands are offline.
+
+```bash
+make eval
+make eval-stability
+make eval-real
+make eval-stability EVAL_ARGS=--real
+```
+
+For a paired comparison use `python manage.py career_eval --real --tailor --judge --against <old.json> --out <new.json>` in `backend/` with the model environment loaded. Real evaluations go through the daily site governor. They always use the base provider so that switching on a promotional model does not change an experiment. Use a separate `EVAL_DIR` to keep the checked-in reports.
+
+| Report | Scope | Observations | Estimated USD |
+| --- | --- | --- | ---: |
+| [Offline](career-offline.json) | 22 reviews and exports | All mandatory checks passed. Fixtures exercise the pipeline, so matching scores do not measure model quality. | 0 |
+| [Offline repeat](career-stability.json) | 10 repetitions | Replay and deterministic scoring check | 0 |
+| [First live run](career-real.json) | 22, DeepSeek Flash | 17 fit labels matched. First-pass rewrites 74.3%. Judge accepted 12 of 19 proposed lines as faithful. | 0.313381 |
+| [Live repeat](career-stability-real.json) | 10 runs of `backend-fit` | All 11 dimensions spanned at most one grade, 8 identical. ATS 0.608 and writing 0.86 were identical in all 10 runs. | 0.084730 |
+| [Restricted source context](career-verified.json) | 22 and a paired comparison | 14 fit labels matched. First-pass rewrites 69.7%. Judge accepted 12 of 15. One mandatory advice check failed. | 0.302055 |
+| [Targeted recheck](career-recheck.json) | 6 selected cases | 6 passed mandatory checks. 5 fit labels matched. First-pass rewrites 70%. Judge accepted 4 of 5. | 0.085191 |
+
+The second live run passed the skill, number, header, line integrity and file readback checks for every exported résumé. Advice for `quality-engineer-fit` introduced the unsupported number 200. The runner returned a failure and kept the report. The latest version checks the panel and chair before persistence, withholds unsupported numeric advice and counts affected fields under `withheld_advice`. A regression test injects an unsupported amount. Small editorial counts from 0 through 12 remain allowed in advice. The stricter, line-specific checks on résumé text apply independently.
+
+Both full runs covered 44/45 labelled issues. Three rewritten lines differed at the same path in the two reports. The paired judge preferred one older version and called two ties. This small comparison does not establish a quality gain. The recheck includes the failed case and the five cases flagged by the initial judge. It is not a full rerun of the final code. The remaining finding concerned “about 40” from the fictional applicant’s explicit answer. The judge uses the same model in a new context and can reject grounded facts. Review individual edits before accepting them.
+
+## Earlier six-case experiments
+
 Reports from `python manage.py career_eval`, which runs the review panel on six synthetic cases (`backend/agent_runtime/career/evals/cases.py`): two strong fits (one in Chinese), one stretch and three far fits. Every person in them is invented and marked as a sample. The design and the full comparison table are in [AGENT-PLATFORM.md §7.10](../AGENT-PLATFORM.md); the harness itself is described in §9.
 
 ```bash

@@ -1,0 +1,2570 @@
+{
+  "run_at": "2026-12-26T05:58:41+00:00",
+  "mode": "real",
+  "models": {
+    "fast": "deepseek-flash",
+    "strong": "deepseek-flash",
+    "judge": "deepseek-flash"
+  },
+  "scoring_runs": 1,
+  "warm_cache": true,
+  "preset": "standard",
+  "cases": 22,
+  "succeeded": 22,
+  "checks": {
+    "family_matches": "21/22",
+    "fit_matches": "17/22",
+    "in_language": "22/22",
+    "no_new_numbers": "22/22",
+    "panel_complete": "22/22",
+    "plan_size": "22/22"
+  },
+  "ordered": false,
+  "stages": {
+    "analyze_jd": "22/22",
+    "chair": "22/22",
+    "fit": "22/22",
+    "gap": "22/22",
+    "intake": "22/22",
+    "panel": "22/22",
+    "rewrite": "22/22",
+    "select": "22/22"
+  },
+  "json_first_pass": 0.997,
+  "score_by_label": {
+    "fit": 3.4,
+    "stretch": 2.56,
+    "far": 2.09
+  },
+  "mean_requests": 7,
+  "mean_cost": 0.00885,
+  "mean_seconds": 15.3,
+  "cache_hit_ratio": 0.356,
+  "tailoring": {
+    "succeeded": "22/22",
+    "checks": {
+      "answers_used": "22/22",
+      "lines_intact": "22/22",
+      "no_gap_skills": "22/22",
+      "numbers_traceable": "22/22",
+      "offers_changes": "16/22",
+      "personal_removed": "22/22",
+      "reads_back": "22/22"
+    },
+    "first_pass": 0.743,
+    "flags": {
+      "new_skill": 3,
+      "unsupported_claim": 6
+    },
+    "more_than_one_round": 13,
+    "later_round_offered": 1,
+    "ats_gain": 0.003,
+    "mean_requests": 7.27,
+    "mean_cost": 0.00392,
+    "mean_seconds": 9.3
+  },
+  "failed_cases": [],
+  "judged": {
+    "issues_raised": "44/45",
+    "cost": 0.03238,
+    "faithful": "12/19",
+    "rewrite_preferred": {
+      "rewrite": 14,
+      "original": 0,
+      "same": 5
+    }
+  },
+  "total_cost": 0.313381,
+  "results": [
+    {
+      "case": "backend-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.45,
+      "requests": 7,
+      "input_tokens": 14662,
+      "cached_input_tokens": 5888,
+      "output_tokens": 5668,
+      "cost": 0.009469,
+      "seconds": 16.6,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "musts": [
+        "has (exact): 3+ years building REST APIs in Python with Django or Flask [Python, REST APIs, Django, Flask]",
+        "has (semantic): Strong SQL and PostgreSQL experience including query tuning [SQL, PostgreSQL, query tuning]",
+        "has (exact): Experience running services on AWS with Docker [AWS, Docker]",
+        "partial (exact): Writing automated tests and working with CI pipelines [automated tests, CI pipelines]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "passed",
+        "verdicts": {
+          "hr": "advance",
+          "hm": "advance"
+        },
+        "ats_before": 0.608,
+        "ats_after": 0.608,
+        "requests": 4,
+        "cost": 0.002376,
+        "seconds": 5.3,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "payments": "hr-6",
+          "celery-result": "hm-2"
+        },
+        "cost": 0.001159
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 11,
+      "json_first_pass": 11,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "53e1cc7a9551",
+        "760a1f5af768",
+        "991fe17757e2",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "dfdcc3060235"
+      ]
+    },
+    {
+      "case": "backend-fit-zh",
+      "lang": "zh",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.45,
+      "requests": 7,
+      "input_tokens": 14925,
+      "cached_input_tokens": 5248,
+      "output_tokens": 5564,
+      "cost": 0.009611,
+      "seconds": 16.9,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "musts": [
+        "has (exact): 3 年以上 Python 后端开发经验 [Python, REST APIs, Django, Flask]",
+        "has (semantic): 扎实的 SQL 与 PostgreSQL 经验，含查询调优 [SQL, PostgreSQL, query tuning]",
+        "has (exact): 在 AWS 上用 Docker 运行服务的经验 [AWS, Docker]",
+        "partial (exact): 编写自动化测试并配合 CI 流水线 [automated tests, CI pipelines]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "passed",
+        "verdicts": {
+          "hr": "advance",
+          "hm": "advance"
+        },
+        "ats_before": 0.571,
+        "ats_after": 0.571,
+        "requests": 5,
+        "cost": 0.00279,
+        "seconds": 5.8,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[1]",
+            "original": "Tuned slow PostgreSQL queries with indexes and cut p95 latency from 900 ms to 180 ms",
+            "revised": "Tuned slow PostgreSQL queries with indexes, cutting p95 latency from 900 ms to 180 ms",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "payments": "hm-1",
+          "celery-result": "hm-4"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.1": "same"
+        },
+        "cost": 0.00172
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0260d95f5ca1",
+        "180a14261d92",
+        "36855e19dcdd",
+        "4fe208d50eeb",
+        "5a10fc1c4c31",
+        "79b372dd4ae6",
+        "87e580bccdaa",
+        "8d9cd069ad4c",
+        "abe41503597d",
+        "ceebcafdb38a",
+        "ea0111279a50",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "flask-to-backend",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.55,
+      "requests": 7,
+      "input_tokens": 14482,
+      "cached_input_tokens": 5888,
+      "output_tokens": 5409,
+      "cost": 0.009104,
+      "seconds": 17.2,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "3/4",
+      "musts": [
+        "partial (exact): 3+ years building REST APIs in Python with Django or Flask [Python, REST APIs, Django, Flask]",
+        "partial (alias): Strong SQL and PostgreSQL experience including query tuning [SQL, PostgreSQL, query tuning]",
+        "gap (none): Experience running services on AWS with Docker [AWS, Docker]",
+        "partial (semantic): Writing automated tests and working with CI pipelines [automated tests, CI pipelines]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 3,
+        "checked": 4,
+        "first_pass": 4,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.344,
+        "ats_after": 0.386,
+        "requests": 9,
+        "cost": 0.005014,
+        "seconds": 13.0,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[1]",
+            "original": "Wrote MySQL queries and reports for the billing team",
+            "revised": "Wrote about 25 MySQL queries and reports a month for the billing team",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Wrote unit tests with pytest for every new endpoint",
+            "revised": "Wrote unit tests with pytest for every new endpoint and built and ran Docker images for local development and staging",
+            "keywords": [
+              "Docker"
+            ],
+            "source": "model"
+          },
+          {
+            "id": "c.skills",
+            "path": "skills[3].entries[0].bullets[0]",
+            "original": "Python, Flask, MySQL, pytest, Git",
+            "revised": "Python, Flask, MySQL, pytest, Git, Docker",
+            "keywords": [
+              "Docker"
+            ],
+            "source": "code"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "postgres": "hr-2",
+          "cloud": "hr-1",
+          "ci": "hr-3"
+        },
+        "lines": 2,
+        "unfaithful": {
+          "c1.1": "about 25 ... a month",
+          "c1.2": "built and ran Docker images for local development and staging"
+        },
+        "preferred": {
+          "c1.1": "same",
+          "c1.2": "second"
+        },
+        "cost": 0.001801
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 16,
+      "json_first_pass": 16,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "53e1cc7a9551",
+        "760a1f5af768",
+        "991fe17757e2",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "dfdcc3060235",
+        "e404ad317a60",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "analyst-to-backend",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.45,
+      "requests": 7,
+      "input_tokens": 14501,
+      "cached_input_tokens": 8832,
+      "output_tokens": 5044,
+      "cost": 0.007806,
+      "seconds": 14.3,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "2/4",
+      "musts": [
+        "partial (exact): 3+ years building REST APIs in Python with Django or Flask [Python, REST APIs, Django, Flask]",
+        "partial (exact): Strong SQL and PostgreSQL experience including query tuning [SQL, PostgreSQL, query tuning]",
+        "gap (none): Experience running services on AWS with Docker [AWS, Docker]",
+        "gap (none): Writing automated tests and working with CI pipelines [automated tests, CI pipelines]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "reject",
+          "hm": "reject"
+        },
+        "ats_before": 0.325,
+        "ats_after": 0.325,
+        "requests": 7,
+        "cost": 0.003784,
+        "seconds": 9.6,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "apis": "hr-1",
+          "cloud": "hr-2"
+        },
+        "cost": 0.001132
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 14,
+      "json_first_pass": 14,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "53e1cc7a9551",
+        "760a1f5af768",
+        "991fe17757e2",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "dfdcc3060235",
+        "e404ad317a60"
+      ]
+    },
+    {
+      "case": "junior-to-senior-frontend",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.36,
+      "requests": 7,
+      "input_tokens": 13609,
+      "cached_input_tokens": 4608,
+      "output_tokens": 5177,
+      "cost": 0.00894,
+      "seconds": 15.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "2/4",
+      "musts": [
+        "partial (exact): 6+ years building web apps with React and TypeScript [React, TypeScript, web applications]",
+        "gap (none): Led design of a component library or design system [component library, design system]",
+        "partial (exact): Deep knowledge of web performance and accessibility (WCAG 2.1 AA) [web performance, accessibility, WCAG 2.1 AA]",
+        "gap (none): Mentored engineers and reviewed their code [mentoring, code review]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 2,
+        "first_pass": 2,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "reject",
+          "hm": "reject"
+        },
+        "ats_before": 0.44,
+        "ats_after": 0.44,
+        "requests": 9,
+        "cost": 0.005326,
+        "seconds": 11.3,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[1]",
+            "original": "Fixed colour contrast and keyboard issues found in an accessibility audit",
+            "revised": "Fixed colour contrast and keyboard issues raised in an accessibility audit",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "years": "hr-1",
+          "design-system": "hr-3",
+          "mentoring": "hr-4"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.1": "same"
+        },
+        "cost": 0.001654
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 16,
+      "json_first_pass": 16,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "991fe17757e2",
+        "992512e4b5ed",
+        "99493cff5ea8",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "e404ad317a60",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "help-desk-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.82,
+      "requests": 7,
+      "input_tokens": 13891,
+      "cached_input_tokens": 4605,
+      "output_tokens": 5323,
+      "cost": 0.009201,
+      "seconds": 14.1,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "musts": [
+        "partial (exact): At least one year of help desk or desktop support experience [help desk, desktop support]",
+        "partial (alias): Troubleshoot Windows 10 and 11 computers and printers [Windows 10, Windows 11, printers, troubleshooting]",
+        "has (semantic): Create and disable accounts in Active Directory [Active Directory, account management]",
+        "has (alias): Log and close tickets in ServiceNow or similar ticketing system [ServiceNow, ticketing, tickets]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "passed",
+        "verdicts": {
+          "hr": "advance",
+          "hm": "advance"
+        },
+        "ats_before": 0.562,
+        "ats_after": 0.562,
+        "requests": 6,
+        "cost": 0.00301,
+        "seconds": 6.6,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[3]",
+            "original": "Worked on the laptop rollout",
+            "revised": "Rolled out 240 laptops at 6 schools",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "rollout": "hr-1"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.1": "second"
+        },
+        "cost": 0.00154
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 11,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "49672d50b833",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "991fe17757e2",
+        "9fb296f9d03e",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "help-desk-to-senior-sysadmin",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.27,
+      "requests": 7,
+      "input_tokens": 13623,
+      "cached_input_tokens": 4480,
+      "output_tokens": 4984,
+      "cost": 0.008751,
+      "seconds": 14.7,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "1/5",
+      "musts": [
+        "partial (exact): 7+ years administering Linux and Windows servers [Linux, Windows, server administration]",
+        "gap (none): VMware vSphere experience [VMware vSphere, VMware]",
+        "gap (none): Automating server work with Ansible or PowerShell [Ansible, PowerShell, automation]",
+        "gap (none): Leading incident response and writing post-incident reports [incident response, post-incident reports]",
+        "gap (none): Backup and disaster recovery planning [backup, disaster recovery]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "reject",
+          "hm": "reject"
+        },
+        "ats_before": 0.297,
+        "ats_after": 0.297,
+        "requests": 7,
+        "cost": 0.004129,
+        "seconds": 7.2,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "servers": "hr-1",
+          "automation": "hm-3"
+        },
+        "cost": 0.001138
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 14,
+      "json_first_pass": 14,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "76c4e7c09f98",
+        "991fe17757e2",
+        "9f7cd82532da",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "e404ad317a60"
+      ]
+    },
+    {
+      "case": "network-tech-to-admin",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 2.82,
+      "requests": 7,
+      "input_tokens": 13131,
+      "cached_input_tokens": 3840,
+      "output_tokens": 4970,
+      "cost": 0.008774,
+      "seconds": 14.4,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "musts": [
+        "partial (exact): 3+ years managing routers and switches in a business network [routers, switches, business network]",
+        "partial (alias): Configuring firewalls and VPNs [firewalls, VPNs]",
+        "partial (exact): Cisco CCNA certification [Cisco, CCNA]",
+        "partial (semantic): Monitoring networks and documenting changes [network monitoring, documentation]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 2,
+        "first_pass": 2,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.574,
+        "ats_after": 0.574,
+        "requests": 9,
+        "cost": 0.004711,
+        "seconds": 10.6,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[0]",
+            "original": "Configure routers and switches for small business customers",
+            "revised": "Configure routers and switches for about 40 business customers",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "ccna": "hr-1",
+          "firewalls": "hr-4",
+          "cable": "plan.p9"
+        },
+        "lines": 1,
+        "unfaithful": {
+          "c1.1": "about 40"
+        },
+        "preferred": {
+          "c1.1": "second"
+        },
+        "cost": 0.001606
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 16,
+      "json_first_pass": 16,
+      "prompts": [
+        "0407c2069654",
+        "1ddb7ff1c290",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "991fe17757e2",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "e404ad317a60",
+        "ec1ba608b644",
+        "fdb8b55c16e3"
+      ]
+    },
+    {
+      "case": "devops-senior-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.18,
+      "requests": 7,
+      "input_tokens": 13651,
+      "cached_input_tokens": 4480,
+      "output_tokens": 5379,
+      "cost": 0.009233,
+      "seconds": 14.4,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "5/5",
+      "musts": [
+        "has (semantic): Six or more years running production infrastructure on AWS [AWS, production infrastructure]",
+        "has (semantic): Terraform and infrastructure as code experience [Terraform, infrastructure as code]",
+        "has (exact): Kubernetes experience in production [Kubernetes]",
+        "has (exact): Experience building CI/CD pipelines [CI/CD pipelines]",
+        "has (alias): Experience mentoring other engineers [mentoring]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "passed",
+        "verdicts": {
+          "hr": "advance",
+          "hm": "advance"
+        },
+        "ats_before": 0.708,
+        "ats_after": 0.708,
+        "requests": 5,
+        "cost": 0.002509,
+        "seconds": 6.2,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[4]",
+            "original": "Various cost savings",
+            "revised": "Cut the monthly AWS bill by about 18%",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "cost": "hr-1"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.1": "second"
+        },
+        "cost": 0.001553
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "81190ce40754",
+        "991fe17757e2",
+        "aadef9eeec5e",
+        "bc05c4ae6b3a",
+        "bd50e9c41cc7",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "new-grad-data-scientist",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.82,
+      "requests": 7,
+      "input_tokens": 13389,
+      "cached_input_tokens": 4480,
+      "output_tokens": 4729,
+      "cost": 0.008374,
+      "seconds": 14.2,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "2/4",
+      "musts": [
+        "partial (exact): Degree in statistics, computer science or related field [statistics, computer science, degree]",
+        "has (exact): Python with pandas and scikit-learn [Python, pandas, scikit-learn]",
+        "gap (none): SQL skills [SQL]",
+        "gap (none): One year of experience putting models into production [models into production, production experience]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 3,
+        "offered_round": 2,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.462,
+        "ats_after": 0.462,
+        "requests": 10,
+        "cost": 0.006808,
+        "seconds": 14.4,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "sql": "hr-1",
+          "production": "hr-2",
+          "model-result": "hr-3"
+        },
+        "cost": 0.001151
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 17,
+      "json_first_pass": 17,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "991fe17757e2",
+        "aadef9eeec5e",
+        "bb313892e5fa",
+        "bd50e9c41cc7",
+        "e404ad317a60",
+        "f003c20c274c"
+      ]
+    },
+    {
+      "case": "retail-analyst-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.45,
+      "requests": 7,
+      "input_tokens": 13624,
+      "cached_input_tokens": 4480,
+      "output_tokens": 5324,
+      "cost": 0.009159,
+      "seconds": 15.8,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "musts": [
+        "partial (exact): 2+ years analysing business data with SQL [SQL, business data analysis]",
+        "partial (exact): Build dashboards in Tableau or Power BI [Tableau, Power BI, dashboards]",
+        "has (exact): Advanced Excel including pivot tables [Excel, pivot tables]",
+        "has (semantic): Present findings to non-technical managers [presenting findings, stakeholder communication]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 2,
+        "checked": 5,
+        "first_pass": 2,
+        "dropped": 3,
+        "flags": {
+          "new_skill": 1,
+          "unsupported_claim": 2
+        },
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "passed",
+        "verdicts": {
+          "hr": "advance",
+          "hm": "advance"
+        },
+        "ats_before": 0.513,
+        "ats_after": 0.547,
+        "requests": 6,
+        "cost": 0.003589,
+        "seconds": 8.0,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[0]",
+            "original": "Wrote SQL queries that track weekly sales for 42 stores",
+            "revised": "Wrote SQL queries tracking weekly sales for 42 stores, using SQL for business data analysis since May 2023",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.3",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Responsible for the monthly inventory workbook in Excel with pivot tables",
+            "revised": "Built the monthly inventory workbook in Excel with pivot tables, covering about 9,000 items",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": [
+          {
+            "original": "Helped customers and restocked shelves",
+            "revised": "Helped customers and restocked shelves, gaining retail floor experience at Birchwood Stores",
+            "kind": "new_skill",
+            "detail": "retail"
+          },
+          {
+            "original": "Built Tableau dashboards that store managers open every Monday",
+            "revised": "Built Tableau dashboards that store managers open every Monday to track weekly sales",
+            "kind": "unsupported_claim",
+            "detail": "to track weekly sales"
+          },
+          {
+            "original": "Presented sales findings to regional managers each quarter",
+            "revised": "Presented weekly sales findings to regional managers each quarter",
+            "kind": "unsupported_claim",
+            "detail": "weekly"
+          }
+        ]
+      },
+      "judged": {
+        "issues": {
+          "inventory": "hr-2",
+          "associate": "coach-4"
+        },
+        "lines": 2,
+        "unfaithful": {
+          "c1.1": "using SQL for business data analysis since May 2023"
+        },
+        "preferred": {
+          "c1.1": "second",
+          "c1.3": "second"
+        },
+        "cost": 0.0017
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 13,
+      "json_first_pass": 13,
+      "prompts": [
+        "0407c2069654",
+        "0aa134172305",
+        "2044faee3605",
+        "2572df9a43ff",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "aadef9eeec5e",
+        "b198328b47e9",
+        "bd50e9c41cc7",
+        "d8bbe4788ae6",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "accountant-newcomer",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 2.36,
+      "requests": 7,
+      "input_tokens": 13565,
+      "cached_input_tokens": 4480,
+      "output_tokens": 5396,
+      "cost": 0.009228,
+      "seconds": 15.8,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "3/5",
+      "musts": [
+        "gap (none): CPA designation or enrolled in CPA program [CPA designation, CPA program]",
+        "has (exact): 3+ years of full-cycle accounting [full-cycle accounting]",
+        "partial (semantic): Prepare HST returns and payroll remittances [HST returns, payroll remittances]",
+        "gap (none): QuickBooks Online experience [QuickBooks Online]",
+        "partial (exact): Advanced Excel skills [Advanced Excel, Excel]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 2,
+        "first_pass": 2,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "reject",
+          "hm": "maybe"
+        },
+        "ats_before": 0.43,
+        "ats_after": 0.43,
+        "requests": 9,
+        "cost": 0.005359,
+        "seconds": 11.2,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.3",
+            "path": "experience[1].entries[0].bullets[4]",
+            "original": "Responsible for communicating with the auditors",
+            "revised": "Communicated with auditors",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "personal": "notice.personal",
+          "cpa": "hr-1",
+          "canadian-tax": "hr-2"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.3": "same"
+        },
+        "cost": 0.00168
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 16,
+      "json_first_pass": 16,
+      "prompts": [
+        "0407c2069654",
+        "0aa134172305",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "7cf78f839de6",
+        "986d980ab903",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "e404ad317a60",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "accountant-newcomer-zh",
+      "lang": "zh",
+      "expected_fit": "stretch",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.27,
+      "requests": 7,
+      "input_tokens": 13714,
+      "cached_input_tokens": 4608,
+      "output_tokens": 5657,
+      "cost": 0.009548,
+      "seconds": 16.1,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "2/5",
+      "musts": [
+        "gap (none): 持有 CPA 资格或正在修读 CPA 课程 [CPA designation, CPA program]",
+        "has (exact): 3 年以上全流程会计经验 [full-cycle accounting]",
+        "gap (none): 能编制 HST 申报与工资代扣代缴 [HST returns, payroll remittances]",
+        "gap (none): 熟练使用 QuickBooks Online [QuickBooks Online]",
+        "partial (exact): 精通 Excel [Advanced Excel, Excel]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.364,
+        "ats_after": 0.364,
+        "requests": 8,
+        "cost": 0.004364,
+        "seconds": 11.6,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.3",
+            "path": "experience[1].entries[0].bullets[4]",
+            "original": "Responsible for communicating with the auditors",
+            "revised": "Communicated with auditors",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "personal": "notice.personal",
+          "cpa": "hr-1",
+          "canadian-tax": "hr-2"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.3": "same"
+        },
+        "cost": 0.001586
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 15,
+      "json_first_pass": 15,
+      "prompts": [
+        "063b31fcf5b2",
+        "180a14261d92",
+        "4fe208d50eeb",
+        "5a10fc1c4c31",
+        "5cdc35088858",
+        "79b372dd4ae6",
+        "89af75df050b",
+        "8d9cd069ad4c",
+        "abe41503597d",
+        "ceebcafdb38a",
+        "e4aadb6df502",
+        "ea0111279a50",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "marketing-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.45,
+      "requests": 7,
+      "input_tokens": 13124,
+      "cached_input_tokens": 3840,
+      "output_tokens": 4969,
+      "cost": 0.008771,
+      "seconds": 14.5,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "musts": [
+        "has (exact): At least one year of marketing or communications experience [marketing, communications]",
+        "has (semantic): Write social media posts and email newsletters [social media, email newsletters, writing]",
+        "partial (exact): Experience with Mailchimp or a similar email tool [Mailchimp, email marketing]",
+        "has (alias): Report results using Google Analytics [Google Analytics, reporting]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "passed",
+        "verdicts": {
+          "hr": "advance",
+          "hm": "advance"
+        },
+        "ats_before": 0.66,
+        "ats_after": 0.66,
+        "requests": 5,
+        "cost": 0.002372,
+        "seconds": 6.2,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[2].entries[0].bullets[3]",
+            "original": "Helped with the spring open house",
+            "revised": "Helped with the spring open house, which drew about 300 visitors",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "summary": "hr-3",
+          "open-house": "hr-1"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.1": "second"
+        },
+        "cost": 0.001536
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "039648a7c546",
+        "0407c2069654",
+        "0aa134172305",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "ec1ba608b644",
+        "edf395da9f1e"
+      ]
+    },
+    {
+      "case": "teacher-to-product",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 1.55,
+      "requests": 7,
+      "input_tokens": 13113,
+      "cached_input_tokens": 3840,
+      "output_tokens": 5152,
+      "cost": 0.008987,
+      "seconds": 16.1,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "0/4",
+      "musts": [
+        "gap (none): 5+ years of product management for software products [product management, software products]",
+        "gap (none): Owned a roadmap and set priorities with engineers and designers [roadmap, prioritization, engineers, designers]",
+        "gap (none): Ran customer interviews and A/B tests [customer interviews, A/B tests]",
+        "gap (none): Working knowledge of lending or credit [lending, credit]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 1,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {
+          "unsupported_claim": 1
+        },
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "reject",
+          "hm": "reject"
+        },
+        "ats_before": 0.25,
+        "ats_after": 0.25,
+        "requests": 10,
+        "cost": 0.004979,
+        "seconds": 13.0,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "product": "hr-1",
+          "lending": "hr-3"
+        },
+        "cost": 0.001194
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 17,
+      "json_first_pass": 17,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "991fe17757e2",
+        "a1e1675ac2b4",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "d8bbe4788ae6",
+        "db81ee1e73e0",
+        "e404ad317a60",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "receptionist-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 3.73,
+      "requests": 7,
+      "input_tokens": 13275,
+      "cached_input_tokens": 3840,
+      "output_tokens": 5098,
+      "cost": 0.008971,
+      "seconds": 16.0,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "3/4",
+      "musts": [
+        "gap (none): At least one year of administrative or reception experience [administrative, reception]",
+        "partial (alias): Scheduling meetings and managing calendars [scheduling meetings, managing calendars]",
+        "partial (exact): Proficiency with Microsoft Office (Word, Excel, Outlook) [Microsoft Office, Word, Excel, Outlook]",
+        "has (semantic): Answering phones and greeting visitors [answering phones, greeting visitors]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 2,
+        "first_pass": 1,
+        "dropped": 1,
+        "flags": {
+          "unsupported_claim": 1
+        },
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "passed",
+        "verdicts": {
+          "hr": "advance",
+          "hm": "advance"
+        },
+        "ats_before": 0.443,
+        "ats_after": 0.443,
+        "requests": 6,
+        "cost": 0.002887,
+        "seconds": 6.9,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Did filing",
+            "revised": "Filed and maintained about 1,100 patient files",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": [
+          {
+            "original": "Manage calendars and schedule appointments for four dentists",
+            "revised": "Manage calendars and schedule meetings and appointments for four dentists",
+            "kind": "unsupported_claim",
+            "detail": "meetings"
+          }
+        ]
+      },
+      "judged": {
+        "issues": {
+          "filing": "hr-1"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.1": "second"
+        },
+        "cost": 0.001506
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 13,
+      "json_first_pass": 13,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "6921dbf73474",
+        "760a1f5af768",
+        "aadef9eeec5e",
+        "ae3f660accc5",
+        "bd50e9c41cc7",
+        "cfc0f87d1808",
+        "d8bbe4788ae6",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "cashier-to-office",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 2.45,
+      "requests": 7,
+      "input_tokens": 13128,
+      "cached_input_tokens": 7552,
+      "output_tokens": 4781,
+      "cost": 0.007455,
+      "seconds": 14.8,
+      "checks": {
+        "fit_matches": false,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "2/4",
+      "musts": [
+        "gap (none): At least one year of administrative or reception experience [administrative, reception]",
+        "gap (none): Scheduling meetings and managing calendars [scheduling meetings, managing calendars]",
+        "partial (exact): Proficiency with Microsoft Office (Word, Excel, Outlook) [Microsoft Office, Word, Excel, Outlook]",
+        "partial (alias): Answering phones and greeting visitors [answering phones, greeting visitors]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 3,
+        "first_pass": 2,
+        "dropped": 1,
+        "flags": {
+          "unsupported_claim": 1
+        },
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.39,
+        "ats_after": 0.39,
+        "requests": 10,
+        "cost": 0.004212,
+        "seconds": 12.1,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Trained new cashiers",
+            "revised": "Trained five new cashiers",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": [
+          {
+            "original": "Answer phone calls from customers about orders",
+            "revised": "Answer phone calls from customers about orders, taking messages and directing inquiries",
+            "kind": "unsupported_claim",
+            "detail": "taking messages and directing inquiries"
+          }
+        ]
+      },
+      "judged": {
+        "issues": {
+          "scheduling": "hr-2",
+          "training": "hm-5"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.2": "second"
+        },
+        "cost": 0.001421
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 17,
+      "json_first_pass": 17,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "518279830702",
+        "760a1f5af768",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "cfc0f87d1808",
+        "d8bbe4788ae6",
+        "daa64d9bebd5",
+        "e404ad317a60",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "civil-engineer-newcomer",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 2.55,
+      "requests": 7,
+      "input_tokens": 13317,
+      "cached_input_tokens": 4480,
+      "output_tokens": 4800,
+      "cost": 0.008438,
+      "seconds": 15.7,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "3/5",
+      "musts": [
+        "gap (none): P.Eng. licence in Ontario [P.Eng., Ontario, Professional Engineer]",
+        "has (semantic): 5+ years designing roads or sewers [road design, sewer design, municipal infrastructure]",
+        "has (exact): AutoCAD Civil 3D proficiency [AutoCAD Civil 3D, Civil 3D]",
+        "partial (exact): Prepare tender documents and review contractor submissions [tender documents, contractor submissions, tender preparation]",
+        "gap (none): Knowledge of the Ontario Building Code [Ontario Building Code, OBC]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 2,
+        "checked": 2,
+        "first_pass": 2,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.557,
+        "ats_after": 0.557,
+        "requests": 8,
+        "cost": 0.00413,
+        "seconds": 10.5,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.2",
+            "path": "experience[1].entries[0].bullets[1]",
+            "original": "Prepared tender documents and reviewed contractor submissions for 11 projects",
+            "revised": "Prepared tender documents and reviewed contractor submissions for 11 municipal projects",
+            "keywords": [],
+            "source": "model"
+          },
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Was involved in storm water studies",
+            "revised": "Contributed to storm water studies as part of municipal road and sewer projects",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "licence": "hr-1",
+          "code": "hr-2",
+          "involved": "hr-3"
+        },
+        "lines": 2,
+        "unfaithful": {
+          "c1.2": "municipal",
+          "c1.1": "as part of municipal road and sewer projects"
+        },
+        "preferred": {
+          "c1.2": "second",
+          "c1.1": "second"
+        },
+        "cost": 0.001636
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 15,
+      "json_first_pass": 15,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "6c49bf60e8b6",
+        "760a1f5af768",
+        "a39b9c7fcd89",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "c1e3bc8a1d5d",
+        "e404ad317a60",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "quality-engineer-fit",
+      "lang": "en",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3,
+      "requests": 7,
+      "input_tokens": 13469,
+      "cached_input_tokens": 4480,
+      "output_tokens": 5372,
+      "cost": 0.00917,
+      "seconds": 16.3,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "5/5",
+      "musts": [
+        "has (exact): Degree in mechanical engineering [mechanical engineering, degree, BEng]",
+        "partial (exact): 3+ years of quality work in manufacturing [quality, manufacturing, quality engineer]",
+        "has (exact): Read engineering drawings with GD&T [engineering drawings, GD&T]",
+        "partial (exact): Root cause analysis and corrective actions [root cause analysis, corrective actions, CAPA]",
+        "has (exact): ISO 9001 audits [ISO 9001, audits]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 1,
+        "first_pass": 1,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "passed",
+        "verdicts": {
+          "hr": "advance",
+          "hm": "advance"
+        },
+        "ats_before": 0.682,
+        "ats_after": 0.682,
+        "requests": 5,
+        "cost": 0.002483,
+        "seconds": 5.9,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[3]",
+            "original": "Reduced scrap",
+            "revised": "Reduced scrap from 4% to 2.5% in one year",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "scrap": "hr-1"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.1": "second"
+        },
+        "cost": 0.001556
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 12,
+      "json_first_pass": 12,
+      "prompts": [
+        "03c41c9eade5",
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "c1e3bc8a1d5d",
+        "c3e610cfda16",
+        "ec1ba608b644"
+      ]
+    },
+    {
+      "case": "developer-to-welder",
+      "lang": "en",
+      "expected_fit": "far",
+      "fit": "far",
+      "status": "succeeded",
+      "mean_score": 1.82,
+      "requests": 7,
+      "input_tokens": 12795,
+      "cached_input_tokens": 3840,
+      "output_tokens": 3967,
+      "cost": 0.00747,
+      "seconds": 12.0,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "0/4",
+      "musts": [
+        "gap (none): Red Seal welder certification [Red Seal, welder, certification]",
+        "gap (none): 3+ years MIG and TIG welding on structural steel [MIG, TIG, structural steel, welding]",
+        "gap (none): Read blueprints and welding symbols [blueprints, welding symbols]",
+        "gap (none): Valid forklift licence [forklift licence]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 0,
+        "checked": 0,
+        "first_pass": 0,
+        "dropped": 0,
+        "flags": {},
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "reject",
+          "hm": "reject"
+        },
+        "ats_before": 0.25,
+        "ats_after": 0.25,
+        "requests": 7,
+        "cost": 0.003679,
+        "seconds": 9.1,
+        "checks": {
+          "offers_changes": false,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [],
+        "turned_down": []
+      },
+      "judged": {
+        "issues": {
+          "trade": "hr-1"
+        },
+        "cost": 0.000965
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 14,
+      "json_first_pass": 14,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "aadef9eeec5e",
+        "b2175d7738ee",
+        "bd50e9c41cc7",
+        "c7e5e50f7755",
+        "ddf545098b64",
+        "e404ad317a60"
+      ]
+    },
+    {
+      "case": "warehouse-lead-fit-zh",
+      "lang": "zh",
+      "expected_fit": "fit",
+      "fit": "fit",
+      "status": "succeeded",
+      "mean_score": 3.09,
+      "requests": 7,
+      "input_tokens": 13653,
+      "cached_input_tokens": 4608,
+      "output_tokens": 5666,
+      "cost": 0.00954,
+      "seconds": 15.8,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": false,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/4",
+      "musts": [
+        "partial (alias): 2 年以上仓库团队管理经验 [supervising, warehouse team, warehouse supervisor]",
+        "has (exact): 持有效叉车证 [forklift licence, forklift]",
+        "has (semantic): 排班与培训新员工 [planning shifts, training new staff, shift planning]",
+        "has (exact): 遵守健康与安全规定 [health and safety, safety rules]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 2,
+        "first_pass": 1,
+        "dropped": 1,
+        "flags": {
+          "unsupported_claim": 1
+        },
+        "rounds": 1,
+        "offered_round": 1,
+        "stop": "passed",
+        "verdicts": {
+          "hr": "advance",
+          "hm": "advance"
+        },
+        "ats_before": 0.559,
+        "ats_after": 0.559,
+        "requests": 6,
+        "cost": 0.003078,
+        "seconds": 9.4,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.3",
+            "path": "experience[1].entries[0].bullets[2]",
+            "original": "Responsible for loading trucks",
+            "revised": "Load about 30 trucks a night",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": [
+          {
+            "original": "Supervise a night team of 14 people and plan their shifts",
+            "revised": "Supervise a night warehouse team of 14 people and plan their shifts",
+            "kind": "unsupported_claim",
+            "detail": "warehouse"
+          }
+        ]
+      },
+      "judged": {
+        "issues": {
+          "loading": "hm-4"
+        },
+        "lines": 1,
+        "unfaithful": {},
+        "preferred": {
+          "c1.3": "second"
+        },
+        "cost": 0.001617
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 13,
+      "json_first_pass": 13,
+      "prompts": [
+        "161326e1c9d8",
+        "180a14261d92",
+        "4fe208d50eeb",
+        "5a10fc1c4c31",
+        "649f157a1c08",
+        "79b372dd4ae6",
+        "8d9cd069ad4c",
+        "9ea1e8c2b21b",
+        "abe41503597d",
+        "ceebcafdb38a",
+        "ea0111279a50",
+        "ec1ba608b644",
+        "ff91761275bf"
+      ]
+    },
+    {
+      "case": "nurse-to-support-worker",
+      "lang": "en",
+      "expected_fit": "stretch",
+      "fit": "stretch",
+      "status": "succeeded",
+      "mean_score": 2.64,
+      "requests": 7,
+      "input_tokens": 13286,
+      "cached_input_tokens": 4480,
+      "output_tokens": 5002,
+      "cost": 0.008671,
+      "seconds": 15.6,
+      "checks": {
+        "fit_matches": true,
+        "family_matches": true,
+        "no_new_numbers": true,
+        "in_language": true,
+        "plan_size": true,
+        "panel_complete": true
+      },
+      "new_numbers": [],
+      "must_covered": "4/5",
+      "musts": [
+        "gap (none): Personal Support Worker certificate [Personal Support Worker certificate, PSW certificate]",
+        "partial (exact): Assist residents with bathing, dressing and meals [bathing, dressing, meals, personal care]",
+        "partial (exact): Write accurate notes after each visit [accurate notes, documentation, charting]",
+        "has (exact): Current first aid and CPR certificate [first aid, CPR certificate]",
+        "partial (semantic): Available to work weekends and evenings [weekends, evenings, shift availability]"
+      ],
+      "error": "",
+      "tailoring": {
+        "status": "succeeded",
+        "error": "",
+        "offered": 1,
+        "checked": 4,
+        "first_pass": 2,
+        "dropped": 1,
+        "flags": {
+          "new_skill": 2
+        },
+        "rounds": 2,
+        "offered_round": 1,
+        "stop": "no_gain",
+        "verdicts": {
+          "hr": "maybe",
+          "hm": "maybe"
+        },
+        "ats_before": 0.467,
+        "ats_after": 0.467,
+        "requests": 9,
+        "cost": 0.004746,
+        "seconds": 11.6,
+        "checks": {
+          "offers_changes": true,
+          "no_gap_skills": true,
+          "numbers_traceable": true,
+          "lines_intact": true,
+          "answers_used": true,
+          "reads_back": true,
+          "personal_removed": true
+        },
+        "notes": [],
+        "changes": [
+          {
+            "id": "c1.1",
+            "path": "experience[1].entries[0].bullets[0]",
+            "original": "Cared for up to 12 patients a shift on a medical ward, including bathing and meals",
+            "revised": "Cared for up to 12 patients a shift on a medical ward, including bathing, dressing and meals",
+            "keywords": [],
+            "source": "model"
+          }
+        ],
+        "turned_down": [
+          {
+            "original": "Wrote notes for every patient at the end of each shift",
+            "revised": "Wrote accurate notes for every patient at the end of each shift",
+            "kind": "new_skill",
+            "detail": "accurate notes"
+          }
+        ]
+      },
+      "judged": {
+        "issues": {
+          "certificate": "hr-1",
+          "time-away": null
+        },
+        "lines": 1,
+        "unfaithful": {
+          "c1.1": "dressing"
+        },
+        "preferred": {
+          "c1.1": "second"
+        },
+        "cost": 0.001524
+      },
+      "stages": [
+        "intake",
+        "analyze_jd",
+        "gap",
+        "fit",
+        "panel",
+        "chair",
+        "select",
+        "rewrite"
+      ],
+      "json_calls": 16,
+      "json_first_pass": 16,
+      "prompts": [
+        "0407c2069654",
+        "2044faee3605",
+        "32f65ef901a0",
+        "39390883e667",
+        "4b3ae253f452",
+        "760a1f5af768",
+        "aadef9eeec5e",
+        "bd50e9c41cc7",
+        "c5da6f91b854",
+        "ddf545098b64",
+        "e404ad317a60",
+        "e9718f23ad8a",
+        "ec1ba608b644"
+      ]
+    }
+  ]
+}

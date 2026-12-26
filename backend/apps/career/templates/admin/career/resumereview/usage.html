@@ -1,0 +1,115 @@
+{% extends "admin/base_site.html" %}
+{% load usage_format %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .usage { overflow-x: auto; }
+  .usage table { margin: 0 0 28px; }
+  .usage td.n, .usage th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .usage .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 32px; }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+  <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a> &rsaquo;
+  <a href="{% url 'admin:career_resumereview_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a> &rsaquo;
+  Usage and quality
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="usage">
+  <p>
+    Reviews started in the last {{ report.days }} days that are still stored. Members can delete theirs at any
+    time, and every review is deleted after 30 days. {{ report.samples }} offline sample{{ report.samples|pluralize }}
+    left out.
+  </p>
+
+  <div class="grid">
+    <table>
+      <caption>Runs</caption>
+      <tbody>
+        <tr><th scope="row">Started</th><td class="n">{{ report.totals.started }}</td></tr>
+        <tr><th scope="row">Review finished</th><td class="n">{{ report.totals.reviewed|share }}</td></tr>
+        <tr><th scope="row">Went on to a tailored version</th><td class="n">{{ report.totals.tailoring_started|share }}</td></tr>
+        <tr><th scope="row">Tailored version finished</th><td class="n">{{ report.totals.tailored|share }}</td></tr>
+        <tr><th scope="row">Member decided on the changes</th><td class="n">{{ report.totals.decided|share }}</td></tr>
+        <tr><th scope="row">Mean cost per run (US$)</th><td class="n">{{ report.totals.cost_per_run|figure:4 }}</td></tr>
+        <tr><th scope="row">Mean time, review (s)</th><td class="n">{{ report.totals.review_seconds|figure:1 }}</td></tr>
+        <tr><th scope="row">Mean time, tailored version (s)</th><td class="n">{{ report.totals.tailoring_seconds|figure:1 }}</td></tr>
+        <tr><th scope="row">Mean rating (1 to 5)</th><td class="n">{{ report.totals.rating|figure:2 }}</td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <caption>What members did</caption>
+      <tbody>
+        <tr><th scope="row">Suggested changes accepted</th><td class="n">{{ report.quality.accepted|share }}</td></tr>
+        <tr><th scope="row">Edited by the member</th><td class="n">{{ report.quality.edited|share }}</td></tr>
+        <tr><th scope="row">Refused</th><td class="n">{{ report.quality.refused|share }}</td></tr>
+        <tr><th scope="row">Skill questions asked</th><td class="n">{{ report.answers.asked }}</td></tr>
+        <tr><th scope="row">Answered yes</th><td class="n">{{ report.answers.yes|share }}</td></tr>
+        <tr><th scope="row">Answered no</th><td class="n">{{ report.answers.no|share }}</td></tr>
+        <tr><th scope="row">Left open</th><td class="n">{{ report.answers.skipped|share }}</td></tr>
+        <tr><th scope="row">Number questions asked</th><td class="n">{{ report.answers.numbers_asked }}</td></tr>
+        <tr><th scope="row">Numbers given</th><td class="n">{{ report.answers.numbers|share }}</td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <caption>Checks on rewritten lines</caption>
+      <tbody>
+        <tr><th scope="row">Passed at the first try</th><td class="n" colspan="2">{{ report.quality.first_pass|share }}</td></tr>
+        {% for kind, count, share in report.quality.flags %}
+        <tr><th scope="row">Stopped: {{ kind }}</th><td class="n">{{ count }}</td><td class="n">{{ share|share }}</td></tr>
+        {% endfor %}
+        {% for verdict, count, share in report.quality.verdicts %}
+        <tr><th scope="row">Final read: {{ verdict }}</th><td class="n">{{ count }}</td><td class="n">{{ share|share }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <table>
+      <caption>Why runs stopped</caption>
+      <tbody>
+        {% for code, count in report.errors %}
+        <tr><th scope="row">{{ code }}</th><td class="n">{{ count }}</td></tr>
+        {% empty %}
+        <tr><td>No failed runs.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <table>
+    <caption>Tailoring presets, decided runs</caption>
+    <thead><tr><th scope="col">Preset</th><th scope="col" class="n">Runs</th><th scope="col" class="n">Mean reward</th><th scope="col" class="n">Mean rating</th></tr></thead>
+    <tbody>
+      {% for row in report.presets %}
+      <tr><th scope="row">{{ row.preset }}</th><td class="n">{{ row.runs }}</td><td class="n">{{ row.reward|figure:3 }}</td><td class="n">{{ row.rating|figure:2 }}</td></tr>
+      {% empty %}
+      <tr><td colspan="4">None yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table>
+    <caption>By day</caption>
+    <thead><tr><th scope="col">Day</th><th scope="col" class="n">Started</th><th scope="col" class="n">Reviewed</th><th scope="col" class="n">Review completion</th><th scope="col" class="n">Tailored</th><th scope="col" class="n">With an error</th><th scope="col" class="n">Mean review (s)</th>
+      <th scope="col" class="n">Mean tailoring (s)</th><th scope="col" class="n">Mean cost (US$)</th>
+      <th scope="col" class="n">Total (US$)</th></tr></thead>
+    <tbody>
+      {% for row in report.daily %}
+      <tr><th scope="row">{{ row.day }}</th><td class="n">{{ row.started }}</td><td class="n">{{ row.reviewed }}</td>
+        <td class="n">{{ row.review_rate|share }}</td><td class="n">{{ row.tailored }}</td><td class="n">{{ row.failed }}</td>
+        <td class="n">{{ row.review_seconds|figure:1 }}</td><td class="n">{{ row.tailoring_seconds|figure:1 }}</td>
+        <td class="n">{{ row.mean_cost|figure:4 }}</td><td class="n">{{ row.cost|figure:4 }}</td></tr>
+      {% empty %}
+      <tr><td colspan="10">No reviews in this period.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

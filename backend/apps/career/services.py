@@ -35,10 +35,11 @@ from agent_runtime.career.redact import Vault
 from agent_runtime.career.text import for_member
 from agent_runtime.harness import Budget, BudgetExceeded, ModelUnavailable, RunContext, StageFailed, execute
 from apps.agent.runtime_factory import get_client, price_table, site_governor
-from apps.core import outbox, quota
+from apps.core import outbox, quota, tracing
 from apps.core.exceptions import DomainError
 from apps.core.text import redact_pii
 
+from . import learning
 from .models import ResumeReview
 from .store import DjangoRunStore, LeaseLost
 
@@ -222,7 +223,7 @@ def run_review(review_id: str) -> str | None:
         max_seconds=budget_of["MAX_SECONDS"],
     )
     store = DjangoRunStore(review, attempt=review.attempt, budget=budget)
-    review.is_sample = not getattr(get_client("strong"), "available", True)
+    review.is_sample = review.is_sample or not getattr(get_client("strong"), "available", True)
 
     def read_resume() -> tuple[bytes, str]:
         with review.resume_file.open("rb") as f:
@@ -248,7 +249,7 @@ def run_review(review_id: str) -> str | None:
             "scoring_runs": c["SCORING_RUNS"],
             "parallelism": c["PARALLELISM"],
             "warm_cache": c["WARM_CACHE"],
-            "rewrite_loops": settings.CAREER_TAILORING["REWRITE_LOOPS"],
+            **learning.preset_of(review).inputs(),
             "max_pages": settings.CAREER_TAILORING["MAX_PAGES"],
         },
         resources=resources,
@@ -283,7 +284,10 @@ def run_review(review_id: str) -> str | None:
             status = ResumeReview.Status.SUCCEEDED
     finally:
         heartbeat.stop()
-    store.emit(f"run.{'failed' if error else status}", {"error": error, "phase": review.phase} if error else {})
+    store.emit(
+        f"run.{'failed' if error else status}",
+        {"error": error, "phase": review.phase, "attempt": review.attempt, "recoveries": review.recoveries},
+    )
     try:
         store.flush()
     except LeaseLost:
@@ -292,14 +296,19 @@ def run_review(review_id: str) -> str | None:
         # The parsed, redacted résumé is all later stages need; the original file is not kept.
         review.resume_file.delete(save=False)
     finished = timezone.now() if status != ResumeReview.Status.AWAITING_USER else None
-    store.guarded().update(
-        status=status,
-        error_code=error,
-        awaiting=awaiting,
-        finished_at=finished,
-        is_sample=review.is_sample,
-        resume_file=review.resume_file.name or "",
-    )
+    with transaction.atomic():
+        if not store.guarded().update(
+            status=status,
+            error_code=error,
+            awaiting=awaiting,
+            finished_at=finished,
+            is_sample=review.is_sample,
+            resume_file=review.resume_file.name or "",
+        ):
+            return None
+        if tracing.enabled():
+            # A delayed task must export exactly this attempt, even after a member has continued the run.
+            outbox.publish("career.export_trace", str(review.pk), first_seq=store.first_seq, last_seq=store.last_seq)
     log.info(
         "career.run_finished",
         extra={"review": str(review.pk), "status": status, "error": error, **budget.snapshot()},
@@ -323,7 +332,8 @@ def _fail(review: ResumeReview, code: str, now: datetime) -> None:
     if review.resume_file:
         review.resume_file.delete(save=False)
     review.status, review.error_code, review.finished_at = status_after_failure(review), code, now
-    review.save(update_fields=["status", "error_code", "finished_at", "resume_file"])
+    review.attempt += 1  # fence off a stalled worker even when the run will not be requeued
+    review.save(update_fields=["status", "error_code", "finished_at", "resume_file", "attempt"])
 
 
 def _has_budget_left(review: ResumeReview) -> bool:
@@ -380,12 +390,19 @@ def purge() -> dict[str, int]:
     from .tailoring import record_outcome
 
     expired = kept = 0
-    for review in ResumeReview.objects.filter(expires_at__lt=timezone.now()).iterator():
-        try:
-            with transaction.atomic():
-                kept += record_outcome(review)
-        except Exception:  # deleting on time is the promise; the counts are only nice to have
-            log.exception("career.outcome_not_recorded", extra={"review": str(review.pk)})
-        delete_review(review)
-        expired += 1
+    due = ResumeReview.objects.filter(expires_at__lt=timezone.now())
+    for pk in due.values_list("pk", flat=True).iterator():
+        with transaction.atomic():
+            # Keep the outcome and remove the live source in one commit. Two purge workers cannot
+            # both archive the same decision, even if the first one stops during deletion.
+            review = due.select_for_update().filter(pk=pk).first()
+            if review is None:
+                continue
+            try:
+                with transaction.atomic():
+                    kept += record_outcome(review)
+            except Exception:  # deleting on time is the promise; the counts are only nice to have
+                log.exception("career.outcome_not_recorded", extra={"review": str(review.pk)})
+            delete_review(review)
+            expired += 1
     return {"expired": expired, "outcomes": kept}

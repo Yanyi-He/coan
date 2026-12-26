@@ -32,7 +32,7 @@ export interface Finding { id: string; severity: "high" | "medium" | "low"; targ
 export interface Review { role: string; scores: PanelScore[]; findings: Finding[]; would_interview: "yes" | "maybe" | "no" | null; runs: number }
 
 export interface ReviewReport {
-  resume?: { bullets: Record<string, string>; hidden_chars: number; truncated: boolean };
+  resume?: { bullets: Record<string, string>; hidden_chars: number; truncated: boolean; personal?: string[] };
   job?: {
     title: string;
     family: string;

@@ -46,6 +46,12 @@ jobs:
       - name: Migrations are committed and complete
         run: cd backend && python manage.py makemigrations --check --dry-run --settings=config.settings.test
       - run: cd backend && pytest --cov --cov-report=term-missing
+      - name: Verify the SDE deck, both audio sets and backend word list
+        run: |
+          python frontend/scripts/import-words.py
+          git diff --exit-code -- backend/apps/language/data/words.json
+      - name: Check all synthetic résumé reviews and exports offline
+        run: make eval EVAL_DIR="$RUNNER_TEMP"
 
   frontend:
     name: Next.js

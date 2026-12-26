@@ -16,6 +16,7 @@ export const PUBLIC_ROUTES = [
   "forum",
   "language",
   "language/weekly",
+  "language/words",
   "mentorship",
   "mentorship/people",
   "shop",

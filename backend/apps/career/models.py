@@ -99,7 +99,7 @@ class ReviewEvent(models.Model):
     seq = models.PositiveIntegerField()
     type = models.CharField(max_length=40)
     payload = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(default=timezone.now)  # when it happened, not when it was written
 
     class Meta:
         ordering = ["seq"]

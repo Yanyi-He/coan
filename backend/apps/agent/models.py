@@ -142,3 +142,17 @@ class SpendDay(models.Model):
 
     def __str__(self) -> str:
         return f"{self.day} {self.feature}: {self.spent_micros / 1e6:.4f}"
+
+
+class PromoGrant(models.Model):
+    """One conservative envelope per OpenAI organization and issued credit expiry."""
+
+    organization = models.CharField(max_length=100)
+    expires_at = models.DateTimeField()
+    cap_micros = models.PositiveBigIntegerField()
+    used_micros = models.PositiveBigIntegerField(default=0)
+    enabled = models.BooleanField(default=False)
+    stopped = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["organization", "expires_at"], name="unique_promo_grant")]

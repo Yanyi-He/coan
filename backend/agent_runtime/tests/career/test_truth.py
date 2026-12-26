@@ -159,3 +159,21 @@ def test_a_title_from_the_posting_is_noticed(ir):
     assert truth.new_title(original, original, sources) is None
     held = truth.Sources(ir, job("Python", title="Software Developer"))
     assert truth.new_title("Software developer with 5 years of experience", original, held) is None
+
+
+def test_semantic_match_cannot_authorise_an_unmentioned_tool(ir):
+    gap = GapAnalysis(items=[GapItem(requirement_id="r3", bucket="has", support=[cases.DOCKER], matched_by="semantic")])
+    sources = truth.Sources(ir, job(*KEYWORDS), [], gap)
+    assert truth.check("Deployed Kubernetes services", cases.DOCKER, sources)
+
+
+def test_metric_cannot_move_to_an_unrelated_line_even_when_cited(ir):
+    fact = Fact(id="fact:1", kind="metric", text="37", target=cases.NOTES)
+    sources = truth.Sources(ir, job(*KEYWORDS), [fact])
+    assert not truth.check("Wrote 37 onboarding notes", cases.NOTES, sources)
+    assert truth.check("Moved 37 services to Docker", cases.DOCKER, sources, [fact.id])
+
+
+def test_citing_another_bullet_cannot_transfer_its_quantity(sources):
+    text = sources.bullets[cases.NOTES] + " for 1.2 million requests per day"
+    assert "new_number" in [f.kind for f in truth.check(text, cases.NOTES, sources, [cases.API])]

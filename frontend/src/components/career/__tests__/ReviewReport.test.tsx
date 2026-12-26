@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it } from "vitest";
 
 import messages from "../../../../messages/en.json";
+import zh from "../../../../messages/zh.json";
 import { type ReviewReport as Report, uploadProblem } from "@/lib/career";
 import { ReviewReport } from "../ReviewReport";
 
@@ -43,6 +44,21 @@ const report: Report = {
 };
 
 describe("review report", () => {
+  it.each([
+    ["en", messages, "age and marital status"],
+    ["zh", zh, "年龄和婚姻状况"],
+  ] as const)("names the removed fields in %s without their values", (locale, copy, fields) => {
+    const resume = { ...report.resume!, personal: ["age", "marital"] };
+    render(
+      <NextIntlClientProvider locale={locale} messages={copy} timeZone="America/Toronto">
+        <ReviewReport report={{ ...report, resume }} hiddenText={false} />
+      </NextIntlClientProvider>,
+    );
+    const link = screen.getByRole("link", { name: /Job Bank|加拿大政府求职网站/ });
+    expect(link.getAttribute("href")).toContain("www.jobbank.gc.ca/");
+    expect(link.parentElement?.textContent).toContain(fields);
+  });
+
   it("shows the verdict, plan, requirements, disagreement and code checks", () => {
     render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="America/Toronto">

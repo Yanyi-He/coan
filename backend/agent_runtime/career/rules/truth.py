@@ -15,24 +15,9 @@ from dataclasses import dataclass, field
 
 from ..gap import ALIASES, _present, _shows, norm
 from ..schemas import Fact, FlagKind, GapAnalysis, JDAnalysis, ResumeIR
+from ..skills import SKILL_TERMS
 from .numbers import lost, periods_in, unsupported
 
-# Tools and credentials a rewriter might slip in. The posting's own keywords are added for each run.
-SKILL_TERMS = tuple(
-    term.strip()
-    for term in """
-    python, java, javascript, typescript, golang, go, rust, kotlin, swift, scala, ruby, php, c++, c#, matlab, sql,
-    nosql, mysql, postgresql, mongodb, redis, cassandra, dynamodb, oracle, snowflake, databricks, bigquery, redshift,
-    elasticsearch, opensearch, kafka, rabbitmq, spark, hadoop, airflow, dbt, tableau, looker, power bi, qlik, pandas,
-    numpy, scikit-learn, pytorch, tensorflow, keras, langchain, langgraph, llm, rag, machine learning, deep learning,
-    computer vision, nlp, react, angular, vue, next.js, node.js, express, django, flask, fastapi, spring boot, .net,
-    graphql, grpc, docker, kubernetes, helm, terraform, ansible, jenkins, github actions, gitlab, aws, azure, gcp,
-    lambda, ecs, eks, s3, ec2, cloudformation, linux, bash, git, jira, confluence, agile, scrum, kanban, ci/cd, devops,
-    microservices, figma, photoshop, illustrator, autocad, solidworks, revit, catia, ansys, plc, salesforce, hubspot,
-    sap, quickbooks, xero, netsuite, sharepoint, servicenow, zendesk, google analytics, seo, cpa, cfa, pmp, p.eng, eit,
-    cissp, itil, six sigma, red seal, whmis, first aid, forklift, bilingual, french, mandarin, cantonese, spanish
-    """.split(",")
-)
 # Words that are also ordinary English: only the capitalised form is the tool
 _CASED = {"go": "Go", "rest": "REST", "excel": "Excel", "express": "Express", "spark": "Spark", "swift": "Swift",
           "ruby": "Ruby", "rust": "Rust", "oracle": "Oracle", "helm": "Helm", "keras": "Keras",
@@ -66,8 +51,6 @@ class Sources:
         self.resume = self.ir.text()
         self.facts_text = "\n".join(f"{f.keyword} {f.text}" for f in self.facts)
         self.everything = f"{self.resume}\n{self.facts_text}"
-        # For numbers, one text per answer, with the period its question names
-        self.figures = [f"{f.text} {periods_in(f.question)}".strip() for f in self.facts]
         self.everything_norm = norm(self.everything)
         self.resume_norm = norm(self.resume)
         self.by_id = {f.id: f for f in self.facts}
@@ -87,11 +70,18 @@ class Sources:
         for item in self.gap.items if self.gap else []:
             if item.bucket == "gap" or item.requirement_id not in requirements:
                 continue
-            words = requirements[item.requirement_id].keywords
-            if not (item.bucket == "has" and item.matched_by == "semantic"):
-                words = [w for w in words if not names(f"a {w}") and not any(mentions(t, w) for t in SKILL_TERMS)]
+            # A model's semantic judgement is not proof of a tool or credential, even for a full match.
+            words = [
+                w
+                for w in requirements[item.requirement_id].keywords
+                if not names(f"a {w}") and not any(mentions(t, w) for t in SKILL_TERMS)
+            ]
             for path in item.support:
                 self.same_meaning.setdefault(path, set()).update(words)
+
+    def figures_for(self, path: str) -> list[str]:
+        """A member's answer supplies a number only for the line the question was about."""
+        return [f"{f.text} {periods_in(f.question)}".strip() for f in self.facts if not f.target or f.target == path]
 
     def confirmed(self) -> list[Fact]:
         """Skills the member confirmed that the résumé does not mention yet."""
@@ -181,8 +171,13 @@ def new_names(text: str, path: str, sources: Sources) -> list[str]:
 def check(text: str, path: str, sources: Sources, support: list[str] | None = None) -> list[Flag]:
     """What `text` adds that no source states. `support` are the lines and facts the change says it draws on."""
     original = sources.bullets.get(path, "")
-    drawn_on = [*sources.support_text(support or []), *sources.figures]
-    flags = [Flag("new_number", q.raw) for q in unsupported(text, drawn_on, original, elsewhere=sources.resume)]
+    aggregate = path.startswith(("summary[", "skills["))
+    drawn_on = [sources.bullets[p] for p in support or [] if aggregate and p in sources.bullets]
+    drawn_on += sources.figures_for(path)
+    flags = [
+        Flag("new_number", q.raw)
+        for q in unsupported(text, drawn_on, original, elsewhere=sources.resume if aggregate else "")
+    ]
     skills = new_skills(text, path, sources)
     flags += [Flag("new_skill", s) for s in skills]
     covered = norm(" ".join(skills))

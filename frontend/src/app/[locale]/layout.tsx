@@ -19,6 +19,7 @@ import "@/styles/community.css";
 import "@/styles/interaction.css";
 import "@/styles/glass.css";
 import "@/styles/career.css";
+import "@/styles/practice.css";
 import "@/styles/demo.css";
 import "@/styles/concierge.css";
 

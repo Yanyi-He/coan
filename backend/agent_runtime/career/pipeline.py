@@ -17,13 +17,15 @@ parallelism and warm_cache. The résumé comes from resources["read_resume"] (by
 inputs["resume_text"]. resources["memo"] (optional, get/set) caches the analysis of site postings,
 which are public and shared by every member who reviews against them. resources["keep_contacts"] (optional)
 receives the Vault with the contact details taken out of the résumé; without it they are discarded.
-For tailoring: facts (the member's confirmed facts, as Fact dicts), rewrite_loops and max_pages.
+For tailoring: facts (the member's confirmed facts, as Fact dicts), max_pages, and the preset's rewrite_loops and
+rewrite_scope (presets.py).
 """
 
 from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Callable
 from typing import Any
 
 from pydantic import BaseModel
@@ -33,7 +35,7 @@ from ..structured import StructuredOutputError
 from . import prompts
 from .chair import chair
 from .extract import ExtractionError, extract
-from .gap import apply_attested, apply_semantic, fit, keyword_gap
+from .gap import apply_attested, apply_semantic, fit, keyword_gap, open_requirements
 from .panel import disagreements, review_all
 from .parse import parse
 from .redact import bind_vault, redact_with_vault
@@ -95,7 +97,7 @@ def intake(ctx: RunContext) -> Intake:
         ctx.resources["keep_contacts"](bind_vault(ir, redacted))
     if not ir.bullets():
         raise StageFailed("no_bullets", "No experience or project lines were found in the résumé.")
-    return Intake(ir=ir, hidden_chars=hidden, truncated=truncated)
+    return Intake(ir=ir, hidden_chars=hidden, truncated=truncated, personal=redacted.personal)
 
 
 def _jd_memo_key(ctx: RunContext, system: str, jd_text: str) -> str | None:
@@ -158,8 +160,9 @@ def panel_context(ctx: RunContext) -> SharedContext:
 
 def gap(ctx: RunContext) -> GapAnalysis:
     ir, jd = ctx.artifacts["intake"].ir, ctx.artifacts["analyze_jd"]  # type: ignore[attr-defined]
-    result = apply_attested(keyword_gap(ir, jd), ir, jd, facts_of(ctx))
-    open_items = [i for i in result.items if i.bucket != "has"]
+    facts = facts_of(ctx)
+    result = apply_attested(keyword_gap(ir, jd), ir, jd, facts)
+    open_items = open_requirements(result, ir, jd, facts)
     if not open_items:
         return result
     shared = panel_context(ctx)
@@ -168,7 +171,7 @@ def gap(ctx: RunContext) -> GapAnalysis:
             SemanticMatches,
             shared.system,
             prompts.gap_task(),
-            data=prompts.open_requirements(i.requirement_id for i in open_items),
+            data=prompts.open_requirements(open_items),
             context=shared,
             profile="fast",
             agent="gap",
@@ -178,7 +181,7 @@ def gap(ctx: RunContext) -> GapAnalysis:
     except StructuredOutputError:
         ctx.emit("guardrail", {"rule": "semantic_gap", "action": "skipped"})
         return result
-    result, rejected = apply_semantic(result, matches, ir, jd)
+    result, rejected = apply_semantic(result, matches, ir, jd, facts)
     if rejected:
         ctx.emit(
             "guardrail",
@@ -192,6 +195,27 @@ def fit_stage(ctx: RunContext) -> FitVerdict | AwaitUser:
     if verdict.verdict == "far" and not ctx.inputs.get("continue_if_far"):
         return AwaitUser("far_fit", {"fit": verdict.model_dump()})
     return verdict
+
+
+def checked_advice(ctx: RunContext, ir: Any) -> Callable[[str], str]:
+    """Check advice before saving or reusing it. Permit small editorial counts, as in the eval."""
+
+    def numbers(text: str) -> set[str]:
+        return {n.replace(",", "") for n in re.findall(r"\d+(?:[.,]\d+)*", text)}
+
+    allowed = numbers(ir.text()) | numbers(ctx.inputs["jd_text"]) | {str(i) for i in range(13)}
+
+    def check(text: str) -> str:
+        if numbers(text) <= allowed:
+            return text
+        ctx.emit("guardrail", {"rule": "advice_number", "action": "withheld", "count": 1})
+        return (
+            "请只填写自己能确认的数字，无法核实时保留原文。"
+            if ctx.lang == "zh"
+            else "Use only figures you can verify. Otherwise keep the original wording."
+        )
+
+    return check
 
 
 def panel(ctx: RunContext) -> PanelResult:
@@ -209,6 +233,13 @@ def panel(ctx: RunContext) -> PanelResult:
     )
     if len(reviews) < MIN_REVIEWERS:
         raise StageFailed("panel_incomplete", "Too few reviewers returned a valid review.")
+    check = checked_advice(ctx, ir)
+    for review in reviews:
+        for finding in review.findings:
+            finding.issue = check(finding.issue)
+            finding.suggestion = check(finding.suggestion)
+        for score in review.scores:
+            score.rationale = check(score.rationale)
     return PanelResult(
         rubric_version=rubric.version, reviews=reviews, ats=ats.analyse(ir, jd), writing=writing.check(ir)
     )  # type: ignore[arg-type]
@@ -216,7 +247,15 @@ def panel(ctx: RunContext) -> PanelResult:
 
 def chair_stage(ctx: RunContext) -> RevisionPlan:
     a = ctx.artifacts
-    return chair(ctx, panel_context(ctx), a["intake"].ir, a["analyze_jd"], a["gap"], a["fit"], a["panel"])  # type: ignore[attr-defined,arg-type]
+    ir = a["intake"].ir  # type: ignore[attr-defined]
+    plan = chair(ctx, panel_context(ctx), ir, a["analyze_jd"], a["gap"], a["fit"], a["panel"])  # type: ignore[arg-type]
+    check = checked_advice(ctx, ir)
+    plan.summary = check(plan.summary)
+    for item in plan.items:
+        item.rationale = check(item.rationale)
+    plan.metric_requests = [m for m in plan.metric_requests if check(m.question) == m.question]
+    plan.attest_requests = [r for r in plan.attest_requests if check(r.question) == r.question]
+    return plan
 
 
 STAGES = (
@@ -279,6 +318,7 @@ def report(artifacts: dict[str, BaseModel]) -> dict[str, Any]:
             "bullets": dict(intake_a.ir.bullets()),
             "hidden_chars": intake_a.hidden_chars,
             "truncated": intake_a.truncated,
+            "personal": intake_a.personal,
         }
     jd = artifacts.get("analyze_jd")
     gap_a = artifacts.get("gap")

@@ -23,6 +23,7 @@ BULLET = Style(10, 13.8, before=1.5, indent=13)
 TEXT: dict[str, dict[str, Any]] = {
     "en": {
         "title": "Résumé review",
+        "personal": "We removed personal details from the résumé before review. Check the contact lines before export.",
         "made": "Written by AI reviewers at COAN. Check it against your own judgement before you apply.",
         "sample": "Sample: no language model was connected, so this only shows the format.",
         "fit": {"fit": "Good match", "stretch": "A stretch", "far": "Far from this job"},
@@ -54,6 +55,7 @@ TEXT: dict[str, dict[str, Any]] = {
     },
     "zh": {
         "title": "简历评审报告",
+        "personal": "评审前已去除识别到的个人资料。导出前请核对姓名和联系方式。",
         "made": "由 COAN 的 AI 评审团撰写。投递之前，请自己再核对一遍。",
         "sample": "示例：没有接入语言模型，内容只用来展示格式。",
         "fit": {"fit": "匹配", "stretch": "需要够一够", "far": "差距较大"},
@@ -95,6 +97,8 @@ def report_pdf(result: dict[str, Any], *, lang: str, job_title: str = "", sample
     page.paragraph(" · ".join(x for x in (job_title or job.get("title", ""), fit) if x), LABEL)
     page.paragraph(t["sample"] if sample else t["made"], SUB)
 
+    if (result.get("resume") or {}).get("personal"):
+        page.paragraph(t["personal"], BODY)
     plan = result.get("plan") or {}
     if plan:
         page.paragraph(plan["summary"], BODY)

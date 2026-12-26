@@ -2,7 +2,8 @@
 
 The header of a résumé (its first lines, before the first section heading) holds the name,
 phone, email, address and personal links. Those lines are replaced with placeholders; anywhere
-else in the document, emails, phone numbers, URLs and postal codes are replaced inline.
+else in the document, emails, phone numbers, URLs and postal codes are replaced inline. Age, marital
+status and other details that do not belong on a Canadian résumé are taken out for good (personal.py).
 
 What was removed goes into a `Vault`: the header lines as written, and for every placeholder in the body
 the text it stands for, keyed by the path of the line that holds it. The host encrypts the vault and hands
@@ -17,6 +18,7 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field
 
+from . import personal
 from .parse import HEADER_LINE_MAX, is_heading
 from .schemas import ResumeIR
 
@@ -56,6 +58,7 @@ class Redacted:
     text: str
     header: list[str] = field(default_factory=list)
     inline: list[str] = field(default_factory=list)  # in document order; bind_vault gives each one its line
+    personal: list[personal.Kind] = field(default_factory=list)  # kinds of personal details taken out
 
 
 _NAME = re.compile(r"[A-Z][\w'’.-]*(?: [A-Z][\w'’.-]*){1,3}|[\u4e00-\u9fff]{2,4}")
@@ -96,21 +99,28 @@ def redact_with_vault(text: str, max_header_lines: int = 6) -> Redacted:
     """Header lines become placeholders; the rest is redacted inline."""
     out: list[str] = []
     result = Redacted("")
-    in_header = above_sections = first = True
+    above_sections = first = True
     name = None
-    for i, line in enumerate(text.splitlines()):
+    for line in text.splitlines():
+        line, kinds = personal.strip(line, bare=above_sections)
+        result.personal += [k for k in kinds if k not in result.personal]
         stripped = line.strip()
+        if (kinds and not stripped) or (above_sections and personal.TITLE.fullmatch(stripped.rstrip(":："))):
+            continue
         if is_heading(stripped):
-            in_header = above_sections = False
+            above_sections = False
         elif len(stripped) > HEADER_LINE_MAX and not (above_sections and _has_contact(stripped)):
             # A long line before the first heading is a summary paragraph, not contact details, and so is
             # everything after it: the parser reads those lines as the summary.
-            in_header = above_sections = False
-        elif i >= max_header_lines:
-            in_header = False
-        if above_sections and stripped:
+            above_sections = False
+        if above_sections:
+            if not stripped:
+                continue
             result.header.append(stripped)
-        if in_header and stripped:
+            # Limit the placeholder lines sent to the model, never the protection. Blank lines
+            # or details already removed must not let a name fall through to the body.
+            if len(result.header) > max_header_lines:
+                continue
             if first:
                 name = _name_rule(stripped)
                 out.append("[NAME]")
@@ -122,8 +132,7 @@ def redact_with_vault(text: str, max_header_lines: int = 6) -> Redacted:
             out.append(" · ".join(kept) if kept else "[CONTACT]")
             continue
         red, found = _redact_line(line, name)
-        if not above_sections:
-            result.inline.extend(found)
+        result.inline.extend(found)
         out.append(red)
     result.text = "\n".join(out)
     return result

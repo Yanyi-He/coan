@@ -10,6 +10,7 @@ from agent_runtime.career.rules.truth import denies
 from apps.jobs.models import JobPosting
 from apps.volunteers.resume import _looks_like
 
+from . import learning
 from .models import AttestedFact, ResumeReview
 
 JD_MIN, JD_MAX = 200, 12_000
@@ -99,7 +100,7 @@ class ReviewDetailSerializer(ReviewListSerializer):
             "can_decide": tailoring.can_decide(obj),
             "ready": "confirm" in obj.artifacts,
             "rounds_done": sum(1 for k in obj.artifacts if k.startswith("round_")),
-            "max_rounds": tailoring.cfg()["REWRITE_LOOPS"] + 1,
+            "max_rounds": learning.preset_of(obj).loops + 1,
             "selected": "select" in obj.artifacts,
         }
         if out["can_decide"]:

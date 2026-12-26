@@ -1,7 +1,7 @@
 # COAN Agent 平台设计
 
-> 状态：设计稿，2026-11-13（同日第二版：简历评审团按 GitHub 上的高星同类项目重做，见 §3.2）。实现分三个 sprint（S3a–S3c）。
-> 实现进度（2026-12-08）：S3a 已完成。`agent_runtime/harness/`（阶段机、预算、用量、事件）、`agent_runtime/career/`（阶段 intake → 岗位分析 → 差距 → 匹配 → 评审团 → 主席，产出评审报告）、`apps/career`（`/career/reviews` 接口、Celery 任务、30 天清理）、`/assistant/career` 页面。与本文的差异：接口是简历评审专用的 `/career/reviews`，还没有通用的 `/agent/runs`；运行页每 2.5 秒轮询状态，没有 SSE。S3b、S3c 未开始。
+> 2026-12-26 · 简历评审、定制与评测（S3a–S3c）以及口语练习和背单词（S4a–S4b）已在开发分支实现。评测数字见 [评测记录](evals/README.md)，模型赠金及回退见 [运行说明](OPENAI-CREDITS.md)。
+> 当前 API 使用 `/api/v1/career/reviews` 和 `/api/v1/career/facts`。简历保存在 `ResumeReview.artifacts`，每 2.5 秒轮询状态。下文的通用 `AgentRun`、主简历、SSE 和目录草案是早期设计，实际边界见 §8–11 与 [ADR 0004](adr/0004-agent-orchestration.md)。
 > 本文是 `docs/DESIGN.md` §6「AI 落地助手」的延伸：§6 讲单个问答 agent 的策略选择，本文讲多个专职 agent 共用的运行内核，以及第一条长流程「简历评审团」。取舍记录在 [adr/0004-agent-orchestration.md](./adr/0004-agent-orchestration.md)。
 
 ## 1. 目标与非目标
@@ -37,17 +37,17 @@
 
 | 原则 | 来源 | 在 COAN 的落法 |
 | --- | --- | --- |
-| 能用确定的工作流就不用自治 agent | Anthropic《Building effective agents》：orchestrator-workers、parallelization、evaluator-optimizer | 简历评审是固定阶段图，只有「改写 ↔ 把关」一处有界循环 |
-| 生成和评审分开，评审者调成怀疑态度 | Anthropic《Harness design for long-running application development》：planner / generator / evaluator | 改写者不自评；事实守卫与对抗式审读各用独立上下文 |
-| 自己掌控控制流、上下文和状态；可暂停恢复；agent 小而专 | humanlayer/12-factor-agents | Postgres 阶段机；每个角色只拿到它需要的切片；用户确认即暂停点 |
-| 持久执行、检查点、人工中断、并行扇出 | LangGraph：checkpointer、interrupt、Send | 借概念，在 Postgres + Celery 上实现 |
-| 类型化结构化输出，校验失败带错误重试 | PydanticAI、Instructor | `complete_json(schema)` |
-| 转交、护栏、追踪 | OpenAI Agents SDK：handoffs、guardrails、tracing | agent 间转交链接、输入输出护栏、span 事件 |
-| 多个独立评审再汇总，避免互相锚定 | 多 agent 辩论（Du et al. 2023）；评审团代替单一裁判（Verga et al. 2024） | 评审并行且互不可见；主席汇总 |
-| 离线评测进 CI | promptfoo、DeepEval 的做法 | 黄金集 + 规则断言 + judge |
-| 可观测 | OpenTelemetry GenAI 语义约定；Langfuse | `AgentRunEvent` 即 trace，可选导出 |
+| 能用确定的工作流就不用自治 agent | Anthropic《[Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)》：orchestrator-workers、parallelization、evaluator-optimizer | 简历评审是固定阶段图，只有「改写 ↔ 把关」一处有界循环 |
+| 生成和评审分开，评审者调成怀疑态度 | Anthropic《[Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps)》：planner / generator / evaluator | 改写者不自评；事实守卫与对抗式审读各用独立上下文 |
+| 自己掌控控制流、上下文和状态；可暂停恢复；agent 小而专 | [humanlayer/12-factor-agents](https://github.com/humanlayer/12-factor-agents) | Postgres 阶段机；每个角色只拿到它需要的切片；用户确认即暂停点 |
+| 持久执行、检查点、人工中断、并行扇出 | [LangGraph](https://docs.langchain.com/oss/python/langgraph/persistence)：checkpointer、interrupt、Send | 借概念，在 Postgres + Celery 上实现 |
+| 类型化结构化输出，校验失败带错误重试 | [PydanticAI](https://ai.pydantic.dev/output/)、[Instructor](https://python.useinstructor.com/concepts/retrying/) | `complete_json(schema)` |
+| 转交、护栏、追踪 | [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/)：handoffs、guardrails、tracing | agent 间转交链接、输入输出护栏、span 事件 |
+| 多个独立评审再汇总，避免互相锚定 | 多 agent 辩论（[Du et al. 2023](https://arxiv.org/abs/2305.14325)）；评审团代替单一裁判（[Verga et al. 2024](https://arxiv.org/abs/2404.18796)） | 评审并行且互不可见；主席汇总 |
+| 离线评测进 CI | [promptfoo](https://www.promptfoo.dev/docs/integrations/ci-cd/)、[DeepEval](https://deepeval.com/docs/evaluation-unit-testing-in-ci-cd) 的做法 | 黄金集 + 规则断言 + judge |
+| 可观测 | [OpenTelemetry GenAI 语义约定](https://github.com/open-telemetry/semantic-conventions-genai)；[Langfuse](https://langfuse.com/docs/opentelemetry/get-started) | `ReviewEvent` 可按阶段和调用导出 [OTLP](https://opentelemetry.io/docs/specs/otlp/) |
 | 在线策略学习与离线评估 | ADR 0003：LinTS + IPS / SNIPS / DR | 复用到「评审团配置」的选择 |
-| RL 训练 | datawhalechina/agentic-rl-lab | 第二阶段，见 §10 |
+| RL 训练 | [datawhalechina/agentic-rl-lab](https://github.com/datawhalechina/agentic-rl-lab) | 第二阶段，见 §10 |
 
 ### 3.2 简历评审团的参考项目
 
@@ -101,7 +101,7 @@
 
 **许可。** career-ops 与 hiring-agent 是 MIT，Resume-Matcher 是 Apache-2.0。本设计借的是做法，不是代码。实现时如果要直接移植其中某段代码，保留原许可声明并在 `CONTENT-SOURCES.md` 记一笔。AGPL 的项目（JobCtrl、dossier、resume-lm）不看实现、不移植。
 
-**来源核对状态。** §3.2 的内容是写本文时直接读原仓库得到的。§3.1 里 agentic-rl-lab 与 Anthropic harness 文章核对过，其余条目来自作者的既有知识；实现 S3c 时把这些条目的链接核对一遍并补上，核对不到的删掉。
+2026-12-26 核对了 §3.1 的文档和 §3.2 的仓库与关键文件路径。星数只保留初次选型时的记录。
 
 ## 4. 架构
 
@@ -517,81 +517,35 @@ Decisions                                     # 用户提交
 
 ## 8. 隐私与安全
 
-- 简历文件存私有存储，不提供公开 URL。校验与存储从 `apps/volunteers/resume.py` 提到 `apps/core/`，两处共用。
-- 抬头区脱敏在 `agent_runtime/career/redact.py`：识别简历开头的姓名行、电话、邮箱、地址、个人链接，替换为 `[NAME]`、`[PHONE]` 等占位符。联系方式用 `EncryptedTextField` 存在 `MasterResume.contact`。
-- 提交前的同意页写明：由哪家模型服务处理、在哪里处理、保存多久、怎么删除。文字跟着配置走，不写死。
-- 运行的产物默认 30 天后删除。主简历与已确认事实是用户的长期数据，保留到用户删除为止；删除是真删。
-- 轨迹里只保存脱敏后的文本与用户决定。用于改进需要用户勾选 `allow_improvement_use`，默认不勾。
-- 不抓取用户提供的链接。岗位只接受粘贴文本或站内 `JobPosting`。
-- 日志不写简历内容；事件 payload 只放摘要与计数。日志加一个过滤器，把形似 API 密钥和 Bearer 令牌的字符串遮掉（供应商的报错会把密钥原样回显）。
+- 上传文件经私有存储交给解析器，读完删除。简历抬头的联系方式用占位符替代，单独加密存在 `ResumeReview.contacts`。识别出的年龄、婚姻等私人信息在调用模型之前移除，下载时也要检查旧记录。详见 [加拿大 Job Bank 简历指南](https://www.jobbank.gc.ca/findajob/resources/write-good-resume?wbdisable=true)。规则覆盖常见格式，仍需用户检查原件与导出件。
+- 用户可以删除评审，默认保留 30 天。长期确认的事实可在 `/career/facts` 单独删除。导出 PDF、Word 后不存副本。只有用户主动勾选 `allow_improvement` 才将数值反馈用于学习。
+- `OTEL_EXPORTER_OTLP_ENDPOINT` 默认留空。配置后通过 OTLP/HTTP 发送阶段、调用时间和统计，不含原文。凭据放在服务端 `OTEL_EXPORTER_OTLP_HEADERS`。重试按实际事件发生时间和本次尝试范围生成 span。
+- 口语练习只上传确认过的文字。浏览器需支持[本机语音识别](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/processLocally)且已安装英语包。朗读只选本机语音。无此能力可以打字。转写中的常见电话、邮箱和证件号码在处理前遮盖，练习时仍应使用虚构资料。
 
-## 9. 评测（S3c）
+## 9. 评测和用量
 
-- **黄金集**：`agent_runtime/evals/golden/`，每条是一对简历与岗位描述，加上人工标注的期望（必须指出的问题、不允许出现的改写、哪些技能在缺口里）。首批 20 条，覆盖四个岗位族和三种资历。内容自写或取自明确允许再使用的公开模板，全部是虚构人物并标为示例。
-- **规则断言**（离线、进 CI）：
-  - 各阶段校验通过率、JSON 一次通过率；
-  - 事实守卫对注入的假数字、假公司名、假技能的拦截率；
-  - 缺口桶里的技能不出现在任何改写里；
-  - 受保护字段零改动；
-  - 不可见文字被剔除；
-  - 导出回读的字段找回率；
-  - 阶段机的恢复与幂等。
-- **稳定性测试**（需要 key）：同一对输入跑 10 次，每个维度的档位极差不超过 1 的比例；ATS 与写作分数 10 次完全一致。
-- **judge 评测**（需要 key，`make eval`，不进 CI）：评审是否指出了标注的问题；改写是否保持事实；成对比较新旧版本的改写质量。
-- **线上指标**：逐条采纳率、技能确认的「有 / 没有」比例、事实守卫触发率、审读的通过率、每次运行的成本与时长、失败原因分布。
-- 提示词、评分表或流程的改动要附一份 `make eval` 的前后对比。
+`backend/agent_runtime/career/evals/golden.py` 含 22 对虚构简历与岗位。`make eval` 在离线模式检查评审、改写、逐行核验、个人信息和两种导出文件回读，CI 使用相同命令。`make eval-real` 和 `make eval-stability EVAL_ARGS=--real` 会调用计费服务。检查项、实测结果和局限见 [评测记录](evals/README.md)。
 
-**已实现（2026-12-09）**：
-- `agent_runtime/career/evals/`：6 个虚构案例（`cases.py`，含一个中文案例），覆盖 fit、stretch、far。
-- 每个案例的检查：
-  - `fit_matches`：匹配结论与标签相同；
-  - `no_new_numbers`：建议里没有简历和岗位里都没有的数字；
-  - `in_language`：输出语言正确；
-  - `plan_size`：修改计划 3–12 条；
-  - `panel_complete`：四位评审都返回了有效评审。
-- 跨案例的检查 `ordered`：英文案例里，每个 fit 案例的平均分高于每个 stretch 案例，stretch 高于 far。
-- 不用 judge 模型。
-- 离线版本进 CI（`agent_runtime/tests/career/test_evals.py`）。真实模型：`python manage.py career_eval --real [--cases a,b] [--scoring-runs 3] [--no-warm-cache] --out docs/evals/<name>.json`，6 个案例约 0.06 美元。
-- 报告与结论在 `docs/evals/README.md`。
-- 原计划的 20 条黄金集、judge 评测和稳定性测试仍待做。
+管理员在 `/django-admin/career/resumereview/usage/` 查看近期运行量、失败原因、用时、成本、技能确认率、逐条采纳率、闸门和审读结果。访问需要查看简历评审的权限。`CAREER_REVIEWS_ENABLED` 和 `CAREER_TAILORING_ENABLED` 分别控制评审和定制。模型调用共用 `LLM_DAILY_SPEND_LIMIT`。
 
 ## 10. 策略学习与 RL
 
-数据从 V2 第一次运行开始积累，训练放到 V4。
+第一次定制时，根据岗位族、资历、简历长度、语言、缺口和匹配结论等选择预设。评审员、事实核对、最终审读与导出规则固定。四个预设只改变改写范围和轮数。
 
-| 阶段 | 做法 | 对应 agentic-rl-lab |
+| 范围 | 最多三轮 | 单轮 |
 | --- | --- | --- |
-| 记录 | 每次运行存：上下文特征（岗位族、资历、简历长度、语言、缺口数、匹配结论）、评审团配置与 propensity、各阶段制品、逐条采纳、闸门与审读结果、成本 | — |
-| 奖励 | `r = 0.5·采纳率 + 0.2·事实守卫一次通过率 + 0.2·审读通过与 ATS 提升 − λ·成本`，归一化到 [0, 1]；权重放 settings | — |
-| 配置选择 | 用现有 LinTS 在「启用哪些评审、迭代上限、模型档位」的若干预设之间学习；上线新预设前用 IPS / SNIPS / DR 估值 | 沿用 ADR 0003 |
-| 推理期择优 | 每条 bullet 生成 K 个候选，成对淘汰赛选出胜者 | Tournament-GRPO 的成对评审 |
-| 蒸馏 | 把强模型的评审判断蒸馏到小模型评审，降低单次成本 | OPD / OPSD |
-| 微调改写 | 以淘汰赛胜场与用户采纳为奖励，GRPO 微调小模型改写器；按阶段分配功劳 | Tournament-GRPO、AgentOPSD |
+| 全部可编辑行 | `standard` | `single` |
+| 优先计划和匹配依据行 | `focused` | `focused_single` |
 
-启动条件：约 2,000 次带反馈且同意用于改进的运行。导出复用 `manage.py agent_export`，增加 `--kind resume_panel`。
+`CAREER_TAILORING_POLICY` 默认 `uniform`。可固定预设，也可选 `linear_ts`、`linucb` 或 `epsilon_greedy`。选择按实际记录的概率抽样。采纳、事实核对、审读与 ATS 收益以及成本构成奖励，Celery 幂等更新，同意改进的非示例记录才能参与。`manage.py agent_export --kind resume_panel` 只导出允许的数值、分类和月份。`manage.py agent_ope_report --kind resume_panel` 排除固定选择，按时间切分做离线估计。推理期择优、评审蒸馏和微调仍属研究计划。
 
-## 11. 接口
+## 11. 已实现的接口
 
-```
-GET    /career/resume                   当前主简历（结构化）
-PUT    /career/resume                   上传新文件（multipart）或提交修改后的结构（JSON）→ 新版本
-DELETE /career/resume                   删除主简历及其所有版本
-GET    /career/facts                    已确认事实
-DELETE /career/facts/{id}               撤回一条
+路径均相对 `/api/v1`。简历评审进度取自详情接口，重试从已保存的阶段制品继续。
 
-POST   /agent/runs                      kind, jd_text | job_id, target_role, lang, consent,
-                                        allow_improvement_use               → 201 {id, status}
-GET    /agent/runs                      我的运行列表
-GET    /agent/runs/{id}                 状态、阶段、结果、当前在等什么；?after_seq= 返回新事件
-GET    /agent/runs/{id}/events          SSE，支持 Last-Event-ID
-POST   /agent/runs/{id}/decisions       Decisions（三种等待各自需要的那一部分）
-POST   /agent/runs/{id}/cancel
-GET    /agent/runs/{id}/artifacts/{docx|pdf|report}
-POST   /agent/runs/{id}/feedback        {rating: 1..5, comment}
-DELETE /agent/runs/{id}                 删除这次运行的制品
-```
-
-全部需要登录，只能访问自己的数据。创建运行走 `agent_run` 限流，另加 §5.3 的配额。错误格式沿用 DESIGN §7。
+- `career/reviews` 创建和列表，`career/reviews/<uuid>` 查看和删除。子路径包括 `continue`、`tailor`、`decisions`、`export`、`readback` 和 `feedback`。已确认的事实单独挂在 `career/facts`。
+- `language/coach` 登录会员查看历史，验证邮箱并同意文字处理后开始练习。`language/coach/<uuid>` 支持读取、继续和删除。每个场景 6 轮，每轮最多两处纠错，按轮号和内容去重。`COACH_PER_DAY` 与 `COACH_SITE_PER_DAY` 默认每天 5 次和 100 次新会话。保留 30 天，到期不可访问，Celery 每小时清理。
+- `language/words` 提供 20 个软件开发专题共 1,000 项，支持全部或单专题看义选词和拼写。按账号和词库同步复习事件和卡片，客户端按时间与事件 ID 重放，`ts-fsrs` 关闭随机扰动。游客在浏览器本地保存，登录后打开练习时合并。每次最多上传 250 条，只发送涉及的卡片。带 `changed=1` 的写入仅返回本批所涉词条的记录。关闭账号时清除会话、单词进度和复习记录。
 
 ## 12. 界面
 

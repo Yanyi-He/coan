@@ -23,6 +23,7 @@ from agent_runtime.tools import QUERY_PARAM, TOOL_DESCRIPTIONS, TOPIC_PARAM, Too
 from agent_runtime.types import Document
 
 from .models import BanditState, KnowledgeDocument
+from .promotion import configured_promotion
 from .spend import DatabaseGovernor
 
 KB_VERSION_KEY = "agent:kb:version"
@@ -70,7 +71,7 @@ def get_client(profile: str | None = None) -> LLM:
                 model = spec.get("model") or model
                 if spec.get("extra_body") is not None:
                     extra_body = spec["extra_body"]
-            _local[key] = build_llm(
+            client = build_llm(
                 cfg["PROVIDER"],
                 model=model,
                 anthropic_key=cfg["ANTHROPIC_API_KEY"],
@@ -78,6 +79,10 @@ def get_client(profile: str | None = None) -> LLM:
                 openai_key=cfg["OPENAI_API_KEY"],
                 extra_body=extra_body,
             )
+            promo = configured_promotion(client, cfg)
+            if promo:
+                client.promotion = promo  # type: ignore[attr-defined]
+            _local[key] = client
         return _local[key]
 
 

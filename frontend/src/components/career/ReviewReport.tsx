@@ -1,9 +1,10 @@
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { Bucket, ReviewReport as Report } from "@/lib/career";
 
 const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 } as const;
+const JOB_BANK_ADVICE = "https://www.jobbank.gc.ca/findajob/resources/write-good-resume";
 const ATS_PARTS = ["keyword_match", "skills_coverage", "title_match", "section_completeness", "date_consistency"] as const;
 
 function Meter({ value, label }: { value: number; label: string }) {
@@ -28,12 +29,14 @@ export function ReviewReport({
   ask?: (plan: NonNullable<Report["plan"]>, where: (target: string) => ReactNode) => ReactNode;
 }) {
   const t = useTranslations("assistant.career.report");
+  const format = useFormatter();
   const bullets = report.resume?.bullets ?? {};
   const where = (target: string) =>
     bullets[target] ?? (target === "document" ? t("wholeDocument") : t.has(`sections.${target}`) ? t(`sections.${target}`) : target);
   const fit = report.fit;
   const ats = report.panel?.ats;
   const plan = report.plan;
+  const personal = report.resume?.personal ?? [];
 
   return (
     <div className="cr-report">
@@ -55,6 +58,14 @@ export function ReviewReport({
         <h2 id="cr-verdict-h" className="u-visually-hidden">{t("verdict")}</h2>
         {plan ? <p className="cr-verdict__summary">{plan.summary}</p> : null}
         {hiddenText ? <p className="c-notice c-notice--warning">{t("hiddenText")}</p> : null}
+        {personal.length ? (
+          <p className="c-notice c-notice--warning">
+            {t.rich("personal", {
+              details: format.list(personal.map((kind) => t(`personalKinds.${kind}`))),
+              link: (text) => <a href={JOB_BANK_ADVICE} target="_blank" rel="noreferrer">{text}</a>,
+            })}
+          </p>
+        ) : null}
       </section>
 
       {plan && plan.items.length ? (

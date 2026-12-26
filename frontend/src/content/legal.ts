@@ -21,7 +21,7 @@ const list = (...items: [string, string][]): Block => ({ list: items.map(([en, z
 export const PRIVACY: LegalDoc = {
   title: { en: "Privacy policy", zh: "隐私政策" },
   effective: "2026-12-20",
-  reviewed: "2026-12-21",
+  reviewed: "2026-12-26",
   sections: [
     {
       id: "accountability",
@@ -76,6 +76,14 @@ export const PRIVACY: LegalDoc = {
             "在线咨询：你输入的问题会在去掉邮箱、电话等身份信息后发送给 AI 服务，用来推荐合适的页面。我们不保存对话内容，它只留在你的浏览器标签页里。",
           ],
           [
+            "Speaking coach. If you use the microphone, speech recognition runs on your device. We send the text you choose to submit and earlier turns in that exercise to an AI service for feedback. COAN saves the dialogue and feedback so you can resume or review it. Use fictional details.",
+            "口语教练使用设备本地语音识别。你确认发送的文字和本次练习的前几轮对话会交给 AI 服务生成反馈。COAN 保存对话与反馈，供你继续练习和回顾。请使用虚构信息。",
+          ],
+          [
+            "Vocabulary practice. This browser stores the terms you review, the time, practice mode and rating. Opening the exercise while signed in merges guest reviews into that account and syncs them between devices. Clear site data to remove local copies on a shared device.",
+            "背单词时，浏览器保存复习的词条、时间、练习方式和评分。登录后打开练习，访客记录会并入该账号并在设备间同步。在共用设备上，可以清除网站数据以移除本地副本。",
+          ],
+          [
             "Résumé reviews: the file you upload is deleted as soon as it has been read. We keep the extracted text with your name and contact details replaced by placeholders, the job posting, the report and the rewritten version, for 30 days. Your name and contact details are kept encrypted beside them for the same time, only so that the résumé you download can include them.",
             "简历评审：你上传的文件读取后立即删除。我们保存提取出的文字（姓名和联系方式已替换为占位符）、岗位描述、评审报告和改写后的版本，保存 30 天。姓名和联系方式在同一期限内另外加密保存，只用来填回你下载的简历。",
           ],
@@ -126,8 +134,8 @@ export const PRIVACY: LegalDoc = {
           ],
           ["Email delivery: sends account emails, event reminders and the newsletter.", "邮件发送：发送账号邮件、活动提醒和通讯。"],
           [
-            "AI services: answer settlement and Chat now questions, review and rewrite résumés, and translate member posts between English and Chinese. They receive only the text needed for the task, with contact details removed or replaced by placeholders.",
-            "AI 服务：回答落地问题和在线咨询、评审和改写简历，并在英文和中文之间翻译会员的帖子。它们只收到完成任务所需的文字，联系方式已去掉或替换为占位符。",
+            "AI services: answer settlement and Chat now questions, provide speaking practice, review and rewrite résumés, and translate member posts between English and Chinese. They receive only the text needed for the task, with contact details removed or replaced by placeholders.",
+            "AI 服务：回答落地问题和在线咨询、提供口语练习反馈、评审和改写简历，并在英文和中文之间翻译会员的帖子。它们只收到完成任务所需的文字，联系方式已去掉或替换为占位符。",
           ],
           [
             "Error monitoring: technical details of errors, never the contents of forms or questions.",
@@ -147,14 +155,16 @@ export const PRIVACY: LegalDoc = {
         list(
           ["Account, posts, messages, assistant conversations and points: until you close your account.", "账号、帖子、私信、助手对话和积分：直到你注销账号。"],
           ["Résumé reviews, with the encrypted contact details: 30 days, then deleted automatically. You can delete one sooner.", "简历评审和其中加密的联系方式：30 天，之后自动删除；你也可以提前删除。"],
+          ["Speaking exercises are available for 30 days from creation. You can delete them earlier. An hourly job removes expired sessions.", "口语练习从创建起可回顾 30 天，支持提前删除。系统每小时清理过期会话。"],
+          ["Synced vocabulary progress stays until you close your account. Browser copies stay until you clear site data.", "同步的词库进度保存至账号注销。本地副本保留至清除网站数据。"],
           ["Career answers: until you delete them or close your account.", "求职问答：保存到你删除或注销账号为止。"],
           ["Scores kept to improve the career advisor: they carry no text and no link to you, so they stay.", "用来改进求职顾问的分数：不含文字，也无法对应到你，所以会保留。"],
           ["Forms you send us: until you ask us to delete them or close your account.", "你提交的表单：直到你要求删除或注销账号。"],
           ["Server logs: overwritten as they rotate.", "服务器日志：循环覆盖。"],
         ),
         p(
-          "When you close your account, your profile and photo, mentorship contact details, assistant conversations, résumé reviews and career answers, the private messages you sent, notifications and the forms you sent us are deleted at once. Your posts and comments are emptied and marked deleted. The points ledger and past orders and donations stay without your name, because our records depend on them.",
-          "注销账号时，你的个人资料和头像、结伴联系方式、助手对话、简历评审和求职问答、你发出的私信、通知和你提交的表单会立即删除。你的帖子和评论会被清空并标为已删除。积分流水和过去的兑换、捐赠记录会去掉你的姓名后保留，因为我们的账目依赖这些记录。",
+          "When you close your account, your profile and photo, mentorship contact details, assistant conversations, speaking exercises, synced vocabulary progress, résumé reviews and career answers, the private messages you sent, notifications and the forms you sent us are deleted at once. Your posts and comments are emptied and marked deleted. The points ledger and past orders and donations stay without your name, because our records depend on them.",
+          "注销账号时，你的个人资料和头像、结伴联系方式、助手对话、口语练习、同步的词库进度、简历评审和求职问答、你发出的私信、通知和你提交的表单会立即删除。你的帖子和评论会被清空并标为已删除。积分流水和过去的兑换、捐赠记录会去掉你的姓名后保留，因为我们的账目依赖这些记录。",
         ),
       ],
     },
@@ -357,7 +367,7 @@ export const ACCESSIBILITY: LegalDoc = {
       blocks: [
         list(
           ["Every page works with a keyboard, with a visible focus outline and a link to skip to the content.", "每个页面都可以用键盘操作，有清晰的焦点框和「跳到正文」链接。"],
-          ["Each page declares its language, and each language version uses only that language.", "每个页面都声明了语言，每种语言的版本只使用该语言。"],
+          ["Each page declares its language. Language exercises also include examples and translations.", "每个页面都声明了语言，语言练习还会显示例句和译文。"],
           ["Images that carry meaning have text alternatives; decorative images are hidden from screen readers.", "有意义的图片都有替代文字，装饰性图片对读屏软件隐藏。"],
           ["Forms have labels and explain errors in words, not only with colour.", "表单都有标签，错误会用文字说明，不只靠颜色提示。"],
           [

@@ -11,6 +11,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from .personal import Kind as PersonalKind
+
 JobFamily = Literal["it", "engineering", "business", "admin", "other"]
 
 
@@ -241,6 +243,7 @@ class Intake(BaseModel):
     ir: ResumeIR
     hidden_chars: int = 0
     truncated: bool = False
+    personal: list[PersonalKind] = Field(default_factory=list)  # kinds of personal details that were left out
 
 
 class PanelResult(BaseModel):

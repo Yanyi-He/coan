@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 
 from .schemas import Fact, FitVerdict, GapAnalysis, GapItem, JDAnalysis, ResumeIR, SemanticMatches
+from .skills import SKILL_TERMS
 
 ALIASES: dict[str, tuple[str, ...]] = {
     "javascript": ("js", "ecmascript"),
@@ -41,6 +42,10 @@ _CANON = {alias: canon for canon, aliases in ALIASES.items() for alias in (*alia
 IMPLIED_BY: dict[str, tuple[str, ...]] = {
     "sql": ("mysql", "postgresql", "postgres", "sql server", "sqlite", "mariadb", "t-sql", "pl/sql"),
 }
+# "BEng Mechanical Engineering" shows a degree without the word. Case matters: "bed" and "ma" are words too.
+_BACHELOR = re.compile(r"\b(?:[Bb]achelor|B\.?Sc|B\.?A|B\.?Eng|B\.?ASc|B\.?Com|BBA|B\.?Ed|LL\.?B)\b|学士|本科")
+_HIGHER = re.compile(r"\b(?:[Mm]aster(?:'s|’s)?|M\.?Sc|M\.?A|M\.?Eng|MBA|Ph\.?D|[Dd]octorate)\b|硕士|博士")
+
 _STOP = frozenset(
     "a an and the of for to in on with at by from or as is are be experience years year skills ability "
     "strong excellent good knowledge working work using use team teams".split()
@@ -102,9 +107,20 @@ def _shows(keyword: str, haystack: str) -> tuple[bool, str]:
     return (ok, by) if ok else (True, "alias") if _implied(keyword, haystack) else (False, "")
 
 
+def _whole(ir: ResumeIR) -> str:
+    """The résumé as one searchable text, with the degree it states spelled out."""
+    schools = " ".join(f"{e.heading} {e.org}" for s in ir.sections if s.kind == "education" for e in s.entries)
+    held = []
+    if _HIGHER.search(schools):
+        held = ["university degree", "bachelor's degree", "master's degree"]
+    elif _BACHELOR.search(schools):
+        held = ["university degree", "bachelor's degree"]
+    return norm(" ".join([ir.text(), *held]))
+
+
 def keyword_gap(ir: ResumeIR, jd: JDAnalysis) -> GapAnalysis:
     bullets = ir.bullets()
-    whole = norm(ir.text())
+    whole = _whole(ir)
     items = []
     for req in jd.requirements:
         keywords = req.keywords or [req.text]
@@ -122,11 +138,36 @@ def keyword_gap(ir: ResumeIR, jd: JDAnalysis) -> GapAnalysis:
     return GapAnalysis(items=items)
 
 
+def _known_texts(ir: ResumeIR, facts: list[Fact] | None) -> list[str]:
+    return [_whole(ir), *(norm(f"{f.keyword} {f.text}") for f in facts or [])]
+
+
+def open_requirements(
+    gap: GapAnalysis, ir: ResumeIR, jd: JDAnalysis, facts: list[Fact] | None = None
+) -> list[dict[str, object]]:
+    """What the keyword pass left open, for the model: which words it found and which it did not."""
+    texts, reqs = _known_texts(ir, facts), {r.id: r for r in jd.requirements}
+    out: list[dict[str, object]] = []
+    for item in gap.items:
+        if item.bucket != "has":
+            req = reqs[item.requirement_id]
+            keywords = req.keywords or [req.text]
+            found = [k for k in keywords if any(_shows(k, text)[0] for text in texts)]
+            out.append(
+                {
+                    "id": item.requirement_id,
+                    "words_found": found,
+                    "words_not_found": [k for k in keywords if k not in found],
+                }
+            )
+    return out
+
+
 def apply_attested(gap: GapAnalysis, ir: ResumeIR, jd: JDAnalysis, facts: list[Fact]) -> GapAnalysis:
     """Skills the member confirmed in an earlier review count, so they are not asked about twice."""
     if not facts:
         return gap
-    whole = norm(ir.text())
+    whole = _whole(ir)
     confirmed = {f.id: norm(f"{f.keyword} {f.text}") for f in facts}
     reqs = {r.id: r for r in jd.requirements}
     for item in gap.items:
@@ -175,13 +216,14 @@ def _with_industry(words: set[str]) -> set[str]:
 
 
 def apply_semantic(
-    gap: GapAnalysis, matches: SemanticMatches, ir: ResumeIR, jd: JDAnalysis
+    gap: GapAnalysis, matches: SemanticMatches, ir: ResumeIR, jd: JDAnalysis, facts: list[Fact] | None = None
 ) -> tuple[GapAnalysis, list[str]]:
     """Apply model upgrades that pass the rules; returns the new analysis and the reasons for rejections."""
     rank = {"gap": 0, "partial": 1, "has": 2}
     bullets = dict(ir.bullets())
     reqs = {r.id: r for r in jd.requirements}
     by_id = {i.requirement_id: i for i in gap.items}
+    texts = _known_texts(ir, facts)
     rejected = []
     for m in matches.matches:
         item = by_id.get(m.requirement_id)
@@ -200,6 +242,17 @@ def apply_semantic(
         if not related:
             rejected.append(f"{m.requirement_id}: cited bullets share no words with the requirement")
             continue
+        # A citation that only repeats the known half of a requirement cannot fill the other half.
+        # Related tools may support a partial match, but never stand in for a specific missing tool.
+        missing = [k for k in req.keywords if not any(_shows(k, text)[0] for text in texts)]
+        if m.bucket == "has" and missing:
+            evidence = _content_words(" ".join(bullets[p] for p in related))
+            named = any(norm(k) in SKILL_TERMS for k in missing)
+            if named or (
+                item.bucket == "partial" and any(not _with_industry(_content_words(k)) & evidence for k in missing)
+            ):
+                rejected.append(f"{m.requirement_id}: no evidence for the missing keyword")
+                continue
         item.bucket = m.bucket
         item.support = list(dict.fromkeys(item.support + related))[:5]
         item.matched_by = "semantic"

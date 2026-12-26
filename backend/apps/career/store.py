@@ -9,9 +9,12 @@ the write matches no row and LeaseLost stops this one before it can overwrite th
 from __future__ import annotations
 
 import threading
+from datetime import datetime
 from typing import Any
 
+from django.db import transaction
 from django.db.models import Max
+from django.utils import timezone
 
 from agent_runtime.harness import Budget
 
@@ -30,9 +33,14 @@ class DjangoRunStore:
         self.attempt = attempt
         self.budget = budget
         self._lock = threading.Lock()
-        self._events: list[tuple[str, dict[str, Any]]] = []
+        self._events: list[tuple[str, dict[str, Any], datetime]] = []
         self._usage: list[dict[str, Any]] = []
         self._seq = review.events.aggregate(m=Max("seq"))["m"] or 0
+        self.first_seq = self._seq + 1
+
+    @property
+    def last_seq(self) -> int:
+        return self._seq
 
     def guarded(self):
         return ResumeReview.objects.filter(pk=self.review.pk, attempt=self.attempt)
@@ -40,6 +48,7 @@ class DjangoRunStore:
     def load_artifacts(self) -> dict[str, dict[str, Any]]:
         return dict(self.review.artifacts)
 
+    @transaction.atomic
     def save_artifact(self, stage: str, artifact: dict[str, Any]) -> None:
         self.review.artifacts = {**self.review.artifacts, stage: artifact}
         if not self.guarded().update(artifacts=self.review.artifacts):
@@ -48,11 +57,11 @@ class DjangoRunStore:
 
     def emit(self, type: str, payload: dict[str, Any]) -> None:
         with self._lock:
-            self._events.append((type, payload))
+            self._events.append((type, payload, timezone.now()))
 
     def record_usage(self, row: dict[str, Any]) -> None:
         with self._lock:
-            self._usage.append(row)
+            self._usage.append({**row, "run_attempt": self.attempt})
 
     def usage_totals(self) -> dict[str, Any]:
         with self._lock:
@@ -71,6 +80,7 @@ class DjangoRunStore:
             total["budget"] = self.budget.snapshot()  # what a resumed run starts from
         return total
 
+    @transaction.atomic
     def flush(self) -> None:
         with self._lock:
             events, self._events = self._events, []
@@ -79,7 +89,7 @@ class DjangoRunStore:
             raise LeaseLost(f"review {self.review.pk} attempt {self.attempt}")
         if events:
             rows = []
-            for type_, payload in events:
+            for type_, payload, at in events:
                 self._seq += 1
-                rows.append(ReviewEvent(review=self.review, seq=self._seq, type=type_, payload=payload))
+                rows.append(ReviewEvent(review=self.review, seq=self._seq, type=type_, payload=payload, created_at=at))
             ReviewEvent.objects.bulk_create(rows)

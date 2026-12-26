@@ -221,6 +221,8 @@ def test_reconcile_resumes_a_silent_run_once_then_fails_it(member):
         assert services.reconcile() == {"resumed": 0, "failed": 1, "republished": 0}
     review.refresh_from_db()
     assert review.status == ResumeReview.Status.FAILED and review.error_code == "stalled"
+    with pytest.raises(LeaseLost):
+        DjangoRunStore(review, attempt=2).save_artifact("intake", {})
     assert not review.resume_file
 
 

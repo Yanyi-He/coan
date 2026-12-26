@@ -48,7 +48,7 @@ def finalize(
             if flag.kind == "new_skill":
                 facts.append(Fact(id="", kind="skill", keyword=detail, text=text, target=change.path))
         # One fact per line, holding the member's sentence: a bare number would mean nothing later
-        if unsupported(text, sources.figures, change.original, elsewhere=sources.resume):
+        if unsupported(text, sources.figures_for(change.path), change.original, elsewhere=sources.resume):
             facts.append(Fact(id="", kind="metric", text=text, target=change.path))
 
     hidden = [p for p in selection.with_decision("hide") if p not in set(decisions.restored)]

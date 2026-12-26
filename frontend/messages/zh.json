@@ -873,7 +873,7 @@
       },
       "language": {
         "title": "语言教练",
-        "status": "即将开放"
+        "status": "已开放"
       },
       "wellbeing": {
         "title": "心理支持",
@@ -1042,6 +1042,17 @@
         "mustCovered": "必备要求覆盖 {covered}/{total}",
         "atsScore": "招聘系统匹配度",
         "hiddenText": "简历里有白色或极小的隐藏文字，评审时已经去掉。招聘系统通常把这类文字视为作弊，建议删除。",
+        "personal": "我们在 AI 评审前去除了简历中的{details}。加拿大的简历通常会省略这些信息。<link>加拿大政府求职网站的建议</link>",
+        "personalKinds": {
+          "age": "年龄",
+          "marital": "婚姻状况",
+          "children": "子女情况",
+          "gender": "性别",
+          "origin": "国籍或民族",
+          "beliefs": "宗教或政治面貌",
+          "body": "身高体重",
+          "id_number": "证件号码"
+        },
         "plan": "修改清单",
         "actions": {
           "rewrite": "改写",
@@ -1241,7 +1252,7 @@
         "纠正",
         "更地道"
       ],
-      "status": "即将开放",
+      "status": "已开放",
       "exampleTitle": "一轮练习",
       "practiceTitle": "现在就能练",
       "toLanguage": "前往语言学习"
@@ -2407,11 +2418,11 @@
       "title": "学习方式",
       "words": {
         "title": "背单词",
-        "status": "词光 · 在新标签页打开"
+        "status": "软件开发英语 · 1,000 个词条"
       },
       "coach": {
         "title": "口语教练",
-        "status": "即将开放"
+        "status": "5 个场景 · 每次 6 轮"
       },
       "weekly": {
         "title": "每周一文"
@@ -2429,8 +2440,8 @@
         "纠正",
         "更地道"
       ],
-      "status": "即将开放",
-      "more": "了解语言教练"
+      "status": "5 个场景 · 每次 6 轮",
+      "more": "开始练习"
     },
     "weekly": {
       "label": "每周一文",
@@ -2785,5 +2796,123 @@
     "contactPage": "「联系我们」页面",
     "mail": "通信地址",
     "fullPolicy": "阅读全文"
+  },
+  "practice": {
+    "loading": "正在载入练习…",
+    "choose": "选择对话场景",
+    "scenes": {
+      "clinic": "预约看诊",
+      "interview": "求职面试",
+      "bank": "银行开户",
+      "rental": "看房租房",
+      "chat": "和邻居闲聊"
+    },
+    "goals": {
+      "clinic": "说清来意，和诊所前台约好时间。",
+      "interview": "介绍自己，讲讲你参与过的一个项目。",
+      "bank": "说明开户需求，向柜员询问费用。",
+      "rental": "问清水电、租金和入住日期。",
+      "chat": "和新邻居打个招呼，约一项周末活动。"
+    },
+    "goal": "练习目标",
+    "format": "用英语对话六轮，每轮最多两处纠错，最后回顾常见问题和实用表达。",
+    "privacy": "语音只在本机处理。你发送的文字会交给 COAN 和模型服务商处理，请使用虚构信息。对话保留 30 天，可提前删除。",
+    "consent": "我同意本次练习的文字处理和保存方式。",
+    "login": "登录练习",
+    "verify": "验证邮箱后即可练习。",
+    "start": "开始对话",
+    "loadError": "暂时无法加载练习历史。",
+    "reload": "刷新历史",
+    "error": "这一步没能完成，请重试。",
+    "limit": "今天的练习额度已用完，请明天再来。",
+    "conflict": "对话状态已更新，请返回历史记录重新打开。",
+    "history": "最近 30 天",
+    "delete": "删除",
+    "confirm": "确认永久删除",
+    "cancel": "取消",
+    "dialogue": "对话记录",
+    "hear": "朗读",
+    "back": "全部对话",
+    "mic": "开始录音",
+    "listening": "正在听，点击取消",
+    "micError": "没听清，请重试或打字回复。",
+    "voiceError": "当前设备无法用本机语音朗读英语。",
+    "answer": "可打字或说话，确认文字后再发送。",
+    "type": "请用英语打字回复。当前设备无法使用本机语音识别。",
+    "sending": "正在生成反馈…",
+    "send": "发送回复",
+    "summary": "对话小结",
+    "recurring": "反复出现的问题",
+    "none": "暂未发现反复出现的问题。",
+    "remember": "值得记住的表达",
+    "feedback": "本轮反馈",
+    "sample": "当前为示例回复，暂时无法提供实时反馈。",
+    "clear": "这轮没有需要纠正的地方。",
+    "natural": "更自然的说法",
+    "level": "仅根据本轮文字估计水平 · {level}"
+  },
+  "words": {
+    "title": "软件开发英语",
+    "loading": "正在载入词库…",
+    "mode": "练习形式",
+    "meaning": "看义选词",
+    "spelling": "单词拼写",
+    "caught": "已完成本轮复习",
+    "next": "下次复习时间为 {date}",
+    "deck": "全部开发词汇",
+    "studied": "已学 {count} / {total} 个",
+    "due": "待复习",
+    "fresh": "剩余新词",
+    "how": "每个专题 50 个词和短语。优先复习到期词，答完后按记忆难度安排下次复习。",
+    "guest": "进度保存在本浏览器，登录后会合并到你的账号。",
+    "syncing": "正在同步复习进度…",
+    "synced": "进度已同步到账号。",
+    "offline": "暂时无法同步，联网后会重试同步本机记录。",
+    "storage": "无法保存进度，请允许浏览器本地存储后重试。",
+    "retry": "重试",
+    "login": "登录同步进度",
+    "review": "复习",
+    "new": "新词",
+    "type": "拼出英文单词或短语",
+    "check": "检查拼写",
+    "show": "查看答案",
+    "correct": "答对了。",
+    "wrong": "你回答了“{answer}”，正确答案是",
+    "solution": "正确答案",
+    "uk": "英音",
+    "us": "美音",
+    "audioError": "录音暂时无法播放，请重试。",
+    "rate": "这个词记得怎么样？",
+    "again": "再练一次",
+    "hard": "有点难",
+    "good": "记得",
+    "easy": "很容易",
+    "back": "语言学习",
+    "excerpt": "其中 240 个词条的音标和录音来自",
+    "topic": "专题",
+    "all": "全部 20 个专题",
+    "topics": {
+      "git": "版本控制",
+      "review": "代码评审",
+      "planning": "需求与协作",
+      "coding": "编程基础",
+      "design": "面向对象设计",
+      "structures": "数据结构",
+      "algorithms": "算法与复杂度",
+      "concurrency": "并发编程",
+      "systems": "系统与运行时",
+      "testing": "软件测试",
+      "debugging": "调试与排错",
+      "api": "接口开发",
+      "networking": "计算机网络",
+      "database": "数据库",
+      "storage": "存储与缓存",
+      "architecture": "系统架构",
+      "web": "前端开发",
+      "security": "应用安全",
+      "delivery": "构建与发布",
+      "operations": "监控与值班"
+    },
+    "voices": "其余 760 个词条的发音由本地语音模型生成"
   }
 }

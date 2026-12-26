@@ -873,7 +873,7 @@
       },
       "language": {
         "title": "Language coach",
-        "status": "Opening soon"
+        "status": "Available"
       },
       "wellbeing": {
         "title": "Wellbeing support",
@@ -1042,6 +1042,17 @@
         "mustCovered": "Required items covered: {covered}/{total}",
         "atsScore": "Applicant tracking match",
         "hiddenText": "Your résumé contains white or tiny hidden text, which was removed for this review. Applicant tracking systems often treat it as cheating; we suggest deleting it.",
+        "personal": "We removed your {details} before AI review. These details are usually left off Canadian résumés. <link>Job Bank’s advice</link>",
+        "personalKinds": {
+          "age": "age",
+          "marital": "marital status",
+          "children": "children",
+          "gender": "gender",
+          "origin": "nationality or ethnicity",
+          "beliefs": "religion or political views",
+          "body": "height or weight",
+          "id_number": "ID number"
+        },
         "plan": "Changes to make",
         "actions": {
           "rewrite": "Rewrite",
@@ -1241,7 +1252,7 @@
         "Corrections",
         "More natural"
       ],
-      "status": "Opening soon",
+      "status": "Available",
       "exampleTitle": "One practice round",
       "practiceTitle": "Practise today",
       "toLanguage": "Go to Language learning"
@@ -2407,11 +2418,11 @@
       "title": "Ways to learn",
       "words": {
         "title": "Vocabulary",
-        "status": "Word Atlas · opens in a new tab"
+        "status": "1,000 software engineering terms"
       },
       "coach": {
         "title": "Speaking coach",
-        "status": "Opening soon"
+        "status": "5 situations · 6 turns each"
       },
       "weekly": {
         "title": "Weekly reading"
@@ -2429,8 +2440,8 @@
         "Corrections",
         "More natural"
       ],
-      "status": "Opening soon",
-      "more": "About the language coach"
+      "status": "5 situations · 6 turns each",
+      "more": "Start practising"
     },
     "weekly": {
       "label": "Weekly reading",
@@ -2785,5 +2796,123 @@
     "contactPage": "the Contact us page",
     "mail": "Mail",
     "fullPolicy": "Read the full text"
+  },
+  "practice": {
+    "loading": "Loading practice…",
+    "choose": "Choose a conversation",
+    "scenes": {
+      "clinic": "Booking a clinic visit",
+      "interview": "A job interview",
+      "bank": "Opening a bank account",
+      "rental": "Viewing an apartment",
+      "chat": "Meeting a neighbour"
+    },
+    "goals": {
+      "clinic": "Explain why you’re calling and agree on a time.",
+      "interview": "Introduce yourself and describe a project you worked on.",
+      "bank": "Describe your needs and ask the teller about fees.",
+      "rental": "Ask about utilities, rent and the move-in date.",
+      "chat": "Start a conversation and suggest a weekend activity."
+    },
+    "goal": "Your goal",
+    "format": "Six turns in English. Get up to two corrections each turn and a recap at the end.",
+    "privacy": "Audio stays on this device. Only the text you send goes to COAN and its AI provider. Use fictional details. COAN keeps the conversation for 30 days. You can delete it sooner.",
+    "consent": "I agree to text processing and storage for this practice.",
+    "login": "Sign in to practise",
+    "verify": "Verify your email to start practising.",
+    "start": "Start conversation",
+    "loadError": "Your history could not be loaded.",
+    "reload": "Refresh history",
+    "error": "Couldn’t complete this step. Try again.",
+    "limit": "Today’s practice limit has been reached. Come back tomorrow.",
+    "conflict": "This conversation changed. Go back and reopen it from history.",
+    "history": "Past 30 days",
+    "delete": "Delete",
+    "confirm": "Delete permanently",
+    "cancel": "Cancel",
+    "dialogue": "Conversation",
+    "hear": "Listen",
+    "back": "All conversations",
+    "mic": "Use microphone",
+    "listening": "Listening… Cancel",
+    "micError": "Couldn’t hear you. Try again or type your reply.",
+    "voiceError": "No local English voice is available.",
+    "answer": "Type or speak, then check the text before sending.",
+    "type": "Type your reply in English. Local voice recognition is unavailable.",
+    "sending": "Getting feedback…",
+    "send": "Send reply",
+    "summary": "Conversation recap",
+    "recurring": "Patterns to practise",
+    "none": "No repeated issues stood out.",
+    "remember": "Phrases to remember",
+    "feedback": "This turn",
+    "sample": "Sample reply. Live feedback is unavailable.",
+    "clear": "No corrections this time.",
+    "natural": "Another way to say it",
+    "level": "Estimated level for this text only · {level}"
+  },
+  "words": {
+    "title": "Software engineering vocabulary",
+    "loading": "Loading vocabulary…",
+    "mode": "Practice mode",
+    "meaning": "Choose the word",
+    "spelling": "Spell the word",
+    "caught": "Reviews complete",
+    "next": "Next review on {date}",
+    "deck": "All engineering terms",
+    "studied": "{count} of {total} terms studied",
+    "due": "Due now",
+    "fresh": "New words left",
+    "how": "Each topic has 50 terms. Due reviews come first. Rate each answer to schedule your next review.",
+    "guest": "Saved in this browser. Signing in merges your reviews with your account.",
+    "syncing": "Syncing reviews…",
+    "synced": "Progress synced to your account.",
+    "offline": "Can’t sync right now. Reviews saved here will sync when you reconnect.",
+    "storage": "Couldn’t save progress. Allow browser storage and try again.",
+    "retry": "Try again",
+    "login": "Sign in to sync",
+    "review": "Review",
+    "new": "New word",
+    "type": "Type the English word or phrase",
+    "check": "Check spelling",
+    "show": "Show answer",
+    "correct": "That’s right.",
+    "wrong": "You answered “{answer}”. The answer is",
+    "solution": "Answer",
+    "uk": "UK",
+    "us": "US",
+    "audioError": "Audio unavailable. Try again.",
+    "rate": "How well did you remember it?",
+    "again": "Review again",
+    "hard": "Hard",
+    "good": "Good",
+    "easy": "Easy",
+    "back": "Language learning",
+    "excerpt": "Phonetics and recordings for 240 terms from",
+    "topic": "Topic",
+    "all": "All 20 topics",
+    "topics": {
+      "git": "Version control",
+      "review": "Code review",
+      "planning": "Planning and collaboration",
+      "coding": "Programming basics",
+      "design": "Object-oriented design",
+      "structures": "Data structures",
+      "algorithms": "Algorithms and complexity",
+      "concurrency": "Concurrency",
+      "systems": "Systems and runtimes",
+      "testing": "Testing",
+      "debugging": "Debugging",
+      "api": "API development",
+      "networking": "Networking",
+      "database": "Databases",
+      "storage": "Storage and caching",
+      "architecture": "System architecture",
+      "web": "Web development",
+      "security": "Application security",
+      "delivery": "Build and release",
+      "operations": "Monitoring and on-call"
+    },
+    "voices": "Audio for the other 760 terms generated locally with"
   }
 }

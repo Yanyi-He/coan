@@ -151,5 +151,13 @@ Checked 2026-11-19 by opening each page.
 - Classes: [Language classes funded by the Government of Canada (LINC / CLIC)](https://www.canada.ca/en/immigration-refugees-citizenship/services/settle-canada/language-skills/classes.html); [CLB online self-assessment](https://www.clb-osa.ca/), which now redirects to ClearPath (Achēv).
 - Tests: [IELTS](https://ielts.org/), [CELPIP](https://www.celpip.ca/), [TEF Canada](https://www.lefrancaisdesaffaires.fr/candidat/test-evaluation-francais/tef-canada/presentation/).
 - An Ontario page for adult ESL classes was looked for and not found, so none is listed.
-- Vocabulary links out to [词光 Word Atlas](https://0xlei.tech/words/) ([repository](https://github.com/designfuchen/word-atlas): app code MIT, word data CC BY 4.0, "Word Atlas contributors"). Only a link is used today; when its data is brought into COAN (sprint S4b), credit it on `/credits` and on the vocabulary page.
+- The résumé review and export checks refer to [Job Bank’s résumé writing guidance](https://www.jobbank.gc.ca/findajob/resources/write-good-resume?wbdisable=true).
 
+
+## Software engineering vocabulary
+
+The 1,000 terms in `frontend/src/content/words.json` cover 20 topics with 50 items each, including engineering phrases and abbreviations. COAN supplies the selection, bilingual technical definitions and workplace examples.
+
+- For 240 terms, the pronunciations and 480 unmodified recordings come from [Word Atlas contributors（词光）](https://github.com/designfuchen/word-atlas/tree/707b475535483e45dacb65643fb7a13e445ac693) at revision `707b475535483e45dacb65643fb7a13e445ac693`. [Content terms](https://github.com/designfuchen/word-atlas/blob/707b475535483e45dacb65643fb7a13e445ac693/CONTENT_LICENSE.md) apply under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution appears on `/language/words` and `/credits`.
+- The remaining 760 use [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), generated locally using `bf_emma` and `af_heart`. Phonetic hints are approximations based on the synthesis inputs with manual overrides for engineering readings. Both sources are synthetic. Review technical pronunciations before relying on them.
+- `python3 frontend/scripts/import-words.py` checks the deck and local MP3s, then refreshes `backend/apps/language/data/words.json`. To rebuild missing audio from the repository root, use a Python 3.12 environment with `kokoro-onnx==0.5.0` and `lameenc`, then run `python frontend/scripts/import-words.py /tmp/coan-word-cache`. The script reuses existing files. Move the affected clips aside when revising pronunciations. Source models stay in the cache. The browser fetches one static MP3 only when a learner presses play.

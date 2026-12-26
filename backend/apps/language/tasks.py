@@ -35,3 +35,16 @@ def weekly_read() -> dict[str, str]:
 @shared_task(name="language.expire_speaking", time_limit=120)
 def expire_speaking() -> int:
     return services.expire_stale()
+
+
+@shared_task(name="language.purge_coach")
+def purge_coach() -> int:
+    from django.utils import timezone
+
+    from apps.core.models import DailyCount
+
+    from .models import CoachSession
+    from .practice import cutoff
+
+    DailyCount.objects.filter(key__startswith="coach.", day__lt=timezone.localdate()).delete()
+    return CoachSession.objects.filter(created_at__lte=cutoff()).delete()[0]

@@ -404,13 +404,19 @@ CAREER_REVIEWS = {
     "MAX_RECOVERIES": 1,
 }
 
-# The tailored version a member may ask for after a review: rewrite, gates, final read, at most REWRITE_LOOPS
-# rounds of feedback. It has its own budget; a normal run sends 5-11 requests (docs/AGENT-PLATFORM.md §7.10).
+# Traces of résumé reviews for an OpenTelemetry collector (apps/core/tracing.py). Empty: nothing is sent.
+OTEL_EXPORTER_OTLP_ENDPOINT = env("OTEL_EXPORTER_OTLP_ENDPOINT", "")
+OTEL_EXPORTER_OTLP_HEADERS = env("OTEL_EXPORTER_OTLP_HEADERS", "")
+
+# The tailored version a member may ask for after a review: rewrite, gates, final read, at most two rounds of
+# feedback. It has its own budget; a normal run sends 5-11 requests (docs/AGENT-PLATFORM.md §7.10).
 CAREER_TAILORING = {
     "ENABLED": env_bool("CAREER_TAILORING_ENABLED", True),
     "SITE_PER_DAY": int(env("CAREER_TAILORING_SITE_PER_DAY", "30")),
     "MAX_TRIES": 3,  # per review; only a run that failed can be started again
-    "REWRITE_LOOPS": 2,
+    # How a tailoring preset (agent_runtime/career/presets.py) is picked: "uniform" tries each equally often,
+    # "linear_ts", "linucb" or "epsilon_greedy" learn from what members kept, and a preset's name pins it.
+    "POLICY": env("CAREER_TAILORING_POLICY", "uniform"),
     "MAX_PAGES": 2,
     "MAX_CALLS": 32,
     "MAX_TOKENS": 160_000,
@@ -431,3 +437,15 @@ LOGGING = {
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")},
     "loggers": {"django.db.backends": {"level": "WARNING"}},
 }
+
+# Separate from OPENAI_* (the existing DeepSeek-compatible client). Opt in per grant.
+OPENAI_PROMO = {
+    "confirmed": env_bool("COAN_PROMO_ONLY", False),
+    "key": env("COAN_PROMO_KEY", ""),
+    "organization": env("COAN_PROMO_ORG", ""),
+    "project": env("COAN_PROMO_PROJECT", ""),
+    "remaining": env("COAN_PROMO_USD", ""),
+    "expires": env("COAN_PROMO_EXPIRES", ""),
+}
+COACH_PER_DAY = int(env("COACH_PER_DAY", "5"))
+COACH_SITE_PER_DAY = int(env("COACH_SITE_PER_DAY", "100"))

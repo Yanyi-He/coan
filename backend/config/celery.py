@@ -30,6 +30,10 @@ app.conf.beat_schedule = {
         "task": "language.weekly_read",
         "schedule": crontab(day_of_week="mon", hour=6, minute=0),
     },
+    "language-purge-coach": {
+        "task": "language.purge_coach",
+        "schedule": crontab(minute=15),
+    },
     "language-expire-speaking": {
         "task": "language.expire_speaking",
         "schedule": crontab(hour=7, minute=10),

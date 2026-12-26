@@ -8,7 +8,7 @@ import { backend } from "@/server/backend";
 // is rendered per request instead of at build time (where it baked in the build machine's URL).
 export const dynamic = "force-dynamic";
 
-const PATHS = ["", "/forum", "/events", "/employment", "/assistant", "/assistant/settlement", "/assistant/career", "/assistant/language", "/assistant/how-it-works", "/employment/jobs", "/mentorship", "/mentorship/people", "/shop", "/stories", "/about", "/privacy", "/terms", "/accessibility", "/volunteer", "/credits", "/language", "/language/weekly", "/donate", "/contact", `/events/${TREE_EVENT_SLUG}`, ...GUIDES.map((g) => `/stories/${g.slug}`), ...STATIC_STORIES.map((s) => `/stories/${s.slug}`)];
+const PATHS = ["", "/forum", "/events", "/employment", "/assistant", "/assistant/settlement", "/assistant/career", "/assistant/language", "/assistant/how-it-works", "/employment/jobs", "/mentorship", "/mentorship/people", "/shop", "/stories", "/about", "/privacy", "/terms", "/accessibility", "/volunteer", "/credits", "/language", "/language/weekly", "/language/words", "/donate", "/contact", `/events/${TREE_EVENT_SLUG}`, ...GUIDES.map((g) => `/stories/${g.slug}`), ...STATIC_STORIES.map((s) => `/stories/${s.slug}`)];
 
 type Entry = { path: string; langs: string[]; updated_at: string };
 

@@ -21,7 +21,7 @@ and an unusable password. Its email and username become free for a new registrat
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from django.contrib.auth import get_user_model
@@ -51,7 +51,7 @@ def export_account(user: Any) -> dict[str, Any]:
     from apps.contact.models import ContactMessage
     from apps.events.models import Event, Registration
     from apps.forum.models import Comment, Post, SavedPost
-    from apps.language.models import SpeakingRequest
+    from apps.language.models import CoachSession, SpeakingRequest, WordProgress
     from apps.mentorship.models import MentorshipProfile
     from apps.messaging.models import Message
     from apps.newsletter.models import Subscriber
@@ -185,6 +185,19 @@ def export_account(user: Any) -> dict[str, Any]:
             "public_consent_at",
             "created_at",
         ),
+        "coach_sessions": [
+            {"scenario": s.scenario, "language": s.lang, "created_at": _iso(s.created_at), "turns": s.turns}
+            for s in CoachSession.objects.filter(user=user, created_at__gt=timezone.now() - timedelta(days=30))
+        ],
+        "word_progress": [
+            {
+                "deck": p.deck,
+                "word": p.word,
+                "card": p.card,
+                "reviews": [{"at": _iso(r.at), "mode": r.mode, "rating": r.rating} for r in p.reviews.all()],
+            }
+            for p in WordProgress.objects.filter(user=user).prefetch_related("reviews")
+        ],
         "speaking_requests": _rows(
             SpeakingRequest.objects.filter(user=user).order_by("created_at"),
             "topic",
@@ -283,11 +296,12 @@ def delete_account(user: Any, *, password: str) -> None:
     from apps.agent.models import AgentFeedback, AgentSession
     from apps.career.models import AttestedFact, ResumeReview
     from apps.contact.models import ContactMessage
+    from apps.core.models import DailyCount
     from apps.events import services as events
     from apps.events.models import Registration
     from apps.forum.models import Comment, ContentStatus, Post, SavedPost
     from apps.language import services as language
-    from apps.language.models import SpeakingRequest
+    from apps.language.models import CoachSession, SpeakingRequest, WordProgress
     from apps.mentorship.models import Match, MatchRequest, MentorshipProfile
     from apps.messaging.models import Block, Message
     from apps.newsletter.models import Subscriber
@@ -306,6 +320,9 @@ def delete_account(user: Any, *, password: str) -> None:
     with transaction.atomic():
         user = get_user_model().objects.select_for_update().get(pk=user.pk)
 
+        DailyCount.objects.filter(key=f"coach.{user.pk}").delete()
+        CoachSession.objects.filter(user=user).delete()
+        WordProgress.objects.filter(user=user).delete()
         # Withdraw what is still in progress, through the same services members use
         for order in Redemption.objects.select_for_update().filter(user=user, status__in=shop.OPEN_STATUSES):
             shop._cancel_and_refund(order, note=f"Order R{order.pk:06d} cancelled: account closed")

@@ -2,6 +2,7 @@
 
 python manage.py agent_export --format bandit > bandit.jsonl
 python manage.py agent_export --format dpo    > preferences.jsonl
+python manage.py agent_export --kind resume_panel > tailoring.jsonl   # only runs whose member agreed; no text
 """
 
 from __future__ import annotations
@@ -9,19 +10,27 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from agent_runtime.dpo import LoggedTurn, preference_pairs
 from apps.agent.models import AgentTurn
+from apps.career import learning
 
 
 class Command(BaseCommand):
     help = "Export agent trajectories as bandit logs or DPO preference pairs (JSONL)."
 
     def add_arguments(self, parser: Any) -> None:
+        parser.add_argument("--kind", choices=["strategy", "resume_panel"], default="strategy")
         parser.add_argument("--format", choices=["bandit", "dpo"], default="bandit")
 
     def handle(self, *args: Any, **opts: Any) -> None:
+        if opts["kind"] == "resume_panel":
+            if opts["format"] != "bandit":
+                raise CommandError("Tailoring runs are kept as numbers only: there is no text for preference pairs.")
+            for record in learning.records():
+                self.stdout.write(json.dumps(record, ensure_ascii=False))
+            return
         turns = AgentTurn.objects.filter(reward__isnull=False).select_related("session").order_by("id")
         if opts["format"] == "bandit":
             for t in turns.iterator():

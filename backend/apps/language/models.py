@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import uuid
+
 from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
@@ -164,3 +166,37 @@ class SpeakingRequest(TimeStampedModel):
                 name="one_speaking_request_per_week",
             )
         ]
+
+
+class CoachSession(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    scenario = models.CharField(max_length=16)
+    lang = models.CharField(max_length=2)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    # Six ordered events, each with transcript, structured feedback and usage.
+    turns = models.JSONField(default=list)
+    lease = models.UUIDField(null=True)
+    busy_until = models.DateTimeField(null=True)
+
+
+class WordProgress(models.Model):
+    CURRENT_DECK = "sde"
+    deck = models.CharField(max_length=16, default=CURRENT_DECK)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    word = models.CharField(max_length=40)
+    card = models.JSONField(default=dict)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "deck", "word"], name="unique_member_deck_word")]
+
+
+class WordReview(models.Model):
+    progress = models.ForeignKey(WordProgress, related_name="reviews", on_delete=models.CASCADE)
+    event_id = models.UUIDField()
+    at = models.DateTimeField()
+    mode = models.CharField(max_length=10)
+    rating = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["progress", "event_id"], name="unique_word_event")]

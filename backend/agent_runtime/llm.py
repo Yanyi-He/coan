@@ -333,7 +333,7 @@ _SPLIT = re.compile(r"[?？]|以及|同时|还有|另外|\band also\b|\bas well 
 class OfflineLLM:
     """Builds answers by extracting the most relevant sentences from the provided sources."""
 
-    name = "offline"
+    name = model = "offline"
     available = False  # signals callers (e.g. translation) that no generative model is configured
 
     # Deterministic structured replies, keyed by schema: factory(system, messages) -> dict or model instance.

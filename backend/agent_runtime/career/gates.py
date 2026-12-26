@@ -70,7 +70,7 @@ def entailment(ctx: RunContext, changes: list[Change], sources: Sources) -> dict
     cites and the member's facts, not the whole résumé: a tool used elsewhere does not support this line."""
     if not changes:
         return {}
-    items = [{"change_id": c.id, "sources": evidence(c, sources), "rewritten": c.revised} for c in changes]
+    items = [{"change_id": c.id, **evidence(c, sources), "rewritten": c.revised} for c in changes]
     try:
         reply = ctx.call_json(
             EntailmentReply,
@@ -85,29 +85,30 @@ def entailment(ctx: RunContext, changes: list[Change], sources: Sources) -> dict
     except StructuredOutputError as exc:
         # Without a verdict nothing can be shown as true: stop rather than let unchecked lines through
         raise StageFailed("truth_check_failed", "The rewritten lines could not be checked.") from exc
-    verdicts = {i.change_id: i for i in reply.items}
+    counts = Counter(i.change_id for i in reply.items)
+    verdicts = {i.change_id: i for i in reply.items if counts[i.change_id] == 1}
     out = {}
     for c in changes:
         verdict = verdicts.get(c.id)
         if verdict is None:
             out[c.id] = "not_checked"
-        elif not verdict.supported:
+        elif not verdict.supported or verdict.unsupported.strip():
             out[c.id] = verdict.unsupported or "unsupported"
     return out
 
 
-def evidence(change: Change, sources: Sources) -> list[str]:
-    ir = sources.ir
+def evidence(change: Change, sources: Sources) -> dict[str, object]:
+    """Give the judge only eligible evidence. Neighbouring tasks can prime unsupported associations."""
     entry = re.match(r"\w+\[(\d+)\]\.entries\[(\d+)\]", change.path)
-    out = [change.original]
+    out: dict[str, object] = {"line": change.original}
     if entry:
-        e = ir.sections[int(entry.group(1))].entries[int(entry.group(2))]
-        out += [p for p in (e.heading, e.org) if p]
-        out += [b.text for b in e.bullets if b.text != change.original]
-    out += [t for t in sources.support_text(change.support) if t not in out]
-    for f in sources.facts:
-        if f.keyword in change.keywords or f.target == change.path:
-            out.append(f"The member confirmed: {confirmed(f)}")
+        e = sources.ir.sections[int(entry.group(1))].entries[int(entry.group(2))]
+        out["job"] = ", ".join(p for p in (e.heading, e.org) if p)
+    if change.path.startswith(("summary[", "skills[")):
+        out["cited"] = [sources.bullets[p] for p in change.support if p in sources.bullets]
+    out["member_said"] = [
+        confirmed(f) for f in sources.facts if f.keyword in change.keywords or f.target == change.path
+    ]
     return out
 
 

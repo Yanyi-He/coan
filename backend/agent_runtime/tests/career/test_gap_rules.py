@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from agent_runtime.career.gap import _present, apply_semantic, fit, keyword_gap, norm
+from agent_runtime.career.gap import _present, apply_semantic, fit, keyword_gap, norm, open_requirements
 from agent_runtime.career.parse import parse
 from agent_runtime.career.redact import redact
 from agent_runtime.career.rules import ats, writing
@@ -219,3 +219,48 @@ def test_sql_does_not_show_a_specific_database():
 
 def test_ats_keyword_matching_stays_literal():
     assert not _present("SQL", norm("Wrote MySQL queries"))[0]
+
+
+@pytest.mark.parametrize(
+    ("school", "covered"),
+    [
+        ("BEng Mechanical Engineering, Sample Polytechnic    2013 - 2017", True),
+        ("MSc Statistics, Sample University    2024 - 2026", True),
+        ("Welding Diploma, Sample College    2013 - 2015", False),
+    ],
+)
+def test_a_degree_counts_without_the_word(school, covered):
+    ir = parse(f"EXPERIENCE\nWorker, Shop    2018 - 2020\n- Made the beds and ma's lunch\nEDUCATION\n{school}")
+    posting = jd([("must", "Degree", ["degree"]), ("must", "Degree", ["bachelor's degree"])])
+    assert [i.bucket == "has" for i in keyword_gap(ir, posting).items] == [covered, covered]
+
+
+def test_the_model_is_told_which_words_are_missing():
+    ir = parse("EXPERIENCE\nAnalyst, Shop    2018 - 2020\n- Lead root cause analysis for customer returns")
+    wanted = (["root cause analysis", "corrective actions"], ["root cause analysis"], ["forklift"])
+    posting = jd([("must", words[0], words) for words in wanted])
+    assert open_requirements(keyword_gap(ir, posting), ir, posting) == [
+        {"id": "r1", "words_found": ["root cause analysis"], "words_not_found": ["corrective actions"]},
+        {"id": "r3", "words_found": [], "words_not_found": ["forklift"]},
+    ]
+
+
+def test_a_citation_for_the_known_half_does_not_complete_a_compound_requirement(ir):
+    posting = jd([("must", "Python and Kubernetes", ["Python", "Kubernetes"])])
+    analysis = keyword_gap(ir, posting)
+    matches = SemanticMatches(matches=[{"requirement_id": "r1", "bucket": "has", "support": analysis.items[0].support}])
+    result, rejected = apply_semantic(analysis, matches, ir, posting)
+    assert rejected and result.items[0].bucket == "partial"
+
+
+def test_open_requirements_respects_confirmed_skills_and_empty_keywords(ir):
+    from agent_runtime.career.gap import apply_attested
+    from agent_runtime.career.schemas import Fact
+
+    posting = jd([("must", "Python, Kafka and Kubernetes", ["Python", "Kafka", "Kubernetes"]), ("must", "French", [])])
+    facts = [Fact(id="f1", kind="skill", keyword="Kafka")]
+    result = apply_attested(keyword_gap(ir, posting), ir, posting, facts)
+    assert open_requirements(result, ir, posting, facts) == [
+        {"id": "r1", "words_found": ["Python", "Kafka"], "words_not_found": ["Kubernetes"]},
+        {"id": "r2", "words_found": [], "words_not_found": ["French"]},
+    ]
