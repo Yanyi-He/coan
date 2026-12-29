@@ -51,7 +51,7 @@ export default async function JobsPage({
   const filters = clean(raw);
   const page = Math.max(1, Number.parseInt(filters.page ?? "1", 10) || 1);
   const query = new URLSearchParams({ ...filters, page: String(page), page_size: "48" });
-  const data = await backend<Paginated<Job>>(`/jobs?${query}`, { auth: false, revalidate: 300 }).catch(() => null);
+  const data = await backend<Paginated<Job>>(`/jobs?${query}`, { auth: false }).catch(() => null);
   const link = (p: number) => {
     const next = new URLSearchParams({ ...filters, page: String(p) });
     return `/employment/jobs?${next}`;

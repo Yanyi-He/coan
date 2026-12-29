@@ -90,11 +90,11 @@ Checked 2026-11-18. Listings link back to the employer's own posting; COAN store
 
 | Source | Interface | Documentation | Terms that apply |
 | --- | --- | --- | --- |
-| Greenhouse | `boards-api.greenhouse.io/v1/boards/{token}/jobs` | [Job Board API](https://developers.greenhouse.io/job-board.html) | Public, no key; robots.txt disallows only `/embed/` |
+| Greenhouse | `boards-api.greenhouse.io/v1/boards/{token}/jobs` | [Job Board API](https://docs.greenhouse.io/job-board.html) | Public, no key; robots.txt disallows only `/embed/` |
 | Lever | `api.lever.co/v0/postings/{site}` | [Postings API](https://github.com/lever/postings-api) | Public, no key; robots.txt asks for a 1-second crawl delay |
 | Ashby | `api.ashbyhq.com/posting-api/job-board/{name}` | [Public job posting API](https://developers.ashbyhq.com/docs/public-job-posting-api) | Public, no key; no robots.txt is served |
-| Workday | `{host}/wday/cxs/{tenant}/{site}/jobs` | No public documentation; this is the search the career site's own page calls | Each tenant's robots.txt is read first. RBC's disallows its career site, so RBC is excluded. TD, CIBC, Manulife and Sun Life answered 429 to every check and are not listed. |
-| Adzuna | `api.adzuna.com/v1/api/jobs/{country}/search/{page}` | [Search](https://developer.adzuna.com/docs/search) | [Terms](https://developer.adzuna.com/docs/terms_of_service): each displayed listing needs an "Adzuna" label linked to the local Adzuna site; organisations need a licence after a 14-day trial. The source is inactive until COAN agrees terms with Adzuna. |
+| Workday | `{host}/wday/cxs/{tenant}/{site}/jobs` | No public documentation; this is the search the career site's own page calls | Each tenant's robots.txt is read first. RBC's disallows its career site, so RBC is excluded. Individual tenants, including CIBC, may respond with 429. The crawler respects those limits. |
+| Adzuna | `api.adzuna.com/v1/api/jobs/{country}/search/{page}` | [Search](https://developer.adzuna.com/docs/search) | [Terms](https://developer.adzuna.com/docs/terms_of_service): each displayed listing needs an "Adzuna" label linked to the local Adzuna site; organisations need a licence after a 14-day trial. The adapter skips requests unless credentials are configured. |
 
 Not used, with the reason:
 

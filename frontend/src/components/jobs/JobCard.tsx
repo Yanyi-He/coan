@@ -19,7 +19,7 @@ export function JobCard({ job, tone = "dark" }: { job: Job; tone?: "dark" | "lig
     <article className={`job-card ${tone === "dark" ? "night-card" : "day-card"}`}>
       <h3 className="job-card__title">
         <a href={job.url} target="_blank" rel="noopener noreferrer" className="job-card__link">
-          {/* A job opened by its address may not have a Chinese title yet: it keeps the employer's */}
+          {/* Keep untranslated job titles in the employer’s original language. */}
           <span {...(job.title_lang === "en" && locale !== "en" ? { lang: "en", translate: "no" as const } : {})}>{job.title}</span>
           <span className="u-visually-hidden"> ({t("opensNew")})</span>
         </a>

@@ -12,7 +12,7 @@ import { JobCard } from "./JobCard";
 
 /**
  * "Latest jobs" on the employment page: a tab per category (with its count) and the newest
- * six in the chosen one. Arrow keys move between tabs (WAI-ARIA tabs pattern). The data comes
+ * postings in the chosen one. Arrow keys move between tabs (WAI-ARIA tabs pattern). The data comes
  * from the server page; `summary` is null when the API is unavailable.
  */
 export function JobsModule({ summary, retry }: { summary: JobSummary | null; retry?: React.ReactNode }) {

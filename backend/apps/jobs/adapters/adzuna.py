@@ -4,8 +4,8 @@ GET https://api.adzuna.com/v1/api/jobs/{country}/search/{page}?app_id=…&app_ke
 
 Needs ADZUNA_APP_ID and ADZUNA_APP_KEY. Adzuna's terms (developer.adzuna.com/docs/terms_of_service)
 allow publishing listings with an "Adzuna" label linked to the local Adzuna site on each listing,
-and ask organisations to agree a licence after a 14-day trial, so the seeded source is inactive
-until COAN has confirmed terms with Adzuna. Without keys the source is skipped, not failed.
+and ask organisations to agree a licence after a 14-day trial, so confirm the terms before
+configuring credentials. Without keys the source is skipped, not failed.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from typing import Any
 
 from django.conf import settings
 
-from .base import PoliteClient, RawJob, SourceSkipped, SourceSpec, parse_iso
+from .base import PoliteClient, RawJob, SourceSkipped, SourceSpec, job_rows, parse_iso
 
 API = "https://api.adzuna.com/v1/api/jobs/{country}/search/{page}"
 ATTRIBUTION_URL = {"ca": "https://www.adzuna.ca", "us": "https://www.adzuna.com"}
@@ -22,7 +22,7 @@ ATTRIBUTION_URL = {"ca": "https://www.adzuna.ca", "us": "https://www.adzuna.com"
 
 def parse_adzuna(payload: dict[str, Any], country: str) -> list[RawJob]:
     jobs = []
-    for job in payload.get("results", []):
+    for job in job_rows(payload, "results"):
         loc = job.get("location") or {}
         area = loc.get("area") or []
         # area is [country, region, district, town]; rebuild "Town, Region, Country"

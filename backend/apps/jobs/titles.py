@@ -1,7 +1,7 @@
 """Job titles in Chinese.
 
-Postings come from employers' boards in English. The Chinese site lists a posting once its title has
-a Chinese version; company names, places and links stay as they are. After each crawl `fill_titles`:
+The Chinese site falls back to the employer's title. Crawls always reuse cached translations.
+When model enrichment is explicitly enabled, `fill_titles` also fills missing titles:
 
 1. copies titles already in the shared term cache (`TermTranslation`) onto new postings, then
 2. translates up to `limit` uncached titles, newest postings first, 50 per model call, within
@@ -19,6 +19,7 @@ import re
 from collections import defaultdict
 
 from django.core.cache import cache
+from django.db import transaction
 
 from apps.core.models import TermTranslation
 
@@ -64,6 +65,16 @@ def _apply(found: dict[str, str], titles: dict[str, list[int]]) -> int:
     for k, text in found.items():
         updated += JobPosting.objects.filter(pk__in=titles.get(k, []), title_zh="").update(title_zh=text)
     return updated
+
+
+def apply_cached_titles(source_id: int) -> int:
+    """Look up all missing titles on this board without a model or a batch limit."""
+    titles: dict[str, list[int]] = defaultdict(list)
+    rows = JobPosting.objects.filter(source_id=source_id, status="active", title_zh="").values_list("pk", "title")
+    for pk, title in rows.iterator():
+        titles[key(title)].append(pk)
+    cached = TermTranslation.objects.filter(kind="title", lang="zh", key__in=titles).values_list("key", "text")
+    return _apply(dict(cached), titles)
 
 
 def check(source: str, out: str) -> bool:
@@ -134,4 +145,9 @@ def correct(term: TermTranslation) -> int:
     """After staff edit a title: mark it a person's and copy it onto every posting with that title."""
     TermTranslation.objects.filter(pk=term.pk).update(by="human", text=term.text)
     pks = [pk for pk, title in visible().values_list("pk", "title") if key(title) == term.key]
-    return JobPosting.objects.filter(pk__in=pks).update(title_zh=term.text)
+    from .services import invalidate_summary
+
+    updated = JobPosting.objects.filter(pk__in=pks).update(title_zh=term.text)
+    if updated:
+        transaction.on_commit(invalidate_summary, robust=True)
+    return updated

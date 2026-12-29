@@ -9,14 +9,14 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from .base import PoliteClient, RawJob, SourceSpec
+from .base import PoliteClient, RawJob, SourceSpec, job_rows
 
 API = "https://api.lever.co/v0/postings/{site}?mode=json"
 
 
 def parse_lever(payload: list[dict[str, Any]], company: str) -> list[RawJob]:
     jobs = []
-    for job in payload:
+    for job in job_rows(payload):
         cats = job.get("categories") or {}
         locations = cats.get("allLocations") or ([cats["location"]] if cats.get("location") else [])
         created = job.get("createdAt")

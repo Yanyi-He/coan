@@ -3,8 +3,8 @@
     python manage.py translate_job_titles --limit 200   # translate up to 200 uncached titles here
     python manage.py translate_job_titles --count       # how many listed postings have none yet
 
-The crawl runs the same step after each source (jobs.translate_titles), inside translation's
-daily budget.
+Manual translation uses the translation budget. Automatic crawls only use cached titles unless
+JOBS_MODEL_ENRICHMENT is enabled.
 """
 
 from __future__ import annotations

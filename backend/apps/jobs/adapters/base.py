@@ -198,6 +198,15 @@ class PoliteClient:
         return self.request("POST", url, json=payload, **kwargs).json()
 
 
+def job_rows(payload: Any, field: str | None = None) -> list[dict[str, Any]]:
+    """Require a real list, including an explicitly empty board, before counting any absences."""
+    if field is not None:
+        payload = payload.get(field) if isinstance(payload, dict) else None
+    if not isinstance(payload, list) or any(not isinstance(row, dict) for row in payload):
+        raise ValueError("Invalid job board response: expected a list of postings")
+    return payload
+
+
 def parse_iso(value: Any) -> datetime | None:
     if not value or not isinstance(value, str):
         return None

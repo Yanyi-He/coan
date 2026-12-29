@@ -34,7 +34,7 @@ class JobCardSerializer(serializers.ModelSerializer):
         return obj.title_zh if self._lang() == "zh" and obj.title_zh else obj.title
 
     def get_title_lang(self, obj: JobPosting) -> str:
-        """ "en" when the Chinese site shows an untranslated title (a job opened by its address)."""
+        """Mark the original title as English even on Chinese lists and summaries."""
         return "zh" if self._lang() == "zh" and obj.title_zh else "en"
 
     def get_location(self, obj: JobPosting) -> str:

@@ -24,7 +24,10 @@ app.conf.beat_schedule = {
     },
     "jobs-crawl-all": {
         "task": "jobs.crawl_all",
-        "schedule": crontab(minute=20, hour="*/6"),
+        # Check for missed runs after sleep or downtime. Only sources due in this window are queued.
+        "schedule": crontab(minute="5,20,35,50"),
+        "kwargs": {"scheduled": True},
+        "options": {"expires": 900},
     },
     "language-weekly-read": {
         "task": "language.weekly_read",

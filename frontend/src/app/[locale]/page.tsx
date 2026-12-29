@@ -20,7 +20,8 @@ import { formatDate } from "@/lib/format";
 import type { HomePayload, JobCard, JobSummary } from "@/lib/types";
 import { backend } from "@/server/backend";
 
-export const revalidate = 60;
+// Django invalidates the jobs summary on each crawl. Keep the other home data on its own cache.
+export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 async function loadJobs(): Promise<JobSummary | null> {
   try {
-    return await backend<JobSummary>("/jobs/summary", { auth: false, revalidate: 300 });
+    return await backend<JobSummary>("/jobs/summary", { auth: false });
   } catch {
     return null; // the ticker simply does not render
   }

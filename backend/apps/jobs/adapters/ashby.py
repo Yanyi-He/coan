@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .base import PoliteClient, RawJob, SourceSpec, parse_iso
+from .base import PoliteClient, RawJob, SourceSpec, job_rows, parse_iso
 
 API = "https://api.ashbyhq.com/posting-api/job-board/{name}"
 
@@ -21,7 +21,7 @@ def _address_text(address: dict[str, Any] | None) -> str:
 
 def parse_ashby(payload: dict[str, Any], company: str) -> list[RawJob]:
     jobs = []
-    for job in payload.get("jobs", []):
+    for job in job_rows(payload, "jobs"):
         if job.get("isListed") is False:
             continue
         places = [job.get("location") or "", _address_text(job.get("address"))]

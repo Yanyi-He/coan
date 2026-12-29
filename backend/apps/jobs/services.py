@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterable
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
+import httpx
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -19,11 +20,13 @@ from apps.notifications.services import notify
 
 from . import normalize
 from .adapters import ADAPTERS, PoliteClient, RawJob, SourceBlocked, SourceSkipped, SourceSpec
+from .adapters.base import RobotsUnavailable
 from .models import CrawlRun, JobPosting, JobSource
 
 log = logging.getLogger(__name__)
 
-SUMMARY_CACHE_KEY = "jobs:summary:v1"
+SUMMARY_CACHE_KEY = "jobs:summary:v2"
+NETWORK_ERROR = "network: "
 EXPIRE_AFTER_MISSED = 3
 BREAKER_AFTER_FAILURES = 5
 # Lower is better: an employer's own board beats an aggregator's copy of the same job
@@ -46,17 +49,19 @@ def invalidate_summary() -> None:
     cache.delete_many([summary_cache_key(lang) for lang in ("en", "zh")])
 
 
+def inside_minimum_interval(source: JobSource, now: datetime) -> bool:
+    """A failed page can still consume the feed's request quota."""
+    if not source.last_run_at or source.last_status not in (CrawlRun.Status.OK, CrawlRun.Status.ERROR):
+        return False
+    hours = float(source.config.get("min_hours_between_runs") or 0)
+    return hours > 0 and now - source.last_run_at < timedelta(hours=hours)
+
+
 def crawl_source(source: JobSource, *, client: PoliteClient | None = None) -> CrawlRun:
     """Fetch and store one source. Never raises for a source problem: the run records it."""
     run = CrawlRun.objects.create(source=source)
-    # Metered APIs (Adzuna's free plan) run less often than the six-hourly schedule.
-    min_hours = float(source.config.get("min_hours_between_runs") or 0)
-    if (
-        min_hours
-        and source.last_status == CrawlRun.Status.OK
-        and source.last_run_at
-        and (timezone.now() - source.last_run_at < timedelta(hours=min_hours))
-    ):
+    if inside_minimum_interval(source, timezone.now()):
+        min_hours = float(source.config["min_hours_between_runs"])
         # Recorded on the run only: the source keeps the time of its last real run.
         run.status, run.error, run.finished_at = (
             CrawlRun.Status.SKIPPED,
@@ -70,6 +75,8 @@ def crawl_source(source: JobSource, *, client: PoliteClient | None = None) -> Cr
     client = client or PoliteClient(min_interval=float(source.config.get("min_interval", 1.0)))
     try:
         raws = adapter.fetch(client, _spec(source))
+        if raws and not any(raw.external_id and raw.title and raw.url for raw in raws):
+            raise ValueError("Job board returned no usable posting identifiers, titles or links")
     except SourceSkipped as exc:
         return _finish(run, source, CrawlRun.Status.SKIPPED, str(exc))
     except SourceBlocked as exc:
@@ -78,16 +85,39 @@ def crawl_source(source: JobSource, *, client: PoliteClient | None = None) -> Cr
         _notify_staff(source, f"Turned off: {exc}")
         return _finish(run, source, CrawlRun.Status.BLOCKED, str(exc))
     except Exception as exc:  # network, HTTP or parsing problems are recorded, not raised
+        # Offline laptops and robots.txt outages should not disable all employers.
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        cause = exc.__cause__ if isinstance(exc, RobotsUnavailable) else exc
+        if isinstance(cause, httpx.TransportError):
+            return _finish(run, source, CrawlRun.Status.ERROR, NETWORK_ERROR + type(cause).__name__)
+        if status == 429 or isinstance(exc, RobotsUnavailable):
+            reason = "HTTP 429" if status == 429 else str(exc)
+            return _finish(run, source, CrawlRun.Status.ERROR, reason)
+        # Adzuna sends credentials in query parameters. Never persist its exception URL.
+        if source.is_aggregator:
+            exc = RuntimeError(f"{type(exc).__name__} (HTTP {status})" if status else type(exc).__name__)
         log.warning("jobs.crawl_failed", extra={"source": source.key, "error": repr(exc)})
         return _fail(run, source, exc)
     finally:
         if own_client:
             client.close()
 
+    from .titles import apply_cached_titles
+
     run.fetched = len(raws)
-    store_postings(source, raws, run)
-    source.consecutive_failures = 0
-    return _finish(run, source, CrawlRun.Status.OK, "")
+    # Invalidate only once the summary's timestamp, titles and postings are committed together.
+    try:
+        with transaction.atomic():
+            store_postings(source, raws, run)
+            apply_cached_titles(source.pk)
+            source.consecutive_failures = 0
+            return _finish(run, source, CrawlRun.Status.OK, "")
+    except Exception as exc:
+        # Rolled-back writes must not appear in the counts or leave a permanently running task.
+        run.kept = run.created = run.updated = run.expired = 0
+        reason = f"storage: {type(exc).__name__}"
+        log.error("jobs.store_failed", extra={"source": source.key, "error": reason})
+        return _finish(run, source, CrawlRun.Status.ERROR, reason)
 
 
 @transaction.atomic
@@ -181,7 +211,7 @@ def store_postings(source: JobSource, raws: Iterable[RawJob], run: CrawlRun) -> 
     touched_keys |= set(gone.values_list("dedupe_key", flat=True))
     run.expired = gone.update(status=JobPosting.Status.EXPIRED)
     resolve_duplicates(touched_keys)
-    transaction.on_commit(invalidate_summary)
+    transaction.on_commit(invalidate_summary, robust=True)
 
 
 def resolve_duplicates(keys: Iterable[str]) -> None:

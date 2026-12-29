@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import messages from "../../../../messages/en.json";
+import zhMessages from "../../../../messages/zh.json";
 import type { JobCard as Job, JobSummary } from "@/lib/types";
 import { JobCard } from "../JobCard";
 import { JobsModule } from "../JobsModule";
@@ -73,6 +74,20 @@ describe("latest jobs", () => {
 });
 
 describe("job card", () => {
+  it("marks an untranslated employer title on a Chinese listing and respects an available translation", () => {
+    const card = (title: string, title_lang: Job["title_lang"]) => (
+      <NextIntlClientProvider locale="zh" messages={zhMessages} timeZone="America/Toronto">
+        <JobCard job={job(7, title, { title_lang })} />
+      </NextIntlClientProvider>
+    );
+    const { rerender } = render(card("Software Engineer", "en"));
+    const original = screen.getByText("Software Engineer");
+    expect(original.getAttribute("lang")).toBe("en");
+    expect(original.getAttribute("translate")).toBe("no");
+    rerender(card("软件工程师", "zh"));
+    expect(screen.getByText("软件工程师").hasAttribute("lang")).toBe(false);
+  });
+
   it("opens the employer's posting in a new tab and links the review to this job", () => {
     mount(<JobCard job={job(7, "Software Engineer")} />);
     const out = screen.getByRole("link", { name: /Software Engineer/ });

@@ -205,3 +205,30 @@ def test_requests_to_two_workday_tenants_are_spaced():
     finally:
         base.time.monotonic = original
     assert slept == [3.0]
+
+
+@pytest.mark.parametrize(
+    ("parse", "empty"),
+    [
+        (lambda p: parse_greenhouse(p, "Acme"), {"jobs": []}),
+        (lambda p: parse_ashby(p, "Acme"), {"jobs": []}),
+        (lambda p: parse_lever(p, "Acme"), []),
+        (lambda p: parse_adzuna(p, "ca"), {"results": []}),
+        (
+            lambda p: parse_workday(p, host="test", site="jobs", company="Acme", now=datetime.now(UTC)),
+            {"jobPostings": []},
+        ),
+    ],
+)
+def test_only_explicit_empty_lists_count_as_empty_boards(parse, empty):
+    assert parse(empty) == []
+    for malformed in ({}, {"error": "unavailable"}, {"jobs": {}}, [None]):
+        with pytest.raises(ValueError, match="expected a list"):
+            parse(malformed)
+
+
+def test_workday_board_with_only_broken_links_is_not_empty():
+    with pytest.raises(ValueError, match="without job paths"):
+        parse_workday(
+            {"jobPostings": [{"title": "Engineer"}]}, host="test", site="jobs", company="Acme", now=datetime.now(UTC)
+        )

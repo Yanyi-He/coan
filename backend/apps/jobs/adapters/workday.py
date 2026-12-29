@@ -14,7 +14,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from .base import PoliteClient, RawJob, SourceSpec
+from .base import PoliteClient, RawJob, SourceSpec, job_rows
 
 PAGE_SIZE = 20
 _DAYS = re.compile(r"(\d+)\+?\s+days?\s+ago", re.I)
@@ -32,7 +32,7 @@ def parse_posted_on(text: str, now: datetime) -> datetime | None:
 
 def parse_workday(payload: dict[str, Any], *, host: str, site: str, company: str, now: datetime) -> list[RawJob]:
     jobs = []
-    for job in payload.get("jobPostings", []):
+    for job in job_rows(payload, "jobPostings"):
         path = job.get("externalPath") or ""
         if not path:
             continue
@@ -49,6 +49,8 @@ def parse_workday(payload: dict[str, Any], *, host: str, site: str, company: str
                 remote_hint=job.get("remoteType") or "",
             )
         )
+    if payload["jobPostings"] and not jobs:
+        raise ValueError("Workday returned postings without job paths")
     return jobs
 
 
@@ -77,6 +79,6 @@ class WorkdayAdapter:
             )
             batch = parse_workday(payload, host=host, site=site, company=source.company, now=now)
             out += batch
-            if len(batch) < PAGE_SIZE:
+            if len(payload["jobPostings"]) < PAGE_SIZE:
                 break
         return out

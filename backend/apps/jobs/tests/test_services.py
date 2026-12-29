@@ -231,3 +231,41 @@ def test_metered_source_runs_at_most_once_per_window(db):
     src.refresh_from_db()
     assert src.last_status == "ok"  # the next six-hourly run is still measured from the real one
     assert crawl_source(src).status == CrawlRun.Status.SKIPPED
+
+
+def test_malformed_feed_never_expires_existing_postings(fake, source):
+    fake.pages.extend([[raw()], [raw(title="")], [raw(title="")], [raw(title="")]])
+    assert crawl(source).status == "ok"
+    for _ in range(3):
+        assert crawl(source).status == "error"
+    posting = JobPosting.objects.get()
+    assert posting.status == "active" and posting.missed_runs == 0
+
+
+def test_rolled_back_crawl_finishes_without_publishing_counts_or_error_details(fake, source, monkeypatch):
+    from apps.jobs import titles
+
+    def fail(_):
+        raise ValueError("private import detail")
+
+    fake.pages.extend([[raw()], [raw("2")]])
+    assert crawl(source).status == "ok"
+    monkeypatch.setattr(titles, "apply_cached_titles", fail)
+    run = crawl(source)
+    run.refresh_from_db()
+    assert run.status == "error" and run.finished_at and run.error == "storage: ValueError"
+    assert run.fetched == 1 and (run.kept, run.created, run.updated, run.expired) == (0, 0, 0, 0)
+    posting = JobPosting.objects.get()
+    assert posting.external_id == "1" and posting.missed_runs == 0
+    source.refresh_from_db()
+    assert source.last_status == "error" and source.is_active
+
+
+def test_failed_metered_feed_preserves_its_cooldown(fake, source):
+    source.kind = "adzuna"
+    source.config = {"min_hours_between_runs": 20}
+    source.save()
+    fake.pages.extend([RuntimeError("failed after several pages"), [raw()]])
+    assert crawl(source).status == "error"
+    assert crawl(source).status == "skipped"
+    assert len(fake.pages) == 1

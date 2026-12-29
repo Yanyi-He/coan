@@ -146,7 +146,7 @@ CELERY_TIMEZONE = "America/Toronto"
 # "agents" runs résumé reviews (up to 10 minutes each); its worker's concurrency is the site-wide cap on
 # reviews running at once.
 CELERY_TASK_ROUTES = {
-    "jobs.*": {"queue": "crawl"},
+    "jobs.*": {"queue": env("JOBS_QUEUE", "crawl")},
     "core.translate_*": {"queue": "crawl"},
     "language.weekly_read": {"queue": "crawl"},
     "career.run_review": {"queue": "agents"},
@@ -310,7 +310,11 @@ TRANSLATE_RESERVE_FOR_REVIEWS = float(env("TRANSLATE_RESERVE_FOR_REVIEWS", "0.30
 # ---------------------------------------------------------------------------
 # Job aggregation (apps.jobs)
 # ---------------------------------------------------------------------------
-# Adzuna API keys; the Adzuna source stays inactive until COAN has agreed Adzuna's terms
+JOBS_CRAWL_SCHEDULE = env("JOBS_CRAWL_SCHEDULE", "daily")
+if JOBS_CRAWL_SCHEDULE not in {"daily", "weekly", "six_hourly", "off"}:
+    raise ImproperlyConfigured("JOBS_CRAWL_SCHEDULE must be daily, weekly, six_hourly or off")
+JOBS_MODEL_ENRICHMENT = env_bool("JOBS_MODEL_ENRICHMENT", False)
+# Adzuna is skipped without credentials. Check the applicable terms before enabling it.
 ADZUNA_APP_ID = env("ADZUNA_APP_ID", "")
 ADZUNA_APP_KEY = env("ADZUNA_APP_KEY", "")
 
@@ -435,7 +439,8 @@ LOGGING = {
     "filters": {"request_id": {"()": "apps.core.logging.RequestIdFilter"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json", "filters": ["request_id"]}},
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")},
-    "loggers": {"django.db.backends": {"level": "WARNING"}},
+    # httpx INFO includes request URLs, including credentials for query-authenticated feeds.
+    "loggers": {"django.db.backends": {"level": "WARNING"}, "httpx": {"level": "WARNING"}},
 }
 
 # Separate from OPENAI_* (the existing DeepSeek-compatible client). Opt in per grant.

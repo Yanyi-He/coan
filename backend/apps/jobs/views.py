@@ -39,11 +39,11 @@ class JobListView(generics.ListAPIView):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):  # type: ignore[no-untyped-def]
-        return selectors.search(self.request.query_params, get_request_lang(self.request))
+        return selectors.search(self.request.query_params)
 
 
 class JobSummaryView(APIView):
-    """Counts per category and the newest six in each, for the employment page."""
+    """Counts per category and the newest postings in each, for the employment page."""
 
     permission_classes = [permissions.AllowAny]
 
@@ -53,7 +53,7 @@ class JobSummaryView(APIView):
         lang = get_request_lang(request)
         data = cache.get(summary_cache_key(lang))
         if data is None:
-            data = JobSummarySerializer(selectors.summary(lang), context={"request": request}).data
+            data = JobSummarySerializer(selectors.summary(), context={"request": request}).data
             cache.set(summary_cache_key(lang), data, SUMMARY_TTL)
         return Response(data)
 

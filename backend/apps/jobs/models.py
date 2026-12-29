@@ -68,8 +68,7 @@ class JobPosting(TimeStampedModel):
     source = models.ForeignKey(JobSource, on_delete=models.CASCADE, related_name="postings")
     external_id = models.CharField(max_length=200)
     title = models.CharField(max_length=300)
-    # The title in Chinese, from the shared term cache (apps.jobs.titles); the Chinese site lists a
-    # posting only once it has one.
+    # Optional cached translation. The original remains available while a translation is missing.
     title_zh = models.CharField(max_length=300, blank=True)
     company = models.CharField(max_length=200)
     location_raw = models.CharField(max_length=300, blank=True)

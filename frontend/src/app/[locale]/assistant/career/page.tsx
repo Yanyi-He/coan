@@ -36,7 +36,7 @@ export default async function CareerAdvisorPage({
   ]);
   const [job, me, mine, confirmed] = await Promise.all([
     jobId && /^\d+$/.test(jobId)
-      ? backend<JobDetail>(`/jobs/${jobId}`, { auth: false, revalidate: 300 }).catch(() => null)
+      ? backend<JobDetail>(`/jobs/${jobId}`, { auth: false }).catch(() => null)
       : null,
     session ? backendOrNull<Me>("/me").catch(() => session.user) : null,
     session ? backend<{ results: ReviewSummary[] }>("/career/reviews").catch(() => null) : null,

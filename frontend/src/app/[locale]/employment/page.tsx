@@ -19,6 +19,8 @@ import type { JobSummary, Paginated, Post } from "@/lib/types";
 import { backend } from "@/server/backend";
 import { alternates } from "@/lib/alternates";
 
+export const revalidate = 0;
+
 // One accent per job board, used by its monogram and the glow behind it
 const BOARD_ACCENTS = ["#e8787f", "#7cc4d6", "#ffd27a"];
 
@@ -40,7 +42,7 @@ export default async function EmploymentPage({ params }: { params: Promise<{ loc
   const [t, tc, th, feed, jobs] = await Promise.all([
     getTranslations("employment"), getTranslations("common"), getTranslations("home"),
     backend<Paginated<Post>>("/forum/posts?community=careers&sort=new&page_size=5", { auth: false, revalidate: 60 }).catch(() => null),
-    backend<JobSummary>("/jobs/summary", { auth: false, revalidate: 300 }).catch(() => null),
+    backend<JobSummary>("/jobs/summary", { auth: false }).catch(() => null),
   ]);
   const sky = photoCredit("tremblant-night-sky", locale, th("hero.photoBy"));
   const milkyWay = photoCredit("jasper-milky-way", locale, th("hero.photoBy"));
